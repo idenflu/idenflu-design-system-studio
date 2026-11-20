@@ -1,5 +1,5 @@
 import * as React from 'react';
-import '@idenflu/mono-react/reset.css';
+import '@idenflu/mono-react/normalize.css';
 import '@idenflu/mono-react/styles.css';
 import { createRoot } from 'react-dom/client';
 import { Button, Card, Checkbox, DatePicker, DateRangePicker, Grid, MultiSelect, NumberField, Select, Tabs, TextField, Tree } from '@idenflu/mono-react';

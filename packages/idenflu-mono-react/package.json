@@ -38,6 +38,7 @@
     },
     "./styles.css": "./dist/styles.css",
     "./tokens.css": "./dist/tokens.css",
+    "./normalize.css": "./dist/normalize.css",
     "./reset.css": "./dist/reset.css",
     "./assets/*": "./dist/assets/*",
     "./package.json": "./package.json"

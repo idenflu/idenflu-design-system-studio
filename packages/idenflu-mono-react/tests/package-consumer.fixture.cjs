@@ -27,7 +27,7 @@ async function main() {
   assert.match(markup, /aria-modal="false"/);
   let assetCount = 0;
   let inlinedIconCss = false;
-  for (const entry of ['styles.css', 'tokens.css', 'reset.css']) {
+  for (const entry of ['styles.css', 'tokens.css', 'normalize.css', 'reset.css']) {
     const filename = require.resolve(`@idenflu/mono-react/${entry}`);
     const css = readFileSync(filename, 'utf8');
     assert.ok(css.length > 0, `${entry} is published`);
@@ -47,7 +47,7 @@ async function main() {
   assert.ok(readFileSync(require.resolve('@idenflu/mono-react/assets/icons/icons.svg')).length > 0, 'wildcard asset export resolves');
   const pkg = require('@idenflu/mono-react/package.json');
   assert.deepEqual(pkg.sideEffects, ['**/*.css'], 'CSS stays visible to consumer tree shaking');
-  assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './icons', './styles.css', './tokens.css', './reset.css', './assets/*', './package.json'].sort());
+  assert.deepEqual(Object.keys(pkg.exports).sort(), ['.', './icons', './styles.css', './tokens.css', './normalize.css', './reset.css', './assets/*', './package.json'].sort());
   console.log(`${React.version} ${format}: 공개 import, SSR, CSS 자산 ${assetCount}개 통과`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

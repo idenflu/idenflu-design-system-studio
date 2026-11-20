@@ -1,4 +1,4 @@
-// Package-root-relative sources, in dependency order. Keep reset.css opt-in.
+// Package-root-relative sources, in dependency order. Keep document styles opt-in.
 // Each component owns its base, variants, states and responsive rules together.
 export const componentStyles = [
   "src/styles/tokens.css",
@@ -54,3 +54,4 @@ export const componentStyles = [
 
 export const tokenStyles = "src/styles/tokens.css";
 export const resetStyles = "src/styles/reset.css";
+export const normalizeStyles = "src/styles/normalize.css";

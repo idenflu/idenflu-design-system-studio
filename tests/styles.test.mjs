@@ -25,8 +25,9 @@ test('unlisted component CSS and missing published assets fail before packaging'
     await mkdir(component, { recursive: true });
     await writeFile(join(styles, 'tokens.css'), ':root { --primary: blue; }');
     await writeFile(join(styles, 'reset.css'), 'body { margin: 0; }');
+    await writeFile(join(styles, 'normalize.css'), 'html { line-height: 1.15; }');
     await writeFile(join(component, 'button.css'), '.button { color: var(--primary); }');
-    assert.equal((await check()).length, 3);
+    assert.equal((await check()).length, 4);
     await writeFile(join(component, 'unlisted.css'), '.button { padding: 8px; }');
     await assert.rejects(check(), /CSS source missing from bundle inputs/);
     await rm(join(component, 'unlisted.css'));
@@ -34,7 +35,7 @@ test('unlisted component CSS and missing published assets fail before packaging'
     await assert.rejects(check(), /Missing CSS asset.*missing.svg/);
     await mkdir(join(folder, 'assets'));
     await writeFile(join(folder, 'assets/missing.svg'), '<svg/>');
-    assert.equal((await check()).length, 3);
+    assert.equal((await check()).length, 4);
     await writeFile(join(styles, 'reset.css'), ':root { --document-only: blue; }');
     await writeFile(join(component, 'button.css'), '.button { color: var(--document-only); }');
     await assert.rejects(check(), /Undefined token.*--document-only/);

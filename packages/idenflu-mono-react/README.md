@@ -41,10 +41,10 @@ export function Example() {
 }
 ```
 
-앱 전체에 mono의 전역 기본 스타일을 적용하려면 `reset.css`를 **먼저** 선택적으로 불러옵니다. 이 파일은 본문 글꼴·배경, 요소 여백과 링크 스타일을 초기화합니다. 기존 앱에 컴포넌트만 추가할 때는 생략합니다.
+브라우저 기본 스타일을 정규화하려면 `normalize.css`를 먼저 선택적으로 불러옵니다. modern-normalize를 기반으로 box-sizing, 기본 글꼴, 본문 여백과 폼 요소의 브라우저 차이를 조정합니다.
 
 ```tsx
-import '@idenflu/mono-react/reset.css'; // 선택 사항: 앱 전체에 적용
+import '@idenflu/mono-react/normalize.css'; // 선택 사항: 앱 전체에 적용
 import '@idenflu/mono-react/styles.css';
 ```
 

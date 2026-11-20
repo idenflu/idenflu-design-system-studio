@@ -74,7 +74,7 @@ function studioDevelopment() {
     resolveId(id) { if (id === 'virtual:studio-entry') return '\0virtual:studio-entry'; },
     load(id) {
       if (id !== '\0virtual:studio-entry') return;
-      const styles = [resolve(pkg, 'src/styles/reset.css'), ...componentStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(studio, 'styles', name)), resolve(studio, 'styles/studio.css')];
+      const styles = [resolve(pkg, 'src/styles/normalize.css'), ...componentStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(studio, 'styles', name)), resolve(studio, 'styles/studio.css')];
       return [...styles.map(file => `import ${JSON.stringify(file)};`), `import ${JSON.stringify(resolve(studio, 'app.tsx'))};`].join('\n');
     },
     transform(code, id) {

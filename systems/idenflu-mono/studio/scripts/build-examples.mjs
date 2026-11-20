@@ -16,7 +16,7 @@ export async function buildExamples(destination = resolve(studioRoot, 'examples/
     target: 'es2020',
     alias: {
       ...publicAliases,
-      '@idenflu/mono-react/reset.css': resolve(packageRoot, 'dist/reset.css'),
+      '@idenflu/mono-react/normalize.css': resolve(packageRoot, 'dist/normalize.css'),
       '@idenflu/mono-react/styles.css': resolve(packageRoot, 'dist/styles.css'),
     },
     nodePaths: [resolve(packageRoot, 'node_modules')],

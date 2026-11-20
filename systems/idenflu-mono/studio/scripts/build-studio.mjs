@@ -54,7 +54,7 @@ export async function buildStudio(destination = resolve(system, 'docs-dist'), { 
     // Documentation consumes the same public build as an installed application.
     alias: publicAliases,
   });
-  const components = ((await readFile(resolve(packageRoot, 'dist/reset.css'), 'utf8')) + '\n' + (await readFile(resolve(packageRoot, 'dist/styles.css'), 'utf8'))).replaceAll('./assets/', '../assets/');
+  const components = ((await readFile(resolve(packageRoot, 'dist/normalize.css'), 'utf8')) + '\n' + (await readFile(resolve(packageRoot, 'dist/styles.css'), 'utf8'))).replaceAll('./assets/', '../assets/');
   const docs = (await Promise.all(documentStyles.map(name => readFile(resolve(studio, 'styles', name), 'utf8')))).join('\n') + '\n' + await readFile(resolve(studio, 'styles/studio.css'), 'utf8');
   const packageNotices = await readFile(resolve(packageRoot, 'dist/THIRD_PARTY_NOTICES.txt'), 'utf8');
   // React is external in the npm package but bundled into the documentation app.

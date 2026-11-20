@@ -1,7 +1,7 @@
 import { access, readFile, readdir } from 'node:fs/promises';
 import { dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { componentStyles } from './styles.mjs';
+import { componentStyles, normalizeStyles, resetStyles } from './styles.mjs';
 
 const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const assetRoot = packageRoot;
@@ -35,8 +35,9 @@ export async function checkStyleAssets(sheets, baseDirectory) {
 }
 
 export async function checkPackageStyles({ root = packageRoot, assets = assetRoot, inputs = componentStyles } = {}) {
-  const expected = new Set([...inputs, 'src/styles/reset.css']);
-  if (expected.size !== inputs.length + 1) throw new Error('Duplicate style input or reset.css in the default stylesheet');
+  const standalone = [resetStyles, normalizeStyles];
+  const expected = new Set([...inputs, ...standalone]);
+  if (expected.size !== inputs.length + standalone.length) throw new Error('Duplicate style input or standalone CSS in the default stylesheet');
   const actual = new Set();
   async function walk(folder) {
     for (const entry of await readdir(folder, { withFileTypes: true })) {
@@ -49,8 +50,8 @@ export async function checkPackageStyles({ root = packageRoot, assets = assetRoo
   for (const path of actual) if (!expected.has(path)) throw new Error(`CSS source missing from bundle inputs: ${path}`);
   for (const path of expected) if (!actual.has(path)) throw new Error(`Missing CSS source: ${path}`);
   const sheets = await Promise.all([...expected].map(async path => ({ file: resolve(root, path), text: await readFile(resolve(root, path), 'utf8') })));
-  // Neither Studio nor the optional document reset may supply default package tokens.
-  checkStyleTokens(sheets.filter(sheet => sheet.file !== resolve(root, 'src/styles/reset.css')));
+  // Default package tokens must resolve without standalone stylesheets.
+  checkStyleTokens(sheets.filter(sheet => !standalone.some(path => sheet.file === resolve(root, path))));
   await checkStyleAssets(sheets, assets);
   return sheets;
 }

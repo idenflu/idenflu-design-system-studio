@@ -34,4 +34,5 @@ const runtimeNotices = await Promise.all(['@tanstack/react-virtual', '@tanstack/
 await writeFile(resolve(output, 'THIRD_PARTY_NOTICES.txt'), runtimeNotices.join('\n\n-----\n\n'));
 await cp(resolve(root, 'src/styles/tokens.css'), resolve(output, 'tokens.css'));
 await cp(resolve(root, 'src/styles/reset.css'), resolve(output, 'reset.css'));
+await cp(resolve(root, 'src/styles/normalize.css'), resolve(output, 'normalize.css'));
 await cp(assets, resolve(output, 'assets'), { recursive: true });
