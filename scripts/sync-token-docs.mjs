@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readTokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const start = '<!-- generated:token-colors:start -->';
@@ -24,7 +25,7 @@ const roles = [
   ['--primary-control', '주요 버튼 배경'],
 ];
 
-/** Resolve the static color aliases owned by tokens.css, without duplicating HEX values. */
+/** Resolve static color aliases in package stylesheet order. */
 export function renderTokenColorTable(css) {
   const base = new Map(), dark = new Map();
   const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
@@ -67,7 +68,7 @@ export function checkTokenDocumentation(css, markdown) {
 }
 
 async function main() {
-  const css = await readFile(resolve(root, 'packages/idenflu-mono-react/src/styles/tokens.css'), 'utf8');
+  const css = await readTokenStyles(resolve(root, 'packages/idenflu-mono-react'));
   const path = resolve(root, 'docs/reference/react-components.md');
   const markdown = await readFile(path, 'utf8');
   if (process.argv.includes('--check')) checkTokenDocumentation(css, markdown);

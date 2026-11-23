@@ -3,7 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'tsup';
 import { execFileSync } from 'node:child_process';
-import { componentStyles } from './styles.mjs';
+import { componentStyles, readTokenStyles } from './styles.mjs';
 import { checkPackageStyles } from './check-styles.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,7 +32,7 @@ const runtimeNotices = await Promise.all(['@tanstack/react-virtual', '@tanstack/
   return `${name} ${pkg.version}\n\n${await readFile(resolve(folder, 'LICENSE'), 'utf8')}`;
 }));
 await writeFile(resolve(output, 'THIRD_PARTY_NOTICES.txt'), runtimeNotices.join('\n\n-----\n\n'));
-await cp(resolve(root, 'src/styles/tokens.css'), resolve(output, 'tokens.css'));
+await writeFile(resolve(output, 'tokens.css'), await readTokenStyles(root));
 await cp(resolve(root, 'src/styles/reset.css'), resolve(output, 'reset.css'));
 await cp(resolve(root, 'src/styles/normalize.css'), resolve(output, 'normalize.css'));
 await cp(assets, resolve(output, 'assets'), { recursive: true });

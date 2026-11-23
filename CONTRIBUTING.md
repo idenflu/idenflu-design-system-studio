@@ -4,7 +4,7 @@
 
 패키지 폴더는 `packages/idenflu-<system>-<framework>/` 규칙을 사용합니다. mono의 React 구현은 `packages/idenflu-mono-react/`에서 관리합니다. 다른 디자인 시스템은 별도 패키지로 추가하고, 공통 코드가 실제로 생기기 전에는 공유 패키지를 만들지 않습니다.
 
-유사 컴포넌트와 `packages/idenflu-mono-react/src/styles/tokens.css`의 의미 토큰을 먼저 확인합니다. 색·높이·간격을 신규 파일에 중복 정의하지 않습니다. primitive 색상 → semantic 역할 → component 변수 순서를 사용하고 기존 공개 변수명을 유지합니다.
+유사 컴포넌트와 `packages/idenflu-mono-react/src/styles/`의 `colors.css`(공용 색상) 및 `tokens.css`(컴포넌트 변수와 치수)를 먼저 확인합니다. 색·높이·간격을 신규 파일에 중복 정의하지 않습니다. primitive 색상 → semantic 역할 → component 변수 순서를 사용하고 기존 공개 변수명을 유지합니다.
 
 React 컴포넌트는 `packages/idenflu-mono-react/src/`, 문서 예시는 `systems/idenflu-mono/studio/`에서 변경합니다. 문서 경로·메뉴 순서는 같은 폴더의 `routes.json`에서 관리합니다. 컴포넌트 구현·CSS는 `packages/idenflu-mono-react/src/components/`, 공통 토큰·폰트 선언·초기화는 `packages/idenflu-mono-react/src/styles/`, 폰트·아이콘 에셋 원본은 `packages/idenflu-mono-react/assets/`, 문서 전용 CSS·샘플 에셋은 스튜디오 폴더의 `styles/`·`assets/`에서 변경합니다. 생성된 `systems/idenflu-mono/docs-dist/`·`systems/idenflu-mono/assets/`는 직접 수정하지 않습니다.
 

@@ -34,7 +34,7 @@
 
 텍스트·배경·일반 보더는 라이트·다크 모두 중립 회색을 사용합니다. 블루는 주요 동작·링크·선택·포커스·Info에 사용합니다.
 
-아래 기본값은 `packages/idenflu-mono-react/src/styles/tokens.css`에서 생성합니다. 토큰 변경 후 `npm run docs:tokens`로 갱신하며 `npm run check`가 최신 여부를 확인합니다.
+아래 기본값은 `packages/idenflu-mono-react/src/styles/`의 `colors.css`와 `tokens.css`에서 번들 순서대로 생성합니다. 토큰 변경 후 `npm run docs:tokens`로 갱신하며 `npm run check`가 최신 여부를 확인합니다.
 
 <!-- generated:token-colors:start -->
 | 토큰 | Light | Dark | 용도 |

@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { checkTokenDocumentation, renderTokenColorTable, syncTokenDocumentation } from '../scripts/sync-token-docs.mjs';
+import { readTokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
 
-const css = await readFile(new URL('../packages/idenflu-mono-react/src/styles/tokens.css', import.meta.url), 'utf8');
+const css = await readTokenStyles(fileURLToPath(new URL('../packages/idenflu-mono-react/', import.meta.url)));
 const markdown = await readFile(new URL('../docs/reference/react-components.md', import.meta.url), 'utf8');
 
 test('published color defaults match the authoritative light and dark CSS aliases', () => {
