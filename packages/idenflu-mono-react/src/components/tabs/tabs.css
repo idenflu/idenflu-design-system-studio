@@ -64,6 +64,12 @@
   max-width: 100%;
   overflow-x: auto;
 }
+.tabs[data-orientation="horizontal"] > .tab-list {
+  scrollbar-width: none;
+}
+.tabs[data-orientation="horizontal"] > .tab-list::-webkit-scrollbar {
+  display: none;
+}
 .tab-item {
   position: relative;
   display: flex;

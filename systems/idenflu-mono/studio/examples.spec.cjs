@@ -207,6 +207,43 @@ test('project tabs skip unavailable categories during keyboard navigation', asyn
   await expect(active).toHaveAttribute('aria-selected', 'true');
 });
 
+test('horizontal tab overflow keeps the list height and the last tab reachable', {tag:'@mobile'}, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/tabs');
+  const list = page.getByRole('tablist', {name:'프로젝트 분류', exact:true});
+  const first = list.getByRole('tab', {name:'진행 중 · 3', exact:true});
+  const last = list.getByRole('tab', {name:'완료 · 2', exact:true});
+  const height = await list.evaluate(async element => {
+    await document.fonts.ready;
+    element.style.maxWidth = 'none';
+    element.style.width = 'max-content';
+    return element.getBoundingClientRect().height;
+  });
+  const overflow = await list.evaluate(async element => {
+    const tabs = [...element.querySelectorAll('[role="tab"]')];
+    element.style.width = `${Math.ceil(Math.max(...tabs.map(tab => tab.getBoundingClientRect().width))) + 2}px`;
+    // Let the selected-tab resize observer finish before testing manual scrolling.
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return {height: element.getBoundingClientRect().height, distance: element.scrollWidth - element.clientWidth};
+  });
+  expect(overflow.distance).toBeGreaterThan(0);
+  expect(overflow.height).toBe(height);
+  await expect(list).toHaveCSS('scrollbar-width', 'none');
+
+  await list.evaluate(element => element.scrollBy({left: 40}));
+  await expect.poll(() => list.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(first).toHaveAttribute('aria-selected', 'true');
+
+  await first.focus();
+  await first.press('End');
+  await expect(last).toBeFocused();
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => list.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    const selected = element.querySelector('[aria-selected="true"]').getBoundingClientRect();
+    return selected.left >= bounds.left - 1 && selected.right <= bounds.right + 1;
+  })).toBe(true);
+});
+
 test('vertical tabs keep their side by side layout and support keyboard navigation', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/tabs');
   const list = page.getByRole('tablist', {name:'워크스페이스 세로 설정', exact:true});
