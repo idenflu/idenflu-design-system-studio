@@ -11,6 +11,10 @@
         "type": "\"false\" | \"true\" | boolean | undefined",
         "optional": true
       },
+      "checkbox": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -93,6 +97,10 @@
         "type": "\"false\" | \"true\" | boolean | undefined",
         "optional": true
       },
+      "checkbox": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "className": {
         "type": "string | undefined",
         "optional": true
@@ -173,6 +181,10 @@
       },
       "aria-invalid": {
         "type": "\"false\" | \"true\" | boolean | undefined",
+        "optional": true
+      },
+      "checkbox": {
+        "type": "boolean | undefined",
         "optional": true
       },
       "className": {

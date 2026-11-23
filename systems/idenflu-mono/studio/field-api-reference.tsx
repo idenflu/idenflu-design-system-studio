@@ -49,6 +49,7 @@ export function SelectAPIReference() {return <>
       ['ref','undefined','Select·MultiSelect는 실제 트리거 button, SearchSelect는 검색 input을 가리킵니다. 태그형 MultiSelect도 트리거 button입니다. ref.current?.focus()로 첫 오류나 원하는 필드로 이동합니다.'],
       ['size','기본 크기(md)','트리거와 옵션 목록의 높이·여백을 같은 크기 토큰으로 적용합니다.'],
       ['prefixIcon','undefined','값 앞의 장식 아이콘입니다. 입력값이나 제출값에 포함하지 않습니다.'],
+      ['checkbox','true','옵션 텍스트 앞에 Checkbox를 표시합니다. false로 지정하면 선택된 옵션에 체크 아이콘을 표시합니다.'],
       ['popupStrategy',"'absolute'",'기본은 래퍼 기준 배치입니다. 스크롤·클리핑 컨테이너에서는 fixed로 화면 경계를 따라 배치할 수 있습니다.'],
       ['className','undefined','custom-select 래퍼에 추가합니다. 라벨은 이 래퍼 밖에 있습니다.'],
       ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error나 내부 필수 오류가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],

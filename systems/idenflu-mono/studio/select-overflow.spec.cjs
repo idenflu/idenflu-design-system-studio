@@ -6,6 +6,44 @@ async function noOverflow(control) {
   await expect.poll(()=>control.evaluate(node=>node.scrollWidth<=node.clientWidth+1)).toBe(true);
 }
 
+test('selection indicators precede the option text in both modes', {tag:['@mobile','@theme']}, async({page})=>{
+  await page.goto(url);
+  const trigger=section(page,'기본 선택').getByRole('combobox',{name:/^담당 팀:/});
+  await trigger.focus();
+  await trigger.press('ArrowDown');
+  const list=page.getByRole('listbox',{name:'담당 팀',exact:true});
+  const selected=list.getByRole('option',{name:'디자인',exact:true});
+  const unselected=list.getByRole('option',{name:'개발',exact:true});
+  const disabled=list.getByRole('option',{name:'운영',exact:true});
+  await expect(selected.locator('input[type="checkbox"]')).toBeChecked();
+  await expect(unselected.locator('input[type="checkbox"]')).not.toBeChecked();
+  await expect(disabled.locator('input[type="checkbox"]')).toBeDisabled();
+  await expect(list.getByRole('checkbox')).toHaveCount(0);
+  const mark=await selected.locator('.choice-mark').boundingBox();
+  const label=await selected.locator('.option-label').boundingBox();
+  expect(mark.x+mark.width).toBeLessThan(label.x);
+  await noOverflow(list);
+  await trigger.press('End');
+  await trigger.press('Enter');
+  await expect(trigger).toHaveAccessibleName('담당 팀: 마케팅');
+  await expect(trigger).toBeFocused();
+
+  const iconTrigger=page.getByRole('combobox',{name:/^담당 팀 · 설명:/});
+  await iconTrigger.click();
+  const iconList=page.getByRole('listbox',{name:'담당 팀 · 설명',exact:true});
+  const checked=iconList.getByRole('option',{selected:true});
+  const unchecked=iconList.getByRole('option',{name:/^브랜드 디자인/});
+  await expect(checked.locator('.option-check')).toBeVisible();
+  await expect(unchecked.locator('.option-check')).toBeHidden();
+  await expect(iconList.locator('input[type="checkbox"]')).toHaveCount(0);
+  const icon=await checked.locator('.option-check').boundingBox();
+  const iconLabel=await checked.locator('.option-label').boundingBox();
+  const otherLabel=await unchecked.locator('.option-label').boundingBox();
+  expect(icon.x+icon.width).toBeLessThan(iconLabel.x);
+  expect(iconLabel.x).toBe(otherLabel.x);
+  await noOverflow(iconList);
+});
+
 test('ten selected items keep plain and inline field dimensions and all options remain editable',{tag:['@mobile','@theme']},async({page})=>{
   await page.goto(url);
   const plain=section(page,'복수 선택'),inline=section(page,'태그형 복수 선택');

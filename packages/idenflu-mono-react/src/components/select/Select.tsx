@@ -7,6 +7,7 @@ import { useFormReset } from '../../shared/use-form-reset';
 import { InlineSelectTags } from './InlineSelectTags';
 import { useEscapeLayer } from '../../shared/escape-layer';
 import { clampPopupPosition, popupViewport } from '../../shared/popup-position';
+import { Checkbox } from '../selection/Selection';
 
 /** Values must be unique and stable; option icons are decorative. */
 export interface SelectOption { value: string; label: string; disabled?: boolean; description?: string; icon?: React.ReactNode }
@@ -27,6 +28,8 @@ interface SelectShared {
   error?: React.ReactNode;
   /** Decorative icon shown before the value or placeholder. */
   prefixIcon?: React.ReactNode;
+  /** Show a checkbox before each option. Set to false to show a check icon for selected options. Defaults to true. */
+  checkbox?: boolean;
   /** Use fixed positioning for option lists inside scrolling or clipped containers. */
   popupStrategy?: 'absolute' | 'fixed';
   'aria-describedby'?: string;
@@ -59,7 +62,7 @@ interface SelectCoreProps extends SelectShared {
   inputRef?: React.ForwardedRef<HTMLInputElement>;
 }
 
-function SelectCore({options, label, hideLabel = false, name, disabled, readOnly, placeholder = '선택하세요', className, size, required, helperText, error, prefixIcon, popupStrategy = 'absolute', selected, onSelect, onReset, multiple, searchable, presentation = 'default', clearable = false, maxVisibleLabels, maxVisibleTags = 'responsive', onClear, buttonRef, inputRef, ...aria}: SelectCoreProps) {
+function SelectCore({options, label, hideLabel = false, name, disabled, readOnly, placeholder = '선택하세요', className, size, required, helperText, error, prefixIcon, checkbox = true, popupStrategy = 'absolute', selected, onSelect, onReset, multiple, searchable, presentation = 'default', clearable = false, maxVisibleLabels, maxVisibleTags = 'responsive', onClear, buttonRef, inputRef, ...aria}: SelectCoreProps) {
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   const native = React.useRef<HTMLSelectElement>(null);
@@ -213,7 +216,17 @@ function SelectCore({options, label, hideLabel = false, name, disabled, readOnly
     <ul id={listId} className="select-options" role="listbox" aria-label={label} aria-multiselectable={multiple || undefined}>
       {visible.map(option => {
         const index = options.indexOf(option);
-        return <li key={option.value} id={`${id}-option-${index}`} className={`select-option${active === option.value ? ' is-active' : ''}`} role="option" aria-selected={selected.includes(option.value)} aria-disabled={option.disabled || undefined} onMouseDown={event => event.preventDefault()} onMouseMove={() => { if (!option.disabled) setActive(option.value); }} onClick={() => selectOption(option.value)}><span className="select-option-content">{option.icon && <span className="select-option-icon" aria-hidden="true">{option.icon}</span>}<span className="select-option-copy"><span className="option-label">{option.label}</span>{option.description && <span className="option-description">{option.description}</span>}</span></span><span className="ui-icon icon-check option-check" aria-hidden="true" /></li>;
+        const isSelected = selected.includes(option.value);
+        return <li key={option.value} id={`${id}-option-${index}`} className={`select-option${active === option.value ? ' is-active' : ''}`} role="option" aria-selected={isSelected} aria-disabled={option.disabled || undefined} onMouseDown={event => event.preventDefault()} onMouseMove={() => { if (!option.disabled) setActive(option.value); }} onClick={() => selectOption(option.value)}>
+          {checkbox ? (
+            // Detach the visual checkbox from the enclosing form so a native reset leaves it in sync with aria-selected.
+            <Checkbox size="sm" label={null} checked={isSelected} disabled={option.disabled} readOnly tabIndex={-1} aria-hidden="true" form="" containerClassName="select-option-checkbox" />
+          ) : <span className="ui-icon icon-check option-check" aria-hidden="true" />}
+          <span className="select-option-content">
+            {option.icon && <span className="select-option-icon" aria-hidden="true">{option.icon}</span>}
+            <span className="select-option-copy"><span className="option-label">{option.label}</span>{option.description && <span className="option-description">{option.description}</span>}</span>
+          </span>
+        </li>;
       })}
     </ul>
     {!visible.length && <p className="search-select-empty" role="status">검색 결과가 없습니다.</p>}
