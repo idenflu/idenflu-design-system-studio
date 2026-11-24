@@ -85,6 +85,7 @@ export function AccordionDemos() {
 }
 
 const dialogWidths = [
+  {value: undefined, label: '콘텐츠에 맞춤'},
   {value: 'sm', label: 'SM · 360px'},
   {value: 'md', label: 'MD · 640px'},
   {value: 'lg', label: 'LG · 800px'},
@@ -92,21 +93,21 @@ const dialogWidths = [
 ] as const;
 
 function DialogWidthDemo() {
-  const [size, setSize] = React.useState<(typeof dialogWidths)[number]['value']>('md');
+  const [size, setSize] = React.useState<(typeof dialogWidths)[number]['value']>(undefined);
   const [open, setOpen] = React.useState(false);
   const titleId = React.useId();
 
-  return <Section title="다이얼로그 너비 비교" description="미리보기 안에서 최대 너비를 바꿔보세요. 기본값은 MD이며, 좁은 화면에서는 좌우 여백을 남기도록 줄어듭니다.">
-    <Button variant="outline" onClick={() => { setSize('md'); setOpen(true); }}>너비 미리보기 열기</Button>
+  return <Section title="다이얼로그 너비 비교" description="기본 너비는 콘텐츠에 맞춰집니다. 좁은 화면에서는 좌우 여백을 확보할 수 있는 너비까지 줄어듭니다.">
+    <Button variant="outline" onClick={() => { setSize(undefined); setOpen(true); }}>너비 미리보기 열기</Button>
     <Dialog size={size} open={open} onOpenChange={setOpen} aria-labelledby={titleId}>
       <DialogHeader><h2 id={titleId}>다이얼로그 너비 비교</h2></DialogHeader>
       <DialogBody>
         <div className="react-studio-stack">
-          <div className="react-studio-row" role="group" aria-label="최대 너비">
-            {dialogWidths.map(({value, label}) => <Button key={value} variant={size === value ? 'default' : 'outline'}
+          <div className="react-studio-row" role="group" aria-label="너비">
+            {dialogWidths.map(({value, label}) => <Button key={label} variant={size === value ? 'default' : 'outline'}
               aria-pressed={size === value} onClick={() => setSize(value)}>{label}</Button>)}
           </div>
-          <p className="react-studio-caption"><code>{typeof size === 'number' ? `size={${size}}` : `size="${size}"`}</code></p>
+          <p className="react-studio-caption"><code>{size === undefined ? 'size 생략' : typeof size === 'number' ? `size={${size}}` : `size="${size}"`}</code></p>
         </div>
       </DialogBody>
       <DialogFooter><Button variant="outline" onClick={() => setOpen(false)}>닫기</Button></DialogFooter>

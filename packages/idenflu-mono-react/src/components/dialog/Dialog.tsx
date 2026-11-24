@@ -12,7 +12,7 @@ export type DialogProps = DismissibleProps & {
   modal?: boolean;
   closeOnBackdrop?: boolean;
   variant?: 'default' | 'divided';
-  /** Maximum width. Defaults to md (640px). Numbers are pixels. */
+  /** Preset width or width in pixels. Fits the content when omitted. Width is capped by the viewport. */
   size?: DialogSize | number;
   /** Focus this descendant after the native dialog opens. */
   initialFocusRef?: React.RefObject<HTMLElement | null>;

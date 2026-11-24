@@ -19,7 +19,12 @@ test.beforeAll(async () => {
         function Fixture() {
           const [option, setOption] = React.useState(null);
           const options = [
-            { label: 'Default' },
+            { label: 'Compact', contentWidth: 120 },
+            { label: 'Wide', contentWidth: 180 },
+            { label: 'Divided compact', contentWidth: 120, variant: 'divided' },
+            { label: 'Divided wide', contentWidth: 180, variant: 'divided' },
+            { label: 'Long text', longText: true },
+            { label: 'Divided long text', longText: true, variant: 'divided' },
             { label: 'Small', size: 'sm' },
             { label: 'Medium', size: 'md' },
             { label: 'Large', size: 'lg' },
@@ -34,8 +39,11 @@ test.beforeAll(async () => {
               style={option?.tall ? {maxHeight: 240} : undefined}>
               {option?.tall && <DialogHeader><button type="button">Close</button></DialogHeader>}
               <DialogBody>
-                <p>Sample content</p>
-                <input aria-label="Sample field" />
+                {option?.contentWidth ? <div style={{width: option.contentWidth}}>Sample</div> :
+                  option?.longText ? <p>{'unbroken'.repeat(160)}</p> : <>
+                    <p>Sample content</p>
+                    <input aria-label="Sample field" />
+                  </>}
                 {option?.tall && Array.from({length: 12}, (_, index) => (
                   <label key={index} style={{display: 'block', paddingBlock: 4}}>
                     Field {index + 1} <input />
@@ -59,14 +67,14 @@ async function mountFixture(page) {
   await page.goto('/');
   await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/packages/idenflu-mono-react/dist/styles.css">
-    </head><body><div id="fixture"></div></body></html>`);
+    </head><body><div id="fixture" style="--dialog-size: 640px"></div></body></html>`);
   await page.addScriptTag({ content: fixtureScript });
 }
 
 test('dialog presets and pixel widths fit the viewport with variant-specific margins', {tag:'@mobile'}, async ({page}) => {
   await mountFixture(page);
   const viewportWidth = page.viewportSize().width;
-  for (const [label, size] of [['Default', 640], ['Small', 360], ['Medium', 640], ['Large', 800], ['Custom', 720], ['Divided custom', 720]]) {
+  for (const [label, size] of [['Small', 360], ['Medium', 640], ['Large', 800], ['Custom', 720], ['Divided custom', 720]]) {
     await page.getByRole('button', {name: label, exact: true}).click();
     const dialog = page.getByRole('dialog', {name: label, exact: true});
     await expect(dialog).toBeVisible();
@@ -79,15 +87,39 @@ test('dialog presets and pixel widths fit the viewport with variant-specific mar
     const bounds = await dialog.boundingBox();
     const mobileDivided = viewportWidth <= 600 && label === 'Divided custom';
     const gutter = mobileDivided ? 16 : 24;
-    if (mobileDivided) {
-      expect(bounds.width).toBeGreaterThan(viewportWidth - 48);
-    } else {
-      expect(bounds.width).toBeCloseTo(Math.min(size, viewportWidth - gutter * 2), 0);
-    }
+    expect(bounds.width).toBeCloseTo(Math.min(size, viewportWidth - gutter * 2), 0);
     expect(bounds.x).toBeGreaterThanOrEqual(gutter);
     expect(viewportWidth - bounds.x - bounds.width).toBeGreaterThanOrEqual(gutter);
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
+  }
+});
+
+test('unsized dialogs follow content width and wrap long text within viewport margins', {tag:'@mobile'}, async ({page}) => {
+  await mountFixture(page);
+  const viewportWidth = page.viewportSize().width;
+
+  for (const [prefix, gutter] of [['', 24], ['Divided ', viewportWidth <= 600 ? 16 : 24]]) {
+    const open = async label => {
+      await page.getByRole('button', {name: label, exact: true}).click();
+      const dialog = page.getByRole('dialog', {name: label, exact: true});
+      await expect(dialog).toBeVisible();
+      return dialog;
+    };
+    const compact = await open(prefix ? 'Divided compact' : 'Compact');
+    const compactBounds = await compact.boundingBox();
+    await page.keyboard.press('Escape');
+
+    const wide = await open(prefix ? 'Divided wide' : 'Wide');
+    const wideBounds = await wide.boundingBox();
+    expect(wideBounds.width - compactBounds.width).toBeCloseTo(60, 0);
+    await page.keyboard.press('Escape');
+
+    const long = await open(prefix ? 'Divided long text' : 'Long text');
+    const longBounds = await long.boundingBox();
+    expect(longBounds.width).toBeCloseTo(viewportWidth - gutter * 2, 0);
+    expect(await long.evaluate(element => element.scrollWidth)).toBe(await long.evaluate(element => element.clientWidth));
+    await page.keyboard.press('Escape');
   }
 });
 
@@ -123,7 +155,9 @@ test('studio preview changes the open dialog width with each selection', {tag:'@
   const opener = page.getByRole('button', {name: '너비 미리보기 열기'});
   await opener.click();
   const dialog = page.getByRole('dialog', {name: '다이얼로그 너비 비교'});
-  await expect(dialog.getByRole('button', {name: 'MD · 640px', pressed: true})).toBeVisible();
+  const auto = dialog.getByRole('button', {name: '콘텐츠에 맞춤'});
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByText('size 생략', {exact: true})).toBeVisible();
 
   const viewportWidth = page.viewportSize().width;
   for (const [name, width, prop] of [
@@ -139,6 +173,9 @@ test('studio preview changes the open dialog width with each selection', {tag:'@
     await expect(dialog).toHaveCSS('width', `${Math.min(width, viewportWidth - 48)}px`);
   }
 
+  await auto.click();
+  await expect(auto).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.getByText('size 생략', {exact: true})).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
