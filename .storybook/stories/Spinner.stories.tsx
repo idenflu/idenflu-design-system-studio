@@ -2,19 +2,18 @@ import type { CSSProperties } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Spinner } from "../../packages/idenflu-mono-react/src/components/spinner/Spinner";
 import spinnerStyles from "../../packages/idenflu-mono-react/src/components/spinner/spinner.css?inline";
+import novaSpinnerStyles from "../../packages/idenflu-mono-react/src/components/nova-spinner/nova-spinner.css?inline";
 import normalize from "../../packages/idenflu-mono-react/src/styles/normalize.css?inline";
 import colors from "../../packages/idenflu-mono-react/src/styles/colors.css?inline";
-import space from "../../packages/idenflu-mono-react/src/styles/space.css?inline";
 
-const styles = [normalize, colors, space, spinnerStyles].join("\n");
+const styles = [normalize, colors, spinnerStyles, novaSpinnerStyles].join("\n");
 const previewStyle = {
-  "--divider": "var(--border-subtle)",
-  "--inverse-text": "var(--text-inverse)",
-  "--space-1": "var(--space-01)",
   "--motion-spinner": "1200ms",
+  "--inverse-text": "var(--text-on-color)",
   display: "grid",
   placeItems: "center",
-  padding: "var(--space-05)",
+  width: "6rem",
+  height: "6rem",
 } as CSSProperties;
 
 const meta = {
@@ -30,7 +29,7 @@ const meta = {
     color: "primary",
   },
   argTypes: {
-    variant: { control: "select", options: ["ring", "dual", "dots", "bars"] },
+    variant: { control: "select", options: ["ring", "dual", "dots", "bars", "nova"] },
     size: { control: "select", options: ["sm", "md", "lg"] },
     color: { control: "select", options: ["primary", "neutral", "inverse"] },
   },
@@ -38,8 +37,7 @@ const meta = {
 
 export default meta;
 
-export const Next: StoryObj<typeof meta> = {
-  name: "신규 구현",
+export const Playground: StoryObj<typeof meta> = {
   render: (args) => (
     <div
       style={{
