@@ -35,7 +35,7 @@ export async function checkStyleAssets(sheets, baseDirectory) {
 }
 
 export async function checkPackageStyles({ root = packageRoot, assets = assetRoot, inputs = componentStyles } = {}) {
-  const standalone = [resetStyles, normalizeStyles, 'src/styles/space.css'];
+  const standalone = [resetStyles, normalizeStyles];
   const expected = new Set([...inputs, ...standalone]);
   if (expected.size !== inputs.length + standalone.length) throw new Error('Duplicate style input or standalone CSS in the default stylesheet');
   const actual = new Set();

@@ -19,7 +19,7 @@ test('unlisted component CSS and missing published assets fail before packaging'
   const folder = await mkdtemp(join(tmpdir(), 'mono-styles-'));
   const styles = join(folder, 'src/styles');
   const component = join(folder, 'src/components/button');
-  const inputs = [...tokenStyles, 'src/components/button/button.css'];
+  const inputs = ['src/styles/space.css', ...tokenStyles, 'src/components/button/button.css'];
   const check = () => checkPackageStyles({ root: folder, assets: folder, inputs });
   try {
     await mkdir(styles, { recursive: true });

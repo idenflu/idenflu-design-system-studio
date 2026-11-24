@@ -6,7 +6,7 @@
 }
 
 [data-size="sm"] {
-  --control-height: calc(var(--control-base-height) - 4px, 32px);
+  --control-height: calc(var(--control-base-height, 36px) - 4px);
   --control-padding-inline: var(--space-02, 8px);
 }
 
@@ -16,6 +16,6 @@
 }
 
 [data-size="lg"] {
-  --control-height: calc(var(--control-base-height) + 4px, 40px);
+  --control-height: calc(var(--control-base-height, 36px) + 4px);
   --control-padding-inline: var(--space-04, 16px);
 }
