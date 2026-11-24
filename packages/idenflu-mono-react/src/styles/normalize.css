@@ -13,6 +13,8 @@ Use a better box model (opinionated). Box sizing should not be inherited. (https
 ::before,
 ::after {
   box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /**
