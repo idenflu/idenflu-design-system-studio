@@ -1,11 +1,21 @@
-.IdsControl-sm {
-  --control-height: var(--size-sm-height);
+:root {
+  --control-radius: 0;
+  --control-base-height: 36px;
+  --control-bg-hover: var(--surface-hover);
+  --control-bg-pressed: var(--surface-pressed);
 }
 
-.IdsControl-md {
-  --control-height: var(--size-md-height);
+[data-size="sm"] {
+  --control-height: calc(var(--control-base-height) - 4px, 32px);
+  --control-padding-inline: var(--space-02, 8px);
 }
 
-.IdsControl-lg {
-  --control-height: var(--size-lg-height);
+[data-size="md"] {
+  --control-height: var(--control-base-height, 36px);
+  --control-padding-inline: var(--space-03, 12px);
+}
+
+[data-size="lg"] {
+  --control-height: calc(var(--control-base-height) + 4px, 40px);
+  --control-padding-inline: var(--space-04, 16px);
 }

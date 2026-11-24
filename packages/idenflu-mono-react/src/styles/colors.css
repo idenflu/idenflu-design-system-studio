@@ -72,10 +72,11 @@
   --surface-raised: var(--color-white);
   --surface-subtle: var(--surface);
   --surface-hover: var(--color-neutral-100);
-  --surface-pressed: var(--color-neutral-200);
+  --surface-pressed: var(--color-neutral-150);
   --surface-selected: var(--color-blue-100);
   --surface-disabled: var(--color-neutral-100);
   --overlay-backdrop: rgb(28 28 28 / 32%);
+  --disabled: var(--color-neutral-100);
 
   /* Text */
   --text: var(--color-ink);
@@ -86,15 +87,18 @@
   --text-disabled: var(--color-neutral-500);
 
   /* Borders and dividers */
-  --border: var(--color-neutral-225);
+  --border: var(--color-neutral-200);
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-150);
   --border-accent: var(--primary);
+  --border-danger: var(--color-red-500);
+  --border-disabled: var(--color-neutral-100);
   --border-dark: var(--color-neutral-700);
   --border-control: var(--color-neutral-300);
   --border-control-hover: var(--border-hover);
 
   /* Focus */
+  --focus: var(--color-blue-500);
   --focus-on-light: var(--color-blue-450);
   --focus-on-primary: var(--color-blue-200);
   --focus-on-danger: var(--color-red-400);
@@ -102,11 +106,15 @@
 
   /* Primary actions */
   --primary: var(--color-blue-500);
-  --primary-hover: var(--color-blue-550);
-  --primary-pressed: var(--color-blue-600);
+  --primary-hover: var(--color-blue-600);
+  --primary-pressed: var(--color-blue-700);
   --primary-control: var(--color-primary-control-light);
   --primary-control-hover: var(--color-primary-control-light-hover);
   --primary-control-pressed: var(--color-primary-control-light-pressed);
+
+  --secondary: var(--color-neutral-100);
+  --secondary-hover: var(--color-neutral-150);
+  --secondary-pressed: var(--color-neutral-200);
 
   /* Feedback */
   --info: var(--color-blue-500);
@@ -119,6 +127,8 @@
   --warning-light: var(--color-amber-300);
   --warning-dark: var(--color-amber-700);
   --danger: var(--color-red-500);
+  --danger-hover: var(--color-red-600);
+  --danger-pressed: var(--color-red-700);
   --danger-light: var(--color-red-300);
   --danger-dark: var(--color-red-700);
 }

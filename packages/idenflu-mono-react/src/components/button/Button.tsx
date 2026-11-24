@@ -17,21 +17,21 @@ export interface ButtonProps
   loading?: boolean;
 }
 
-const buttonClasses = cva("button idsButton", {
+const buttonClasses = cva("idsButton-root", {
   variants: {
     variant: {
-      default: null,
-      outline: "button--outline",
-      ghost: "button--ghost",
+      default: "idsButton-default",
+      outline: "idsButton-outline",
+      ghost: "idsButton-ghost",
     },
     color: {
-      primary: "button-color--primary",
-      secondary: "button-color--secondary",
-      danger: "button-color--danger",
+      primary: "idsButton-primary",
+      secondary: "idsButton-secondary",
+      danger: "idsButton-danger",
     },
-    fullWidth: { true: null, false: "button-inline" },
-    iconOnly: { true: "button--icon", false: null },
-    loading: { true: "button--loading", false: null },
+    fullWidth: { true: null, false: "idsButton-fullWidth" },
+    iconOnly: { true: "idsButton-icon", false: null },
+    loading: { true: "idsButton-loading", false: null },
   },
 });
 
@@ -71,12 +71,12 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading ? (
           <>
-            <span className="button-loading-content">{children}</span>
+            <span className="idsButton-loadingLabel">{children}</span>
             <Spinner
               size="sm"
               color="neutral"
               aria-hidden="true"
-              className="button-loading-spinner"
+              className="idsButton-spinner"
             />
           </>
         ) : (
