@@ -88,7 +88,9 @@
   /* Borders and dividers */
   --border: var(--color-neutral-225);
   --border-hover: var(--color-neutral-450);
-  --border-subtle: var(--color-divider-light);
+  --border-subtle: var(--color-neutral-150);
+  --border-accent: var(--primary);
+  --border-dark: var(--color-neutral-700);
   --border-control: var(--color-neutral-300);
   --border-control-hover: var(--border-hover);
 

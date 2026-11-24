@@ -73,8 +73,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           <>
             <span className="button-loading-content">{children}</span>
             <Spinner
-              size="small"
-              variant="inverse"
+              size="sm"
+              color="neutral"
               aria-hidden="true"
               className="button-loading-spinner"
             />

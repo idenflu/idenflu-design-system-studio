@@ -63,7 +63,7 @@
 .select-option[aria-selected="true"] .option-check, .select-option:is([aria-selected="true"], .is-active) .option-description { color:HighlightText; }
 .tooltip-content { forced-color-adjust:none; border:1px solid CanvasText; }
 .skeleton { border:1px solid CanvasText; }
-.spinner { border-color:GrayText; border-top-color:Highlight; }
+.idsSpinner-ring, .idsSpinner-dual { border-color:GrayText; border-top-color:Highlight; }
 .range-input { forced-color-adjust:auto; }
 :where(.button, .text-input, .text-area, .select-input, .icon-button, .chip, .range-input, .tab, .page-button, .select-trigger, .date-picker, .number-field, .action-menu, .popover-wrap, .dialog):focus-visible,
   :where(.custom-select, .date-picker, .number-field, .action-menu, .popover-wrap, .dialog) :focus-visible { outline:2px solid Highlight !important; outline-offset:-2px !important; }
