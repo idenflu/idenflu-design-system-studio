@@ -17,6 +17,7 @@ export const componentStyles = [
   "src/styles/fonts.css",
   "src/components/icon/icon.css",
   "src/components/button/button.css",
+  "src/components/button-group/buttonGroup.css",
   "src/components/icon-button/icon-button.css",
   "src/components/text-field/text-field.css",
   "src/components/text-area/text-area.css",

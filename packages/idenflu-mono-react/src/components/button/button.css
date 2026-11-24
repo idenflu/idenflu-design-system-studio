@@ -1,15 +1,20 @@
 .idsButton-root {
+  align-items: center;
   border: 0;
   border-radius: var(--control-radius);
   cursor: pointer;
+  display: inline-flex;
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-medium);
+  justify-content: center;
+  gap: var(--space-02);
   line-height: var(--line-height-body);
   min-height: var(--control-height);
   overflow-wrap: anywhere;
   padding: 0 var(--control-padding-inline);
   transition: background-color var(--motion-fast) var(--motion-easing) color
     var(--motion-fast) var(--motion-easing);
+  width: auto;
   word-break: keep-all;
 
   &:focus-visible {

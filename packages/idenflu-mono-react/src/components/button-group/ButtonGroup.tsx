@@ -1,13 +1,22 @@
 import * as React from "react";
 import type { Size } from "../../shared/types";
+import { cva } from "class-variance-authority";
 
 export interface ButtonGroupProps
   extends Omit<React.ComponentPropsWithoutRef<"div">, "role"> {
-  /** Sets a common size for the buttons in the group. */
   size?: Size;
 }
 
-/** Groups direct Button children within a shared outline. */
+const buttonGroupClasses = cva("idsButtonGroup-root", {
+  variants: {
+    size: {
+      sm: "idsButtonGroup-sm",
+      md: "idsButtonGroup-md",
+      lg: "idsButtonGroup-lg",
+    },
+  },
+});
+
 export const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(
   function ButtonGroup({ className, size, ...props }, ref) {
     return (
@@ -16,7 +25,7 @@ export const ButtonGroup = React.forwardRef<HTMLDivElement, ButtonGroupProps>(
         ref={ref}
         role="group"
         data-size={size}
-        className={className ? `button-group ${className}` : "button-group"}
+        className={buttonGroupClasses({ size, className })}
       />
     );
   }

@@ -34,7 +34,10 @@ export function ButtonGroupDemos() {
             <Icon name="download" />
             내보내기
           </Button>
-          <Button color="danger" onClick={() => setFeedback("삭제를 선택했습니다.")}>
+          <Button
+            color="danger"
+            onClick={() => setFeedback("삭제를 선택했습니다.")}
+          >
             <Icon name="trash" />
             삭제
           </Button>
@@ -43,7 +46,9 @@ export function ButtonGroupDemos() {
             복원
           </Button>
         </ButtonGroup>
-        <p role="status" className="component-helper">{feedback}</p>
+        <p role="status" className="component-helper">
+          {feedback}
+        </p>
       </Section>
       <Section
         title="크기"
@@ -54,11 +59,15 @@ export function ButtonGroupDemos() {
             <div className="react-studio-stack" key={size}>
               <span className="react-studio-caption">{size}</span>
               <ButtonGroup aria-label={`${size} 파일 작업`} size={size}>
-                <Button onClick={() => setFeedback("복사를 선택했습니다.")}>
+                <Button
+                  size="sm"
+                  onClick={() => setFeedback("복사를 선택했습니다.")}
+                >
                   <Icon name="copy" />
                   복사
                 </Button>
                 <Button
+                  size="lg"
                   color="secondary"
                   onClick={() => setFeedback("내보내기를 선택했습니다.")}
                 >
@@ -69,6 +78,28 @@ export function ButtonGroupDemos() {
             </div>
           ))}
         </div>
+      </Section>
+      <Section
+        title="로딩과 아이콘 전용"
+        description="일반 버튼의 아이콘과 텍스트 정렬, 로딩 버튼의 스피너 위치, 아이콘 전용 버튼의 좌우 여백을 비교할 수 있습니다."
+      >
+        <ButtonGroup aria-label="로딩과 아이콘 전용 버튼 비교" size="md">
+          <Button onClick={() => setFeedback("복사를 선택했습니다.")}>
+            <Icon name="copy" />
+            복사
+          </Button>
+          <Button color="secondary" loading>
+            내보내기
+          </Button>
+          <Button
+            color="secondary"
+            iconOnly
+            aria-label="복원"
+            onClick={() => setFeedback("복원을 선택했습니다.")}
+          >
+            <Icon name="undo" />
+          </Button>
+        </ButtonGroup>
       </Section>
     </>
   );

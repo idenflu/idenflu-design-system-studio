@@ -29,7 +29,7 @@ const buttonClasses = cva("idsButton-root", {
       secondary: "idsButton-secondary",
       danger: "idsButton-danger",
     },
-    fullWidth: { true: null, false: "idsButton-fullWidth" },
+    fullWidth: { true: "idsButton-fullWidth", false: null },
     iconOnly: { true: "idsButton-icon", false: null },
     loading: { true: "idsButton-loading", false: null },
   },
@@ -40,7 +40,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     {
       variant = "default",
       color = "primary",
-      size,
+      size = "md",
       fullWidth = false,
       iconOnly = false,
       loading = false,
