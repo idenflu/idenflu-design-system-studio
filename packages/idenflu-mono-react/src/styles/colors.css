@@ -85,17 +85,19 @@
   --text-inverse: var(--color-white);
   --text-on-color: var(--color-white);
   --text-disabled: var(--color-neutral-500);
+  --text-accent: var(--primary);
 
   /* Borders and dividers */
   --border: var(--color-neutral-200);
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-150);
+  /* --border-control: var(--color-neutral-300);
+  --border-control-hover: var(--border-hover); */
   --border-accent: var(--primary);
   --border-danger: var(--color-red-500);
   --border-disabled: var(--color-neutral-100);
   --border-dark: var(--color-neutral-700);
-  --border-control: var(--color-neutral-300);
-  --border-control-hover: var(--border-hover);
+  --border-inverse: var(--color-neutral-100);
 
   /* Focus */
   --focus: var(--color-blue-500);
@@ -182,11 +184,11 @@
   --warning: var(--color-amber-300);
   --warning-surface: var(--color-amber-900);
   --danger: var(--color-red-300);
-  --danger-text: var(--danger);
+  /* --danger-text: var(--danger);
   --danger-surface: var(--color-red-900);
   --danger-control: var(--color-red-750);
   --danger-control-hover: var(--color-red-800);
-  --danger-control-pressed: var(--color-red-850);
+  --danger-control-pressed: var(--color-red-850); */
 
   /* Text selection */
   --selection-background: var(--color-blue-800);
