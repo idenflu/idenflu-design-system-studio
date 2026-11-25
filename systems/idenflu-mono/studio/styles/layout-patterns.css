@@ -259,19 +259,20 @@
 .layout-role-permission-group { margin-top:var(--space-4); border:1px solid var(--border); }
 /* Permission rows lead with their checkbox; the group header's checkbox selects the whole group. */
 .layout-role-permission-group > header { padding:0 var(--space-4); border-bottom:1px solid var(--divider); background:var(--surface); }
-.layout-role-group-check { width:100%; min-height:40px; }
+.layout-role-group-check { width:100%; }
+.layout-role-group-check .idsSelection-label { min-block-size:40px; }
 .layout-role-group-title { display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--space-1) var(--space-3); min-width:0; }
 .layout-role-group-title strong { font-weight:var(--font-weight-semibold); }
 .layout-role-group-count { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-role-options { display:block; }
 .layout-role-option { min-width:0; padding:var(--space-2) var(--space-4) var(--space-3); }
 .layout-role-option + .layout-role-option { border-top:1px solid var(--divider); }
-.layout-role-option-check { align-items:flex-start; width:100%; min-height:var(--line-height-body); }
-.layout-role-option-check > .choice-input { top:calc((var(--line-height-body) - var(--choice-size)) / 2); }
-.layout-role-option-check > .choice-mark { margin-top:calc((var(--line-height-body) - var(--choice-size)) / 2); }
+.layout-role-option-check { width:100%; }
+.layout-role-option-check .idsSelection-label { align-items:start; min-block-size:var(--line-height-body); }
+.layout-role-option-check .idsSelection-control { align-self:start; min-block-size:var(--line-height-body); }
 .layout-role-option-label { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); min-width:0; }
 .layout-role-option-label strong { font-weight:var(--font-weight-medium); }
-.layout-role-option-description { margin-top:var(--space-1); padding-inline-start:calc(var(--choice-size) + var(--space-unit) * 2.5); color:var(--text-secondary); font-size:var(--font-size-caption); }
+.layout-role-option-description { margin-top:var(--space-1); padding-inline-start:calc(var(--choice-size) + var(--control-gap)); color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-role-option[data-changed="true"], .layout-role-notification[data-changed="true"] { background:var(--info-surface); box-shadow:inset 3px 0 0 var(--primary); }
 .layout-role-change-mark { color:var(--primary); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }
 /* Notifications read as a matrix: one row per notification, one column per channel. */
@@ -287,7 +288,7 @@
 .layout-role-notification-info > .layout-role-change-mark { margin-inline-start:var(--space-2); }
 .layout-role-notification-info p { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .layout-role-channel { width:100%; min-height:100%; gap:0; }
-.layout-role-channel > .choice-input { top:auto; left:auto; }
+.layout-role-channel .idsSelection-label { gap:0; }
 .layout-role-channel-note { margin-top:var(--space-2); }
 .layout-role-footer { display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3); padding:var(--space-4) var(--space-6); border-top:1px solid var(--divider); }
 .layout-role-footer > div { display:flex; gap:var(--space-2); margin-left:auto; }
@@ -340,7 +341,7 @@
 .layout-notification-settings > h2 { margin-bottom:var(--space-5); }
 .layout-notification-settings > div { display:flex; justify-content:space-between; align-items:center; gap:var(--space-5); padding:var(--space-5) 0; border-top:1px solid var(--divider); }
 .layout-notification-settings h3 { font-weight:var(--font-weight-medium); margin-bottom:var(--space-2); }
-.layout-notification-settings .switch-setting { flex:none; margin:0; }
+.layout-notification-settings .idsSelection-switch { flex:none; margin:0; }
 .layout-project-form { display:grid; gap:var(--space-5); }
 .layout-delete-project-list { display:grid; gap:var(--space-3); margin-block:var(--space-4); padding:var(--space-4); background:var(--surface); }
 .layout-delete-project-list > li { display:grid; gap:var(--space-1); }

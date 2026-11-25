@@ -7,7 +7,7 @@ import { useFormReset } from '../../shared/use-form-reset';
 import { InlineSelectTags } from './InlineSelectTags';
 import { useEscapeLayer } from '../../shared/escape-layer';
 import { clampPopupPosition, popupViewport } from '../../shared/popup-position';
-import { Checkbox } from '../selection/Selection';
+import { Checkbox } from '../selection';
 
 /** Values must be unique and stable; option icons are decorative. */
 export interface SelectOption { value: string; label: string; disabled?: boolean; description?: string; icon?: React.ReactNode }

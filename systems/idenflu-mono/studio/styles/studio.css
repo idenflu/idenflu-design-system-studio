@@ -389,10 +389,10 @@
 .react-studio-section .choice-group legend {
   margin-bottom: 0;
 }
-.react-studio-section .choice-group .choice + .choice {
+.react-studio-section .choice-group .idsSelection + .idsSelection {
   margin-top: 0;
 }
-.react-studio-section .choice-group :is(.choice, .switch-setting) {
+.react-studio-section .choice-group .idsSelection {
   min-height: var(--control-height);
 }
 .react-studio-example-title {
@@ -512,7 +512,7 @@
 .react-studio-popover-options {
   display: grid;
 }
-.react-studio-section .popover-content .react-studio-popover-options .choice {
+.react-studio-section .popover-content .react-studio-popover-options .idsSelection {
   margin: 0;
 }
 .react-studio-popover-body > .button {
@@ -592,7 +592,7 @@
 .studio-drawer-options > div:first-child {
   padding-top: 0;
 }
-.studio-drawer-options .switch-setting {
+.studio-drawer-options .idsSelection-switch {
   margin: 0;
 }
 .studio-drawer-options p {
@@ -939,7 +939,7 @@
   gap: 0;
   align-content: start;
 }
-.react-pattern-form .form-pattern-choices .choice + .choice {
+.react-pattern-form .form-pattern-choices .idsSelection + .idsSelection {
   margin-top: 0;
 }
 .react-pattern-form .field-error {

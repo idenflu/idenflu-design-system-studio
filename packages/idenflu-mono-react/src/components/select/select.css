@@ -19,8 +19,8 @@
 .custom-select.opens-up .select-popup { top: auto; bottom: calc(100% + 6px); }
 .select-options { max-height: 256px; margin: 0; padding: 0; list-style: none; overflow-y: auto; overscroll-behavior: contain; }
 .select-option { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-height); padding: calc((var(--control-height) - var(--line-height-control)) / 2) var(--control-px); color: var(--text); cursor: pointer; }
-.select-option-checkbox.choice { flex: none; min-height: 0; gap: 0; pointer-events: none; }
-.select-option-checkbox > .choice-input { top: 0; }
+.select-option-checkbox.idsSelection { flex: none; pointer-events: none; }
+.select-option-checkbox.idsSelection .idsSelection-label { min-block-size: var(--choice-size); gap: 0; }
 .option-label, .option-description { word-break: keep-all; overflow-wrap: anywhere; }
 .option-label { display: block; font-size:var(--font-size-body); line-height:var(--line-height-control); }
 .option-description { display: block; margin-top: calc(var(--space-unit) * 0.75); color: var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }

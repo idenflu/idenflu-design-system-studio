@@ -143,13 +143,34 @@ export function IconExample() {
            prefix="https://" defaultValue="idenflu.app" />
 <TextField label="프로젝트 검색" hideLabel type="search"
            placeholder="프로젝트 검색" prefix={<Icon name="search" />} prefixDecorative />`,
-  'components/selection':`import { Checkbox, Switch } from '@idenflu/mono-react';
+  'components/selection':`import { Checkbox, Radio, Switch } from '@idenflu/mono-react';
 
 <Checkbox label="이메일 알림" defaultChecked />
 <Switch size="sm" label="이메일 알림" defaultChecked />
 <Switch size="md" label="자동 저장" />
 <Switch size="lg" label="활동 알림" defaultChecked />
-<Switch label="비활성 설정" disabled />`,
+<Switch label="비활성 설정" disabled />
+
+<Checkbox
+  label="프로젝트 소식 받기"
+  description="새 기능과 주요 변경 사항을 이메일로 받습니다."
+/>
+<Radio
+  name="notification-frequency" value="immediate"
+  label="즉시 받기"
+  description="새 알림이 생길 때마다 전송합니다."
+  defaultChecked
+/>
+<Radio
+  name="notification-frequency" value="weekly"
+  label="주간 요약"
+  description="매주 월요일에 지난주 알림을 한 번에 전송합니다."
+/>
+<Switch
+  label="마감 알림"
+  description="마감 하루 전에 알림을 보냅니다."
+  defaultChecked
+/>`,
   'components/progress':`import { Progress, SegmentedProgress, CircleProgress } from '@idenflu/mono-react';
 
 <Progress value={60} max={100} aria-label="파일 업로드" />

@@ -1,11 +1,15 @@
-import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 
 // Keep the existing package palette defaults after the shared colors.
 export const tokenStyles = ["src/styles/colors.css", "src/styles/tokens.css"];
 
 export async function readTokenStyles(packageRoot) {
-  return (await Promise.all(tokenStyles.map(name => readFile(resolve(packageRoot, name), 'utf8')))).join('\n');
+  return (
+    await Promise.all(
+      tokenStyles.map((name) => readFile(resolve(packageRoot, name), "utf8"))
+    )
+  ).join("\n");
 }
 
 // Package-root-relative sources, in dependency order. Keep document styles opt-in.

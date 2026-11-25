@@ -32,8 +32,7 @@
 .data-table[data-interactive] > :where(.table-body) > :where(.table-row):where(:hover, :has(:focus-visible)) { background:var(--surface); }
 .data-table > :where(.table-body) > :where(.table-row)[data-selected="true"] { background:var(--selected-surface); }
 .data-table > :where(.table-body) > :where(.table-row)[data-selected="true"] > :where(.table-cell):first-child { box-shadow: inset 2px 0 var(--primary); }
-.data-table .choice { min-height: var(--line-height-body); }
-.data-table .choice-input { top: calc((var(--line-height-body) - var(--choice-size)) / 2); }
+.data-table .idsSelection-label { min-block-size: var(--line-height-body); }
 .data-table .table-numeric { text-align: end; white-space: nowrap; }
 .data-table .table-date { white-space: nowrap; }
 .data-table .table-primary { display: block; font-weight:var(--font-weight-medium); }

@@ -357,7 +357,7 @@
 .form-pattern-required { color:var(--primary); }
 .form-pattern-choices { min-width:0; margin:0; padding:0; border:0; }
 .form-pattern-choices legend { margin-bottom:var(--space-2); padding:0; font-size:var(--font-size-body); line-height:var(--line-height-control); font-weight:var(--font-weight-medium); }
-.form-pattern-choices .choice { min-height:var(--control-height); }
+.form-pattern-choices .idsSelection { min-height:var(--control-height); }
 .form-pattern-actions { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-6); }
 .form-pattern-actions .button { width:auto; }
 .form-pattern-result:not(:empty) { margin-top:var(--space-3); color:var(--success); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
@@ -371,7 +371,7 @@
 .form-pattern-disabled-note { margin-top:var(--space-2); color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
 .form-patterns .text-input[aria-invalid="true"], .form-patterns .text-area[aria-invalid="true"], .form-patterns .select-input[aria-invalid="true"], .form-patterns .form-pattern-upload[aria-invalid="true"] { border-color:var(--danger); }
 .form-patterns .text-input[aria-invalid="true"]:focus, .form-patterns .text-area[aria-invalid="true"]:focus, .form-patterns .select-input[aria-invalid="true"]:focus { border-color:transparent; box-shadow:inset 0 0 0 2px var(--focus-on-danger); }
-.form-patterns .choice-input[aria-invalid="true"] + .choice-mark, .form-patterns .choice-input[aria-invalid="true"] + .radio-mark { border-color:var(--danger); }
+.form-patterns .idsSelection-input[aria-invalid="true"] + .idsSelection-indicator { border-color:var(--danger); }
 @media (max-width:600px) {
 .form-pattern-section + .form-pattern-section { margin-top:var(--space-10); padding-top:var(--space-6); }
 }
@@ -434,7 +434,7 @@ button:disabled, [aria-disabled="true"] { color:GrayText; }
 }
 .number-focus-option { display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); max-width:368px; margin-top:var(--space-5); }
 .number-focus-option > label:first-child { font-size:var(--font-size-body); line-height:var(--line-height-control); }
-.number-focus-option .switch { flex-shrink:0; }
+.number-focus-option .idsSelection-switch { flex-shrink:0; }
 
 /* search-select.css documentation rules */
 .search-select-example > .component-helper { margin-top:var(--space-2); }

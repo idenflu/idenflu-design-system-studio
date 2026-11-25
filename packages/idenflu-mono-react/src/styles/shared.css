@@ -5,17 +5,17 @@
   --control-bg-pressed: var(--surface-pressed);
 }
 
-[data-size="sm"] {
+.idsControl[data-size="sm"] {
   --control-height: calc(var(--control-base-height, 36px) - 4px);
   --control-padding-inline: var(--space-02, 8px);
 }
 
-[data-size="md"] {
+.idsControl[data-size="md"] {
   --control-height: var(--control-base-height, 36px);
   --control-padding-inline: var(--space-03, 12px);
 }
 
-[data-size="lg"] {
+.idsControl[data-size="lg"] {
   --control-height: calc(var(--control-base-height, 36px) + 4px);
   --control-padding-inline: var(--space-04, 16px);
 }

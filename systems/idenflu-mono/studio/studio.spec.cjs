@@ -399,16 +399,116 @@ test('number examples support keyboard stepping and documented sizes', async ({ 
   for (const size of ['SM', 'MD', 'LG']) await expect(page.getByRole('spinbutton', { name: `${size} 숫자 입력` })).toBeVisible();
 });
 
-test('selection controls synchronize the mixed and all-selected states', async ({ page }) => {
+test('selection controls synchronize mixed and all-selected states', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/selection');
-  const all = page.getByRole('checkbox', { name: '전체 선택' });
+  const examples = page.getByRole('region', { name: '선택 컨트롤', exact: true });
+  const all = examples.getByRole('checkbox', { name: '전체 선택' });
   await expect(all).toHaveJSProperty('indeterminate', true);
   await all.check();
-  await expect(page.getByRole('checkbox', { name: '푸시 알림' })).toBeChecked();
+  await expect(examples.getByRole('checkbox', { name: '푸시 알림' })).toBeChecked();
   await expect(all).toHaveJSProperty('indeterminate', false);
-  await page.getByRole('checkbox', { name: '이메일 알림' }).uncheck();
+  await examples.getByRole('checkbox', { name: '이메일 알림' }).uncheck();
   await expect(all).toHaveJSProperty('indeterminate', true);
-  await expect(page.getByRole('checkbox', { name: '비활성 옵션' })).toBeDisabled();
+  await expect(examples.getByRole('checkbox', { name: '비활성 옵션' })).toBeDisabled();
+});
+
+test('selection documents visible and accessible descriptions', {tag:['@mobile','@theme']}, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/selection');
+  const examples = page.getByRole('region', { name: 'description 예시' });
+  const code = page.getByRole('region', { name: 'React 사용 예시 코드' });
+  for (const [role, name, description] of [
+    ['checkbox', '프로젝트 소식 받기', '새 기능과 주요 변경 사항을 이메일로 받습니다.'],
+    ['radio', '즉시 받기', '새 알림이 생길 때마다 전송합니다.'],
+    ['radio', '주간 요약', '매주 월요일에 지난주 알림을 한 번에 전송합니다.'],
+    ['switch', '마감 알림', '마감 하루 전에 알림을 보냅니다.'],
+  ]) {
+    await expect(examples.getByRole(role, { name, exact: true })).toHaveAccessibleDescription(description);
+    await expect(examples.getByText(description, { exact: true })).toBeVisible();
+    await expect(code).toContainText(`description="${description}"`);
+  }
+  await examples.getByRole('radio', { name: '주간 요약' }).check();
+  await expect(examples.getByRole('radio', { name: '즉시 받기' })).not.toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+});
+
+test('switch tracks and thumbs follow the selection size tokens', {tag:['@mobile','@theme']}, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/selection');
+  const sizes = page.locator('.react-studio-section').filter({
+    has: page.getByRole('heading', { name: '스위치 사이즈', exact: true }),
+  });
+  for (const [size, width, height, thumb] of [
+    ['SM', 28, 16, 12],
+    ['MD', 36, 20, 16],
+    ['LG', 44, 24, 20],
+  ]) {
+    const example = sizes.getByRole('group', { name: `${size} 스위치 예시` });
+    for (const [label, thumbStart] of [['이메일 알림', width - thumb - 2], ['자동 저장', 2]]) {
+      const control = example.getByRole('switch', { name: label, exact: true });
+      const track = control.locator('..').locator('.idsSelection-indicator');
+      await expect(track).toHaveCSS('width', `${width}px`);
+      await expect(track).toHaveCSS('height', `${height}px`);
+      expect(await track.evaluate(element => {
+        const style = getComputedStyle(element, '::after');
+        return [style.width, style.height, style.insetInlineStart];
+      })).toEqual([`${thumb}px`, `${thumb}px`, `${thumbStart}px`]);
+    }
+  }
+});
+
+test('disabled checkboxes and radios use the disabled background token', {tag:['@mobile','@theme']}, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/selection');
+  const examples = page.getByRole('region', { name: '선택 컨트롤', exact: true });
+  const disabledBackground = await examples.evaluate(section => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'var(--disabled)';
+    section.append(probe);
+    const background = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return background;
+  });
+  for (const [role, name] of [
+    ['checkbox', '비활성 옵션'],
+    ['radio', '비활성'],
+  ]) {
+    const control = examples.getByRole(role, { name, exact: true });
+    await expect(control).toBeDisabled();
+    const indicator = control.locator('..').locator('.idsSelection-indicator');
+    await expect(indicator).toHaveCSS('background-color', disabledBackground);
+    await expect(indicator).toHaveCSS('opacity', '1');
+  }
+});
+
+test('disabled switches fade the track color for each state', {tag:['@mobile','@theme']}, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/selection');
+  const examples = page.getByRole('region', { name: '선택 컨트롤', exact: true });
+  for (const [activeName, disabledName] of [
+    ['자동 저장', '비활성 스위치'],
+    ['알림', '켜진 비활성 스위치'],
+  ]) {
+    const active = examples.getByRole('switch', { name: activeName, exact: true });
+    const disabled = examples.getByRole('switch', { name: disabledName, exact: true });
+    await expect(disabled).toBeDisabled();
+    const activeTrack = active.locator('..').locator('.idsSelection-indicator');
+    const disabledTrack = disabled.locator('..').locator('.idsSelection-indicator');
+    const expectedBackground = await activeTrack.evaluate(track => {
+      const color = getComputedStyle(track).backgroundColor;
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = `color-mix(in srgb, ${color} 60%, transparent)`;
+      track.parentElement.append(probe);
+      const background = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return background;
+    });
+    const thumbStyle = track => track.evaluate(element => {
+      const thumb = getComputedStyle(element, '::after');
+      return [thumb.backgroundColor, thumb.insetInlineStart];
+    });
+    await expect(disabledTrack).toHaveCSS('background-color', expectedBackground);
+    await expect(disabledTrack).toHaveCSS('opacity', '1');
+    expect(await thumbStyle(disabledTrack)).toEqual(await thumbStyle(activeTrack));
+  }
 });
 
 test('drawer validates, discards canceled changes, and restores saved settings', {tag:'@mobile'}, async ({ page }) => {

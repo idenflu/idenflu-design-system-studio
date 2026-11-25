@@ -51,8 +51,6 @@
 }
 :is(.input-group, .date-field, .date-range-fields, .number-field, .search-select-control, .multi-inline-control, .multi-search-field):focus-within { outline:2px solid Highlight !important;
     outline-offset:-2px !important; }
-.choice-input, .switch input { opacity:1 !important; appearance:auto !important; forced-color-adjust:auto; }
-.choice-mark, .radio-mark, .switch-track { visibility:hidden; }
 .ui-icon { forced-color-adjust:none; background-color:currentColor; }
 .button { forced-color-adjust:none; outline:1px solid ButtonText; outline-offset:-1px; }
 .button:disabled { --button-disabled-bg:ButtonFace; --button-disabled-text:GrayText; --button-disabled-shadow:none; color:GrayText; outline-color:GrayText; }

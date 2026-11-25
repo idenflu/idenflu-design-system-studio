@@ -26,6 +26,16 @@ export { TableDemos } from "./table-demos";
 const sizes = ["sm", "md", "lg"] as const;
 
 export function SelectionDemos() {
+  return (
+    <>
+      <SelectionExamples />
+      <SelectionDescriptionExamples />
+    </>
+  );
+}
+
+function SelectionExamples() {
+  const radioName = React.useId();
   const [selected, setSelected] = React.useState(["email"]);
   const choices = [
     { value: "email", label: "이메일 알림" },
@@ -34,6 +44,7 @@ export function SelectionDemos() {
   return (
     <>
       <Section
+        id="selection-controls"
         title="선택 컨트롤"
         description="복수 선택은 체크박스, 하나의 선택은 라디오, 즉시 반영되는 설정은 스위치로 표현합니다."
       >
@@ -76,10 +87,10 @@ export function SelectionDemos() {
           </fieldset>
           <fieldset className="choice-group react-studio-example react-studio-stack">
             <legend>라디오</legend>
-            <Radio label="개인" name="plan" defaultChecked />
-            <Radio label="팀" name="plan" />
-            <Radio label="조직" name="plan" />
-            <Radio label="비활성" name="plan" disabled />
+            <Radio label="개인" name={radioName} defaultChecked />
+            <Radio label="팀" name={radioName} />
+            <Radio label="조직" name={radioName} />
+            <Radio label="비활성" name={radioName} disabled />
           </fieldset>
           <fieldset className="choice-group react-studio-example react-studio-stack">
             <legend>스위치</legend>
@@ -137,13 +148,66 @@ export function SelectionDemos() {
           ))}
         </Grid>
       </Section>
-      <Section title="선택 예시" description="알림 수신 여부를 선택합니다.">
+      <Section
+        title="선택 예시"
+        description="알림 수신 여부를 선택합니다."
+      >
         <div className="react-studio-row">
           <Checkbox label="메일로 받기" />
           <Switch label="일정 알림" />
         </div>
       </Section>
     </>
+  );
+}
+
+function SelectionDescriptionExamples() {
+  const frequencyName = React.useId();
+  return (
+    <Section
+      id="selection-description"
+      title="description 예시"
+      description="선택했을 때 적용되는 내용을 라벨 아래에 설명할 수 있습니다."
+    >
+      <Grid
+        columns={{ base: 1, sm: 3 }}
+        gap={6}
+        alignItems="start"
+        className="react-studio-size-grid"
+      >
+        <fieldset className="choice-group react-studio-example react-studio-stack">
+          <legend>체크박스</legend>
+          <Checkbox
+            label="프로젝트 소식 받기"
+            description="새 기능과 주요 변경 사항을 이메일로 받습니다."
+          />
+        </fieldset>
+        <fieldset className="choice-group react-studio-example react-studio-stack">
+          <legend>라디오</legend>
+          <Radio
+            name={frequencyName}
+            value="immediate"
+            label="즉시 받기"
+            description="새 알림이 생길 때마다 전송합니다."
+            defaultChecked
+          />
+          <Radio
+            name={frequencyName}
+            value="weekly"
+            label="주간 요약"
+            description="매주 월요일에 지난주 알림을 한 번에 전송합니다."
+          />
+        </fieldset>
+        <fieldset className="choice-group react-studio-example react-studio-stack">
+          <legend>스위치</legend>
+          <Switch
+            label="마감 알림"
+            description="마감 하루 전에 알림을 보냅니다."
+            defaultChecked
+          />
+        </fieldset>
+      </Grid>
+    </Section>
   );
 }
 

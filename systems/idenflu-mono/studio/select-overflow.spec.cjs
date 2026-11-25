@@ -19,7 +19,7 @@ test('selection indicators precede the option text in both modes', {tag:['@mobil
   await expect(unselected.locator('input[type="checkbox"]')).not.toBeChecked();
   await expect(disabled.locator('input[type="checkbox"]')).toBeDisabled();
   await expect(list.getByRole('checkbox')).toHaveCount(0);
-  const mark=await selected.locator('.choice-mark').boundingBox();
+  const mark=await selected.locator('.idsSelection-indicator').boundingBox();
   const label=await selected.locator('.option-label').boundingBox();
   expect(mark.x+mark.width).toBeLessThan(label.x);
   await noOverflow(list);

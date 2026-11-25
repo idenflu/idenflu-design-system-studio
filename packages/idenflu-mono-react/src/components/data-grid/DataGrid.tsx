@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Button } from '../button/Button';
 import { IconButton } from '../icon-button/IconButton';
-import { Checkbox } from '../selection/Selection';
+import { Checkbox } from '../selection';
 import { Icon } from '../icon/Icon';
 import { Pagination } from '../pagination/Pagination';
 import { Spinner } from '../spinner/Spinner';
