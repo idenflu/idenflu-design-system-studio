@@ -28,6 +28,42 @@ test('text fields mark required and optional labels and validate only the requir
   await expect(form.getByRole('status')).toBeEmpty();
 });
 
+test('an invalid grouped TextField uses the danger color for its border and focus ring', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
+  const email = page.getByRole('textbox', { name: '이메일', exact: true });
+  const group = page.locator('.idsTextField-group').filter({ has: email });
+  await email.fill('invalid-email');
+  await email.press('Tab');
+  await expect(email).toHaveAttribute('aria-invalid', 'true');
+
+  const colors = await group.evaluate(element => {
+    const probe = document.createElement('span');
+    element.append(probe);
+    const resolveColor = token => {
+      probe.style.color = `var(${token})`;
+      return getComputedStyle(probe).color;
+    };
+    const result = { danger: resolveColor('--border-danger'), focus: resolveColor('--focus') };
+    probe.remove();
+    return result;
+  });
+  await expect(group).toHaveCSS('border-top-color', colors.danger);
+  if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+    await group.hover();
+    await expect(group).toHaveCSS('border-top-color', colors.danger);
+  }
+
+  const ring = () => group.evaluate(element => getComputedStyle(element, '::after').boxShadow);
+  await email.focus();
+  await expect(group).toHaveCSS('border-top-color', colors.danger);
+  await expect.poll(ring).toContain(colors.danger);
+  await expect(email).toHaveCSS('box-shadow', 'none');
+
+  await email.fill('valid@example.com');
+  await expect(email).not.toHaveAttribute('aria-invalid', 'true');
+  await expect.poll(ring).toContain(colors.focus);
+});
+
 test('number prefix examples keep keyboard steps and units', async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/number-fields');
   const people = page.getByRole('spinbutton', {name:'참여 인원', exact:true});

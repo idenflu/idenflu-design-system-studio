@@ -97,7 +97,13 @@
   /* 상태 변경 시 스타일 */
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(
-        :has(> .idsTextField-input:is(:disabled, [readonly])),
+        :has(
+            > .idsTextField-input:is(
+                :disabled,
+                [readonly],
+                [aria-invalid="true"]
+              )
+          ),
         :focus-within,
         [aria-invalid="true"]
       ) {
@@ -123,7 +129,10 @@
     border-radius: inherit;
   }
 
-  &[aria-invalid="true"] {
+  &:is(
+      [aria-invalid="true"],
+      :has(> .idsTextField-input[aria-invalid="true"])
+    ) {
     border-color: var(--border-danger);
 
     &::after {
