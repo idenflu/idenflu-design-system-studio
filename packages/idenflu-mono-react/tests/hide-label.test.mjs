@@ -31,7 +31,7 @@ function linkedLabel(container, control, hidden) {
   const label = container.querySelector('label');
   assert.equal(label.control, control);
   assert.equal(label.htmlFor, control.id);
-  assert.equal(label.classList.contains('sr-only'), hidden);
+  assert.equal(label.matches('.sr-only, .idsTextField-labelHidden > .idsTextField-label'), hidden);
   assert.equal(label.hasAttribute('hidden'), false);
   assert.equal(label.hasAttribute('aria-hidden'), false);
   assert.equal(control.hasAttribute('aria-hidden'), false);
@@ -44,7 +44,8 @@ test('TextField hides only its label and removes the horizontal label column', a
   try {
     const render = hideLabel => h(TextField, {
       id: 'email', ref, label: h('span', null, '이메일'), hideLabel, required: true,
-      type: 'email', labelPosition: 'left', containerClassName: 'email-field',
+      type: 'email', labelPosition: 'left', alignment: 'end',
+      containerClassName: 'email-field', className: 'email-input',
       defaultValue: 'mono@example.com', prefix: '@', helperText: '업무 이메일',
       error: '주소를 확인해주세요', 'aria-describedby': 'external-help',
     });
@@ -54,7 +55,10 @@ test('TextField hides only its label and removes the horizontal label column', a
     const mark = label.querySelector('.field-required');
     assert.equal(mark?.textContent.trim(), '필수');
     assert.equal(mark?.getAttribute('aria-hidden'), 'true');
-    assert.ok(f.container.querySelector('.field-horizontal'));
+    const root = f.container.querySelector('.idsTextField-root');
+    assert.ok(root.matches('.idsTextField-horizontal.idsTextField-alignEnd.email-field'));
+    assert.equal(label.className, 'idsTextField-label');
+    assert.equal(input.className, 'idsTextField-input email-input');
 
     await f.render(render(true));
     assert.equal(linkedLabel(f.container, input, true).textContent, '이메일');
@@ -64,12 +68,13 @@ test('TextField hides only its label and removes the horizontal label column', a
     assert.equal(input.value, 'mono@example.com');
     assert.equal(input.getAttribute('aria-invalid'), 'true');
     assert.equal(input.getAttribute('aria-describedby'), 'external-help email-prefix email-help email-error');
-    assert.equal(f.container.querySelector('.field-horizontal,.field-horizontal__label,.field-horizontal__body'), null);
-    assert.ok(f.container.querySelector('.email-field'));
+    assert.ok(root.matches('.idsTextField-labelHidden.idsTextField-alignEnd.email-field'));
+    assert.equal(root.classList.contains('idsTextField-horizontal'), false);
+    assert.equal(label.className, 'idsTextField-label');
 
     await f.render(render(false));
     linkedLabel(f.container, input, false);
-    assert.ok(f.container.querySelector('.field-horizontal'));
+    assert.ok(f.container.querySelector('.idsTextField-horizontal'));
   } finally { await f.dispose(); }
 });
 
@@ -158,12 +163,12 @@ test('hidden labels retain their control connections in server markup', () => {
   const controlIds = new Set();
   for (const label of labels) {
     assert.ok(label.control);
-    assert.equal(label.classList.contains('sr-only'), true);
+    assert.equal(label.matches('.sr-only, .idsTextField-labelHidden > .idsTextField-label'), true);
     assert.equal(label.hasAttribute('hidden'), false);
     assert.equal(label.hasAttribute('aria-hidden'), false);
     controlIds.add(label.control.id);
   }
   assert.equal(controlIds.size, labels.length);
-  assert.equal(container.querySelector('.field-horizontal'), null);
+  assert.equal(container.querySelector('.idsTextField-horizontal'), null);
   assert.equal(container.querySelector('[hidelabel]'), null);
 });

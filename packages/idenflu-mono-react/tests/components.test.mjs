@@ -35,7 +35,7 @@ test('search TextField clears controlled values through onChange and preserves i
   }
   try {
     await f.render(h(Search));
-    const input=f.container.querySelector('input'), clear=f.container.querySelector('.text-field-clear');
+    const input=f.container.querySelector('input'), clear=f.container.querySelector('.idsTextField-clear');
     assert.equal(ref.current,input);assert.equal(clear.hidden,false);
     await click(clear);
     assert.equal(input.value,'');assert.deepEqual(changes,['']);assert.equal(document.activeElement,input);assert.equal(clear.hidden,true);assert.equal(ref.current,input);
@@ -46,7 +46,7 @@ test('uncontrolled search TextField clears the real named input and follows perm
   const f=fixture(), changes=[];let preventReset=false;
   try {
     await f.render(h('form',{onReset:event=>{if(preventReset)event.preventDefault();}},h(TextField,{label:'문서 검색',type:'search',name:'query',defaultValue:'원래 검색어',onChange:event=>changes.push(event.target.value)})));
-    const input=f.container.querySelector('input'),clear=f.container.querySelector('.text-field-clear'),form=f.container.querySelector('form');
+    const input=f.container.querySelector('input'),clear=f.container.querySelector('.idsTextField-clear'),form=f.container.querySelector('form');
     await click(clear);assert.equal(input.value,'');assert.deepEqual(changes,['']);assert.equal(new dom.window.FormData(form).get('query'),'');
     preventReset=true;await act(async()=>form.reset());assert.equal(input.value,'');assert.equal(clear.hidden,true);
     preventReset=false;await act(async()=>form.reset());assert.equal(input.value,'원래 검색어');assert.equal(clear.hidden,false);
@@ -58,15 +58,96 @@ test('search clear respects controlled rejection, readonly, disabled and custom 
   const f=fixture(), changes=[];
   try {
     await f.render(h(TextField,{label:'검색',type:'search',value:'유지',onChange:event=>changes.push(event.target.value)}));
-    await click(f.container.querySelector('.text-field-clear'));assert.equal(f.container.querySelector('input').value,'유지');assert.equal(f.container.querySelector('.text-field-clear').hidden,false);assert.deepEqual(changes,['']);
+    await click(f.container.querySelector('.idsTextField-clear'));assert.equal(f.container.querySelector('input').value,'유지');assert.equal(f.container.querySelector('.idsTextField-clear').hidden,false);assert.deepEqual(changes,['']);
     for(const state of [{readOnly:true},{disabled:true}]) {
       await f.render(h(TextField,{label:'검색',type:'search',value:'유지',...state,onChange:event=>changes.push(event.target.value)}));
-      const clear=f.container.querySelector('.text-field-clear');assert.equal(clear.hidden,true);await click(clear);assert.equal(f.container.querySelector('input').value,'유지');
+      const clear=f.container.querySelector('.idsTextField-clear');assert.equal(clear.hidden,true);await click(clear);assert.equal(f.container.querySelector('input').value,'유지');
     }
     await f.render(h(TextField,{label:'검색',type:'search',defaultValue:'검색어',action:h('button',{type:'button'},'사용자 동작')}));
-    assert.equal(f.container.querySelectorAll('button').length,1);assert.equal(f.container.querySelector('.text-field-clear'),null);
-    await f.render(h(TextField,{label:'일반 입력',defaultValue:'텍스트'}));assert.equal(f.container.querySelector('.text-field-clear'),null);
+    assert.equal(f.container.querySelectorAll('button').length,1);assert.equal(f.container.querySelector('.idsTextField-clear'),null);
+    await f.render(h(TextField,{label:'일반 입력',defaultValue:'텍스트'}));assert.equal(f.container.querySelector('.idsTextField-clear'),null);
   } finally {await f.dispose();}
+});
+
+test('TextField clearable enables text clearing and preserves native form reset', async () => {
+  const f = fixture();
+  const changes = [];
+  try {
+    await f.render(h('form', null, h(TextField, {
+      label: h('span', null, '제목'),
+      name: 'title',
+      defaultValue: '처음 값',
+      clearable: true,
+      onChange: event => changes.push(event.target.value),
+    })));
+    const form = f.container.querySelector('form');
+    const input = form.querySelector('input');
+    const clear = form.querySelector('.idsTextField-clear');
+    assert.equal(input.type, 'text');
+    assert.equal(input.hasAttribute('clearable'), false);
+    assert.equal(clear.getAttribute('aria-label'), '입력값 지우기');
+    assert.equal(clear.hidden, false);
+
+    await click(clear);
+    assert.deepEqual(changes, ['']);
+    assert.equal(new dom.window.FormData(form).get('title'), '');
+    assert.equal(document.activeElement, input);
+    assert.equal(clear.hidden, true);
+
+    await act(async () => form.reset());
+    assert.equal(input.value, '처음 값');
+    assert.equal(clear.hidden, false);
+    assert.deepEqual(changes, ['']);
+  } finally { await f.dispose(); }
+});
+
+test('TextField clearable can disable search clearing and yields to a custom action', async () => {
+  const f = fixture();
+  const clear = () => f.container.querySelector('.idsTextField-clear');
+  const render = props => f.render(h(TextField, {
+    label: '검색', type: 'search', defaultValue: '검색어', ...props,
+  }));
+  try {
+    await render({ clearable: false });
+    assert.equal(f.container.querySelector('input').type, 'search');
+    assert.equal(clear(), null);
+
+    await render({ clearable: true });
+    assert.equal(clear().hidden, false);
+
+    await render({ clearable: true, action: h('button', { type: 'button' }, '확인') });
+    assert.equal(clear(), null);
+    assert.equal(f.container.querySelector('button').textContent, '확인');
+  } finally { await f.dispose(); }
+});
+
+test('TextField preserves the input, value, and focus when switching between standalone and grouped layouts', async () => {
+  const f = fixture();
+  const ref = React.createRef();
+  const render = (slots = {}) => f.render(h(TextField, {
+    ref, label: '주소', defaultValue: '초기 주소', ...slots,
+  }));
+
+  try {
+    await render();
+    const input = ref.current;
+    input.value = '입력 중인 주소';
+    input.focus();
+
+    for (const slots of [
+      { prefix: 'https://' },
+      { suffix: '.com', action: h('button', { type: 'button' }, '확인') },
+      {},
+    ]) {
+      await render(slots);
+      assert.ok(f.container.querySelector('input') === input, 'input node was replaced');
+      assert.ok(ref.current === input, 'ref points to a different input');
+      assert.equal(input.value, '입력 중인 주소');
+      assert.ok(document.activeElement === input, 'input lost focus');
+    }
+  } finally {
+    await f.dispose();
+  }
 });
 
 

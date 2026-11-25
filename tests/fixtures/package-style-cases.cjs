@@ -9,8 +9,8 @@ function createCases() {
   return [
     ['button', '.button', h(C.Button, null, '저장')],
     ['icon-button', '.button--icon', h(C.IconButton, {label:'추가'}, h(C.Icon, {name:'plus'}))],
-    ['text-field', '.text-input', h(C.TextField, {label:'이름', defaultValue:'프로젝트'})],
-    ['input-group', '.input-group', h(C.TextField, {label:'주소', prefix:'https://', defaultValue:'idenflu.io'})],
+    ['text-field', '.idsTextField-input', h(C.TextField, {label:'이름', defaultValue:'프로젝트'})],
+    ['input-group', '.idsTextField-group', h(C.TextField, {label:'주소', prefix:'https://', defaultValue:'idenflu.io'})],
     ['text-area', '.text-area', h(C.TextArea, {label:'설명', defaultValue:'상세 설명'})],
     ['select', '.custom-select', h(C.Select, {label:'팀', options, defaultValue:'one'})],
     ['search-select', '.custom-select', h(C.SearchSelect, {label:'팀 검색', options, defaultValue:'one'})],

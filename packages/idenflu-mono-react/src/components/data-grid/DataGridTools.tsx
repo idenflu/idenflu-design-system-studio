@@ -65,7 +65,7 @@ export function DataGridCellEditor({ value, label, type = 'text', validate, onCo
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); }
     else if (event.key === 'Enter' && event.target === input.current) { event.preventDefault(); event.stopPropagation(); commit(); }
   }}>
-    <input ref={input} className="text-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
+    <input ref={input} className="idsTextField-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
       value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
       onChange={event => { setDraft(event.target.value); setError(''); }} />
     <div className="data-grid-editor-controls">

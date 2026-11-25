@@ -310,7 +310,7 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
       const probe=document.createElement('span'); document.body.append(probe);
       const resolve=name=>{probe.style.color=`var(${name})`; return getComputedStyle(probe).color;};
       const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--border','--border-control','--border-control-hover','--border-subtle','--divider','--disabled','--disabled-text','--switch-off','--focus-on-light'].map(name=>[name,resolve(name)]));
-      const input=document.querySelector('.react-studio-color-surface .text-input');
+      const input=document.querySelector('.react-studio-color-surface .idsTextField-input');
       const result={tokens,card:getComputedStyle(input.closest('.react-studio-color-surface')).borderTopColor};
       probe.remove();return result;
     });
@@ -325,7 +325,7 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     }
     expect(sample.card).toBe(sample.tokens['--border']);
     expect(measuredRgbContrast(sample.tokens['--border-control'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
-    const input=page.locator('.react-studio-color-surface .text-input');
+    const input=page.locator('.react-studio-color-surface .idsTextField-input');
     await expect(input).toHaveCSS('border-top-color',sample.tokens['--border-control']);
     if(!test.info().project.use.isMobile) {
       await input.hover();

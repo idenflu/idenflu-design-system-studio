@@ -59,7 +59,7 @@
 .docs-search-control {
   position: relative;
 }
-.react-studio .docs-search-control .text-input {
+.react-studio .docs-search-control .idsTextField-input {
   padding-inline-end: 38px;
 }
 .docs-search-control input::-webkit-search-cancel-button {
@@ -942,7 +942,7 @@
 .react-pattern-form .form-pattern-choices .idsSelection + .idsSelection {
   margin-top: 0;
 }
-.react-pattern-form .field-error {
+.react-pattern-form :is(.field-error, .idsTextField-error) {
   margin-top: var(--space-1);
 }
 .react-pattern-form :is(.number-field-feedback, .date-field-error) {

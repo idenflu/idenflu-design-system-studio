@@ -86,9 +86,11 @@
   --text-on-color: var(--color-white);
   --text-disabled: var(--color-neutral-500);
   --text-accent: var(--primary);
+  --text-danger: var(--color-red-500);
 
   /* Borders and dividers */
   --border: var(--color-neutral-200);
+  --border-strong: var(--color-neutral-300);
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-150);
   /* --border-control: var(--color-neutral-300);

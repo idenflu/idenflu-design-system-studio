@@ -41,7 +41,7 @@ export interface DataStateProps<T> extends DataStateOptions<T> {
 export function DataState<T>({ load, matches, initialItems, renderItem, getKey, searchLabel = '검색' }: DataStateProps<T>) {
   const state = useDataState({ load, matches, initialItems });
   return <section className="data-state" data-state={state.status} aria-busy={state.status === 'loading'}>
-    <label className="field-label">{searchLabel}<input className="text-input" type="search" value={state.query} onChange={event => state.setQuery(event.target.value)} /></label>
+    <label className="field-label">{searchLabel}<input className="idsTextField-input" type="search" value={state.query} onChange={event => state.setQuery(event.target.value)} /></label>
     <p role="status" className="component-helper">{state.status === 'loading' ? '목록을 불러오는 중입니다.' : state.status === 'error' ? '목록을 불러오지 못했습니다.' : state.status === 'empty' ? '등록된 항목이 없습니다.' : state.status === 'no-results' ? '검색 결과가 없습니다.' : `${state.visibleItems.length}개 항목을 표시합니다.`}</p>
     {state.status === 'error' && <button type="button" className="button button--outline button-inline" onClick={() => void state.reload()}>다시 시도</button>}
     {state.status === 'empty' && <button type="button" className="button button--outline button-inline" onClick={() => void state.reload()}>목록 불러오기</button>}

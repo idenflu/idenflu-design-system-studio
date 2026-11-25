@@ -43,7 +43,7 @@
   --button-bg: var(--secondary);
   --button-bg-hover: var(--secondary-hover);
   --button-bg-pressed: var(--secondary-pressed);
-  --button-border: var(--border);
+  --button-border: var(--control-border);
 }
 
 .idsButton-danger {

@@ -52,7 +52,7 @@ test('font selection and reset synchronize to another open document without losi
     await page.getByRole('button',{name:'화면 조정',exact:true}).click();
     await page.getByRole('combobox',{name:/^글꼴:/}).click();
     await page.getByRole('option',{name:'Wanted Sans',exact:true}).click();
-    await expect(other.locator('.route-text-fields .text-input').first()).toHaveCSS('font-family', /Wanted Sans Variable/);
+    await expect(other.locator('.route-text-fields .idsTextField-input').first()).toHaveCSS('font-family', /Wanted Sans Variable/);
     expect(await other.evaluate(()=>window.IdenfluPreferences.get())).toMatchObject({fontFamily:'wanted-sans',fontSize:16,lineHeight:26});
     await other.evaluate(()=>window.IdenfluPreferences.reset());
     await expect(page.getByRole('combobox',{name:/^글꼴:/})).toHaveAccessibleName('글꼴: Pretendard');

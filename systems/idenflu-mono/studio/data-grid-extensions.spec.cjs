@@ -45,7 +45,7 @@ test('the extension example follows built-in tools and has its own accessible sh
   await expect(grid.locator('.data-grid-tools')).toHaveAttribute('data-size','sm');
   const smallHeight = await builtIn.getByRole('button', {name:'촘촘한 행 간격',exact:true}).evaluate(element => element.getBoundingClientRect().height);
   const dimensions = await toolbarControls(grid.locator('.data-grid-tools')).evaluateAll(elements => elements.map(element => {
-    const bounds = (element.closest('.input-group') || element).getBoundingClientRect();
+    const bounds = (element.closest('.idsTextField-group') || element).getBoundingClientRect();
     return {height:bounds.height,width:bounds.width,iconOnly:element.classList.contains('button--icon')};
   }));
   expect(dimensions).toHaveLength(idleOrder.length);

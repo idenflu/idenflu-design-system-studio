@@ -39,7 +39,7 @@ async function metrics(page) {
   return page.evaluate(() => {
     const body = getComputedStyle(document.body);
     const button = document.querySelector('.route-text-fields button[type=submit]');
-    const input = document.querySelector('.route-text-fields .text-input');
+    const input = document.querySelector('.route-text-fields .idsTextField-input');
     const buttonStyle = getComputedStyle(button);
     const inputStyle = getComputedStyle(input);
     return {
@@ -86,7 +86,7 @@ test('previous defaults migrate to 36px while an explicit new 38px preference su
 
 test('size tokens render matching button, input and select heights at 32, 36 and 40px', async ({page}) => {
   await openApp(page,'foundations/sizes');
-  const sizes = await page.locator('.route-sizes .react-studio-size-grid > section').evaluateAll(cards => cards.map(card => ['.button','.text-input','.select-trigger'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
+  const sizes = await page.locator('.route-sizes .react-studio-size-grid > section').evaluateAll(cards => cards.map(card => ['.button','.idsTextField-input','.select-trigger'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
   expect(sizes).toEqual([[32,32,32],[36,36,36],[40,40,40]]);
 });
 

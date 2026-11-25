@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 for (const [route, label, container] of [
-  ['text-fields', '읽기 전용', '.text-input'],
+  ['text-fields', '읽기 전용', '.idsTextField-input'],
   ['number-fields', '읽기 전용', '.number-field'],
   ['date-picker', '읽기 전용 날짜', '.date-field'],
   ['time-picker', '읽기 전용 시간', '.time-field'],

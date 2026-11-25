@@ -4,13 +4,13 @@ test('search TextField uses the shared clear action, resets its filter and keeps
   await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
   const toolbar=page.locator('#text-field-hide-label-toolbar');
   const search=toolbar.getByRole('searchbox',{name:'프로젝트 검색',exact:true});
-  const group=toolbar.locator('.input-group');
+  const group=toolbar.locator('.idsTextField-group');
   const dimensions=()=>group.evaluate(element=>{const box=element.getBoundingClientRect();return {width:box.width,height:box.height};});
   const before=await dimensions();
   await search.fill('없는 프로젝트');
   const clear=toolbar.getByRole('button',{name:'프로젝트 검색 지우기',exact:true});
   await expect(clear).toBeVisible();
-  await expect(clear).toHaveClass(/input-action/);
+  await expect(clear).toHaveClass(/idsTextField-action/);
   expect(await dimensions()).toEqual(before);
   const comparison=page.getByRole('button',{name:'검색어 지우기',exact:true});
   await page.getByRole('searchbox',{name:'검색',exact:true}).fill('스타일 비교');

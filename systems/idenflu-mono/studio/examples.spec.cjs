@@ -5,7 +5,7 @@ test('text fields mark required and optional labels and validate only the requir
   const form = page.locator('form').filter({has:page.getByRole('button', {name:'입력 확인', exact:true})});
   const name = form.getByRole('textbox', {name:'이름', exact:true});
   const company = form.getByRole('textbox', {name:'회사명 선택', exact:true});
-  const mark = form.locator('.field-label .field-required');
+  const mark = form.locator('.idsTextField-label .field-required');
   await expect(mark).toHaveCount(1);
   await expect(mark).toBeVisible();
   await expect(mark).toHaveText('필수');

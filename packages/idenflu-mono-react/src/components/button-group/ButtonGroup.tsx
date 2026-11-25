@@ -7,7 +7,7 @@ export interface ButtonGroupProps
   size?: Size;
 }
 
-const buttonGroupClasses = cva("idsButtonGroup-root", {
+const buttonGroupClasses = cva("idsControl idsButtonGroup-root", {
   variants: {
     size: {
       sm: "idsButtonGroup-sm",

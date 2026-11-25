@@ -47,8 +47,8 @@ test('React components keep their geometry without the optional document reset',
   await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/styles.css' });
   await expect(page.locator('#components .button')).toHaveCSS('font-size', '14px');
   await expect(page.locator('#components .button')).toHaveCSS('box-sizing', 'border-box');
-  await expect(page.locator('#components .text-input')).toHaveCSS('height', '36px');
-  await expect(page.locator('#components .text-input')).toHaveCSS('width', '240px');
+  await expect(page.locator('#components .idsTextField-input')).toHaveCSS('height', '36px');
+  await expect(page.locator('#components .idsTextField-input')).toHaveCSS('width', '240px');
   await expect(page.locator('#components .chip')).toHaveCSS('font-size', '13px');
   await expect(page.locator('#components .tab-list')).toHaveCSS('display', 'flex');
   expect(await hostMetrics(page)).toEqual(before);

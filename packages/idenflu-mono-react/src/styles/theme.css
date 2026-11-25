@@ -49,7 +49,8 @@
     --shadow-popup:none;
     --shadow-dialog:none;
 }
-:is(.input-group, .date-field, .date-range-fields, .number-field, .search-select-control, .multi-inline-control, .multi-search-field):focus-within { outline:2px solid Highlight !important;
+.idsTextField-group:has(> :where(.idsTextField-input):focus),
+:is(.date-field, .date-range-fields, .number-field, .search-select-control, .multi-inline-control, .multi-search-field):focus-within { outline:2px solid Highlight !important;
     outline-offset:-2px !important; }
 .ui-icon { forced-color-adjust:none; background-color:currentColor; }
 .button { forced-color-adjust:none; outline:1px solid ButtonText; outline-offset:-1px; }
@@ -63,6 +64,6 @@
 .skeleton { border:1px solid CanvasText; }
 .idsSpinner-ring, .idsSpinner-dual { border-color:GrayText; border-top-color:Highlight; }
 .range-input { forced-color-adjust:auto; }
-:where(.button, .text-input, .text-area, .select-input, .icon-button, .chip, .range-input, .tab, .page-button, .select-trigger, .date-picker, .number-field, .action-menu, .popover-wrap, .dialog):focus-visible,
+:where(.button, .idsTextField-input:not(:where(.idsTextField-group > *)), .idsTextField-action, .text-area, .select-input, .icon-button, .chip, .range-input, .tab, .page-button, .select-trigger, .date-picker, .number-field, .action-menu, .popover-wrap, .dialog):focus-visible,
   :where(.custom-select, .date-picker, .number-field, .action-menu, .popover-wrap, .dialog) :focus-visible { outline:2px solid Highlight !important; outline-offset:-2px !important; }
 }

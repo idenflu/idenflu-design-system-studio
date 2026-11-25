@@ -42,7 +42,7 @@ async function expectControlSize(tools, size) {
   },size);
   expect(expected).toBeGreaterThan(0);
   const controls = await toolbarControls(tools).evaluateAll(elements => elements.map(control => {
-    const bounds = (control.closest('.input-group') || control).getBoundingClientRect();
+    const bounds = (control.closest('.idsTextField-group') || control).getBoundingClientRect();
     return {name:control.getAttribute('aria-label') || (control.labels?.[0]?.textContent || control.textContent).trim(),height:bounds.height,width:bounds.width,iconOnly:control.classList.contains('button--icon')};
   }));
   expect(controls.length).toBeGreaterThanOrEqual(6);
@@ -306,7 +306,7 @@ test('toolbar controls keep their size and selection does not shift wrapped tool
       await expect(activeControls).toHaveCount(1);
       const single = await measureTools();
       expect(single.minHeight,`${size}: ${label}`).toBeCloseTo(expectedHeight,1);
-      expect(await activeControls.evaluate(element => (element.closest('.input-group') ?? element).getBoundingClientRect().height),`${size}: ${label} control`).toBeCloseTo(expectedHeight,1);
+      expect(await activeControls.evaluate(element => (element.closest('.idsTextField-group') ?? element).getBoundingClientRect().height),`${size}: ${label} control`).toBeCloseTo(expectedHeight,1);
       const singleToolbarHeight = await toolbar.evaluate(element => element.getBoundingClientRect().height);
       if (page.viewportSize().width > 600) {
         expect(single.height,`${size}: ${label}`).toBeCloseTo(expectedHeight,1);

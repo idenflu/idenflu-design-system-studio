@@ -3,6 +3,8 @@
   --control-base-height: 36px;
   --control-bg-hover: var(--surface-hover);
   --control-bg-pressed: var(--surface-pressed);
+  --control-border: var(--border-strong);
+  --control-border-hover: var(--border-hover);
 }
 
 .idsControl[data-size="sm"] {
@@ -18,4 +20,11 @@
 .idsControl[data-size="lg"] {
   --control-height: calc(var(--control-base-height, 36px) + 4px);
   --control-padding-inline: var(--space-04, 16px);
+}
+
+.idsField-required {
+  color: var(--primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+  margin-inline-start: var(--space-01);
 }

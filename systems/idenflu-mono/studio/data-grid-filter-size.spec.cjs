@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const route = '/systems/idenflu-mono/index.html#/components/data-grid';
-const filterControls = row => row.locator('input.text-input,button[role="combobox"]');
+const filterControls = row => row.locator('input.idsTextField-input,button[role="combobox"]');
 
 async function expectFilterSize(grid, size, count) {
   const row = grid.locator('.data-grid-filter-row');
@@ -19,7 +19,7 @@ async function expectFilterSize(grid, size, count) {
   await expect(controls).toHaveCount(count);
   const heights = await controls.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
   for (const height of heights) expect(height).toBeCloseTo(expected,0);
-  expect(await grid.locator('.data-grid-search .input-group').evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(expected,0);
+  expect(await grid.locator('.data-grid-search .idsTextField-group').evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(expected,0);
 }
 
 async function openFilter(page, grid, label) {

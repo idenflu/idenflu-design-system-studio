@@ -84,7 +84,7 @@
 #studio-preferences-preview h3 { margin: 0; font-size: var(--font-size-title); line-height: var(--line-height-title); font-weight: 600; }
 #studio-preferences-preview p { margin: 0; font-size: inherit; line-height: inherit; }
 #studio-preferences-preview .field-label { margin: 0; line-height: inherit; }
-#studio-preferences-preview .text-input, #studio-preferences-preview .button { min-width: 0; max-width: 100%; border-radius: var(--radius-control); font-size: var(--font-size-body); line-height: var(--line-height-control); }
+#studio-preferences-preview .idsTextField-input, #studio-preferences-preview .button { min-width: 0; max-width: 100%; border-radius: var(--radius-control); font-size: var(--font-size-body); line-height: var(--line-height-control); }
 #studio-preferences-preview .button { justify-self: start; width: auto; }
 #studio-preview-feedback:empty { display: none; }
 #studio-preview-feedback { color: var(--text-secondary); }
@@ -184,7 +184,7 @@
 .studio-preferences-color-field small { color: var(--text-secondary); font-size: 11px; line-height: 16px; font-weight: 400; }
 .studio-preferences-color-inputs { --control-height: 32px; display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; gap: 6px; }
 .studio-preferences-color-inputs input[type="color"] { display: block; width: 28px; height: 28px; padding: 2px; border: 1px solid var(--border); background: var(--canvas); cursor: pointer; }
-.studio-preferences-color-inputs .text-input { min-width: 0; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+.studio-preferences-color-inputs .idsTextField-input { min-width: 0; padding-inline: 8px; font-variant-numeric: tabular-nums; }
 .studio-preferences-color-inputs .icon-button { width: 28px; height: 32px; padding: 0; font-size: 18px; }
 @media (max-width: 380px) {
   .studio-preferences-color-field { grid-template-columns: minmax(0, 1fr) 144px; gap: 8px; }

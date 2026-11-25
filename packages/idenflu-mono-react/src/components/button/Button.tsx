@@ -17,7 +17,7 @@ export interface ButtonProps
   loading?: boolean;
 }
 
-const buttonClasses = cva("idsButton-root", {
+const buttonClasses = cva("idsControl idsButton-root", {
   variants: {
     variant: {
       default: "idsButton-default",

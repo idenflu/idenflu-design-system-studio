@@ -48,7 +48,7 @@ test.beforeAll(async () => {
               <h2>중첩 팝업</h2>
               <Button variant="outline" onClick={() => setOpen(false)}>모달 닫기</Button>
               <Popover trigger={<Button variant="outline">설정 팝업</Button>} label="설정 메뉴">
-                <label>임시 입력<input aria-label="임시 입력" className="text-input" value={draft}
+                <label>임시 입력<input aria-label="임시 입력" className="idsTextField-input" value={draft}
                   onChange={event => setDraft(event.target.value)}
                   onKeyDown={event => {
                     if (event.key === 'Escape' && draft) {

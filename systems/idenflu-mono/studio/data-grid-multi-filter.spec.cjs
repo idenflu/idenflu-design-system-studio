@@ -62,8 +62,8 @@ test('multi-filter summaries follow sm md lg sizing and fixed popups fit the vie
     await example.getByRole('combobox',{name:/^복수 필터 크기:/}).click();
     await example.getByRole('listbox',{name:'복수 필터 크기',exact:true}).getByRole('option',{name:label,exact:true}).click();
     await expect(grid.locator('.data-grid-filter-row')).toHaveAttribute('data-size',size);
-    const expected=await grid.locator('.data-grid-search .input-group').evaluate(element=>element.getBoundingClientRect().height);
-    const heights=await grid.locator('.data-grid-filter-row input.text-input,.data-grid-filter-row button[role="combobox"]').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height));
+    const expected=await grid.locator('.data-grid-search .idsTextField-group').evaluate(element=>element.getBoundingClientRect().height);
+    const heights=await grid.locator('.data-grid-filter-row input.idsTextField-input,.data-grid-filter-row button[role="combobox"]').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height));
     expect(heights).toHaveLength(5);for(const height of heights)expect(height).toBeCloseTo(expected,0);
     expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeCloseTo(bodyHeight,0);
     const opened=await open(grid,'담당 팀 필터');
