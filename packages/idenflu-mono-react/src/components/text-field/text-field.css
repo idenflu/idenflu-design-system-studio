@@ -105,7 +105,7 @@
               )
           ),
         :focus-within,
-        [aria-invalid="true"]
+
       ) {
       border-color: var(--control-border-hover);
     }
@@ -129,10 +129,7 @@
     border-radius: inherit;
   }
 
-  &:is(
-      [aria-invalid="true"],
-      :has(> .idsTextField-input[aria-invalid="true"])
-    ) {
+  &:is(:has(> .idsTextField-input[aria-invalid="true"])) {
     border-color: var(--border-danger);
 
     &::after {
@@ -251,6 +248,8 @@
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
 }
+
+/* Alignment */
 
 .idsTextField-alignStart {
   .idsTextField-input {
