@@ -5,8 +5,8 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve, sep } from 'node:path';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { componentStyles } from './packages/idenflu-mono-react/scripts/styles.mjs';
-import { documentStyles } from './systems/idenflu-mono/studio/scripts/styles.mjs';
+import { componentStyles, componentStyleAddons, documentStyleFiles } from './packages/idenflu-mono-react/scripts/styles.mjs';
+import { componentStyleFiles, documentStyles } from './systems/idenflu-mono/studio/scripts/styles.mjs';
 import { createCompleteExamples } from './systems/idenflu-mono/studio/scripts/complete-examples.mjs';
 import { packageRequire } from './systems/idenflu-mono/studio/scripts/runtime.mjs';
 
@@ -74,7 +74,9 @@ function studioDevelopment() {
     resolveId(id) { if (id === 'virtual:studio-entry') return '\0virtual:studio-entry'; },
     load(id) {
       if (id !== '\0virtual:studio-entry') return;
-      const styles = [resolve(pkg, 'src/styles/normalize.css'), ...componentStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(studio, 'styles', name)), resolve(studio, 'styles/studio.css')];
+      const packageStyles = ['normalize.css', ...componentStyleFiles].flatMap(name =>
+        name === 'styles.css' ? componentStyles : [componentStyleAddons[name] ?? documentStyleFiles[name]]);
+      const styles = [...packageStyles.map(name => resolve(pkg, name)), ...documentStyles.map(name => resolve(studio, 'styles', name)), resolve(studio, 'styles/studio.css')];
       return [...styles.map(file => `import ${JSON.stringify(file)};`), `import ${JSON.stringify(resolve(studio, 'app.tsx'))};`].join('\n');
     },
     transform(code, id) {
@@ -124,7 +126,11 @@ export default defineConfig({
     alias: [
       { find: '@idenflu/mono-react/icons', replacement: resolve(pkg, 'src/icons/index.ts') },
       { find: '@idenflu/mono-react/package.json', replacement: resolve(pkg, 'package.json') },
-      { find: '@idenflu/mono-react', replacement: resolve(pkg, 'src/index.ts') },
+      { find: /^@idenflu\/mono-react$/, replacement: resolve(pkg, 'src/index.ts') },
+      ...['styles.css', ...Object.keys(componentStyleAddons), ...Object.keys(documentStyleFiles)].map(name => ({
+        find: `@idenflu/mono-react/${name}`,
+        replacement: resolve(pkg, 'dist', name),
+      })),
       { find: /^react$/, replacement: resolve(pkg, 'node_modules/react/index.js') },
       { find: /^react\/(.*)$/, replacement: resolve(pkg, 'node_modules/react/$1') },
       { find: /^react-dom$/, replacement: resolve(pkg, 'node_modules/react-dom/index.js') },

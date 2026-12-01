@@ -34,7 +34,7 @@
 
 텍스트·배경·일반 보더는 라이트·다크 모두 중립 회색을 사용합니다. 블루는 주요 동작·링크·선택·포커스·Info에 사용합니다.
 
-아래 기본값은 `packages/idenflu-mono-react/src/styles/`의 `colors.css`와 `tokens.css`에서 번들 순서대로 생성합니다. 토큰 변경 후 `npm run docs:tokens`로 갱신하며 `npm run check`가 최신 여부를 확인합니다.
+아래 기본값은 별도로 배포하는 `tokens.css`에서 생성합니다. 토큰 변경 후 `npm run docs:tokens`로 갱신하며 `npm run check`가 최신 여부를 확인합니다.
 
 <!-- generated:token-colors:start -->
 | 토큰 | Light | Dark | 용도 |
@@ -135,7 +135,11 @@ export function StatusBadges() {
 ```tsx
 import { useState } from 'react';
 import { Icon, MultiSelect, SearchSelect, Select, TextField } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 const teams = [
   { value: 'design', label: '디자인' },
@@ -216,7 +220,11 @@ export function ProjectFilters() {
 ```tsx
 import { useState } from 'react';
 import { Icon, IconButton } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function BookmarkButton() {
   const [bookmarked, setBookmarked] = useState(false);
@@ -240,7 +248,11 @@ export function BookmarkButton() {
 ```tsx
 import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuItem, Popover } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function ToolbarPopups() {
   const [view, setView] = useState('list');
@@ -271,7 +283,11 @@ export function ToolbarPopups() {
 ```tsx
 import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function ProjectMenu() {
   const [selected, setSelected] = useState('');
@@ -310,7 +326,11 @@ export function ProjectMenu() {
 ```tsx
 import { useState } from 'react';
 import { TimePicker, type TimeValue } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function ReminderTime() {
   const [time, setTime] = useState<TimeValue>('09:00');
@@ -345,7 +365,11 @@ import { Tabs } from '@idenflu/mono-react';
 ```tsx
 import { useState } from 'react';
 import { DataGrid, type DataGridColumn, type DataGridSort } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 type Project = { id: string; name: string; hours: number };
 const columns: DataGridColumn<Project>[] = [
@@ -641,13 +665,17 @@ import { Icon, Select } from '@idenflu/mono-react';
 
 버튼 없는 처리형은 취소·닫기 버튼을 생략하고 `onOpenChange`의 닫기 요청을 무시해 Escape·배경 클릭으로 닫히지 않게 합니다. 작업이 완료되면 앱에서 `open`을 `false`로 바꿔 자동으로 닫으며 완료 안내와 실행 버튼 포커스를 복원합니다. 문서의 React 예시는 `<ProcessingDialogExample blocking />`으로 이 유형을 재현합니다.
 
-기본형과 `variant="divided"` 모두 `DialogHeader`·`DialogBody`·`DialogFooter`를 `Dialog`의 직접 자식으로 사용합니다. `@idenflu/mono-react/styles.css`에 본문 간격·하단 버튼의 간격과 우측 정렬이 포함되므로 문서용 CSS나 `reset.css`는 필요하지 않습니다. 기본형은 구분선 없이 창 전체가 스크롤되고, 구분선형은 영역 사이에 구분선을 표시하고 본문을 스크롤하는 동안 헤더와 하단을 고정합니다. 기존의 직접 작성한 제목·본문과 `dialog-actions` 구조도 사용할 수 있습니다.
+기본형과 `variant="divided"` 모두 `DialogHeader`·`DialogBody`·`DialogFooter`를 `Dialog`의 직접 자식으로 사용합니다. 아래 예제의 패키지 CSS를 불러오면 본문과 하단 버튼의 간격, 버튼의 우측 정렬이 적용됩니다. 기본형은 구분선 없이 창 전체가 스크롤되고, 구분선형은 영역 사이에 구분선을 표시하고 본문을 스크롤하는 동안 헤더와 하단을 고정합니다. 기존의 직접 작성한 제목·본문과 `dialog-actions` 구조도 사용할 수 있습니다.
 
 Tab 키는 다이얼로그 안의 입력란과 버튼 등 포커스 가능한 요소 사이를 이동합니다. `DialogBody`에는 기본 `tabIndex`가 없으며, 처음 포커스를 받을 버튼이나 입력은 `initialFocusRef`로 지정합니다. 스크롤 이벤트는 두 유형 모두 `Dialog`의 `onScroll`에서 처리합니다. 하단에서 본문의 폼을 제출할 때는 버튼의 `form` 속성을 본문 폼의 `id`에 연결합니다.
 
 ```tsx
 import { Dialog, DialogHeader, DialogBody, DialogFooter, Button } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 // 구분선형은 variant="divided"를 추가합니다.
 <Dialog open={open} onOpenChange={setOpen}
@@ -722,7 +750,11 @@ import { Button, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon } from '@i
 ```tsx
 import { useState } from 'react';
 import { Button, Chip, Icon } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function ChipExample() {
   const [selected, setSelected] = useState(false);
@@ -795,7 +827,11 @@ import { Divider } from '@idenflu/mono-react';
 
 ```tsx
 import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function ProjectForm() {
   return <form onSubmit={event => event.preventDefault()}>
@@ -848,7 +884,11 @@ export function ProjectForm() {
 ```tsx
 import { useState } from 'react';
 import { Checkbox, Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 const files = [
   { id: 'tokens', name: 'design-tokens.json', size: 0.2 },

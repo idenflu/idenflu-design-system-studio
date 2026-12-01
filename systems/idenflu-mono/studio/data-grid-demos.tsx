@@ -197,7 +197,11 @@ export function DataGridDemos() {
 
 export const dataGridUsage = `import { useState } from 'react';
 import { Badge, DataGrid, Icon, type DataGridColumn, type DataGridSort } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 type Project = { id: string; name: string; hours: number; status:'준비 중'|'진행 중'|'완료'|'보류' };
 const statusAppearance = {

@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { packageStyleLinks } = require('./package-styles.cjs');
 
 const storageKey = 'idenflu-mono-preferences-v1';
 const palette = [
@@ -164,10 +165,10 @@ test('exported colors apply to consumers without a theme attribute', async ({ pa
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async text => { window.copiedConsumerCss = text; } } });
   });
   await page.getByRole('button', { name: 'CSS 복사', exact: true }).click();
-  const consumer = await page.evaluate(async () => {
+  const consumer = await page.evaluate(async (packageStyleLinks) => {
     const frame = document.createElement('iframe');
     const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
-    frame.srcdoc = `<link rel="stylesheet" href="/packages/idenflu-mono-react/dist/styles.css"><style>${window.copiedConsumerCss}</style><a id="consumer-link" href="#" style="color:var(--primary)">자세히 보기</a>`;
+    frame.srcdoc = `${packageStyleLinks}<style>${window.copiedConsumerCss}</style><a id="consumer-link" href="#" style="color:var(--primary)">자세히 보기</a>`;
     document.body.append(frame);
     await loaded;
     const root = frame.contentDocument.documentElement;
@@ -179,7 +180,7 @@ test('exported colors apply to consumers without a theme attribute', async ({ pa
     const dark = read();
     frame.remove();
     return { noTheme, light, dark };
-  });
+  }, packageStyleLinks);
   expect(consumer.noTheme).toEqual({ theme: null, primary: '#7844aa', linkColor: rgb('#7844aa') });
   expect(consumer.light).toEqual({ primary: '#7844aa', linkColor: rgb('#7844aa') });
   expect(consumer.dark).toEqual({ primary: '#ccabff', linkColor: rgb('#ccabff') });
@@ -197,11 +198,11 @@ const measuredRgbContrast = (first, second) => {
 };
 
 async function exportedButtonColors(page) {
-  return page.evaluate(async () => {
+  return page.evaluate(async (packageStyleLinks) => {
     const frame = document.createElement('iframe');
     const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
     const theme = document.documentElement.dataset.theme;
-    frame.srcdoc = `<html data-theme="${theme}"><head><link rel="stylesheet" href="/packages/idenflu-mono-react/dist/styles.css"><style>${window.IdenfluPreferences.cssText()} button { transition: none !important; }</style></head><body><button class="button" id="primary">확인</button><button class="button button--danger" id="danger">삭제</button></body></html>`;
+    frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} button { transition: none !important; }</style></head><body><button class="button" id="primary">확인</button><button class="button button--danger" id="danger">삭제</button></body></html>`;
     document.body.append(frame);
     await loaded;
     const samples = [];
@@ -216,7 +217,7 @@ async function exportedButtonColors(page) {
     }
     frame.remove();
     return samples;
-  });
+  }, packageStyleLinks);
 }
 
 test('edited primary and default dark Danger colors export readable real button styles in every state', async ({ page }) => {
@@ -262,7 +263,7 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
     await selectTheme(page, theme);
     await changeHex(page, 'Control Primary', '#ffeb3b');
     await changeHex(page, 'Danger', '#f2a3a7');
-    const samples = await page.evaluate(async () => {
+    const samples = await page.evaluate(async (packageStyleLinks) => {
       const frame = document.createElement('iframe');
       const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
       const theme = document.documentElement.dataset.theme;
@@ -271,7 +272,7 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
         <span data-kind="dots" class="spinner-dots spinner--inverse"><span></span><span></span><span></span></span>
         <span data-kind="bars" class="spinner-bars spinner--inverse"><span></span><span></span><span></span></span>
         <svg data-kind="nova" class="nova-spinner nova-spinner--inverse" viewBox="0 0 24 24"><path class="nova-spinner__facet" d="M2 2H22V22Z" /></svg>`;
-      frame.srcdoc = `<html data-theme="${theme}"><head><link rel="stylesheet" href="/packages/idenflu-mono-react/dist/styles.css"><style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
+      frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
         <div id="canvas" style="background:var(--canvas)"><span id="badge" class="badge badge--danger">오류</span><p id="helper" class="component-helper is-error">입력 오류</p><p id="field" class="field-error">필수 항목</p></div>
         <div id="inverse" style="background:var(--inverse-canvas)">${spinners}</div>
         <button id="button" class="button">처리 중 ${spinners}</button>
@@ -295,7 +296,7 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
       }
       frame.remove();
       return result;
-    });
+    }, packageStyleLinks);
     for (const sample of samples) {
       expect(measuredRgbContrast(sample.foreground,sample.background), `${theme} ${sample.name}`).toBeGreaterThanOrEqual(sample.kind === 'text' ? 4.5 : 3);
     }

@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { documentStyles } from './styles.mjs';
 import { checkTokenDocumentation } from './sync-token-docs.mjs';
 import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/idenflu-mono-react/scripts/check-styles.mjs';
-import { tokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
+import { readTokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const system = resolve(root, 'systems/idenflu-mono');
@@ -30,7 +30,7 @@ const packageSheets = await checkPackageStyles();
 const cssPaths = documentStyles.map(file => resolve(studio, 'styles', file)).concat(resolve(studio, 'styles/studio.css'));
 const documentSheets = await Promise.all(cssPaths.map(async file => ({ file, text: await readFile(file, 'utf8') })));
 checkTokenDocumentation(
-  tokenStyles.map(path => packageSheets.find(sheet => sheet.file === resolve(packageRoot, path)).text).join('\n'),
+  await readTokenStyles(packageRoot),
   await readFile(resolve(root, 'docs/reference/react-components.md'), 'utf8'),
 );
 for (const sheet of documentSheets) await checkStyleAssets([sheet], dirname(sheet.file));

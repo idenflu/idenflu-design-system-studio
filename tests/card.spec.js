@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { addPackageStyles } = require('./package-styles.cjs');
 const React = require('../packages/idenflu-mono-react/node_modules/react');
 const { renderToStaticMarkup } = require('../packages/idenflu-mono-react/node_modules/react-dom/server');
 
@@ -18,7 +19,7 @@ test('card parts use explicit classes and radius respects defaults and overrides
   ));
   await page.goto('/');
   await page.setContent(`<div>${markup}</div>`);
-  await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/styles.css' });
+  await addPackageStyles(page);
   await expect(page.locator('#default')).toHaveCSS('border-radius', '5px');
   await expect(page.locator('#number')).toHaveCSS('border-radius', '8px');
   await expect(page.locator('#string')).toHaveCSS('border-radius', '16px');

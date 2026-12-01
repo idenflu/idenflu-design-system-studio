@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import {resolve,dirname} from 'node:path';
 import {packageRequire,studioRoot} from './runtime.mjs';
+import {componentStyleFiles} from './styles.mjs';
 
 const ts=packageRequire('typescript');
 export const completeExampleEntries = {
@@ -119,7 +120,7 @@ export async function createCompleteExamples() {
       const named=values.filter(item=>item.kind==='named').map(item=>`${item.typeOnly?'type ':''}${item.name}${item.alias!==item.name?` as ${item.alias}`:''}`);
       if(named.length) lines.push(`import { ${named.join(', ')} } from '${from}';`);
     }
-    lines.push("import '@idenflu/mono-react/styles.css';",'');
+    lines.push(...componentStyleFiles.map(name => `import '@idenflu/mono-react/${name}';`),'');
     for(const {node,source} of nodes) {
       const code=printer.printNode(ts.EmitHint.Unspecified,node,source).replace(/^export\s+(?:default\s+)?/,'');
       lines.push(code,'');

@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { packageStyleLinks } = require('../../../tests/package-styles.cjs');
 const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
 const requireReact = createRequire(resolve(__dirname, '../../../packages/idenflu-mono-react/package.json'));
@@ -98,7 +99,7 @@ function standaloneMarkup() {
 async function mountStandalone(page, theme) {
   await page.setContent(`<!doctype html><html lang="ko"${theme ? ` data-theme="${theme}"` : ''}><head>
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="/packages/idenflu-mono-react/dist/styles.css">
+    ${packageStyleLinks}
     <style>body { margin:0; }</style>
     </head><body>${standaloneMarkup()}</body></html>`);
 }

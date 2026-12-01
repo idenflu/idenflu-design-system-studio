@@ -1,24 +1,31 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-// Keep the existing package palette defaults after the shared colors.
-export const tokenStyles = ["src/styles/colors.css", "src/styles/tokens.css"];
+export const componentStyleAddons = {
+  "tokens.css": "src/styles/tokens.css",
+  "base.css": "src/styles/base.css",
+  "fields.css": "src/styles/fields.css",
+  "theme.css": "src/styles/theme.css",
+};
+export const documentStyleFiles = {
+  "reset.css": "src/styles/reset.css",
+  "normalize.css": "src/styles/normalize.css",
+};
 
-export async function readTokenStyles(packageRoot) {
-  return (
-    await Promise.all(
-      tokenStyles.map((name) => readFile(resolve(packageRoot, name), "utf8"))
-    )
-  ).join("\n");
+export function readTokenStyles(packageRoot) {
+  return readFile(
+    resolve(packageRoot, componentStyleAddons["tokens.css"]),
+    "utf8"
+  );
 }
 
 // Package-root-relative sources, in dependency order. Keep document styles opt-in.
 // Each component owns its base, variants, states and responsive rules together.
 export const componentStyles = [
   "src/styles/space.css",
-  ...tokenStyles,
-  "src/styles/base.css",
+  "src/styles/colors.css",
   "src/styles/fonts.css",
+  "src/styles/shared.css",
   "src/components/icon/icon.css",
   "src/components/button/button.css",
   "src/components/button-group/buttonGroup.css",
@@ -27,7 +34,6 @@ export const componentStyles = [
   "src/components/text-area/text-area.css",
   "src/components/select/select.css",
   "src/components/selection/selection.css",
-  "src/styles/fields.css",
   "src/components/segmented/segmented.css",
   "src/components/tabs/tabs.css",
   "src/components/badge/badge.css",
@@ -63,10 +69,4 @@ export const componentStyles = [
   "src/components/divider/divider.css",
   "src/components/code-block/code-block.css",
   "src/components/grid/grid.css",
-  // Forced-color system overrides follow normal component declarations.
-  "src/styles/shared.css",
-  "src/styles/theme.css",
 ];
-
-export const resetStyles = "src/styles/reset.css";
-export const normalizeStyles = "src/styles/normalize.css";

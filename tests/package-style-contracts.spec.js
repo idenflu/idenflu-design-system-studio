@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { addPackageStyles } = require('./package-styles.cjs');
 const { React, C, h, renderToStaticMarkup, renderCases } = require('./fixtures/package-style-cases.cjs');
 const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
 const { resolve } = require('node:path');
@@ -10,9 +11,21 @@ async function mount(page, testInfo, content) {
     #cases { display:grid; gap:24px; width:min(760px, calc(100vw - 32px)); }
     [data-case] { min-width:0; }
   </style></head><body><p id="host">기존 앱 본문</p><main id="cases">${content}</main></body></html>`);
-  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await addPackageStyles(page);
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
 }
+
+test('split styles preserve type defaults, theme tokens and forced-color overrides', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(C.TextField, {label:'프로젝트 이름', error:'필수 입력'}));
+  await mount(page, testInfo, markup);
+
+  await expect(page.getByRole('textbox', {name:'프로젝트 이름'})).toHaveCSS('line-height', '20px');
+  const canvas = () => page.locator('html').evaluate(root =>
+    getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
+  expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#161616' : '#ffffff');
+  await page.emulateMedia({ forcedColors: 'active' });
+  expect(await canvas()).toBe('canvas');
+});
 
 test('public component families own their typography and geometry without document CSS', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const fixture = renderCases();

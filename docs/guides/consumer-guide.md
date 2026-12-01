@@ -1,11 +1,15 @@
 # React 프로젝트에 적용하기
 
-컴포넌트는 `@idenflu/mono-react` 패키지로 제공합니다. [패키지 설치](../../packages/idenflu-mono-react/README.md)와 [컴포넌트 API](../reference/react-components.md)를 확인하고 앱 진입점에서 스타일을 한 번 불러옵니다.
+컴포넌트는 `@idenflu/mono-react` 패키지로 제공합니다. 앱 진입점에서 아래 순서대로 CSS를 불러옵니다. [패키지 설치](../../packages/idenflu-mono-react/README.md) · [컴포넌트 API](../reference/react-components.md)
 
 ```tsx
 import { useState } from 'react';
 import { Button, Select } from '@idenflu/mono-react';
-import '@idenflu/mono-react/styles.css'; // 기존 앱의 전역 스타일을 유지하는 컴포넌트 CSS
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
+import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function Settings() {
   const [team, setTeam] = useState('design');
@@ -65,9 +69,11 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
 
 ## 스타일 적용 범위
 
-- `styles.css`: 토큰·폰트·컴포넌트 스타일. 기존 본문·제목·링크·일반 입력의 스타일을 유지합니다.
-- `tokens.css`: CSS 변수만 사용하려는 경우.
-- `normalize.css`: 브라우저 기본 스타일을 정규화하는 선택 항목. 사용한다면 `styles.css`보다 먼저 가져옵니다.
-- `reset.css`: 앱 전체에 mono 기본 타이포그래피·배경·여백 초기화를 적용하는 선택 항목. 사용한다면 `styles.css`보다 먼저 가져옵니다.
+- `base.css`는 컴포넌트의 공통 기본 스타일입니다.
+- `styles.css`는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트를 제공합니다.
+- `tokens.css`는 전환 기간에 사용하는 색상·크기·타이포그래피 CSS 변수를 제공합니다.
+- `fields.css`는 폼 필드의 공통 스타일을 제공합니다.
+- `theme.css`는 운영체제 고대비 모드의 색상 재정의를 제공합니다.
+- `normalize.css`나 `reset.css`가 필요하면 위 스타일보다 먼저 가져옵니다.
 
 문서 스튜디오는 전역 초기화와 문서 전용 레이아웃을 별도로 합칩니다. 패키지 소비 앱에는 스튜디오 CSS를 가져오지 않습니다.

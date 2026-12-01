@@ -1,4 +1,5 @@
-:root {
+/* Keep the shared palette as defaults when the transition tokens are imported. */
+:where(:root) {
   --color-white: #ffffff;
   --color-ink: #1c1c1c;
 
@@ -64,7 +65,7 @@
 }
 
 /* Shared semantic colors. Keep each role in the same order across themes. */
-:root {
+:where(:root) {
   /* Backgrounds and surfaces */
   --canvas: var(--color-white);
   --canvas-inverse: var(--color-ink);
@@ -81,7 +82,7 @@
   /* Text */
   --text: var(--color-ink);
   --text-secondary: var(--color-neutral-650);
-  --text-muted: var(--color-neutral-575);
+  --text-muted: var(--color-neutral-550);
   --text-inverse: var(--color-white);
   --text-on-color: var(--color-white);
   --text-disabled: var(--color-neutral-500);
@@ -93,8 +94,6 @@
   --border-strong: var(--color-neutral-300);
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-150);
-  /* --border-control: var(--color-neutral-300);
-  --border-control-hover: var(--border-hover); */
   --border-accent: var(--primary);
   --border-danger: var(--color-red-500);
   --border-disabled: var(--color-neutral-100);
@@ -106,15 +105,11 @@
   --focus-on-light: var(--color-blue-450);
   --focus-on-primary: var(--color-blue-200);
   --focus-on-danger: var(--color-red-400);
-  --focus-on-danger-control: var(--color-red-100);
 
   /* Primary actions */
   --primary: var(--color-blue-500);
   --primary-hover: var(--color-blue-600);
   --primary-pressed: var(--color-blue-700);
-  --primary-control: var(--color-primary-control-light);
-  --primary-control-hover: var(--color-primary-control-light-hover);
-  --primary-control-pressed: var(--color-primary-control-light-pressed);
 
   --secondary: var(--color-neutral-100);
   --secondary-hover: var(--color-neutral-150);
@@ -137,62 +132,57 @@
   --danger-dark: var(--color-red-700);
 }
 
-:root[data-theme="dark"] {
+:where(:root[data-theme="dark"]) {
   /* Backgrounds and surfaces */
-  --canvas: var(--color-neutral-890);
+  --canvas: var(--color-neutral-900);
   --inverse-canvas: var(--color-neutral-100);
-  --surface: var(--color-neutral-825);
+  --surface: var(--color-neutral-850);
   --surface-raised: var(--color-neutral-850);
-  --surface-hover: var(--color-neutral-780);
-  --surface-pressed: var(--color-neutral-735);
-  --selected-surface: var(--color-blue-875);
-  --disabled: var(--color-neutral-825);
+  --surface-hover: var(--color-neutral-800);
+  --surface-pressed: var(--color-neutral-750);
+  --selected-surface: var(--color-blue-900);
+  --disabled: var(--color-neutral-850);
   --overlay-backdrop: rgb(0 0 0 / 64%);
 
   /* Text */
   --text: var(--color-neutral-100);
-  --text-secondary: var(--color-neutral-425);
-  --text-muted: var(--color-neutral-475);
-  --inverse-text: var(--color-neutral-900);
-  --disabled-text: var(--color-neutral-500);
+  --text-secondary: var(--color-neutral-400);
+  --text-muted: var(--color-neutral-450);
+  --text-inverse: var(--color-neutral-900);
+  --text-on-color: var(--color-neutral-900);
+  --text-accent: var(--primary);
+  --text-danger: var(--color-red-500);
+  --text-disabled: var(--color-neutral-500);
 
   /* Borders and dividers */
-  --border: var(--color-neutral-725);
-  --border-hover: var(--color-border-hover-dark);
-  --border-subtle: var(--color-neutral-750);
-  --border-control: var(--color-neutral-550);
-  --border-control-hover: var(--border-hover);
+  --border: var(--color-neutral-700);
+  --border-hover: var(--color-neutral-750);
+  --border-subtle: var(--color-neutral-800);
   --divider: var(--color-neutral-750);
 
   /* Focus */
   --focus-on-light: var(--color-blue-250);
-  --focus-on-primary: var(--color-focus-primary-dark);
+  --focus-on-primary: var(--color-blue-200);
   --focus-on-danger: var(--color-red-200);
-  --focus-on-danger-control: var(--color-red-200);
 
   /* Primary actions */
   --primary: var(--color-blue-300);
   --primary-hover: var(--color-blue-350);
   --primary-pressed: var(--color-blue-400);
-  --primary-control: var(--color-primary-control-dark);
-  --primary-control-hover: var(--color-primary-control-dark-hover);
-  --primary-control-pressed: var(--color-primary-control-dark-pressed);
 
   /* Feedback */
   --info: var(--color-blue-300);
-  --info-surface: var(--color-blue-850);
+  --info-light: var(--color-blue-100);
+  --info-dark: var(--color-blue-700);
   --success: var(--color-green-300);
-  --success-surface: var(--color-green-900);
+  --success-light: var(--color-green-100);
+  --success-dark: var(--color-green-700);
   --warning: var(--color-amber-300);
-  --warning-surface: var(--color-amber-900);
+  --warning-light: var(--color-amber-100);
+  --warning-dark: var(--color-amber-700);
   --danger: var(--color-red-300);
-  /* --danger-text: var(--danger);
-  --danger-surface: var(--color-red-900);
-  --danger-control: var(--color-red-750);
-  --danger-control-hover: var(--color-red-800);
-  --danger-control-pressed: var(--color-red-850); */
-
-  /* Text selection */
-  --selection-background: var(--color-blue-800);
-  --selection-text: var(--color-white);
+  --danger-hover: var(--color-red-400);
+  --danger-pressed: var(--color-red-500);
+  --danger-light: var(--color-red-100);
+  --danger-dark: var(--color-red-700);
 }

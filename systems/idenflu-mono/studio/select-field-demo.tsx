@@ -11,7 +11,11 @@ type Errors = Partial<Record<'team' | 'approvalTeam' | 'teams', string>>;
 
 const example = `import { useRef, useState } from 'react';
 import { Button, MultiSelect, SearchSelect, Select } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 const options = [
   { value: 'design', label: '디자인' },

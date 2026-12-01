@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { addPackageStyles } = require('./package-styles.cjs');
 const React = require('../packages/idenflu-mono-react/node_modules/react');
 const { renderToStaticMarkup } = require('../packages/idenflu-mono-react/node_modules/react-dom/server');
 
@@ -26,7 +27,7 @@ async function hostMetrics(page) {
 test('component CSS preserves the host page and native controls in both themes', async ({ page }) => {
   await setup(page);
   const before = await hostMetrics(page);
-  await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/styles.css' });
+  await addPackageStyles(page);
   expect(await hostMetrics(page)).toEqual(before);
   await page.locator('html').evaluate(element => { element.dataset.theme = 'dark'; });
   expect(await hostMetrics(page)).toEqual(before);
@@ -44,7 +45,7 @@ test('React components keep their geometry without the optional document reset',
     React.createElement(Tabs, { label: '컴포넌트 탭', items: [{ value: 'one', label: '첫 탭', content: '탭 내용' }, { value: 'two', label: '둘째 탭', content: '둘째 내용' }] }),
   ));
   await page.locator('#components').evaluate((element, html) => { element.innerHTML = html; }, markup);
-  await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/styles.css' });
+  await addPackageStyles(page);
   await expect(page.locator('#components .button')).toHaveCSS('font-size', '14px');
   await expect(page.locator('#components .button')).toHaveCSS('box-sizing', 'border-box');
   await expect(page.locator('#components .idsTextField-input')).toHaveCSS('height', '36px');
@@ -57,7 +58,7 @@ test('React components keep their geometry without the optional document reset',
 test('document reset is an explicit opt-in for applications adopting the whole system', async ({ page }) => {
   await setup(page);
   await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/reset.css' });
-  await page.addStyleTag({ url: '/packages/idenflu-mono-react/dist/styles.css' });
+  await addPackageStyles(page);
   await expect(page.locator('html')).toHaveCSS('font-size', '14px');
   await expect(page.locator('#host a')).toHaveCSS('text-decoration-line', 'none');
   await expect(page.locator('#host h1')).toHaveCSS('margin-top', '0px');
@@ -79,7 +80,7 @@ for (const variant of ['default', 'divided']) {
       React.createElement(Button, {variant:'danger'}, '탭 닫기'),
     )));
     await page.locator('#components').evaluate((element, html) => { element.innerHTML = html; }, markup);
-    await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+    await addPackageStyles(page);
     await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
     expect(await hostMetrics(page)).toEqual(before);
     await page.locator('dialog').evaluate(element => element.showModal());

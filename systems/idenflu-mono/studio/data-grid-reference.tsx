@@ -148,7 +148,11 @@ import {
   DataGrid, type DataGridCellEdit, type DataGridColumn,
   type DataGridFilters, type DataGridSort,
 } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 type Task = { id: string; name: string; hours: number };
 const columns: DataGridColumn<Task>[] = [
@@ -289,7 +293,11 @@ const saveXlsx = async () => {
 
 const multiFilterExample = `import { useState } from 'react';
 import { DataGrid, type DataGridColumn, type DataGridFilters } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 type Task = { id: string; name: string; status: string };
 const rows: Task[] = [

@@ -98,7 +98,11 @@ export function GridDemos() {
 
 export const gridUsage = `import { useState } from 'react';
 import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function ProjectGridExample() {
   const [result, setResult] = useState('');

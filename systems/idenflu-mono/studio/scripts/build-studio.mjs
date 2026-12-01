@@ -2,7 +2,7 @@ import { readFile, readdir, mkdir, writeFile, rm, cp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { documentStyles } from './styles.mjs';
+import { componentStyleFiles, documentStyles } from './styles.mjs';
 import { packageModules, packageRequire, packageRoot, publicAliases, studioRoot as studio } from './runtime.mjs';
 import { createCompleteExamples } from './complete-examples.mjs';
 import { checkCompleteExamples } from './check-complete-examples.mjs';
@@ -54,7 +54,9 @@ export async function buildStudio(destination = resolve(system, 'docs-dist'), { 
     // Documentation consumes the same public build as an installed application.
     alias: publicAliases,
   });
-  const components = ((await readFile(resolve(packageRoot, 'dist/normalize.css'), 'utf8')) + '\n' + (await readFile(resolve(packageRoot, 'dist/styles.css'), 'utf8'))).replaceAll('./assets/', '../assets/');
+  const componentSheets = await Promise.all(['normalize.css', ...componentStyleFiles].map(name =>
+    readFile(resolve(packageRoot, 'dist', name), 'utf8')));
+  const components = componentSheets.join('\n').replaceAll('./assets/', '../assets/');
   const docs = (await Promise.all(documentStyles.map(name => readFile(resolve(studio, 'styles', name), 'utf8')))).join('\n') + '\n' + await readFile(resolve(studio, 'styles/studio.css'), 'utf8');
   const packageNotices = await readFile(resolve(packageRoot, 'dist/THIRD_PARTY_NOTICES.txt'), 'utf8');
   // React is external in the npm package but bundled into the documentation app.

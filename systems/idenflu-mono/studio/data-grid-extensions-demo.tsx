@@ -87,7 +87,11 @@ export function DataGridExtensionsDemo() {
 
 const extensionExample = `import * as React from 'react';
 import { Badge, Button, DataGrid, Icon, IconButton, type DataGridColumn } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 type Project = {id:string; name:string; owner:string; status:'진행 중'|'검토 중'|'준비 중'|'완료'};
 const initialRows:Project[] = [

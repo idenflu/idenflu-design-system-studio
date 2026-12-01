@@ -2,7 +2,11 @@
 export const componentUsage: Record<string, string> = {
   'components/tree': `import { useState } from 'react';
 import { Tree, type TreeNode } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 const items: TreeNode[] = [{
   value: 'projects', label: '프로젝트', children: [
@@ -23,7 +27,11 @@ export function TreeExample() {
 }`,
   'components/tabs': `import { useState } from 'react';
 import { Tabs, type TabOption } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 const items: TabOption[] = [
   { value: 'general', label: '기본 정보', content: <p>워크스페이스의 기본 정보입니다.</p> },
@@ -42,7 +50,11 @@ export function VerticalTabsExample() {
 }`,
   'components/dropdown-menu': `import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 const items = [
   { value: 'edit', label: '수정', icon: <Icon name="settings" /> },
@@ -65,7 +77,11 @@ export function MenuExample() {
 }`,
   'components/drawer': `import { useId, useRef, useState } from 'react';
 import { Button, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon, TextField } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function DrawerExample() {
   const titleId = useId();
@@ -108,7 +124,11 @@ export function DrawerExample() {
 }`,
   'components/file-upload': `import { useState } from 'react';
 import { FileUpload } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function FileExample() {
   const [files, setFiles] = useState<File[]>([]);
@@ -121,7 +141,11 @@ export function FileExample() {
 }`,
   'components/feedback': `import { useState } from 'react';
 import { Alert, Badge, Button, Icon } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function FeedbackExample() {
   const [failed, setFailed] = useState(false);
@@ -150,7 +174,11 @@ export function FeedbackExample() {
   </div>;
 }`,
   'components/avatar': `import { Avatar } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function AvatarExample() {
   return <Avatar size="md" shape="circle" role="img" aria-label="김민수">김</Avatar>;

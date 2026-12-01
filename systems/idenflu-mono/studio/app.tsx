@@ -34,7 +34,11 @@ const componentIcons = spriteIcons.map(name => {
 });
 const componentIconExample = `import { Button, IconButton } from '@idenflu/mono-react';
 import { SaveIcon, BellIcon, BookmarkIcon } from '@idenflu/mono-react/icons';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function IconExample() {
   return <>
@@ -50,7 +54,11 @@ const snippets: Record<string, string> = {
   'components/time-picker': timePickerUsage,
   'components/data-grid': dataGridUsage,
   'components/divider':`import { Divider } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function DividerExample() {
   return <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
@@ -67,7 +75,11 @@ export function DividerExample() {
   </div>;
 }`,
   'foundations/typography': `import { TextField } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function TypographyExample() {
   return <>
@@ -84,7 +96,11 @@ export function TypographyExample() {
   </>;
 }`,
   'foundations/colors': `import { Alert, Badge, Button, TextField } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function ColorExample() {
   return <>
@@ -100,7 +116,11 @@ export function ColorExample() {
 }`,
   'foundations/icons': `import { useState, type CSSProperties } from 'react';
 import { Badge, Button, Icon, IconButton, TextField } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function IconExample() {
   const [pinned, setPinned] = useState(false);
@@ -179,7 +199,11 @@ export function IconExample() {
 <SegmentedProgress value={3} total={5} label="프로젝트 설정 진행률" />
 <CircleProgress value={60} label="진행률" />`,
   'components/loading':`import { NovaSpinner, Spinner } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function LoadingExample() {
   return <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
@@ -191,7 +215,11 @@ export function LoadingExample() {
   'components/accordion':'<Accordion><AccordionItem title="제목">내용</AccordionItem></Accordion>',
   'components/overlays':`import { useEffect, useId, useRef, useState } from 'react';
 import { Button, Dialog, DialogHeader, DialogBody, DialogFooter, NovaSpinner, Toast } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
 
 export function OverlayExample() {
   const [open, setOpen] = useState(false);

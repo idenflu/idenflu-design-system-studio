@@ -10,3 +10,6 @@ export const documentStyles = [
   'layout-inspection-calendar.css',
   'layout-inspection-dialogs.css',
 ];
+
+// Load shared defaults first and high-contrast overrides last.
+export const componentStyleFiles = ['tokens.css', 'base.css', 'styles.css', 'fields.css', 'theme.css'];

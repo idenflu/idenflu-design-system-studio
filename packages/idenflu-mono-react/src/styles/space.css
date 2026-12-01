@@ -1,6 +1,8 @@
-:root {
+:where(:root) {
   --space-unit: 0.25rem;
+}
 
+:root {
   --space-01: calc(var(--space-unit) * 1);
   --space-02: calc(var(--space-unit) * 2);
   --space-03: calc(var(--space-unit) * 3);

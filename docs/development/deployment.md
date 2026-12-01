@@ -56,7 +56,7 @@ npm pack ./packages/idenflu-mono-react --dry-run
 npm run test:package
 ```
 
-빌드 결과에 ESM·CommonJS, TypeScript 선언, `styles.css`·`tokens.css`·`reset.css`, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. 공개 `@idenflu/mono-react`와 이 패키지의 `styles.css`·`tokens.css`·`reset.css`·`icons`·`assets/*` 하위 경로는 유지합니다. 에셋은 `packages/idenflu-mono-react/assets/`만 복사하며 스튜디오 전용 CSS·워크스페이스 로고 등 샘플 에셋은 포함하지 않습니다.
+빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`, `base.css`, `tokens.css`, `fields.css`, `theme.css`, `normalize.css`, `reset.css`를 각각 공개 경로로 제공합니다. 에셋은 `packages/idenflu-mono-react/assets/`에서 복사합니다.
 
 배포 전에 개발 브랜치에서 패키지 버전을 올리고 변경을 `main`에 반영한 뒤, [Publish React package 워크플로](../../.github/workflows/publish-react.yml)에서 `main`을 선택해 수동 실행합니다. `dev`에서는 게시 작업을 실행하지 않습니다. 해당 워크플로는 저장소의 `GITHUB_TOKEN`으로 GitHub Packages에 게시하며 저장소의 Packages 쓰기 권한이 필요합니다.
 

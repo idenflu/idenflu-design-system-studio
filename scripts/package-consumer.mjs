@@ -10,6 +10,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = join(root, 'packages/idenflu-mono-react');
 const packageRequire = createRequire(join(packageRoot, 'package.json'));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+const consumerStyles = ['normalize.css', 'tokens.css', 'base.css', 'styles.css', 'fields.css', 'theme.css'];
+const styleImports = consumerStyles.map(name => `import '@idenflu/mono-react/${name}';`).join('\n');
 
 export async function verifyInstalledPackage({ reactVersion, build = false } = {}) {
   const metadata = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
@@ -32,7 +34,9 @@ export async function verifyInstalledPackage({ reactVersion, build = false } = {
   try {
     if (build) run(process.execPath, [join(packageRoot, 'scripts/build.mjs')], { cwd: packageRoot });
     const [packed] = JSON.parse(run(npm, ['pack', '--json', '--ignore-scripts', '--pack-destination', temporary], { cwd: packageRoot, capture: true }));
-    assert.ok(packed.files.some(file => file.path === 'dist/styles.css'), 'tarball includes the public stylesheet');
+    for (const name of [...consumerStyles, 'reset.css']) {
+      assert.ok(packed.files.some(file => file.path === `dist/${name}`), `tarball includes ${name}`);
+    }
     assert.ok(packed.files.every(file => !/^(?:src|studio|node_modules)\//.test(file.path)), 'tarball excludes implementation and Studio sources');
     const typeMajor = version.split('.')[0];
     await writeFile(join(consumer, 'package.json'), JSON.stringify({
@@ -74,9 +78,7 @@ async function verifyConsumerTypes(consumer, run) {
   const source = `import * as React from 'react';
 import { Select, Grid, GridItem, Dialog, type SelectProps, type GridProps } from '@idenflu/mono-react';
 import { SearchIcon, type SvgIconProps } from '@idenflu/mono-react/icons';
-import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/normalize.css';
+${styleImports}
 const options: SelectProps['options'] = [{value: 'design', label: '디자인'}];
 const select: React.ComponentProps<typeof Select> = { label: '담당 팀', options, ref: React.createRef<HTMLButtonElement>() };
 const grid: GridProps = { columns: {base: 1, sm: 2, lg: 3}, gap: 4 };
@@ -102,16 +104,14 @@ async function verifyConsumerBundle(consumer) {
 import {createRoot} from 'react-dom/client';
 import {Button, Select, Grid} from '@idenflu/mono-react';
 import {SearchIcon} from '@idenflu/mono-react/icons';
-import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/normalize.css';
+${styleImports}
 createRoot(document.getElementById('root')!).render(<Grid columns={{base:1,sm:2}}><Button><SearchIcon />검색</Button><Select label="팀" options={[{value:'design',label:'디자인'}]} /></Grid>);
 `);
   const result = await build({ absWorkingDir: consumer, entryPoints: ['app.tsx'], bundle: true, format: 'esm', platform: 'browser', outdir: join(consumer, 'out'), metafile: true, loader: { '.woff2': 'file' }, assetNames: 'assets/[name]-[hash]', logLevel: 'silent' });
   const inputs = Object.keys(result.metafile.inputs);
-  assert.ok(inputs.some(file => file.endsWith('@idenflu/mono-react/dist/styles.css')));
-  assert.ok(inputs.some(file => file.endsWith('@idenflu/mono-react/dist/tokens.css')));
-  assert.ok(inputs.some(file => file.endsWith('@idenflu/mono-react/dist/normalize.css')));
+  for (const name of consumerStyles) {
+    assert.ok(inputs.some(file => file.endsWith(`@idenflu/mono-react/dist/${name}`)), `bundle includes ${name}`);
+  }
   assert.ok(inputs.some(file => file.endsWith('.woff2')), 'published fonts resolve in a real CSS bundle');
   const stylesCss = inputs.find(file => file.endsWith('@idenflu/mono-react/dist/styles.css'));
   assert.ok((await readFile(resolve(consumer, stylesCss), 'utf8')).includes('data:image/svg+xml'), 'published CSS icons stay inlined as data URIs in a real CSS bundle');

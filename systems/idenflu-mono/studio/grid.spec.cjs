@@ -1,4 +1,5 @@
 const {test, expect} = require('@playwright/test');
+const { packageStyleLinks } = require('../../../tests/package-styles.cjs');
 const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
 const packageRoot = resolve(__dirname, '../../../packages/idenflu-mono-react');
@@ -42,7 +43,7 @@ test.beforeAll(async () => {
 async function mount(page) {
   await page.goto('/');
   await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-    <link rel="stylesheet" href="/packages/idenflu-mono-react/dist/styles.css">
+    ${packageStyleLinks}
     <style>body{margin:0}#fixture{padding:16px}#fixture>div+div{margin-top:24px}</style>
     </head><body><div id="fixture"></div></body></html>`);
   await page.addScriptTag({content:fixtureScript});
