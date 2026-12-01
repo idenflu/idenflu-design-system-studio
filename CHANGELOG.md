@@ -4,6 +4,8 @@
 
 ## 미배포
 
+## 0.15.0
+
 ### 추가
 
 - 아이콘 26종 추가: 목록 `list-expand`·`list-fold`·`dot`, 설비·물류 `factory`·`truck`·`package`·`warehouse`·`gauge`·`thermometer`·`zap`·`activity`, 데이터 흐름 `trending-up`·`trending-down`·`cloud-upload`·`cloud-download`·`server`·`layers`·`power`, 기기 `phone`·`smartphone`·`monitor`·`mic`·`video`·`at-sign`·`qr-code`·`barcode`
@@ -12,6 +14,7 @@
 ### 수정
 
 - `line-height` 아이콘의 가운데 줄을 제거해 메뉴 모양과 구분
+- `Select`·`SearchSelect`·`MultiSelect`의 옵션 목록이 좁은 트리거에서도 옵션 라벨과 선택 체크가 들어가도록 넓어집니다. 넓어진 목록은 화면 안에 머물고, 폭이 부족하면 어절 단위로 줄바꿈합니다.
 
 ## 0.14.0 — 2026-11-25
 
