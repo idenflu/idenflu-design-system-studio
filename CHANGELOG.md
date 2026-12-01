@@ -4,7 +4,9 @@
 
 ## 미배포
 
-## 0.15.0
+## 0.15.0 — 2026-12-01
+
+[게시 소스 `45fdb48`](https://github.com/idenflu/idenflu-design-system-studio/commit/45fdb48ec8f67e190547b11558c9852228a3c43a) · [게시 워크플로](https://github.com/idenflu/idenflu-design-system-studio/actions/runs/46600311143)
 
 ### 추가
 
