@@ -95,7 +95,7 @@
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-150);
   --border-accent: var(--primary);
-  --border-danger: var(--color-red-500);
+  --border-danger: var(--danger);
   --border-disabled: var(--color-neutral-100);
   --border-dark: var(--color-neutral-700);
   --border-inverse: var(--color-neutral-100);
