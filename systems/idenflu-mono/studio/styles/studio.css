@@ -942,14 +942,14 @@
 .react-pattern-form .form-pattern-choices .idsSelection + .idsSelection {
   margin-top: 0;
 }
-.react-pattern-form :is(.field-error, .idsTextField-error) {
+.react-pattern-form :is(.field-error, .idsTextField-error, .idsNumberField-error) {
   margin-top: var(--space-1);
 }
-.react-pattern-form :is(.number-field-feedback, .date-field-error) {
+.react-pattern-form :is(.idsNumberField-error, .date-field-error) {
   display: block;
   min-height: calc(var(--line-height-caption) * 2);
 }
-.react-pattern-form :is(.number-field-feedback, .date-field-error)[hidden] {
+.react-pattern-form :is(.idsNumberField-error, .date-field-error)[hidden] {
   display: block !important;
   visibility: hidden;
 }
@@ -1042,10 +1042,10 @@
   .react-studio .overview-links {
     grid-template-columns: minmax(0, 1fr);
   }
-  .react-pattern-form :is(.number-field-feedback, .date-field-error) {
+  .react-pattern-form :is(.idsNumberField-error, .date-field-error) {
     min-height: 0;
   }
-  .react-pattern-form :is(.number-field-feedback, .date-field-error)[hidden] {
+  .react-pattern-form :is(.idsNumberField-error, .date-field-error)[hidden] {
     display: none !important;
   }
   .react-studio-table-toolbar,

@@ -52,18 +52,114 @@ test('public component families own their typography and geometry without docume
 test('NumberField metadata need no Studio typography or reset', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   await mount(page,testInfo,renderCases().markup);
   const number = page.locator('[data-case="number-field"]');
-  await expect(number.locator('.number-field-meta')).toHaveCSS('font-size','12px');
-  await expect(number.locator('.number-field-meta')).toHaveCSS('margin-bottom','0px');
-  const error = number.locator('.number-field-feedback');
+  await expect(number.locator('.idsNumberField-helper')).toHaveCSS('font-size','12px');
+  await expect(number.locator('.idsNumberField-helper')).toHaveCSS('margin-bottom','0px');
+  const error = number.locator('.idsNumberField-error');
   await expect(error).toBeVisible();
   const expected = await page.evaluate(() => {
-    const probe=document.createElement('span'); probe.style.color='var(--danger-text)'; document.body.append(probe);
-    const color=getComputedStyle(probe).color; probe.remove(); return color;
+    const probe=document.createElement('span'); probe.style.color='var(--text-danger)'; document.body.append(probe);
+    probe.style.borderColor='var(--border-danger)';
+    const style=getComputedStyle(probe);
+    const colors={text:style.color, border:style.borderTopColor};
+    probe.remove();
+    return colors;
   });
-  await expect(error).toHaveCSS('color',expected);
+  await expect(error).toHaveCSS('color',expected.text);
   await expect(error).toHaveCSS('font-size','12px');
+  const control = number.locator('.idsNumberField-control');
+  await expect(control).toHaveCSS('border-top-color', expected.border);
+  await number.getByRole('spinbutton').focus();
+  await expect.poll(() => control.evaluate(element => getComputedStyle(element, '::after').boxShadow)).toContain(expected.border);
   await expect(page.locator('.data-state')).toHaveCSS('display','grid');
   await expect(page.locator('.data-state')).toHaveCSS('row-gap','16px');
+});
+
+test('TextField and NumberField share input alignment and grouped control styles', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.NumberField, {label:'기본값', defaultValue:'12'}),
+    h(C.NumberField, {label:'시작 정렬', defaultValue:'12', alignment:'start', size:'sm', prefix:'약', suffix:'이상', unit:'명'}),
+    h(C.NumberField, {label:'가운데 정렬', defaultValue:'12', alignment:'center', className:'center-field'}),
+    h(C.NumberField, {label:'끝 정렬', defaultValue:'12', alignment:'end', size:'lg', disabled:true}),
+    h(C.TextField, {label:'단독 텍스트', alignment:'center'}),
+    h(C.TextField, {label:'그룹 텍스트', alignment:'end', size:'sm', prefix:'약'}),
+  ));
+  await mount(page, testInfo, markup);
+
+  for (const [name, alignment] of [['기본값', 'end'], ['시작 정렬', 'start'], ['가운데 정렬', 'center'], ['끝 정렬', 'end']]) {
+    await expect(page.getByRole('spinbutton', {name})).toHaveCSS('text-align', alignment);
+  }
+  const input = page.getByRole('spinbutton', {name:'시작 정렬'});
+  await expect(input).toHaveCSS('font-size', '14px');
+  const standalone = page.getByRole('textbox', {name:'단독 텍스트', exact:true});
+  await expect(standalone).toHaveCSS('text-align', 'center');
+  await expect(standalone).toHaveCSS('height', '36px');
+  const grouped = page.getByRole('textbox', {name:'그룹 텍스트', exact:true});
+  await expect(grouped).toHaveCSS('text-align', 'end');
+  await expect(page.locator('.idsTextField-group').filter({has:grouped})).toHaveCSS('height', '32px');
+  await expect(page.locator('.idsNumberField-control')).toHaveCount(4);
+  const controls = page.locator('.idsNumberField-control');
+  for (const [index, height] of ['36px', '32px', '36px', '40px'].entries()) {
+    await expect(controls.nth(index)).toHaveCSS('height', height);
+  }
+  await expect(page.locator('.idsNumberField-root.center-field').getByRole('spinbutton')).toHaveAccessibleName('가운데 정렬');
+  await expect(page.getByRole('spinbutton', {name:'끝 정렬'})).toBeDisabled();
+  await expect(input).toHaveAccessibleDescription('이상 명');
+  expect(await input.evaluate(element => element.parentElement.scrollWidth)).toBeLessThanOrEqual(
+    await input.evaluate(element => element.parentElement.clientWidth),
+  );
+});
+
+test('TextField and NumberField share responsive labels and keep messages under the input', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
+  const messages = {helperText:'입력 안내', error:'입력값을 확인하세요.'};
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.NumberField, {label:'기본 라벨', defaultValue:'12'}),
+    h(C.TextField, {label:'텍스트 라벨', labelPosition:'left', size:'sm', ...messages}),
+    h(C.NumberField, {label:'숫자 라벨', defaultValue:'12', labelPosition:'left', size:'lg', ...messages}),
+  ));
+  await mount(page, testInfo, markup);
+
+  await page.locator('head').evaluate(head => {
+    const viewport = document.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+
+  const defaultField = page.locator('.idsNumberField-root').filter({hasText:'기본 라벨'});
+  await expect(defaultField).toHaveCSS('display', 'block');
+
+  for (const [name, role] of [['텍스트 라벨', 'textbox'], ['숫자 라벨', 'spinbutton']]) {
+    const input = page.getByRole(role, {name, exact:true});
+    const field = page.locator('.idsField-labelLeft').filter({has:input});
+    const body = field.locator(':scope > .idsField-body');
+    const label = field.locator(':scope > .idsField-label');
+    await expect(field).toHaveCSS('display', isMobile ? 'block' : 'grid');
+    await expect(body.getByRole(role, {name, exact:true})).toBeVisible();
+    const bounds = await field.evaluate(root => {
+      const label = root.querySelector('.idsField-label');
+      const body = root.querySelector('.idsField-body');
+      const rect = element => element.getBoundingClientRect().toJSON();
+      const labelStyle = getComputedStyle(label);
+      return {
+        label:rect(label), control:rect(body.firstElementChild),
+        helper:rect(body.querySelector('.idsField-helper')), error:rect(body.querySelector('.idsField-error')),
+        labelCenter:label.getBoundingClientRect().top + parseFloat(labelStyle.paddingBlockStart) + parseFloat(labelStyle.lineHeight) / 2,
+      };
+    });
+    if (isMobile) {
+      expect(bounds.label.bottom).toBeLessThanOrEqual(bounds.control.top);
+      expect(bounds.label.left).toBe(bounds.control.left);
+    } else {
+      expect(bounds.label.right).toBeLessThan(bounds.control.left);
+      expect(bounds.labelCenter).toBeCloseTo(bounds.control.top + bounds.control.height / 2, 1);
+    }
+    expect(bounds.helper.left).toBe(bounds.control.left);
+    expect(bounds.helper.top).toBeGreaterThan(bounds.control.bottom);
+    expect(bounds.error.left).toBe(bounds.control.left);
+    expect(bounds.error.top).toBeGreaterThan(bounds.helper.bottom);
+    await label.click();
+    await expect(input).toBeFocused();
+  }
 });
 
 test('default Drawer sections have their own spacing and aligned actions', {tag:['@theme','@mobile']}, async ({page},testInfo) => {

@@ -33,16 +33,19 @@ test('date and number fields expose and clear parent form errors in validation a
   } finally { await f.dispose(); }
 });
 
-test('NumberField prefix icon focuses input without changing its submitted value or descriptions', async () => {
+test('NumberField prefix focuses the input and suffix describes it without changing the submitted value', async () => {
   const f = fixture();
-  const render = disabled => h('form', null, h(NumberField, {label:'참여 인원', name:'people', defaultValue:'8', unit:'명', prefixIcon:h(Icon, {name:'person'}), disabled}));
+  const render = disabled => h('form', null, h(NumberField, {label:'참여 인원', name:'people', defaultValue:'8', unit:'명', prefix:h(Icon, {name:'person'}), suffix:'예정', disabled}));
   try {
     await f.render(render(false));
     const input = f.container.querySelector('input');
-    const prefix = f.container.querySelector('.number-field-prefix');
+    const prefix = f.container.querySelector('.idsNumberField-prefix');
+    const suffix = f.container.querySelector('.idsNumberField-suffix');
     assert.equal(prefix.getAttribute('aria-hidden'), 'true');
     assert.equal(f.container.querySelector('label').control, input);
-    assert.equal(input.getAttribute('aria-describedby'), `${input.id}-unit`);
+    assert.equal(input.nextElementSibling, suffix);
+    assert.equal(suffix.textContent, '예정');
+    assert.equal(input.getAttribute('aria-describedby'), `${suffix.id} ${input.id}-unit`);
     await click(prefix);
     assert.equal(document.activeElement, input);
     await key(input, 'ArrowUp');

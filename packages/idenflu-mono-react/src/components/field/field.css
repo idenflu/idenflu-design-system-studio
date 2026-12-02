@@ -1,0 +1,258 @@
+.idsField-label {
+  display: block;
+  margin-bottom: var(--space-02);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-control);
+  font-weight: var(--font-weight-medium);
+}
+
+.idsField-body {
+  min-width: 0;
+}
+
+.idsField-group {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  height: var(--control-height);
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  transition: border-color var(--motion-fast) var(--motion-easing) box-shadow
+    var(--motion-fast) var(--motion-easing);
+
+  /* Input 스타일 초기화 */
+  & .idsField-input {
+    flex: 1 1 auto;
+    border: 0;
+    height: 100%;
+
+    &[type="search"]::-webkit-search-cancel-button {
+      display: none;
+    }
+
+    &:focus {
+      box-shadow: none;
+    }
+  }
+
+  /* 상태 변경 시 스타일 */
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(
+        :has(
+            > .idsField-input:is(:disabled, [readonly], [aria-invalid="true"])
+          ),
+        :focus-within
+      ) {
+      border-color: var(--control-border-hover);
+    }
+  }
+
+  &:has(> .idsField-input:focus) {
+    border-color: transparent;
+    outline: none;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      z-index: var(--z-focus);
+      box-shadow: inset 0 0 0 2px var(--focus);
+      pointer-events: none;
+    }
+  }
+
+  &:is(:has(> .idsField-input[aria-invalid="true"])) {
+    border-color: var(--border-danger);
+
+    &::after {
+      box-shadow: inset 0 0 0 2px var(--border-danger);
+    }
+  }
+
+  &:has(> .idsField-input:disabled) {
+    background: var(--surface-disabled);
+    border-color: var(--border-disabled);
+    color: var(--text-disabled);
+    cursor: not-allowed;
+
+    & * {
+      color: currentColor;
+    }
+  }
+
+  &:has(input[readonly]:not(:disabled)) {
+    color: var(--disabled-text);
+
+    & * {
+      color: currentColor;
+    }
+  }
+}
+
+.idsField-input {
+  display: block;
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--control-padding-inline);
+  background: var(--surface-raised);
+  border: 1px solid var(--control-border);
+  border-radius: var(--control-radius);
+  color: var(--text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  transition: border-color var(--motion-fast) var(--motion-easing) box-shadow
+    var(--motion-fast) var(--motion-easing);
+
+  &::placeholder {
+    color: var(--text-muted);
+  }
+
+  &:focus-visible {
+    border-color: transparent;
+    box-shadow: inset 0 0 0 2px var(--focus);
+    outline: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover:not(:disabled, [readonly], :focus-visible, [aria-invalid="true"]) {
+      border-color: var(--control-border-hover);
+    }
+  }
+
+  &:disabled {
+    background: var(--surface-disabled);
+    color: var(--text-disabled);
+    border-color: var(--border-disabled);
+    cursor: not-allowed;
+  }
+
+  &[readonly]:not(:disabled) {
+    &,
+    &::placeholder {
+      color: var(--disabled-text);
+    }
+  }
+
+  &[aria-invalid="true"] {
+    border-color: var(--border-danger);
+
+    &:focus {
+      border-color: transparent;
+      box-shadow: inset 0 0 0 2px var(--border-danger);
+    }
+  }
+}
+
+.idsField-action {
+  flex: 0 0 calc(var(--control-height) - 2px);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--control-height) - 2px);
+  height: calc(var(--control-height) - 2px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-on-light);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.idsField-prefix,
+.idsField-suffix {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+  white-space: nowrap;
+}
+
+.idsField-prefix {
+  padding-inline-start: var(--control-padding-inline);
+}
+
+.idsField-suffix {
+  padding-inline-end: var(--control-padding-inline);
+}
+
+.idsField-helper {
+  margin-block-start: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.idsField-error {
+  color: var(--text-danger);
+}
+
+.idsField-alignStart {
+  .idsField-input {
+    text-align: start;
+  }
+}
+
+.idsField-alignCenter {
+  .idsField-input {
+    text-align: center;
+  }
+}
+
+.idsField-alignEnd {
+  .idsField-input {
+    text-align: end;
+  }
+}
+
+.idsField-labelHidden > .idsField-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  margin: -1px;
+}
+
+.idsField-horizontal {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-03);
+
+  & > .idsField-label {
+    margin: 0;
+    padding-block-start: max(0px, calc((var(--control-height) - 1lh) / 2));
+  }
+}
+
+@media (width > 600px) {
+  .idsField-labelLeft {
+    display: grid;
+    grid-template-columns: minmax(0, var(--field-label-width, 120px)) minmax(
+        0,
+        1fr
+      );
+    align-items: start;
+    column-gap: var(--space-04);
+  }
+}

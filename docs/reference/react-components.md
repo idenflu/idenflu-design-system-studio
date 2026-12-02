@@ -505,11 +505,13 @@ const columns: DataGridColumn<Project>[] = [
 
 입력 문서는 공통 속성·이벤트·키보드·스타일 형식을 사용합니다. NumberField의 `onValueChange`는 쉼표 없는 확정 문자열이지만 FormData는 표시 문자열입니다. DateRangePicker의 `name="trip"`은 `trip-start`·`trip-end`로 제출합니다. 제어 상태 초기화는 부모 값을 복원하고, 아직 확정하지 않은 입력까지 되돌릴 때는 예제처럼 `key`도 갱신합니다.
 
-`NumberField`도 `prefixIcon`을 지원합니다. 아이콘은 입력값 앞에 표시되고, `unit`은 오른쪽에 표시됩니다. 아이콘을 눌러 입력에 포커스할 수 있으며 아이콘은 제출 값과 읽기 설명에서 제외됩니다.
+`NumberField`의 `alignment`는 `start`, `center`, `end`를 지원하며 기본값은 `end`입니다. 기존 `prefixIcon`은 `prefix`로 이름이 바뀌었습니다. `prefix`는 입력값 앞에 표시되는 장식 콘텐츠이며, 클릭하면 입력에 포커스합니다. `suffix`는 입력값 뒤, `unit` 앞에 표시됩니다. `suffix`와 `unit`은 입력의 접근성 설명에 연결되며, 폼에는 입력창의 숫자 표시값만 제출됩니다.
+
+`labelPosition`의 기본값은 `top`입니다. `left`는 라벨을 입력 왼쪽에 배치하고 도움말과 오류를 입력 아래에 맞춥니다. 화면이 600px 이하이면 라벨이 입력 위로 이동합니다. 왼쪽 라벨 열의 너비는 `--field-label-width`로 조정할 수 있습니다.
 
 ```tsx
-<NumberField label="참여 인원" prefixIcon={<Icon name="user" />}
-  defaultValue="8" min="0" unit="명" />
+<NumberField label="예상 작업 기간" alignment="center"
+  prefix={<Icon name="calendar" />} defaultValue="3" min="0" suffix="일" />
 ```
 
 ## DateTimePicker·DateTimeRangePicker

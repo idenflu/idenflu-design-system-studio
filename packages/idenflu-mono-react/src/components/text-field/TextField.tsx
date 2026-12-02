@@ -27,17 +27,17 @@ export interface TextFieldProps
   containerClassName?: string;
 }
 
-const rootClasses = cva("idsTextField-root", {
+const rootClasses = cva("idsField-root", {
   variants: {
     labelPosition: {
-      top: "idsTextField-vertical",
-      left: "idsTextField-horizontal",
+      top: null,
+      left: "idsField-horizontal",
     },
-    hideLabel: { true: "idsTextField-labelHidden", false: null },
+    hideLabel: { true: "idsField-labelHidden", false: null },
     alignment: {
-      start: "idsTextField-alignStart",
-      center: "idsTextField-alignCenter",
-      end: "idsTextField-alignEnd",
+      start: "idsField-alignStart",
+      center: "idsField-alignCenter",
+      end: "idsField-alignEnd",
     },
   },
 });
@@ -74,6 +74,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
 
     const { type, required, disabled } = props;
     const inputType = type?.toLowerCase() || "text";
+    const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
     const isSearch = inputType === "search";
     const isPassword = inputType === "password";
     const automaticClear =
@@ -102,38 +103,34 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
         describedBy,
         prefixId,
         suffixId,
-        helperText != null && helperId,
-        error != null && errorId,
+        error ? errorId : helperText != null && helperId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
     return (
       <div
         className={rootClasses({
-          labelPosition: hideLabel ? "top" : labelPosition,
+          labelPosition: effectiveLabelPosition,
           hideLabel,
           alignment,
           className: containerClassName,
         })}
+        data-size={effectiveLabelPosition === "left" ? size : undefined}
       >
-        <label className="idsTextField-label" htmlFor={inputId}>
+        <label className="idsField-label" htmlFor={inputId}>
           {label}
           {required && !hideLabel && <RequiredMark />}
         </label>
-        <div className="idsTextField-body">
+        <div className="idsField-body">
           <div
-            className={classes(
-              "idsControl",
-              "idsTextField-control",
-              grouped && "idsTextField-group"
-            )}
+            className={classes("idsControl", grouped && "idsField-group")}
             data-size={size}
           >
-            {prefix != null && (
+            {prefix && (
               <span
                 id={prefixId}
                 aria-hidden={prefixDecorative || undefined}
-                className="idsTextField-prefix"
+                className="idsField-prefix"
               >
                 {prefix}
               </span>
@@ -146,13 +143,13 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               id={inputId}
               aria-invalid={error != null ? true : ariaInvalid}
               aria-describedby={described}
-              className={classes("idsTextField-input", className)}
+              className={classes("idsField-input", className)}
             />
-            {suffix != null && (
+            {suffix && (
               <span
                 id={suffixId}
                 aria-hidden={suffixDecorative || undefined}
-                className="idsTextField-suffix"
+                className="idsField-suffix"
               >
                 {suffix}
               </span>
@@ -160,7 +157,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
             {automaticClear ? (
               <button
                 type="button"
-                className="idsTextField-action idsTextField-clear"
+                className="idsField-action"
                 aria-label={
                   typeof label === "string"
                     ? `${label} 지우기`
@@ -178,7 +175,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
             {isPassword && (
               <button
                 type="button"
-                className="idsTextField-action"
+                className="idsField-action"
                 disabled={disabled}
                 aria-controls={inputId}
                 aria-label={`${
@@ -193,19 +190,10 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               </button>
             )}
           </div>
-          {helperText != null && (
-            <p
-              className="idsTextField-helper"
-              id={helperId}
-              style={{ marginTop: "var(--space-1)" }}
-            >
-              {helperText}
-            </p>
-          )}
-          {error != null && (
-            <p className="idsTextField-error" id={errorId}>
-              {error}
-            </p>
+          {error ? (
+            <p className="idsField-helper idsField-error">{error}</p>
+          ) : (
+            helperText && <p className="idsField-helper">{helperText}</p>
           )}
         </div>
       </div>

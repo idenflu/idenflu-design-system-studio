@@ -100,7 +100,11 @@ export function NumberFieldAPIReference() {return <>
     ['min / max','제한 없음','경계를 포함하는 허용 범위입니다. 부호와 소수는 가능하며 쉼표·지수 표기는 지원하지 않습니다.'],
     ['step',"'1'",'증감 단위입니다. 양수이며 decimals 안에서 표현할 수 있어야 합니다. min·max·step의 잘못된 설정은 RangeError를 발생시킵니다.'],
     ['grouping','false','표시값에 천 단위 쉼표를 사용합니다. onValueChange의 값에는 쉼표가 없습니다. FormData에는 입력창의 표시 문자열이 들어갑니다.'],
-    ['unit / prefixIcon','undefined','오른쪽 단위와 왼쪽 장식 아이콘입니다. 단위는 읽기 설명에 연결되며 두 항목 모두 입력값에 합쳐지지 않습니다.'],
+    ['labelPosition',"'top'",'라벨을 입력 위(top) 또는 왼쪽(left)에 배치합니다. 화면이 600px 이하이면 왼쪽 라벨도 입력 위에 표시됩니다.'],
+    ['alignment',"'end'",'입력값을 start, center, end 중 하나로 정렬합니다.'],
+    ['prefix','undefined','입력값 앞에 표시하는 장식 콘텐츠입니다. 클릭하면 입력에 포커스합니다.'],
+    ['suffix','undefined','입력값 뒤, unit 앞에 표시하는 콘텐츠입니다. 입력의 접근성 설명에 연결됩니다.'],
+    ['unit','undefined','증감 버튼 앞에 표시하는 단위입니다. 입력의 접근성 설명에 연결됩니다.'],
     ['selectOnFocus','false','포커스를 처음 받으면 전체 값을 선택합니다. 이미 포커스된 상태의 커서 이동과 텍스트 드래그 선택은 유지합니다.'],
   ]} /></Section>
   <Section id="number-events" title="이벤트와 값 확정" description="키를 입력할 때의 임시 문자열과 검증을 통과한 확정값을 구분합니다."><ReferenceTable label="NumberField 이벤트" rows={[
@@ -116,9 +120,13 @@ export function NumberFieldAPIReference() {return <>
     ['Tab / Shift+Tab','입력·증감 버튼','기본 탐색','입력과 사용 가능한 증감 버튼을 이동합니다. readOnly와 disabled는 증감할 수 없습니다.'],
   ]} /></Section>
   <Section id="number-styles" title="스타일" description="텍스트 필드와 동일한 테두리·호버·포커스 토큰을 사용합니다."><ReferenceTable label="NumberField 스타일" rows={[
-    ...sharedStyles,
-    ['.number-field / .number-field-input / .number-field-stepper','CSS 선택자','컴포넌트 내부','필드·입력·증감 버튼 영역입니다. className이 붙은 외부 래퍼 아래에서 조정하세요.'],
-    ['.number-field-prefix / .number-field-unit / .number-field-feedback','CSS 선택자','컴포넌트 내부','아이콘·단위·오류 문구입니다. 값의 단위와 오류 설명 연결을 유지하세요.'],
+    ['size / className','지원 속성','md / undefined','크기는 size로 지정합니다. className은 루트에 붙습니다.'],
+    ['--control-height / --control-padding-inline / --icon-size','공유 크기 토큰','현재 크기 토큰','입력 높이, 좌우 여백, 아이콘 크기입니다.'],
+    ['--field-label-width','CSS 변수','120px','왼쪽 라벨 열의 너비입니다.'],
+    ['--control-border / --control-border-hover / --focus / --radius-control','입력 경계 토큰','현재 테마·크기','기본 테두리, 호버, 포커스 표시, 모서리 반경을 설정합니다.'],
+    ['.idsNumberField-root / .idsNumberField-body / .idsNumberField-control / .idsNumberField-input / .idsNumberField-stepper','CSS 선택자','컴포넌트 내부','루트, 컨트롤과 메시지를 감싸는 영역, 컨트롤, 실제 입력, 증감 버튼 영역입니다.'],
+    ['.idsNumberField-prefix / .idsNumberField-suffix / .idsNumberField-unit','CSS 선택자','컴포넌트 내부','입력값 앞뒤의 콘텐츠와 단위입니다.'],
+    ['.idsNumberField-label / .idsNumberField-helper / .idsNumberField-error','CSS 선택자','컴포넌트 내부','라벨, 도움말, 오류 문구입니다.'],
   ]} /></Section>
 </>;}
 

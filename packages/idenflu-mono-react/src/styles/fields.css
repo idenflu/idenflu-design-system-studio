@@ -47,28 +47,22 @@
     .search-select-control,
     .multi-search-field,
     .date-field,
-    .date-range-fields,
-    .number-field
+    .date-range-fields
   ):has(input:disabled) {
   border-color: var(--border-subtle);
 }
 .component-helper.is-error {
   color: var(--danger-text);
 }
-.search-select-input[type="search"]::-webkit-search-cancel-button,
-.number-field-input[type="number"]::-webkit-inner-spin-button {
+.search-select-input[type="search"]::-webkit-search-cancel-button {
   appearance: none;
-}
-.number-field-input[type="number"] {
-  appearance: textfield;
 }
 :is(
     .multi-inline-control,
     .search-select-control,
     .multi-search-field,
     .date-field,
-    .date-range-fields,
-    .number-field
+    .date-range-fields
   ):focus-within::after {
   border-radius: inherit;
 }

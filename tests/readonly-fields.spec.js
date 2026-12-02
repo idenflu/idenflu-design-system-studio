@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 for (const [route, label, container] of [
   ['text-fields', '읽기 전용', '.idsTextField-input'],
-  ['number-fields', '읽기 전용', '.number-field'],
+  ['number-fields', '읽기 전용', '.idsNumberField-control'],
   ['date-picker', '읽기 전용 날짜', '.date-field'],
   ['time-picker', '읽기 전용 시간', '.time-field'],
   ['datetime-picker', '읽기 전용 일시', '.datetime-field'],
@@ -16,7 +16,7 @@ for (const [route, label, container] of [
       const box = el.matches(selector) ? el : el.closest(selector);
       const probe = document.createElement('span');
       probe.style.color = 'var(--disabled-text)';
-      probe.style.backgroundColor = selector === '.number-field' ? 'var(--surface-raised)' : 'var(--field-background)';
+      probe.style.backgroundColor = selector === '.idsNumberField-control' ? 'var(--surface-raised)' : 'var(--field-background)';
       (box === el ? box.parentElement : box).appendChild(probe);
       const result = { color: getComputedStyle(el).color, background: getComputedStyle(box).backgroundColor, expectedColor: getComputedStyle(probe).color, expectedBackground: getComputedStyle(probe).backgroundColor };
       probe.remove();

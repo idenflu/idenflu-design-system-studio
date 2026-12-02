@@ -303,6 +303,10 @@
       }
     },
     "NumberField": {
+      "alignment": {
+        "type": "(\"center\" | \"end\" | \"start\") | undefined",
+        "optional": true
+      },
       "aria-describedby": {
         "type": "string | undefined",
         "optional": true
@@ -347,6 +351,10 @@
         "type": "React.ReactNode",
         "optional": false
       },
+      "labelPosition": {
+        "type": "\"left\" | \"top\" | undefined",
+        "optional": true
+      },
       "max": {
         "type": "string | undefined",
         "optional": true
@@ -363,7 +371,7 @@
         "type": "((value: null | string) => void) | undefined",
         "optional": true
       },
-      "prefixIcon": {
+      "prefix": {
         "type": "React.ReactNode",
         "optional": true
       },
@@ -389,6 +397,10 @@
       },
       "step": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "suffix": {
+        "type": "React.ReactNode",
         "optional": true
       },
       "unit": {

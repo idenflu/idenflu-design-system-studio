@@ -64,12 +64,13 @@ test('an invalid grouped TextField uses the danger color for its border and focu
   await expect.poll(ring).toContain(colors.focus);
 });
 
-test('number prefix examples keep keyboard steps and units', async ({ page }) => {
+test('NumberField examples support prefix focus, steppers and suffix descriptions', {tag:['@mobile','@theme']}, async ({ page, isMobile }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/number-fields');
   const people = page.getByRole('spinbutton', {name:'참여 인원', exact:true});
-  const prefix = people.locator('..').locator('.number-field-prefix');
+  const prefix = people.locator('..').locator('.idsNumberField-prefix');
   await expect(prefix).toHaveAttribute('aria-hidden', 'true');
-  await prefix.click();
+  if (isMobile) await prefix.tap();
+  else await prefix.click();
   await expect(people).toBeFocused();
   await people.press('ArrowUp');
   await expect(people).toHaveValue('9');
@@ -77,7 +78,10 @@ test('number prefix examples keep keyboard steps and units', async ({ page }) =>
   const days = page.getByRole('spinbutton', {name:'작업 기간', exact:true});
   await days.press('ArrowDown');
   await expect(days).toHaveValue('2.5');
-  await expect(days).toHaveAttribute('aria-valuetext', '2.5 일');
+  await expect(days).toHaveAttribute('aria-valuetext', '2.5');
+  await expect(days).toHaveAccessibleDescription(/일/);
+  await page.getByRole('button', {name:'작업 기간 증가', exact:true}).click();
+  await expect(days).toHaveValue('3.0');
 });
 
 test('Divider is discoverable in Korean and its examples fit the viewport', {tag:'@mobile'}, async ({ page }) => {
