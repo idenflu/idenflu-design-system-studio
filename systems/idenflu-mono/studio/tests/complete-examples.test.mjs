@@ -87,14 +87,37 @@ test('copied Table supports selection, all selection and pagination without miss
   }finally{await f.dispose();}
 });
 
-test('copied Chips include working filter, removal and reset state',async()=>{
+test('copied Chips include working sort, filter, removal and reset state',async()=>{
   const f=await mount('components/chips');try {
-    await click(f.container.querySelector('[aria-label="프로젝트 제거"]'));
-    assert.equal(f.container.querySelector('[aria-label="프로젝트 제거"]'),null);
+    const sortGroup=f.container.querySelector('[aria-label="정렬 기준"]');
+    const latest=button(sortGroup,'최신순');
+    const byStatus=button(sortGroup,'상태순');
+    assert.equal(latest.getAttribute('aria-pressed'),'true');
+    await click(byStatus);
+    assert.equal(latest.getAttribute('aria-pressed'),'false');
+    assert.equal(byStatus.getAttribute('aria-pressed'),'true');
+    await click(byStatus);
+    assert.equal(byStatus.getAttribute('aria-pressed'),'true');
+    await click(f.container.querySelector('[aria-label="홍길동 제거"]'));
+    assert.equal(f.container.querySelector('[aria-label="홍길동 제거"]'),null);
     await click(button(f.container,'초기화'));
-    assert.ok(f.container.querySelector('[aria-label="프로젝트 제거"]'));
-    const filter=[...f.container.querySelectorAll('button')].find(node=>node.textContent==='개발');
+    assert.ok(f.container.querySelector('[aria-label="홍길동 제거"]'));
+    const filterGroup=f.container.querySelector('[aria-label="분야 필터"]');
+    const filter=button(filterGroup,'개발');
     await click(filter);assert.equal(filter.getAttribute('aria-pressed'),'true');
+    assert.equal(button(filterGroup,'디자인').getAttribute('aria-pressed'),'true');
+    await click(filter);assert.equal(filter.getAttribute('aria-pressed'),'false');
+    const disabled=f.container.querySelector('[aria-label="비활성 칩 예제"]');
+    assert.equal(disabled.querySelectorAll('button:disabled').length,3);
+    const card=f.container.querySelector('[aria-label="primary 칩 예제"]');
+    const toggle=button(card,'토글');
+    await click(toggle);
+    assert.equal(toggle.getAttribute('aria-pressed'),'true');
+    const remove=()=>card.querySelector('[aria-label="강조 칩 제거"]');
+    await click(remove());
+    assert.equal(remove(),null);
+    await click(button(card,'다시 표시'));
+    assert.equal(remove(),document.activeElement);
   }finally{await f.dispose();}
 });
 

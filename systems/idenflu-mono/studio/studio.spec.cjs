@@ -141,15 +141,29 @@ test('basic React form validates, accepts corrected data and resets', {tag:'@mob
   await expect(email).toHaveValue('');
 });
 
-test('chip selection and removal update the visible state', {tag:'@mobile'}, async ({ page }) => {
+test('chip selection and recipient editing update the visible state', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/chips');
   const selected = page.getByRole('button', { name: '개발', exact: true });
   await selected.click();
   await expect(selected).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: '프로젝트 제거' }).click();
-  await expect(page.getByRole('button', { name: '프로젝트 제거' })).toHaveCount(0);
+  const input = page.getByRole('textbox', { name: '수신자', exact: true });
+  await input.fill('김디자인');
+  await input.press('Enter');
+  await expect(input).toHaveValue('');
+  const added = page.getByRole('button', { name: '김디자인 제거' });
+  await page.getByText('김디자인', { exact: true }).click();
+  await expect(added).toBeVisible();
+  await input.focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(added).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(added).toHaveCount(0);
+  await expect(input).toBeFocused();
+  const initial = page.getByRole('button', { name: '홍길동 제거' });
+  await initial.click();
+  await expect(initial).toHaveCount(0);
   await page.getByRole('button', { name: '초기화' }).click();
-  await expect(page.getByRole('button', { name: '프로젝트 제거' })).toBeVisible();
+  await expect(initial).toBeVisible();
 });
 
 test('table density preserves data while pagination changes rows and stepper moves between steps', {tag:'@mobile'}, async ({ page }) => {

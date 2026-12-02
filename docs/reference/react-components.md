@@ -739,44 +739,73 @@ import { Button, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon } from '@i
 
 ## Chip
 
-`Chip`은 기본적으로 표시용 `span`을 렌더링합니다. `interactive={false}`도 같은 표시용 라벨을 렌더링합니다. 선택·삭제 동작에는 `interactive={true}`로 버튼을 사용합니다. 라벨과 버튼 모두 `rounded`로 알약 형태를 선택하고 `color`에 `neutral`, `primary`, `secondary`, `success`, `warning`, `danger`를 지정할 수 있습니다. 기본 색상은 `neutral`입니다. 색상과 함께 텍스트로 의미를 설명합니다. 라벨은 `HTMLSpanElement`, 버튼은 `HTMLButtonElement` ref를 받습니다. 기본 크기는 표시용과 버튼 모두 SM·MD·LG에서 각각 최소 높이 24·26·30px입니다. 표시용의 `density="compact"`는 기본 크기와 같으며, `density="comfortable"`은 기존 컨트롤 높이를 따릅니다. 높이는 테마 설정과 내용에 따라 커질 수 있습니다.
+`Chip`은 클릭, 옵션 선택, 필터 토글, 입력값 삭제에 쓰는 작은 컨트롤입니다. 정렬과 필터는 독립적으로 나열하고, 삭제 가능한 값은 수신자 입력 영역 안에 둘 수 있습니다. 본문 동작은 `onClick`으로 연결하고, 선택 상태는 `aria-pressed`, 비활성 상태는 `disabled`로 전달합니다.
 
-`variant`는 Chip의 배경과 테두리 스타일을 지정합니다. 모든 variant에 `color`를 함께 사용할 수 있습니다.
+선택된 칩의 글자와 아이콘은 `--text-on-color`를 사용합니다. 선택 배경은 `neutral`·`secondary`에 `neutral-500`, `primary`에 `blue-500`, `success`에 `green-500`, `warning`에 `amber-500`, `danger`에 `red-500`을 사용합니다.
 
-- `default`는 기본값이며 색상별 배경과 테두리를 표시합니다.
-- `fill`은 더 진한 배경색과 대비되는 글자색을 사용합니다. 선택형 칩은 선택 상태를 테두리로 표시합니다.
-- `ghost`는 기본 배경과 테두리를 투명하게 표시합니다. 선택형 칩은 호버와 선택 상태에서 배경을 표시합니다. 비활성 상태에서는 배경과 테두리가 투명하고 비활성 글자색이 적용됩니다.
+`closable` 칩은 본문을 라벨로 표시하며 X만 포커스와 클릭을 받습니다. 삭제 동작은 `onRemove`로 연결하고, `removeLabel`에는 `홍길동 제거`처럼 항목과 동작을 함께 설명하는 이름을 지정합니다. `disabled`는 X 버튼에 적용됩니다. `onClick`, `onClickCapture`, `aria-pressed`, `type`은 일반 칩의 본문 버튼에서 사용합니다.
 
-기존에 `variant="success"`처럼 색상을 지정했다면 `color="success"`로 바꿉니다.
+`size="sm | md | lg"`의 기본 높이는 각각 20·24·28px이며 기본값은 `md`입니다. 긴 라벨이 줄바꿈되면 높이가 늘어날 수 있습니다. `rounded`는 알약 형태를 적용합니다. `variant="default | fill"`과 `color="neutral | primary | secondary | success | warning | danger"`를 조합할 수 있습니다. `fill`은 진한 배경을 쓰며 선택 상태를 테두리로 표시합니다.
+
+`className`은 바깥 요소의 `idsChip-root` 및 변형 클래스에 추가됩니다. `ref`는 일반 칩에서는 본문 버튼을, `closable` 칩에서는 X 버튼을 가리킵니다. 기본 버튼 타입은 `button`입니다.
+
+기존 선택·삭제 칩에서는 `interactive`를 빼고, 표시용 칩은 `Badge`로 옮깁니다. 기존 `variant="ghost"`는 `default` 또는 `fill`로 변경하고 `density`는 제거합니다.
 
 ```tsx
-import { useState } from 'react';
-import { Button, Chip, Icon } from '@idenflu/mono-react';
+import { useRef, useState } from 'react';
+import { Chip } from '@idenflu/mono-react';
 import '@idenflu/mono-react/tokens.css';
 import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
 import '@idenflu/mono-react/theme.css';
 
 export function ChipExample() {
-  const [selected, setSelected] = useState(false);
-  const [tags, setTags] = useState(['프로젝트', '브랜드', '문서']);
-  return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-    <Chip>프론트엔드</Chip>
-    <Chip density="comfortable" size="sm">목록 분류</Chip>
-    <Chip rounded color="success">완료</Chip>
-    <Chip variant="fill" color="primary">진행 중</Chip>
-    <Chip variant="ghost">문서</Chip>
-    <Chip interactive={true} rounded variant="ghost" aria-pressed={selected}
-      onClick={() => setSelected(value => !value)}>프로젝트 필터</Chip>
-    {tags.map(tag => <Chip key={tag} interactive={true} aria-label={`${tag} 제거`}
-      onClick={() => setTags(current => current.filter(item => item !== tag))}>
-      {tag}<Icon name="x" />
-    </Chip>)}
-    <Button variant="outline" onClick={() => {
-      setSelected(false); setTags(['프로젝트', '브랜드', '문서']);
-    }}>초기화</Button>
-  </div>;
+  const [sortOrder, setSortOrder] = useState('최신순');
+  const [filters, setFilters] = useState(['디자인']);
+  const [recipients, setRecipients] = useState(['홍길동']);
+  const [recipient, setRecipient] = useState('');
+  const recipientInput = useRef<HTMLInputElement>(null);
+
+  return <>
+    <div role="group" aria-label="정렬 기준">
+      {['최신순', '상태순'].map(order => (
+        <Chip key={order} className="sort-chip" aria-pressed={sortOrder === order}
+          onClick={() => setSortOrder(order)}>{order}</Chip>
+      ))}
+    </div>
+    <div role="group" aria-label="분야 필터">
+      {['디자인', '개발', '마케팅'].map(filter => (
+        <Chip key={filter} aria-pressed={filters.includes(filter)}
+          onClick={() => setFilters(current => current.includes(filter)
+            ? current.filter(item => item !== filter) : [...current, filter])}>{filter}</Chip>
+      ))}
+      <Chip disabled>비활성</Chip>
+    </div>
+    <form onSubmit={event => {
+      event.preventDefault();
+      const name = recipient.trim();
+      if (name) {
+        setRecipients(current => current.includes(name) ? current : [...current, name]);
+        setRecipient('');
+      }
+    }}>
+      <fieldset>
+        <legend>수신자</legend>
+        {recipients.map(name => (
+          <Chip key={name} rounded closable removeLabel={`${name} 제거`}
+            onRemove={() => {
+              setRecipients(current => current.filter(item => item !== name));
+              recipientInput.current?.focus();
+            }}>
+            {name}
+          </Chip>
+        ))}
+        <input ref={recipientInput} aria-label="수신자 이름" value={recipient}
+          onChange={event => setRecipient(event.target.value)} />
+        <button type="submit" disabled={!recipient.trim()}>추가</button>
+      </fieldset>
+    </form>
+  </>;
 }
 ```
 

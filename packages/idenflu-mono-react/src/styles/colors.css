@@ -110,10 +110,15 @@
   --primary: var(--color-blue-500);
   --primary-hover: var(--color-blue-600);
   --primary-pressed: var(--color-blue-700);
+  --primary-light: var(--color-blue-300);
+  --primary-lighter: var(--color-blue-200);
+  --primary-lightest: var(--color-blue-100);
 
   --secondary: var(--color-neutral-100);
   --secondary-hover: var(--color-neutral-150);
   --secondary-pressed: var(--color-neutral-200);
+  --secondary-light: var(--color-neutral-300);
+  --secondary-darkest: var(--color-neutral-950);
 
   /* Feedback */
   --info: var(--color-blue-500);
@@ -121,14 +126,20 @@
   --info-dark: var(--color-blue-700);
   --success: var(--color-green-500);
   --success-light: var(--color-green-300);
+  --success-lighter: var(--color-green-200);
+  --success-lightest: var(--color-green-100);
   --success-dark: var(--color-green-700);
   --warning: var(--color-amber-500);
   --warning-light: var(--color-amber-300);
+  --warning-lighter: var(--color-amber-200);
+  --warning-lightest: var(--color-amber-100);
   --warning-dark: var(--color-amber-700);
   --danger: var(--color-red-500);
   --danger-hover: var(--color-red-600);
   --danger-pressed: var(--color-red-700);
   --danger-light: var(--color-red-300);
+  --danger-lighter: var(--color-red-200);
+  --danger-lightest: var(--color-red-100);
   --danger-dark: var(--color-red-700);
 }
 

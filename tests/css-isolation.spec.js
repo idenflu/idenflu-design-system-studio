@@ -34,13 +34,12 @@ test('component CSS preserves the host page and native controls in both themes',
 });
 
 test('React components keep their geometry without the optional document reset', async ({ page }) => {
-  const { Button, TextField, Chip, Card, CardTitle, CardDescription, Tabs } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const { Button, TextField, Card, CardTitle, CardDescription, Tabs } = require('../packages/idenflu-mono-react/dist/index.cjs');
   await setup(page);
   const before = await hostMetrics(page);
   const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
     React.createElement(Button, null, '컴포넌트 버튼'),
     React.createElement(TextField, { label: '컴포넌트 입력', defaultValue: '입력값' }),
-    React.createElement(Chip, { interactive: false }, '표시 칩'),
     React.createElement(Card, null, React.createElement(CardTitle, null, '카드 제목'), React.createElement(CardDescription, null, '카드 본문')),
     React.createElement(Tabs, { label: '컴포넌트 탭', items: [{ value: 'one', label: '첫 탭', content: '탭 내용' }, { value: 'two', label: '둘째 탭', content: '둘째 내용' }] }),
   ));
@@ -50,9 +49,146 @@ test('React components keep their geometry without the optional document reset',
   await expect(page.locator('#components .button')).toHaveCSS('box-sizing', 'border-box');
   await expect(page.locator('#components .idsTextField-input')).toHaveCSS('height', '36px');
   await expect(page.locator('#components .idsTextField-input')).toHaveCSS('width', '240px');
-  await expect(page.locator('#components .chip')).toHaveCSS('font-size', '13px');
   await expect(page.locator('#components .tab-list')).toHaveCSS('display', 'flex');
   expect(await hostMetrics(page)).toEqual(before);
+});
+
+test('Chip keeps its size and typography without the optional document reset', async ({ page }) => {
+  const { Chip } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  await setup(page);
+  const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
+    ...['sm', 'md', 'lg'].map(size => React.createElement(Chip, { key: size, size }, size)),
+  ));
+  const container = page.locator('#components');
+  await container.evaluate((element, html) => { element.innerHTML = html; }, markup);
+  await addPackageStyles(page);
+  const chips = container.getByRole('button');
+  await expect(chips.nth(0)).toHaveCSS('height', '20px');
+  await expect(chips.nth(1)).toHaveCSS('height', '24px');
+  await expect(chips.nth(1)).toHaveCSS('font-size', '13px');
+  await expect(chips.nth(2)).toHaveCSS('height', '28px');
+});
+
+test('Chip hover shows a border on enabled unpressed actions and a background only on the remove icon', { tag: '@theme' }, async ({ page }, testInfo) => {
+  const { Chip } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const colors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
+  await setup(page);
+  const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
+    ...colors.map(color => React.createElement(Chip, { key: color, color }, color)),
+    React.createElement(Chip, { closable: true, color: 'primary', onClick() {}, removeLabel: '프로젝트 제거' }, '프로젝트'),
+    React.createElement(Chip, { closable: true, color: 'primary', 'aria-pressed': true, removeLabel: '선택 프로젝트 제거' }, '선택 프로젝트'),
+    React.createElement(Chip, { color: 'primary', 'aria-pressed': true }, '선택'),
+    React.createElement(Chip, { disabled: true, color: 'primary' }, '비활성'),
+    React.createElement(Chip, { closable: true, disabled: true, color: 'primary', removeLabel: '비활성 제거' }, '비활성 태그'),
+  ));
+  const container = page.locator('#components');
+  await container.evaluate((element, { markup, theme }) => {
+    element.innerHTML = markup;
+    element.ownerDocument.documentElement.dataset.theme = theme;
+  }, { markup, theme: testInfo.project.use.colorScheme });
+  await addPackageStyles(page);
+
+  const appearance = chip => chip.evaluate(element => {
+    const style = getComputedStyle(element);
+    return { background: style.backgroundColor, text: style.color, shadow: style.boxShadow };
+  });
+  const expectBorderOnly = async (target, chip) => {
+    await page.mouse.move(0, 0);
+    const { shadow, ...before } = await appearance(chip);
+    const targetBefore = await appearance(target);
+    const color = await chip.evaluate(element => getComputedStyle(element).getPropertyValue('--chip-border-hover').trim());
+    await target.hover();
+    await expect(chip).toHaveCSS('--chip-border', color);
+    const { shadow: hoveredShadow, ...after } = await appearance(chip);
+    expect(hoveredShadow).not.toBe(shadow);
+    expect(after).toEqual(before);
+    expect((await appearance(target)).background).toBe(targetBefore.background);
+  };
+
+  const button = name => container.getByRole('button', { name, exact: true });
+  for (const color of colors) {
+    const chip = button(color);
+    await expectBorderOnly(chip, chip);
+  }
+  const label = container.getByText('프로젝트', { exact: true });
+  const labelChip = label.locator('..');
+  const beforeLabelHover = await appearance(labelChip);
+  await expect(button('프로젝트')).toHaveCount(0);
+  await label.hover();
+  expect(await appearance(labelChip)).toEqual(beforeLabelHover);
+  const transparent = 'rgba(0, 0, 0, 0)';
+  await expect(button('프로젝트 제거').locator('svg')).toHaveCSS('background-color', transparent);
+
+  for (const name of ['프로젝트 제거', '선택 프로젝트 제거']) {
+    await page.mouse.move(0, 0);
+    const remove = button(name);
+    const icon = remove.locator('svg');
+    const chip = remove.locator('..');
+    const before = await appearance(chip);
+    await expect(icon).toHaveCSS('background-color', transparent);
+    const tint = await remove.evaluate(element => {
+      const probe = document.createElement('span');
+      probe.style.backgroundColor = 'color-mix(in srgb, currentColor 12%, transparent)';
+      element.append(probe);
+      const background = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return background;
+    });
+    await remove.hover({ position: { x: 1, y: 4 } });
+    await expect(icon).toHaveCSS('background-color', tint);
+    await expect(remove).toHaveCSS('background-color', transparent);
+    expect(await appearance(chip)).toEqual(before);
+  }
+
+  const pressed = button('선택');
+  const disabled = button('비활성');
+  for (const chip of [pressed, disabled]) {
+    const before = await appearance(chip);
+    await chip.hover();
+    expect(await appearance(chip)).toEqual(before);
+  }
+  const disabledRemove = button('비활성 제거');
+  await disabledRemove.hover();
+  await expect(disabledRemove.locator('svg')).toHaveCSS('background-color', transparent);
+});
+
+test('pressed styles apply to ordinary Chip buttons while closable Chip keeps its label colors', { tag: '@theme' }, async ({ page }, testInfo) => {
+  const { Chip } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  const palette = { neutral:'--primary-lightest', primary:'--primary', secondary:'--secondary-darkest', success:'--success', warning:'--warning', danger:'--danger' };
+  await setup(page);
+  const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
+    ...Object.keys(palette).map(color => React.createElement(Chip, { key: color, color, 'aria-pressed': true }, color)),
+    React.createElement(Chip, { closable: true, color:'primary', 'aria-pressed': true, removeLabel:'프로젝트 제거' }, '프로젝트'),
+    React.createElement(Chip, { disabled: true, color:'primary', 'aria-pressed': true }, '비활성'),
+  ));
+  const container = page.locator('#components');
+  await container.evaluate((element, { markup, theme }) => {
+    element.innerHTML = markup;
+    element.ownerDocument.documentElement.dataset.theme = theme;
+  }, { markup, theme: testInfo.project.use.colorScheme });
+  await addPackageStyles(page);
+  const tokenColor = (token) => container.evaluate((element, token) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${token})`;
+    element.append(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, token);
+  for (const [color, background] of Object.entries(palette)) {
+    const chip = container.getByRole('button', {name:color, exact:true});
+    await expect(chip).toHaveCSS('background-color', await tokenColor(background));
+    await expect(chip).toHaveCSS('color', await tokenColor(color === 'neutral' ? '--primary' : '--text-on-color'));
+  }
+  const remove = container.getByRole('button', {name:'프로젝트 제거', exact:true});
+  const closable = remove.locator('..');
+  await expect(closable.getByRole('button')).toHaveCount(1);
+  await expect(closable.locator('[aria-pressed]')).toHaveCount(0);
+  await expect(closable).toHaveCSS('background-color', await tokenColor('--primary-lightest'));
+  await expect(remove.locator('svg')).toHaveCSS('stroke', await tokenColor('--primary'));
+  const disabled = container.getByRole('button', {name:'비활성', exact:true});
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveCSS('background-color', await tokenColor('--surface'));
 });
 
 test('document reset is an explicit opt-in for applications adopting the whole system', async ({ page }) => {

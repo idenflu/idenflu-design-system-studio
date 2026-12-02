@@ -4,9 +4,17 @@
 
 ## 미배포
 
+### 추가
+
+- `Chip`에 `closable`, `removeLabel`, `onRemove`를 추가해 X 버튼에 삭제 동작을 연결할 수 있습니다.
+
 ### 수정
 
 - `Dialog`의 기본 너비를 콘텐츠에 맞춥니다. 기존 기본 너비인 640px을 지정하려면 `size="md"`를 사용합니다.
+
+### 호환성
+
+- `Chip`을 버튼으로 통일하고 `interactive`, `density`, `variant="ghost"`를 제거합니다. 표시용 칩은 `Badge`로 옮기고, 동작 칩의 SM·MD·LG 기본 높이는 각각 20·24·28px을 사용합니다. 기존 `.chip` 선택자는 `.idsChip-root`로 변경합니다.
 
 ## 0.15.0
 

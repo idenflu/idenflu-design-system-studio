@@ -91,6 +91,11 @@ test('responsive tags refit after resizing and move focus away from a tag that b
   const control=trigger.locator('..'),tags=control.locator('.multi-inline-tags');
   await expect(tags.locator('button.multi-inline-more')).toBeVisible();
   const wideCount=await tags.locator('.multi-inline-chip').count();
+  const rendered=tags.locator('.multi-inline-chip').first();
+  const metric=tags.locator('[data-tag-metric]').first();
+  await expect(rendered).toHaveCSS('display','flex');
+  await expect(metric).toHaveCSS('display','flex');
+  expect((await rendered.boundingBox()).width).toBeCloseTo((await metric.boundingBox()).width);
   const original=await size(control);
   await tags.locator('.multi-inline-chip').last().focus();
   await page.setViewportSize({width:320,height:740});

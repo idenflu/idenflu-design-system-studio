@@ -1,48 +1,116 @@
-import * as React from 'react';
+import * as React from "react";
+import { cva } from "class-variance-authority";
+import type { Size } from "../../shared/types";
+import { XIcon } from "../../icons";
 
-interface ChipAppearance {
-  size?: 'sm' | 'md' | 'lg';
-  variant?: 'default' | 'fill' | 'ghost';
-  color?: 'neutral' | 'primary' | 'secondary' | 'success' | 'warning' | 'danger';
+export interface ChipProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  size?: Size;
+  variant?: "default";
+  color?:
+    | "neutral"
+    | "primary"
+    | "secondary"
+    | "success"
+    | "warning"
+    | "danger";
   rounded?: boolean;
-}
-export interface InteractiveChipProps extends ChipAppearance, Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'size' | 'color'> {
-  interactive: true;
-}
-export interface StaticChipProps extends ChipAppearance, Omit<React.HTMLAttributes<HTMLSpanElement>, 'color' | 'onClick' | 'onClickCapture' | 'tabIndex' | 'aria-pressed'> {
-  interactive?: false;
-  density?: 'comfortable' | 'compact';
-  onClick?: never;
-  onClickCapture?: never;
-  tabIndex?: never;
-  'aria-pressed'?: never;
-}
-export type ChipProps = InteractiveChipProps | StaticChipProps;
-interface ChipComponent {
-  (props: StaticChipProps & React.RefAttributes<HTMLSpanElement>): React.ReactElement | null;
-  (props: InteractiveChipProps & React.RefAttributes<HTMLButtonElement>): React.ReactElement | null;
-  displayName?: string;
+  closable?: boolean;
+  removeLabel?: string;
+  onRemove?: React.MouseEventHandler<HTMLButtonElement>;
 }
 
-export const Chip = React.forwardRef<HTMLButtonElement | HTMLSpanElement, ChipProps>(function Chip(props, ref) {
-  const { variant = 'default', color = 'neutral', rounded = false, className } = props;
-  const isStatic = props.interactive !== true;
-  const classes = [
-    'chip',
-    variant !== 'default' && `chip--${variant}`,
-    color !== 'neutral' && 'chip--colored',
-    color !== 'neutral' && `chip--${color}`,
-    rounded && 'chip--rounded',
-    isStatic && 'chip--static',
-    isStatic && props.density === 'compact' && 'chip--compact',
-    isStatic && props.density === 'comfortable' && 'chip--comfortable',
-    className,
-  ].filter(Boolean).join(' ');
-  if (isStatic) {
-    const { interactive, density, size, variant, color, rounded, className, onClick, onClickCapture, tabIndex, 'aria-pressed': pressed, ...attributes } = props;
-    return <span {...attributes} ref={ref as React.ForwardedRef<HTMLSpanElement>} data-size={size} className={classes} />;
-  } else {
-    const { interactive, size, variant, color, rounded, className, type = 'button', ...attributes } = props;
-    return <button {...attributes} ref={ref as React.ForwardedRef<HTMLButtonElement>} type={type} data-size={size} className={classes} />;
+const chipClasses = cva("idsChip-root", {
+  variants: {
+    variant: {
+      default: "idsChip-default",
+    },
+    color: {
+      neutral: "idsChip-neutral",
+      primary: "idsChip-primary",
+      secondary: "idsChip-secondary",
+      success: "idsChip-success",
+      warning: "idsChip-warning",
+      danger: "idsChip-danger",
+    },
+    rounded: { true: "idsChip-rounded", false: null },
+  },
+});
+
+export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
+  function Chip(
+    {
+      size = "md",
+      variant = "default",
+      color = "neutral",
+      rounded = false,
+      closable = false,
+      removeLabel,
+      onRemove,
+      className,
+      type = "button",
+      children,
+      dangerouslySetInnerHTML,
+      disabled,
+      onClick,
+      onClickCapture,
+      style,
+      "aria-pressed": pressed,
+      ...props
+    },
+    ref
+  ) {
+    const classes = chipClasses({ variant, color, rounded, className });
+
+    if (!closable) {
+      return (
+        <button
+          {...props}
+          ref={ref}
+          type={type}
+          disabled={disabled}
+          aria-pressed={pressed}
+          onClick={onClick}
+          onClickCapture={onClickCapture}
+          dangerouslySetInnerHTML={dangerouslySetInnerHTML}
+          data-size={size}
+          className={classes}
+          style={style}
+        >
+          {children}
+        </button>
+      );
+    }
+
+    const label = typeof children === "string" ? children.trim() : "";
+    const closeLabel =
+      removeLabel ?? props["aria-label"] ?? (label ? `${label} 제거` : "제거");
+
+    return (
+      <span
+        className={`${classes} idsChip-closable`}
+        data-size={size}
+        style={style}
+        aria-disabled={disabled}
+      >
+        <span
+          className="idsChip-label"
+          dangerouslySetInnerHTML={dangerouslySetInnerHTML}
+        >
+          {children}
+        </span>
+        <button
+          {...props}
+          ref={ref}
+          type="button"
+          disabled={disabled}
+          className="idsChip-remove"
+          aria-label={closeLabel}
+          onClick={onRemove}
+        >
+          <XIcon />
+        </button>
+      </span>
+    );
   }
-}) as ChipComponent;
+);

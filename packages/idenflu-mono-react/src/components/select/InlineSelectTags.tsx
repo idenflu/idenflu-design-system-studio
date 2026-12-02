@@ -79,10 +79,10 @@ export function InlineSelectTags({label, placeholder, options, disabled, readOnl
     {!readOnly && <span className="ui-icon icon-x" aria-hidden="true" />}
   </>;
   return <div ref={host} className={`multi-inline-tags${hiddenCount ? ' has-overflow' : ''}`} role="group" aria-label={`${label} 선택 항목`}>
-    {options.length ? options.slice(0, visibleCount).map((option, index) => readOnly ? <span key={option.value} className="chip multi-inline-chip">{content(option)}</span> : <button key={option.value} type="button" className="chip multi-inline-chip" data-selected-tag-index={index} aria-label={`${option.label} 제거`} disabled={disabled || option.disabled} onClick={() => onRemove(option.value)}>{content(option)}</button>) : <span className="multi-inline-placeholder">{placeholder}</span>}
+    {options.length ? options.slice(0, visibleCount).map((option, index) => readOnly ? <span key={option.value} className="multi-inline-chip">{content(option)}</span> : <button key={option.value} type="button" className="multi-inline-chip" data-selected-tag-index={index} aria-label={`${option.label} 제거`} disabled={disabled || option.disabled} onClick={() => onRemove(option.value)}>{content(option)}</button>) : <span className="multi-inline-placeholder">{placeholder}</span>}
     {hiddenCount > 0 && (readOnly ? <span className="multi-inline-more">+{hiddenCount}개</span> : <button className="multi-inline-more" type="button" disabled={disabled} aria-label={`${label} 선택 항목 ${hiddenCount}개 더 보기`} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} onClick={onOpen}>+{hiddenCount}개</button>)}
     <div ref={measure} className="multi-inline-metrics" aria-hidden="true">
-      {options.map(option => <span key={option.value} className="chip multi-inline-tag-metric" data-tag-metric>{content(option)}</span>)}
+      {options.map(option => <span key={option.value} className="multi-inline-tag-metric" data-tag-metric>{content(option)}</span>)}
       <span className="multi-inline-more" data-more-metric>+{options.length}개</span>
     </div>
   </div>;

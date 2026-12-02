@@ -151,69 +151,93 @@ test('TextField preserves the input, value, and focus when switching between sta
 });
 
 
-test('display Chip uses a span, forwards its ref and ignores activation props', async () => {
-  const f = fixture(), ref = React.createRef(); let clicks = 0;
-  try {
-    await f.render(h(Chip,{ref,color:'success',rounded:true,id:'saved-chip','data-project':'mono',onClick:() => clicks++,onClickCapture:() => clicks++,tabIndex:0,'aria-pressed':true},'완료'));
-    const chip = f.container.querySelector('#saved-chip');
-    assert.equal(chip.tagName,'SPAN');
-    assert.equal(ref.current,chip);
-    assert.equal(chip.classList.contains('chip--static'),true);
-    assert.equal(chip.classList.contains('chip--success'),true);
-    assert.equal(chip.getAttribute('data-project'),'mono');
-    assert.equal(chip.hasAttribute('tabindex'),false);
-    assert.equal(chip.hasAttribute('aria-pressed'),false);
-    assert.equal(chip.tabIndex,-1);
-    await click(chip);
-    assert.equal(clicks,0);
-    await act(async () => chip.focus());
-    assert.notEqual(document.activeElement,chip);
-  } finally { await f.dispose(); }
-});
-
-test('compact Chip keeps display semantics and forwards size and refs without leaking density to the DOM', async () => {
+test('Chip merges caller classes with its appearance and forwards native button props', async () => {
   const f = fixture(), ref = React.createRef();
   try {
-    for (const size of ['sm', 'md', 'lg']) {
-      await f.render(h(Chip,{interactive:false,density:'compact',size,ref,color:'primary',rounded:true,'data-density-example':size},'문서'));
-      const chip = f.container.querySelector('.chip');
-      assert.equal(chip.tagName,'SPAN');
-      assert.equal(ref.current,chip);
-      assert.equal(chip.getAttribute('data-size'),size);
-      assert.equal(chip.getAttribute('data-density-example'),size);
-      assert.equal(chip.classList.contains('chip--static'),true);
-      assert.equal(chip.classList.contains('chip--compact'),true);
-      assert.equal(chip.classList.contains('chip--rounded'),true);
-      assert.equal(chip.classList.contains('chip--primary'),true);
-      assert.equal(chip.hasAttribute('density'),false);
-      assert.equal(chip.tabIndex,-1);
-      assert.equal(chip.hasAttribute('aria-pressed'),false);
+    await f.render(h(Chip, {
+      ref, variant:'default', color:'primary', rounded:true, size:'sm',
+      className:'project-filter', id:'project-filter', type:'submit',
+      'data-project':'mono',
+    }, '프로젝트'));
+    const chip = f.container.querySelector('button');
+    assert.equal(ref.current,chip);
+    assert.equal(chip.type,'submit');
+    assert.equal(chip.dataset.size,'sm');
+    assert.equal(chip.dataset.project,'mono');
+    assert.equal(chip.id,'project-filter');
+    assert.equal(chip.hasAttribute('color'),false);
+    for (const className of ['idsChip-root','idsChip-default','idsChip-primary','idsChip-rounded','project-filter']) {
+      assert.ok(chip.classList.contains(className));
     }
-    await f.render(h(Chip,{density:'comfortable',ref},'기본 표시'));
-    assert.equal(ref.current.classList.contains('chip--comfortable'),true);
-    await f.render(h(Chip,{interactive:false,ref},'기본 표시'));
-    assert.equal(ref.current.classList.contains('chip--compact'),false);
-    await f.render(h(Chip,{interactive:true,ref,'aria-pressed':true},'필터'));
-    assert.equal(ref.current.tagName,'BUTTON');
-    assert.equal(ref.current.classList.contains('chip--compact'),false);
-    assert.equal(ref.current.getAttribute('aria-pressed'),'true');
   } finally { await f.dispose(); }
 });
 
-test('interactive Chip keeps button refs, pressed state and disabled behavior', async () => {
-  const f = fixture(), ref = React.createRef(); let clicks = 0;
+test('Chip defaults to a medium button and supports pressed and disabled states', async () => {
+  const f = fixture(), ref = React.createRef(); let clicks = 0, captured = 0;
   try {
-    const render = disabled => f.render(h(Chip,{interactive:true,ref,disabled,'aria-pressed':clicks > 0,onClick:() => clicks++},'필터'));
+    const render = disabled => f.render(h(Chip, {
+      ref, disabled, 'aria-pressed':clicks > 0, onClick:() => clicks++, onClickCapture:() => captured++,
+    }, '필터'));
     await render(false);
     const chip = f.container.querySelector('button');
     assert.equal(ref.current,chip);
     assert.equal(chip.type,'button');
+    assert.equal(chip.dataset.size,'md');
     assert.equal(chip.getAttribute('aria-pressed'),'false');
     await click(chip);
     await render(true);
     assert.equal(chip.getAttribute('aria-pressed'),'true');
     await click(chip);
-    assert.equal(clicks,1);
+    assert.deepEqual([clicks,captured],[1,1]);
+  } finally { await f.dispose(); }
+});
+
+test('Chip exposes only the remove button when the label has no action', async () => {
+  const f = fixture(), ref = React.createRef();
+  let removed = 0;
+  try {
+    await f.render(h(Chip, { ref, closable:true, onRemove:() => removed++ }, '홍길동'));
+    const chip = f.container.querySelector('.idsChip-root');
+    const remove = chip.querySelector('button');
+    assert.equal(chip.querySelectorAll('button').length,1);
+    assert.equal(remove,ref.current);
+    assert.equal(remove.type,'button');
+    assert.equal(remove.getAttribute('aria-label'),'홍길동 제거');
+    await click(chip.querySelector('.idsChip-label'));
+    assert.equal(removed,0);
+    await click(remove);
+    assert.equal(removed,1);
+  } finally { await f.dispose(); }
+});
+
+test('Closable Chip keeps only a remove button when action props are supplied', async () => {
+  const f = fixture(), ref = React.createRef();
+  let clicked = 0, captured = 0, removed = 0;
+  try {
+    const render = disabled => f.render(h(Chip, {
+      ref, disabled, closable:true, removeLabel:'프로젝트 제거', className:'project-chip',
+      type:'submit', 'aria-pressed':true, onClick:() => clicked++,
+      onClickCapture:() => captured++, onRemove:() => removed++,
+    }, '프로젝트'));
+    await render(false);
+    const chip = f.container.querySelector('.project-chip');
+    const label = chip.querySelector('.idsChip-label');
+    const [remove] = chip.querySelectorAll('button');
+    assert.equal(chip.querySelectorAll('button').length,1);
+    assert.equal(label.tagName,'SPAN');
+    assert.equal(label.tabIndex,-1);
+    assert.equal(remove,ref.current);
+    assert.equal(remove.type,'button');
+    assert.equal(remove.getAttribute('aria-label'),'프로젝트 제거');
+    assert.equal(chip.querySelector('[aria-pressed]'),null);
+    await click(label);
+    assert.deepEqual([clicked,captured,removed],[0,0,0]);
+    await click(remove);
+    assert.deepEqual([clicked,captured,removed],[0,0,1]);
+    await render(true);
+    assert.ok(remove.disabled);
+    await click(remove);
+    assert.deepEqual([clicked,captured,removed],[0,0,1]);
   } finally { await f.dispose(); }
 });
 

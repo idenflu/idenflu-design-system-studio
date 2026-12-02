@@ -55,7 +55,7 @@
 .ui-icon { forced-color-adjust:none; background-color:currentColor; }
 .button { forced-color-adjust:none; outline:1px solid ButtonText; outline-offset:-1px; }
 .button:disabled { --button-disabled-bg:ButtonFace; --button-disabled-text:GrayText; --button-disabled-shadow:none; color:GrayText; outline-color:GrayText; }
-:is(.select-option, .calendar-day, .chip)[aria-selected="true"], .select-option.is-active, .calendar-day[aria-pressed="true"], .chip[aria-pressed="true"], .tree-item.is-selected, .tab[aria-selected="true"], .segmented-control > button[aria-pressed="true"] { forced-color-adjust:none;
+:is(.select-option, .calendar-day, .idsChip-root)[aria-selected="true"], .select-option.is-active, .calendar-day[aria-pressed="true"], .idsChip-root[aria-pressed="true"]:enabled, .tree-item.is-selected, .tab[aria-selected="true"], .segmented-control > button[aria-pressed="true"] { forced-color-adjust:none;
     background:Highlight !important;
     color:HighlightText !important; }
 .select-option[aria-disabled="true"] { background:Canvas !important; color:GrayText !important; }
@@ -64,6 +64,6 @@
 .skeleton { border:1px solid CanvasText; }
 .idsSpinner-ring, .idsSpinner-dual { border-color:GrayText; border-top-color:Highlight; }
 .range-input { forced-color-adjust:auto; }
-:where(.button, .idsTextField-input:not(:where(.idsTextField-group > *)), .idsTextField-action, .text-area, .select-input, .icon-button, .chip, .range-input, .tab, .page-button, .select-trigger, .date-picker, .idsNumberField-control, .action-menu, .popover-wrap, .dialog):focus-visible,
+:where(.button, .idsTextField-input:not(:where(.idsTextField-group > *)), .idsTextField-action, .text-area, .select-input, .icon-button, .idsChip-root, .range-input, .tab, .page-button, .select-trigger, .date-picker, .idsNumberField-control, .action-menu, .popover-wrap, .dialog):focus-visible,
   :where(.custom-select, .date-picker, .idsNumberField-control, .action-menu, .popover-wrap, .dialog) :focus-visible { outline:2px solid Highlight !important; outline-offset:-2px !important; }
 }

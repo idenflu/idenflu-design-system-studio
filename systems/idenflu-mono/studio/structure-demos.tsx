@@ -148,10 +148,7 @@ function SelectionExamples() {
           ))}
         </Grid>
       </Section>
-      <Section
-        title="선택 예시"
-        description="알림 수신 여부를 선택합니다."
-      >
+      <Section title="선택 예시" description="알림 수신 여부를 선택합니다.">
         <div className="react-studio-row">
           <Checkbox label="메일로 받기" />
           <Switch label="일정 알림" />
@@ -352,51 +349,95 @@ export function TreeDemos() {
 }
 
 const chipColors = [
-  { color: "neutral", label: "기본", example: "문서" },
-  { color: "primary", label: "강조", example: "진행 중" },
-  { color: "secondary", label: "보조", example: "참고" },
-  { color: "success", label: "성공", example: "완료" },
-  { color: "warning", label: "주의", example: "검토 중" },
-  { color: "danger", label: "위험", example: "오류" },
+  { color: "neutral", label: "기본" },
+  { color: "primary", label: "강조" },
+  { color: "secondary", label: "보조" },
+  { color: "success", label: "성공" },
+  { color: "warning", label: "주의" },
+  { color: "danger", label: "위험" },
 ] as const;
+
+function ChipColorExample({ color, label }: (typeof chipColors)[number]) {
+  const [selected, setSelected] = React.useState(false);
+  const [closableVisible, setClosableVisible] = React.useState(true);
+  const focusPending = React.useRef(false);
+  const focusAction = React.useCallback((button: HTMLButtonElement | null) => {
+    if (button && focusPending.current) {
+      focusPending.current = false;
+      button.focus();
+    }
+  }, []);
+  const toggleClosable = () => {
+    focusPending.current = true;
+    setClosableVisible((visible) => !visible);
+  };
+
+  return (
+    <div
+      className="react-studio-example react-studio-stack"
+      role="group"
+      aria-label={`${color} 칩 예제`}
+    >
+      <h3 className="react-studio-example-title">
+        {label}
+        <span className="react-studio-caption">{color}</span>
+      </h3>
+      <div className="react-studio-row">
+        <Chip color={color} aria-pressed={false} tabIndex={-1}>
+          일반
+        </Chip>
+        <Chip color={color} aria-pressed={true} tabIndex={-1}>
+          Pressed
+        </Chip>
+        <Chip
+          color={color}
+          aria-pressed={selected}
+          onClick={() => setSelected((value) => !value)}
+        >
+          토글
+        </Chip>
+        {closableVisible ? (
+          <Chip
+            color={color}
+            closable
+            removeLabel={`${label} 칩 제거`}
+            onRemove={toggleClosable}
+            ref={focusAction}
+          >
+            Closable
+          </Chip>
+        ) : (
+          <Chip color={color} ref={focusAction} onClick={toggleClosable}>
+            다시 표시
+          </Chip>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function ChipDemos() {
+  const [sortOrder, setSortOrder] = React.useState("최신순");
   const [selected, setSelected] = React.useState<string[]>(["디자인"]);
-  const [removable, setRemovable] = React.useState([
-    "프로젝트",
-    "브랜드",
-    "문서",
-  ]);
+  const [recipients, setRecipients] = React.useState(["홍길동"]);
+  const [recipient, setRecipient] = React.useState("");
+  const recipientInput = React.useRef<HTMLInputElement>(null);
+  const recipientId = React.useId();
   const [iconSelected, setIconSelected] = React.useState(false);
   const [componentSelected, setComponentSelected] = React.useState(false);
+  const [previewSize, setPreviewSize] =
+    React.useState<(typeof sizes)[number]>("md");
+  const [squareSelected, setSquareSelected] = React.useState(false);
   const [roundSelected, setRoundSelected] = React.useState(false);
-  const [fillSelected, setFillSelected] = React.useState(false);
-  const [ghostSelected, setGhostSelected] = React.useState(false);
-  const [selectedColors, setSelectedColors] = React.useState<string[]>(
-    chipColors.map((item) => item.color)
-  );
   return (
     <>
       <Section
-        title="표시용 칩"
-        description="분류와 속성을 텍스트로 표시합니다. 클릭·키보드 선택·호버 효과가 없으며 Tab 이동 대상에 포함되지 않습니다."
-      >
-        <div className="react-studio-row">
-          <Chip>프로젝트</Chip>
-          <Chip>디자인 시스템</Chip>
-          <Chip>
-            <Icon name="calendar" />
-            주간 일정
-          </Chip>
-        </div>
-      </Section>
-      <Section
         title="선택 칩"
-        description="각 칩을 눌러 필터를 선택하거나 해제할 수 있습니다. Enter와 Space로도 동작합니다."
+        description="디자인, 개발, 마케팅 필터를 각각 켜고 끌 수 있습니다. Enter와 Space로도 동작합니다."
       >
-        <div className="react-studio-row">
+        <div className="react-studio-row" role="group" aria-label="분야 필터">
           {["디자인", "개발", "마케팅"].map((name) => (
             <Chip
-              interactive={true}
               key={name}
               aria-pressed={selected.includes(name)}
               onClick={() =>
@@ -410,7 +451,6 @@ export function ChipDemos() {
               {name}
             </Chip>
           ))}
-          <Chip interactive={true} disabled>비활성</Chip>
         </div>
         <p role="status" className="component-helper">
           {selected.length
@@ -419,242 +459,172 @@ export function ChipDemos() {
         </p>
       </Section>
       <Section
-        title="모서리 스타일"
-        description="기본 모서리와 알약 형태의 라운드를 비교합니다. 표시용·선택형 모두 같은 모양을 사용할 수 있습니다."
+        title="정렬 칩"
+        description="최신순과 상태순 중 하나를 선택합니다."
       >
-        <Grid
-          columns={{ base: 1, sm: 2 }}
-          rowGap={6}
-          columnGap={8}
-          alignItems="start"
-          className="react-studio-field-grid"
-        >
-          <div className="react-studio-example">
-            <h3 className="react-studio-example-title">기본</h3>
-            <div className="react-studio-row">
-              <Chip>기본 표시</Chip>
-              <Chip color="primary">
-                강조 표시
-              </Chip>
-            </div>
-          </div>
-          <div className="react-studio-example">
-            <h3 className="react-studio-example-title">라운드</h3>
-            <div className="react-studio-row">
-              <Chip rounded>
-                라운드 표시
-              </Chip>
-              <Chip
-                interactive={true}
-                rounded
-                color="primary"
-                aria-pressed={roundSelected}
-                onClick={() => setRoundSelected(!roundSelected)}
-              >
-                라운드 선택
-              </Chip>
-            </div>
-          </div>
-        </Grid>
+        <div className="react-studio-row" role="group" aria-label="정렬 기준">
+          {["최신순", "상태순"].map((order) => (
+            <Chip
+              key={order}
+              aria-pressed={sortOrder === order}
+              onClick={() => setSortOrder(order)}
+            >
+              {order}
+            </Chip>
+          ))}
+        </div>
+      </Section>
+      <Section
+        title="모서리 스타일"
+        description="기본 모서리와 알약 형태의 라운드를 비교합니다."
+      >
+        <div className="react-studio-row">
+          <Chip
+            aria-pressed={squareSelected}
+            onClick={() => setSquareSelected((value) => !value)}
+          >
+            기본 선택
+          </Chip>
+          <Chip
+            rounded
+            color="primary"
+            aria-pressed={roundSelected}
+            onClick={() => setRoundSelected((value) => !value)}
+          >
+            라운드 선택
+          </Chip>
+        </div>
       </Section>
       <Section
         title="색상"
-        description="각 색상의 기본 표시·라운드 표시·선택 상태를 비교합니다. 선택형을 누르면 상태가 바뀝니다. 색상과 함께 텍스트로 의미를 전달합니다."
+        description="색상마다 일반 고정, Pressed 고정, 토글, Closable 상태를 비교할 수 있습니다."
       >
         <Grid
-          columns={{ base: 1, sm: 3 }}
+          columns={{ base: 1, sm: 2, lg: 3 }}
           gap={6}
           alignItems="start"
           className="react-studio-size-grid react-studio-chip-palette"
         >
-          {chipColors.map(({ color, label, example }) => (
-            <div
-              className="react-studio-example react-studio-stack"
-              key={color}
-            >
-              <h3 className="react-studio-example-title">
-                {label}
-                <span className="react-studio-caption">{color}</span>
-              </h3>
-              <div className="react-studio-row">
-                <Chip color={color}>
-                  {example}
-                </Chip>
-              </div>
-              <div className="react-studio-row">
-                <Chip color={color} rounded>
-                  {example}
-                </Chip>
-              </div>
-              <div className="react-studio-row">
-                <Chip
-                  interactive={true}
-                  color={color}
-                  aria-label={`${label} 색상 선택`}
-                  aria-pressed={selectedColors.includes(color)}
-                  onClick={() =>
-                    setSelectedColors((current) =>
-                      current.includes(color)
-                        ? current.filter((item) => item !== color)
-                        : [...current, color]
-                    )
-                  }
-                >
-                  선택
-                </Chip>
-              </div>
-            </div>
+          {chipColors.map((item) => (
+            <ChipColorExample key={item.color} {...item} />
           ))}
         </Grid>
       </Section>
       <Section
-        title="Fill"
-        description="강한 배경색으로 강조합니다. 선택형 칩은 선택 상태를 테두리로 표시합니다."
+        title="비활성화"
+        description="일반 칩, 선택된 칩, X가 있는 칩의 비활성 상태를 비교합니다."
       >
-        <div className="react-studio-row">
-          {chipColors.map(({ color, example }) => (
-            <Chip key={color} variant="fill" color={color}>
-              {example}
-            </Chip>
-          ))}
-          <Chip
-            interactive={true}
-            variant="fill"
-            color="primary"
-            aria-pressed={fillSelected}
-            onClick={() => setFillSelected((current) => !current)}
-          >
-            진행 중 필터
+        <div
+          className="react-studio-row"
+          role="group"
+          aria-label="비활성 칩 예제"
+        >
+          <Chip color="primary" disabled>
+            비활성
           </Chip>
-          <Chip interactive={true} variant="fill" color="primary" disabled>비활성 강조 필터</Chip>
-        </div>
-      </Section>
-      <Section
-        title="Ghost"
-        description="기본 상태에서 배경과 테두리가 투명합니다. 선택형은 호버와 선택 상태에 배경을 표시합니다."
-      >
-        <div className="react-studio-row">
-          <Chip variant="ghost">문서</Chip>
-          <Chip variant="ghost" color="success">완료</Chip>
-          <Chip
-            interactive={true}
-            variant="ghost"
-            aria-pressed={ghostSelected}
-            onClick={() => setGhostSelected((current) => !current)}
-          >
-            문서 필터
+          <Chip color="primary" aria-pressed={true} disabled>
+            Pressed 비활성
           </Chip>
-          <Chip interactive={true} variant="ghost" disabled>비활성 필터</Chip>
+          <Chip color="primary" closable disabled removeLabel="비활성 칩 제거">
+            Closable 비활성
+          </Chip>
         </div>
       </Section>
       <Section
         title="사이즈"
-        description="표시용·라운드 칩도 SM·MD·LG 높이와 글자 크기 설정을 따릅니다."
+        description="SM, MD, LG의 기본 높이는 각각 20px, 24px, 28px입니다."
       >
-        <Grid
-          columns={{ base: 1, sm: 3 }}
-          gap={6}
-          alignItems="start"
-          className="react-studio-size-grid"
-        >
+        <div className="react-studio-row" role="group" aria-label="칩 크기">
           {sizes.map((size) => (
-            <div className="react-studio-example" key={size}>
-              <h3 className="react-studio-example-title">
-                {size.toUpperCase()}
-              </h3>
-              <div className="react-studio-row">
-                <Chip size={size}>
-                  기본 표시
-                </Chip>
-                <Chip rounded color="primary" size={size}>
-                  라운드
-                </Chip>
-                <Chip interactive={true} size={size}>선택</Chip>
-                <Chip density="comfortable" size={size}>
-                  여유 있는 표시
-                </Chip>
-              </div>
-            </div>
+            <Chip
+              key={size}
+              className="react-studio-size-chip"
+              size={size}
+              aria-pressed={previewSize === size}
+              onClick={() => setPreviewSize(size)}
+            >
+              {size.toUpperCase()}
+            </Chip>
           ))}
-        </Grid>
-      </Section>
-      <Section
-        title="Comfortable 표시용 칩"
-        description={
-          '표시용 칩에 density="comfortable"을 지정하면 기본 크기보다 여유 있는 컨트롤 높이를 사용합니다.'
-        }
-      >
-        <Grid
-          columns={{ base: 1, sm: 3 }}
-          gap={6}
-          alignItems="start"
-          className="react-studio-size-grid"
-        >
-          {sizes.map((size) => (
-            <div className="react-studio-example" key={size}>
-              <h3 className="react-studio-example-title">
-                {size.toUpperCase()}
-              </h3>
-              <div className="react-studio-row">
-                <Chip density="comfortable" size={size}>
-                  문서
-                </Chip>
-                <Chip
-                  density="comfortable"
-                  rounded
-                  color="success"
-                  size={size}
-                >
-                  완료
-                </Chip>
-                <Chip
-                  density="comfortable"
-                  color="secondary"
-                  size={size}
-                >
-                  <Icon name="calendar" />
-                  일정
-                </Chip>
-              </div>
-            </div>
-          ))}
-        </Grid>
+        </div>
       </Section>
       <Section
         title="삭제 가능한 칩"
-        description="선택된 값을 제거하고, 초기화로 다시 표시할 수 있습니다."
+        description="수신자 이름을 입력하고 Enter로 추가합니다. 칩의 X를 눌러 제거할 수 있습니다."
       >
-        <div className="react-studio-row">
-          {removable.map((name) => (
-            <Chip
-              interactive={true}
-              key={name}
-              rounded
-              aria-label={`${name} 제거`}
-              onClick={() =>
-                setRemovable((current) =>
-                  current.filter((item) => item !== name)
-                )
-              }
-            >
-              {name}
-              <Icon name="x" />
-            </Chip>
-          ))}
-          {!removable.length && (
-            <p className="react-studio-caption" role="status">
-              모든 칩을 제거했습니다.
-            </p>
-          )}
-        </div>
-        <div className="react-studio-row">
-          <Button
-            variant="outline"
-            onClick={() => setRemovable(["프로젝트", "브랜드", "문서"])}
+        <form
+          className="react-studio-stack"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const name = recipient.trim();
+            if (name) {
+              setRecipients((current) =>
+                current.includes(name) ? current : [...current, name]
+              );
+              setRecipient("");
+            }
+          }}
+        >
+          <label htmlFor={recipientId}>수신자</label>
+          <div
+            className="react-studio-row"
+            style={{
+              padding: "var(--space-2)",
+              border: "1px solid var(--control-border)",
+              borderRadius: "var(--control-radius)",
+              background: "var(--field-background)",
+            }}
           >
-            초기화
-          </Button>
-        </div>
+            {recipients.map((name) => (
+              <Chip
+                key={name}
+                rounded
+                closable
+                removeLabel={`${name} 제거`}
+                onRemove={() => {
+                  setRecipients((current) =>
+                    current.filter((item) => item !== name)
+                  );
+                  recipientInput.current?.focus();
+                }}
+              >
+                {name}
+              </Chip>
+            ))}
+            <input
+              id={recipientId}
+              ref={recipientInput}
+              value={recipient}
+              onChange={(event) => setRecipient(event.target.value)}
+              style={{
+                flex: "1 1 8rem",
+                minWidth: 0,
+                border: 0,
+                background: "transparent",
+                color: "var(--text)",
+                font: "inherit",
+              }}
+            />
+          </div>
+          <div className="react-studio-row">
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={!recipient.trim()}
+            >
+              추가
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setRecipients(["홍길동"]);
+                setRecipient("");
+              }}
+            >
+              초기화
+            </Button>
+          </div>
+        </form>
       </Section>
       <Section
         title="아이콘이 있는 칩"
@@ -662,7 +632,6 @@ export function ChipDemos() {
       >
         <div className="react-studio-row">
           <Chip
-            interactive={true}
             aria-pressed={iconSelected}
             onClick={() => setIconSelected(!iconSelected)}
           >
@@ -670,7 +639,6 @@ export function ChipDemos() {
             일정 필터
           </Chip>
           <Chip
-            interactive={true}
             aria-pressed={componentSelected}
             onClick={() => setComponentSelected(!componentSelected)}
           >
@@ -853,11 +821,23 @@ export function MenuDemos() {
             label="작업 메뉴"
             onSelect={(value) => setFeedback(`${value} 동작을 선택했습니다.`)}
           >
-            <DropdownMenuItem value="수정" icon={<Icon name="settings" />}>수정</DropdownMenuItem>
-            <DropdownMenuItem value="복사" icon={<Icon name="copy" />}>복사</DropdownMenuItem>
-            <DropdownMenuItem value="공유" disabled icon={<Icon name="link" />}>공유</DropdownMenuItem>
+            <DropdownMenuItem value="수정" icon={<Icon name="settings" />}>
+              수정
+            </DropdownMenuItem>
+            <DropdownMenuItem value="복사" icon={<Icon name="copy" />}>
+              복사
+            </DropdownMenuItem>
+            <DropdownMenuItem value="공유" disabled icon={<Icon name="link" />}>
+              공유
+            </DropdownMenuItem>
             <DropdownMenuDivider />
-            <DropdownMenuItem value="삭제" color="danger" icon={<Icon name="trash" />}>삭제</DropdownMenuItem>
+            <DropdownMenuItem
+              value="삭제"
+              color="danger"
+              icon={<Icon name="trash" />}
+            >
+              삭제
+            </DropdownMenuItem>
           </DropdownMenu>
         </div>
         <p role="status" className="component-helper">
@@ -883,10 +863,12 @@ export function PopoverDemos() {
         <div className="react-studio-row">
           <Popover
             trigger={
-              <Button variant="outline"><span className="react-studio-icon-label">
-                <Icon name="settings" />
-                표시 설정
-              </span></Button>
+              <Button variant="outline">
+                <span className="react-studio-icon-label">
+                  <Icon name="settings" />
+                  표시 설정
+                </span>
+              </Button>
             }
             label="표시 설정"
             open={open}
