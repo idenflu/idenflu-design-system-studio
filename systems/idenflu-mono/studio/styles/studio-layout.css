@@ -1109,7 +1109,7 @@
 .slider-label > span {
   font-variant-numeric: tabular-nums;
 }
-.slider-field .range-input {
+.slider-field .idsSlider-root {
   margin-top: var(--space-1);
 }
 .slider-field .range-ends {
@@ -1146,7 +1146,7 @@
 .slider-size-name span {
   color: var(--text-secondary);
 }
-.slider-size-field .range-input {
+.slider-size-field .idsSlider-root {
   margin-top: var(--space-1);
 }
 .date-example {

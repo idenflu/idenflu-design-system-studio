@@ -14,7 +14,7 @@
 .form-example-slider { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:var(--space-1) var(--space-4); min-width:0; }
 .form-example-slider .field-label { margin-bottom:0; }
 .form-example-slider output { color:var(--text-secondary); font-size:var(--font-size-body); line-height:var(--line-height-control); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.form-example-slider .range-input, .form-example-slider > .component-helper { grid-column:1 / -1; }
+.form-example-slider .idsSlider-root, .form-example-slider > .component-helper { grid-column:1 / -1; }
 .form-example-toggle-row { display:flex; align-items:center; justify-content:space-between; gap:var(--space-6); min-height:var(--control-height); }
 .form-example-toggle-row > div { min-width:0; }
 .form-example-toggle-row .field-label { margin-bottom:0; }

@@ -63,7 +63,7 @@
 .tooltip-content { forced-color-adjust:none; border:1px solid CanvasText; }
 .skeleton { border:1px solid CanvasText; }
 .idsSpinner-ring, .idsSpinner-dual { border-color:GrayText; border-top-color:Highlight; }
-.range-input { forced-color-adjust:auto; }
-:where(.button, .idsTextField-input:not(:where(.idsTextField-group > *)), .idsTextField-action, .text-area, .select-input, .icon-button, .idsChip-root, .range-input, .tab, .page-button, .select-trigger, .date-picker, .idsNumberField-control, .action-menu, .popover-wrap, .dialog):focus-visible,
+.idsSlider-root { forced-color-adjust:auto; }
+:where(.button, .idsTextField-input:not(:where(.idsTextField-group > *)), .idsTextField-action, .text-area, .select-input, .icon-button, .idsChip-root, .idsSlider-root, .tab, .page-button, .select-trigger, .date-picker, .idsNumberField-control, .action-menu, .popover-wrap, .dialog):focus-visible,
   :where(.custom-select, .date-picker, .idsNumberField-control, .action-menu, .popover-wrap, .dialog) :focus-visible { outline:2px solid Highlight !important; outline-offset:-2px !important; }
 }

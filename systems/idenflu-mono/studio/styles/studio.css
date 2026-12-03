@@ -187,7 +187,7 @@
   text-align: end;
   font-variant-numeric: tabular-nums;
 }
-.react-studio-progress-controls .range-input {
+.react-studio-progress-controls .idsSlider-root {
   min-width: 0;
 }
 .react-studio-progress-thickness {

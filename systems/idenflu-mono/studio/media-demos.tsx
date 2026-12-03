@@ -9,7 +9,7 @@ function SliderExample({id, label, initialValue = 50, step = 1, disabled = false
   const [value, setValue] = React.useState(initialValue);
   return <div className={`slider-field react-studio-stack${disabled ? ' is-disabled' : ''}`} data-size={size}>
     <div className="slider-label"><label htmlFor={id}>{label}</label><output htmlFor={id}>{value}%</output></div>
-    <Slider id={id} min={0} max={100} step={step} value={value} onValueChange={setValue} disabled={disabled} />
+    <Slider id={id} size={size} min={0} max={100} step={step} value={value} onValueChange={setValue} disabled={disabled} />
     <div className="range-ends" aria-hidden="true"><span>0</span>{step > 1 && <span>50</span>}<span>100</span></div>
   </div>;
 }
