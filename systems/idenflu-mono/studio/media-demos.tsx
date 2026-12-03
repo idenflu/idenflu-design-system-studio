@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Icon, Grid, Avatar, Button, CircleProgress, FileUpload, Progress, SegmentedProgress, Skeleton, Slider, Slides, Spinner } from '@idenflu/mono-react';
+import { Icon, Grid, Avatar, Button, CircleProgress, FileUpload, Progress, SegmentedProgress, Skeleton, SlideDescription, Slider, Slides, SlideTitle, Spinner } from '@idenflu/mono-react';
 import { Section } from './demo-layout';
 import { NovaSpinnerDemos } from './nova-spinner-demos';
 
@@ -27,11 +27,34 @@ export function SliderDemos() {
       <Grid columns={{base:1,sm:3}} gap={6} alignItems="start" className="react-studio-size-grid">{sizes.map(size => <div key={size} className="react-studio-example"><SliderExample id={`studio-slider-${size}`} label={`${size.toUpperCase()} 슬라이더`} size={size} /></div>)}</Grid>
     </Section>
     <Section title="슬라이드" description="이전·다음 버튼으로 순서가 있는 콘텐츠를 확인합니다.">
-      <Slides label="프로젝트 안내" slides={[
-        <div key="start"><h3 className="react-studio-example-title">프로젝트 시작</h3><p>먼저 프로젝트 이름과 목적을 정합니다. 함께 작업할 대상을 짧고 명확하게 설명하세요.</p></div>,
-        <div key="invite"><h3 className="react-studio-example-title">팀원 초대</h3><p>필요한 팀원을 초대하고 역할을 나눕니다. 작업에 필요한 권한만 부여하세요.</p></div>,
-        <div key="review"><h3 className="react-studio-example-title">설정 확인</h3><p>입력한 정보와 참여자를 검토합니다. 준비가 끝나면 프로젝트를 시작하세요.</p></div>,
-      ]} />
+      <Slides
+        label="프로젝트 안내"
+        slides={[
+          <>
+            <SlideTitle>프로젝트 시작</SlideTitle>
+            <SlideDescription>
+              먼저 프로젝트 이름과 목적을 정합니다. 함께 작업할 대상을 짧고
+              명확하게 설명하세요.
+            </SlideDescription>
+          </>,
+          <>
+            <SlideTitle size="title" weight="bold" align="center">
+              팀원 초대
+            </SlideTitle>
+            <SlideDescription size="caption" align="center">
+              필요한 팀원을 초대하고 역할을 나눕니다. 작업에 필요한 권한만
+              부여하세요.
+            </SlideDescription>
+          </>,
+          <>
+            <SlideTitle>설정 확인</SlideTitle>
+            <SlideDescription>
+              입력한 정보와 참여자를 검토합니다. 준비가 끝나면 프로젝트를
+              시작하세요.
+            </SlideDescription>
+          </>,
+        ]}
+      />
     </Section>
   </>;
 }

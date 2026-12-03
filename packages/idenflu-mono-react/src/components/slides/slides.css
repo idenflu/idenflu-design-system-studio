@@ -1,8 +1,94 @@
-.slide-example { margin-top:var(--space-5); padding:var(--space-6); border:1px solid var(--border); }
-.slide-index { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.slide-content h3 { margin-top:var(--space-4); font-size:var(--font-size-heading); line-height:var(--line-height-heading); font-weight:var(--font-weight-semibold); }
-.slide-content p { margin-top:var(--space-2); color:var(--text-secondary); }
-.slide-actions { display:flex; gap:var(--space-2); margin-top:var(--space-6); }
-@media (max-width:600px) {
-.slide-example { padding:var(--space-5); }
+.idsSlides-root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+
+  &[data-has-height] {
+    > .idsSlides-index,
+    > .idsSlides-actions {
+      flex-shrink: 0;
+    }
+
+    > .idsSlides-content {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+
+      &:focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  @media (max-width: 600px) {
+    padding: var(--space-5);
+  }
+}
+
+.idsSlides-index {
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+}
+
+.idsSlides-description {
+  margin-top: var(--space-2);
+  color: var(--text-secondary);
+}
+
+:is(.idsSlides-title, .idsSlides-description) {
+  &[data-text-size="caption"] {
+    font-size: var(--font-size-caption);
+    line-height: var(--line-height-caption);
+  }
+
+  &[data-text-size="body"] {
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+  }
+
+  &[data-text-size="title"] {
+    font-size: var(--font-size-title);
+    line-height: var(--line-height-title);
+  }
+
+  &[data-text-size="heading"] {
+    font-size: var(--font-size-heading);
+    line-height: var(--line-height-heading);
+  }
+
+  &[data-text-weight="regular"] {
+    font-weight: var(--font-weight-regular);
+  }
+
+  &[data-text-weight="medium"] {
+    font-weight: var(--font-weight-medium);
+  }
+
+  &[data-text-weight="semibold"] {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  &[data-text-weight="bold"] {
+    font-weight: var(--font-weight-bold);
+  }
+
+  &[data-text-align="start"] {
+    text-align: start;
+  }
+
+  &[data-text-align="center"] {
+    text-align: center;
+  }
+
+  &[data-text-align="end"] {
+    text-align: end;
+  }
+}
+
+.idsSlides-actions {
+  display: flex;
+  gap: var(--space-2);
 }
