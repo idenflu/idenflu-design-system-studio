@@ -245,6 +245,13 @@
   }
 }
 
+.idsField-required {
+  color: var(--primary);
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-regular);
+  margin-inline-start: var(--space-01);
+}
+
 @media (width > 600px) {
   .idsField-labelLeft {
     display: grid;

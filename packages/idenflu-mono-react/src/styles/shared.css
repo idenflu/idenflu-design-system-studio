@@ -21,10 +21,3 @@
   --control-height: calc(var(--control-base-height, 36px) + 4px);
   --control-padding-inline: var(--space-04, 16px);
 }
-
-.idsField-required {
-  color: var(--primary);
-  font-size: var(--font-size-caption);
-  font-weight: var(--font-weight-regular);
-  margin-inline-start: var(--space-01);
-}
