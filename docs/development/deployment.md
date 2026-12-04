@@ -56,7 +56,7 @@ npm pack ./packages/idenflu-mono-react --dry-run
 npm run test:package
 ```
 
-빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`, `base.css`, `tokens.css`, `fields.css`, `theme.css`, `normalize.css`, `reset.css`를 각각 공개 경로로 제공합니다. 에셋은 `packages/idenflu-mono-react/assets/`에서 복사합니다.
+빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`와 `normalize.css`를 공개 경로로 제공합니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 `styles.css`에 합치지 않는 제거 예정 산출물로 같은 공개 경로에 따로 복사합니다. 개발 시 참조 대상은 [deprecated 스타일](deprecated-styles.md)을 따릅니다. 에셋은 `packages/idenflu-mono-react/assets/`에서 복사합니다.
 
 배포 전에 개발 브랜치에서 패키지 버전을 올리고 변경을 `main`에 반영한 뒤, [Publish React package 워크플로](../../.github/workflows/publish-react.yml)에서 `main`을 선택해 수동 실행합니다. `dev`에서는 게시 작업을 실행하지 않습니다. 해당 워크플로는 저장소의 `GITHUB_TOKEN`으로 GitHub Packages에 게시하며 저장소의 Packages 쓰기 권한이 필요합니다.
 

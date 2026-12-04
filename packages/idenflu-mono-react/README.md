@@ -25,7 +25,7 @@ npm install @idenflu/mono-react
 
 ## 사용
 
-앱 진입점에서 다음 순서로 CSS를 불러옵니다. 전환 기간에는 `base.css`, `tokens.css`, `fields.css`, `theme.css`를 개별 경로에서 명시적으로 가져옵니다. `styles.css`에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다.
+앱 진입점에서 다음 순서로 CSS를 불러옵니다. 전환 기간에는 `base.css`, `tokens.css`, `fields.css`, `theme.css`를 개별 경로에서 명시적으로 가져옵니다. 이 파일과 `reset.css`는 제거 예정 산출물이며 `styles.css`와 따로 배포합니다. 새 컴포넌트 개발의 참조 대상에서는 제외합니다. `styles.css`에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다.
 
 ```tsx
 import '@idenflu/mono-react/tokens.css';

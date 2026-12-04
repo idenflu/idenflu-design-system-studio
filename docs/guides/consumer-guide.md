@@ -69,6 +69,8 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
 
 ## 스타일 적용 범위
 
+아래 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 제거 예정인 단독 산출물입니다. 기존 앱의 import는 유지하고, 컴포넌트를 새로 만들 때의 참조 목록에서는 제외합니다. 기준은 [deprecated 스타일](../development/deprecated-styles.md)입니다.
+
 - `base.css`는 컴포넌트의 공통 기본 스타일입니다.
 - `styles.css`는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트를 제공합니다.
 - `tokens.css`는 전환 기간에 사용하는 색상·크기·타이포그래피 CSS 변수를 제공합니다.

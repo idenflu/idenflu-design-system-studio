@@ -1,20 +1,30 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-export const componentStyleAddons = {
+// Standalone publish artifacts scheduled for removal. They stay out of
+// styles.css. Do not use them as a reference for new component styles.
+// See docs/development/deprecated-styles.md.
+export const deprecatedStyleArtifacts = {
   "tokens.css": "src/styles/tokens.css",
   "base.css": "src/styles/base.css",
   "fields.css": "src/styles/fields.css",
   "theme.css": "src/styles/theme.css",
+  "reset.css": "src/styles/reset.css",
+};
+export const componentStyleAddons = {
+  "tokens.css": deprecatedStyleArtifacts["tokens.css"],
+  "base.css": deprecatedStyleArtifacts["base.css"],
+  "fields.css": deprecatedStyleArtifacts["fields.css"],
+  "theme.css": deprecatedStyleArtifacts["theme.css"],
 };
 export const documentStyleFiles = {
-  "reset.css": "src/styles/reset.css",
+  "reset.css": deprecatedStyleArtifacts["reset.css"],
   "normalize.css": "src/styles/normalize.css",
 };
 
 export function readTokenStyles(packageRoot) {
   return readFile(
-    resolve(packageRoot, componentStyleAddons["tokens.css"]),
+    resolve(packageRoot, deprecatedStyleArtifacts["tokens.css"]),
     "utf8"
   );
 }

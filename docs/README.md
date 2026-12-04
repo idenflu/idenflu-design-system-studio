@@ -22,6 +22,7 @@
 | 문서 | 용도 |
 | --- | --- |
 | [로컬 개발](development/local-development.md) | 의존성·개발 서버·로컬 예제·소스 파일 구성 |
+| [Deprecated 스타일](development/deprecated-styles.md) | 제거 예정 CSS 산출물과 개발 참조에서 제외하는 파일 |
 | [검사와 CI](development/testing.md) | 검사 명령·브라우저 환경 태그·CI 분할 실행 |
 | [배포와 패키지 게시](development/deployment.md) | 정적 빌드·GitHub Pages·React 패키지 게시 |
 

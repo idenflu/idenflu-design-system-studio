@@ -53,7 +53,7 @@ Vite 개발 서버는 컴포넌트·문서·CSS의 변경을 자동으로 브라
 `packages/`는 `idenflu-<system>-<framework>` 형식으로 디자인 시스템과 프레임워크를 구분합니다. 현재 mono의 React 구현은 `packages/idenflu-mono-react/`에서 관리하며 공개 패키지명과 import는 `@idenflu/mono-react`를 유지합니다. 다른 디자인 시스템은 별도 패키지 폴더로 추가합니다. 문서 소스는 `systems/idenflu-mono/studio/`에서 관리하며 패키지 안에는 두지 않습니다.
 
 - `packages/idenflu-mono-react/src/components/`: 컴포넌트별 React 구현과 CSS
-- `packages/idenflu-mono-react/src/styles/`: 공통 토큰·폰트·기본 스타일과 선택적 `reset.css`
+- `packages/idenflu-mono-react/src/styles/`: 현재 공통 스타일은 `colors.css`, `space.css`, `fonts.css`, `shared.css`입니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 [제거 예정 산출물](docs/development/deprecated-styles.md)이며 개발 참조에서 제외합니다.
 - `packages/idenflu-mono-react/src/shared/`: 내부 공통 타입·훅·유틸리티
 - `packages/idenflu-mono-react/assets/`: 공유 폰트·아이콘·출처·라이선스 원본
 - `systems/idenflu-mono/studio/`: 문서 셸·샘플·화면 조정 UI·문서 스타일·브라우저 검사

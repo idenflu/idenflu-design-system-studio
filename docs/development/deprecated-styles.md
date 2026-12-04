@@ -1,0 +1,36 @@
+# Deprecated 스타일 산출물
+
+`base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 제거 예정입니다. 패키지 빌드는 이 파일을 `styles.css`에 넣지 않고 `dist/`의 개별 파일로 복사합니다. 새 컴포넌트와 토큰 작업의 참조 대상에서는 제외합니다.
+
+## 산출물
+
+| 소스 | 공개 경로 | 역할 |
+| --- | --- | --- |
+| `packages/idenflu-mono-react/src/styles/base.css` | `@idenflu/mono-react/base.css` | 기존 컴포넌트 루트의 공통 기본 스타일 |
+| `packages/idenflu-mono-react/src/styles/fields.css` | `@idenflu/mono-react/fields.css` | 기존 폼 필드 공통 스타일. 문서와 대화에서는 field.css로도 부릅니다. |
+| `packages/idenflu-mono-react/src/styles/reset.css` | `@idenflu/mono-react/reset.css` | 선택적 문서 기본값 |
+| `packages/idenflu-mono-react/src/styles/theme.css` | `@idenflu/mono-react/theme.css` | 운영체제 고대비 색 재정의 |
+| `packages/idenflu-mono-react/src/styles/tokens.css` | `@idenflu/mono-react/tokens.css` | 전환 기간의 색·크기·타이포그래피 변수 |
+
+목록과 복사 순서는 `packages/idenflu-mono-react/scripts/styles.mjs`의 `deprecatedStyleArtifacts`가 담당합니다. `componentStyleAddons`와 `documentStyleFiles`는 기존 빌드·개발 서버가 같은 경로를 계속 읽도록 이 목록을 가리킵니다.
+
+`src/components/field/field.css`는 현재 필드 컴포넌트 스타일이며 `styles.css`에 포함됩니다. 위 표의 `fields.css`와 다른 파일입니다.
+
+## 개발 시 참조
+
+컴포넌트 CSS와 공통 값은 아래만 참조합니다.
+
+- `packages/idenflu-mono-react/src/styles/colors.css`
+- `packages/idenflu-mono-react/src/styles/space.css`
+- `packages/idenflu-mono-react/src/styles/fonts.css`
+- `packages/idenflu-mono-react/src/styles/shared.css`
+- `packages/idenflu-mono-react/src/components/` 아래 해당 컴포넌트 CSS
+
+위 deprecated 파일에서 셀렉터나 수치를 복사하지 않습니다. 새 변수와 크기 규칙은 컴포넌트 CSS 또는 현재 `styles.css` 입력에 둡니다. 소비 앱이 이미 쓰는 공개 경로는 제거 전까지 유지하며, `styles.css`로 합치거나 경로를 바꾸지 않습니다.
+
+기존 설치 문서는 전환 기간의 import 순서를 그대로 안내합니다. 그 순서는 새 컴포넌트를 설계할 때의 참조 목록이 아닙니다.
+
+- [프로젝트 적용](../guides/consumer-guide.md)
+- [패키지 README](../../packages/idenflu-mono-react/README.md)
+
+색상 표 동기화 도구만 `tokens.css`를 읽습니다. 기본 색상 표를 갱신할 때는 `npm run docs:tokens`를 사용합니다. 컴포넌트 구현을 위해 이 파일을 열지 않습니다.

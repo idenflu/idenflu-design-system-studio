@@ -1,3 +1,4 @@
+/* Deprecated standalone artifact. Not a reference for new component styles. docs/development/deprecated-styles.md */
 .field-error {
   margin-top: var(--space-1);
   color: var(--error);

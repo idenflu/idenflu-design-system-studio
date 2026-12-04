@@ -1,3 +1,4 @@
+/* Deprecated standalone artifact. Not a reference for new component styles. docs/development/deprecated-styles.md */
 /* Primitive palette → semantic roles → component dimensions. This file owns all theme values. */
 :root {
   /* Public preview inputs; also supported by standalone consumer stylesheets. */

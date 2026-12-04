@@ -39,7 +39,7 @@ npm run example:build
 
 - `systems/idenflu-mono/index.html`: 정식 React 진입점
 - `packages/idenflu-mono-react/src/components/`: 컴포넌트별 React 구현과 CSS
-- `packages/idenflu-mono-react/src/styles/`: 공통 토큰·폰트·기본 스타일과 선택적 `reset.css`
+- `packages/idenflu-mono-react/src/styles/`: 현재 공통 스타일은 `colors.css`, `space.css`, `fonts.css`, `shared.css`입니다. `base.css`, `fields.css`, `reset.css`, `theme.css`, `tokens.css`는 제거 예정 산출물이며 개발 참조에서 제외합니다. [deprecated 스타일](deprecated-styles.md)
 - `packages/idenflu-mono-react/src/shared/`: 내부 공통 타입·훅·유틸리티
 - `packages/idenflu-mono-react/assets/`: 공유 폰트·아이콘·출처·라이선스 원본
 - `systems/idenflu-mono/studio/`: 문서 셸, 페이지 샘플·화면 조정 UI·브라우저 검사
