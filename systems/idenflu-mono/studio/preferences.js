@@ -21,6 +21,8 @@
   const properties = {
     fontSize: "--font-size-base",
     lineHeight: "--line-height-base",
+    badgeFontSize: "--badge-base-font-size",
+    badgeLineHeight: "--badge-base-line-height",
     spacing: "--space-unit",
     controlHeight: "--control-base-height",
     radius: "--radius-control",
@@ -70,6 +72,8 @@
   function cssValues() {
     return [
       ...keys.map((key) => [properties[key], `${key === "spacing" ? Number((4 * values.spacing / 100).toFixed(2)) : values[key]}px`]),
+      [properties.badgeFontSize, `${values.fontSize}px`],
+      [properties.badgeLineHeight, `${values.lineHeight}px`],
       [properties.fontFamily, font(values.fontFamily).family],
     ];
   }

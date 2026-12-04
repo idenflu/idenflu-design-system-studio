@@ -72,7 +72,7 @@ export function ConveyorCatalogPage({conveyors,onCreate,selectedId,onSelect,rese
     </div>
     {visible.length ? <Grid columns={{base:1,sm:2,xl:3}} gap={5} className="cv-catalog-grid">
       {visible.map(conveyor=><Card key={conveyor.id} className="cv-catalog-card" data-conveyor-id={conveyor.id} aria-labelledby={`cv-title-${conveyor.id}`}>
-        <div className="cv-catalog-card-top"><span>{conveyor.code}</span><Badge variant={statusVariant(conveyor.status)}>{statusLabels[conveyor.status]}</Badge></div>
+        <div className="cv-catalog-card-top"><span>{conveyor.code}</span><Badge color={statusVariant(conveyor.status)}>{statusLabels[conveyor.status]}</Badge></div>
         <div className="cv-catalog-art"><span>{typeLabels[conveyor.type]}</span><ConveyorDrawing type={conveyor.type} status={conveyor.status} /></div>
         <div className="cv-catalog-card-body"><h2 id={`cv-title-${conveyor.id}`}>{conveyor.name}</h2><p className="cv-catalog-location"><Icon name="location" />{conveyor.location}</p>
           <dl className="cv-catalog-metrics"><div><dt>구성 유닛</dt><dd>{conveyor.units.length}<small>개</small></dd></div><div><dt>전체 길이</dt><dd>{meters(totalLength(conveyor))}<small>m</small></dd></div></dl>
@@ -83,7 +83,7 @@ export function ConveyorCatalogPage({conveyors,onCreate,selectedId,onSelect,rese
     <Drawer open={selected!==null} onOpenChange={open=>{if(!open)onSelect(null);}} variant="divided" size="lg" aria-label="컨베이어 상세" className="cv-detail-drawer" initialFocusRef={closeButton}>
       <DrawerHeader><div><span className="cv-detail-code">{selected?.code}</span><h2>{selected?.name??'컨베이어 상세'}</h2></div><IconButton ref={closeButton} variant="ghost" label="컨베이어 상세 닫기" tooltip={false} onClick={()=>onSelect(null)}><Icon name="x" /></IconButton></DrawerHeader>
       <DrawerBody>{selected&&<div className="cv-detail-content">
-        <div className="cv-detail-status"><Badge variant={statusVariant(selected.status)}>{statusLabels[selected.status]}</Badge><span>{typeLabels[selected.type]}</span></div>
+        <div className="cv-detail-status"><Badge color={statusVariant(selected.status)}>{statusLabels[selected.status]}</Badge><span>{typeLabels[selected.type]}</span></div>
         <div className="cv-detail-art"><ConveyorDrawing type={selected.type} status={selected.status} /></div>
         <section><h3>기본 정보</h3><dl className="cv-detail-properties"><div><dt>설비 코드</dt><dd>{selected.code}</dd></div><div><dt>설치 위치</dt><dd>{selected.location}</dd></div><div><dt>관리 담당</dt><dd>{selected.owner}</dd></div><div><dt>설치일</dt><dd>{displayDate(selected.installedAt)}</dd></div><div><dt>전체 길이</dt><dd>{meters(totalLength(selected))} m</dd></div><div><dt>구성 유닛</dt><dd>{selected.units.length}개</dd></div></dl>{selected.description&&<p className="cv-detail-description">{selected.description}</p>}</section>
         <section><div className="cv-detail-section-title"><h3>하위 유닛</h3><span>{selected.units.length}개</span></div><p className="cv-detail-help">컨베이어를 구성하는 순서대로 표시합니다.</p><div className="cv-detail-flow" aria-hidden="true">{selected.units.map((unit,index)=><React.Fragment key={unit.id}>{index>0&&<Icon name="arrow-right" />}<span>{String(index+1).padStart(2,'0')}<small>{kindLabels[unit.kind]}</small></span></React.Fragment>)}</div><ConveyorUnits units={selected.units} /></section>

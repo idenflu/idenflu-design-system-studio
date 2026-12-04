@@ -139,37 +139,69 @@ export function FileExample() {
                      '선택한 파일이 없습니다.'}</p>
   </>;
 }`,
-  'components/feedback': `import { useState } from 'react';
-import { Alert, Badge, Button, Icon } from '@idenflu/mono-react';
+  'components/badge': `import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/mono-react';
 import '@idenflu/mono-react/tokens.css';
 import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
 import '@idenflu/mono-react/fields.css';
 import '@idenflu/mono-react/theme.css';
 
-export function FeedbackExample() {
-  const [failed, setFailed] = useState(false);
+export function BadgeExample() {
   return <div style={{ display: 'grid', gap: 16 }}>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <Badge size="sm" variant="warning">검토 필요</Badge>
-      <Badge size="md" variant="warning"><Icon name="warning" />검토 필요</Badge>
-      <Badge size="lg" variant="warning" appearance="solid"><Icon name="warning" />검토 필요</Badge>
+      <Badge size="sm" color="warning">검토 필요</Badge>
+      <Badge size="md" color="warning"><Icon name="warning" />검토 필요</Badge>
+      <Badge size="lg" color="warning" variant="fill"><Icon name="warning" />검토 필요</Badge>
       <Badge><Icon name="circle-dashed" />대기</Badge>
-      <Badge variant="primary"><Icon name="circle-dot" />진행 중</Badge>
+      <Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
       <Badge><Icon name="pause-circle" />보류</Badge>
-      <Badge variant="danger"><Icon name="x-circle" />오류</Badge>
+      <Badge color="danger"><Icon name="x-circle" />오류</Badge>
+      <Badge color="primary">NEW</Badge>
+      <Badge color="success" rounded>무료배송</Badge>
+    </div>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <IconButton label="알림, 읽지 않은 알림 있음">
+        <BadgeAnchor badge={<Badge color="danger" size="sm" dot aria-hidden />} offset={{ top: -2, right: -2 }}>
+          <Icon name="bell" />
+        </BadgeAnchor>
+      </IconButton>
+      <IconButton label="배송 알림, 124개">
+        <BadgeAnchor badge={<Badge color="primary" size="sm" variant="fill" rounded aria-hidden max={99}>124</Badge>} offset={{ bottom: -4, right: -8 }}>
+          <Icon name="package" />
+        </BadgeAnchor>
+      </IconButton>
     </div>
     <div data-size="sm" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-      <Badge variant="success"><Icon name="check-circle" />SM 상속</Badge>
-      <Badge size="md" variant="success"><Icon name="check-circle" />MD 지정</Badge>
+      <Badge color="success"><Icon name="check-circle" />SM 상속</Badge>
+      <Badge size="md" color="success"><Icon name="check-circle" />MD 지정</Badge>
     </div>
+  </div>;
+}`,
+  'components/alert': `import { useState } from 'react';
+import { Alert, Button, Icon } from '@idenflu/mono-react';
+import '@idenflu/mono-react/tokens.css';
+import '@idenflu/mono-react/base.css';
+import '@idenflu/mono-react/styles.css';
+import '@idenflu/mono-react/fields.css';
+import '@idenflu/mono-react/theme.css';
+
+export function AlertExample() {
+  const [result, setResult] = useState<'success' | 'danger' | null>(null);
+  return <div style={{ display: 'grid', gap: 16 }}>
     <Alert variant="info"><strong>안내</strong><p>변경사항은 저장 후 적용됩니다.</p></Alert>
     <Alert variant="success"><strong>완료</strong><p>모든 변경사항을 저장했습니다.</p></Alert>
     <Alert variant="warning"><strong>주의</strong><p>저장 공간을 확인해주세요.</p></Alert>
-    <Button variant="outline" onClick={() => setFailed(true)}>오류 예시 표시</Button>
-    {failed && <Alert variant="danger" role="alert">
+    <Alert variant="danger"><strong>오류</strong><p>연결을 확인하고 다시 시도해주세요.</p></Alert>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <Button variant="outline" onClick={() => setResult('success')}>완료 예시 표시</Button>
+      <Button variant="outline" onClick={() => setResult('danger')}>오류 예시 표시</Button>
+    </div>
+    {result === 'success' && <Alert variant="success" role="status">
+      <strong><Icon name="check-circle" /> 저장 완료</strong>
+      <p>모든 변경사항을 저장했습니다.</p>
+    </Alert>}
+    {result === 'danger' && <Alert variant="danger" role="alert">
       <strong>저장 실패</strong><p>연결을 확인한 뒤 다시 시도해주세요.</p>
-      <Button variant="outline" onClick={() => setFailed(false)}>닫기</Button>
     </Alert>}
   </div>;
 }`,

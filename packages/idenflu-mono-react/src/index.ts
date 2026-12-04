@@ -6,6 +6,7 @@ export * from "./components/text-field/TextField";
 export * from "./components/text-area/TextArea";
 export * from "./components/selection";
 export * from "./components/badge/Badge";
+export * from "./components/badge/BadgeAnchor";
 export * from "./components/alert/Alert";
 export * from "./components/progress/Progress";
 export * from "./components/spinner/Spinner";

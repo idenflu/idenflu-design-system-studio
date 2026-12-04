@@ -76,7 +76,7 @@ const taskColumns:DataGridColumn<Task>[] = [
   {id:'name',header:'작업 이름',accessor:row=>row.name,width:300,minWidth:200,editable:row=>!row.locked,validate:value=>value.trim().length >= 2 ? undefined : '작업 이름은 2자 이상 입력해주세요.'},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:160,editable:row=>!row.locked,validate:value=>value.trim() ? undefined : '담당자를 입력해주세요.'},
   {id:'hours',header:'예상 시간',accessor:row=>row.hours,width:190,align:'end',editable:row=>!row.locked,editor:'number',validate:value=>value.trim() && Number.isFinite(Number(value)) && Number(value) >= 0 && Number(value) <= 160 ? undefined : '0~160 사이의 시간을 입력해주세요.',cell:row=>`${row.hours}시간`},
-  {id:'locked',header:'편집 권한',accessor:row=>row.locked ? '읽기 전용' : '편집 가능',width:150,resizable:false,cell:row=><Badge variant={row.locked ? 'neutral' : 'primary'}>{row.locked ? '읽기 전용' : '편집 가능'}</Badge>},
+  {id:'locked',header:'편집 권한',accessor:row=>row.locked ? '읽기 전용' : '편집 가능',width:150,resizable:false,cell:row=><Badge color={row.locked ? 'neutral' : 'primary'}>{row.locked ? '읽기 전용' : '편집 가능'}</Badge>},
 ];
 
 export function DataGridDemos() {
@@ -218,7 +218,7 @@ const columns: DataGridColumn<Project>[] = [
     width: 180, align: 'end', filter: 'number', editable: true, editor: 'number',
     validate: value => value.trim() && Number(value) >= 0 ? undefined : '0 이상 입력해주세요.' },
   { id:'status', header:'상태', accessor:row=>row.status, width:130,
-    cell:row=><Badge variant={statusAppearance[row.status].variant}>
+    cell:row=><Badge color={statusAppearance[row.status].variant}>
       <Icon name={statusAppearance[row.status].icon} />{row.status}
     </Badge> },
 ];

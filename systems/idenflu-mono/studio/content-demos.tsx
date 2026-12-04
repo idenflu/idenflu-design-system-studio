@@ -49,27 +49,51 @@ export function TabsDemos() {
   </>;
 }
 
-export function FeedbackDemos() {
+export function BadgeDemos() {
   return <>
     <Section title="상태 배지" description="작업 상태를 색상과 짧은 문구로 함께 전달합니다.">
       <div className="react-studio-row" role="group" aria-label="상태별 배지"><StatusBadge status="pending" /><StatusBadge status="progress" /><StatusBadge status="success" /><StatusBadge status="warning" /><StatusBadge status="error" /></div>
       <p className="react-studio-caption">배지는 상태를 안내하는 표시입니다. 선택하거나 필터링할 때는 칩을 사용합니다.</p>
     </Section>
     <Section title="반전 배지" description="상태색으로 배경을 채우고 글자색을 반전해 중요한 상태를 강조합니다.">
-      <div className="react-studio-row" role="group" aria-label="반전 상태별 배지"><StatusBadge status="pending" appearance="solid" /><StatusBadge status="progress" appearance="solid" /><StatusBadge status="success" appearance="solid" /><StatusBadge status="warning" appearance="solid" /><StatusBadge status="error" appearance="solid" /></div>
-      <div className="react-studio-row" role="group" aria-label="아이콘 반전 배지"><StatusBadge status="success" appearance="solid" /><StatusBadge status="error" appearance="solid">점검 필요</StatusBadge></div>
-      <p className="react-studio-caption"><code>appearance="solid"</code>로 반전 스타일을 사용합니다. 기본값인 <code>appearance="default"</code>는 연한 배경을 표시합니다. 색상은 <code>variant</code>로 지정합니다.</p>
+      <div className="react-studio-row" role="group" aria-label="반전 상태별 배지"><StatusBadge status="pending" variant="fill" /><StatusBadge status="progress" variant="fill" /><StatusBadge status="success" variant="fill" /><StatusBadge status="warning" variant="fill" /><StatusBadge status="error" variant="fill" /></div>
+      <div className="react-studio-row" role="group" aria-label="아이콘 반전 배지"><StatusBadge status="success" variant="fill" /><StatusBadge status="error" variant="fill">점검 필요</StatusBadge></div>
+      <p className="react-studio-caption"><code>variant="fill"</code>로 반전 스타일을 사용합니다. 기본값인 <code>variant="default"</code>는 연한 배경을 표시합니다. 색상은 <code>color</code>로 지정합니다.</p>
     </Section>
     <BadgeSizeDemos />
     <Section id="workflow-status-badges" title="업무 상태 배지" description="진행 상태와 주의·오류를 구분합니다. 검토 중은 진행 상태로, 검토가 필요한 조건은 주의 상태로 표시합니다. 같은 기준을 데이터그리드 셀에도 적용합니다.">
-      <div className="react-studio-row" role="group" aria-label="업무 상태별 배지"><StatusBadge status="review" /><StatusBadge status="paused" /><StatusBadge status="inactive" /><StatusBadge status="blocked" /><StatusBadge status="blocked" appearance="solid" /></div>
+      <div className="react-studio-row" role="group" aria-label="업무 상태별 배지"><StatusBadge status="review" /><StatusBadge status="paused" /><StatusBadge status="inactive" /><StatusBadge status="blocked" /><StatusBadge status="blocked" variant="fill" /></div>
       <p className="react-studio-caption">기본과 반전 스타일 모두 같은 상태 아이콘을 사용합니다.</p>
     </Section>
+    <Section title="카테고리와 아이콘 배지" description="상품 정보나 예약 상태를 관련 텍스트 옆에 표시합니다.">
+      <div className="react-studio-row">
+        <span>여름 셔츠</span>
+        <Badge color="primary">NEW</Badge>
+        <Badge color="success" rounded>무료배송</Badge>
+        <Badge color="primary"><Icon name="calendar" />예약됨</Badge>
+      </div>
+    </Section>
+  </>;
+}
+
+export function AlertDemos() {
+  const [result, setResult] = React.useState<'success' | 'danger' | null>(null);
+
+  return <>
     <Section title="인라인 알림" description="관련된 입력이나 작업 영역 가까이에 안내와 결과를 표시합니다.">
       <Grid columns={{base:1,sm:2}} rowGap={6} columnGap={8} alignItems="start" className="react-studio-field-grid"><Alert><strong>안내</strong><p>변경사항은 저장 후 적용됩니다.</p></Alert><Alert variant="success"><strong>완료</strong><p>모든 변경사항을 저장했습니다.</p></Alert><Alert variant="warning"><strong>주의</strong><p>저장 공간이 부족합니다. 불필요한 파일을 정리해주세요.</p></Alert><Alert variant="danger"><strong>오류</strong><p>변경사항을 저장하지 못했습니다. 연결을 확인하고 다시 시도해주세요.</p></Alert></Grid>
-      <p className="react-studio-caption">작업 후 새로 나타나는 완료 안내에는 role="status", 즉시 알려야 하는 오류에는 role="alert"를 지정합니다.</p>
     </Section>
-    <Section title="아이콘이 있는 배지와 알림" description="상태를 아이콘과 문구로 함께 전달합니다."><div className="react-studio-row"><StatusBadge status="success" /><Badge variant="primary"><Icon name="calendar" /> 예약됨</Badge></div><Alert variant="success"><div className="react-studio-icon-alert"><Icon name="check-circle" /><div><strong>저장 완료</strong><p>변경한 내용이 저장되었습니다.</p></div></div></Alert></Section>
+    <Section title="아이콘이 있는 알림" description="작업 결과를 아이콘과 문구로 함께 전달합니다.">
+      <Alert variant="success"><div className="react-studio-icon-alert"><Icon name="check-circle" /><div><strong>저장 완료</strong><p>변경한 내용이 저장되었습니다.</p></div></div></Alert>
+    </Section>
+    <Section id="alert-live-feedback" title="작업 결과 알림" description="작업 후 새로 나타나는 완료 안내에는 role=&quot;status&quot;, 즉시 알려야 하는 오류에는 role=&quot;alert&quot;를 지정합니다.">
+      <div className="react-studio-row">
+        <Button variant="outline" onClick={() => setResult('success')}>완료 예시 표시</Button>
+        <Button variant="outline" onClick={() => setResult('danger')}>오류 예시 표시</Button>
+      </div>
+      {result === 'success' && <Alert variant="success" role="status"><strong>저장 완료</strong><p>모든 변경사항을 저장했습니다.</p></Alert>}
+      {result === 'danger' && <Alert variant="danger" role="alert"><strong>저장 실패</strong><p>연결을 확인한 뒤 다시 시도해주세요.</p></Alert>}
+    </Section>
   </>;
 }
 
@@ -78,7 +102,7 @@ export function AccordionDemos() {
     <Accordion>
       <AccordionItem title="여러 항목을 동시에 열 수 있나요?"><p>각 항목은 독립적으로 열고 닫을 수 있습니다. 필요한 정보를 함께 펼쳐 비교해보세요.</p></AccordionItem>
       <AccordionItem title="키보드로도 사용할 수 있나요?"><p>Tab 키로 제목을 선택한 뒤 Enter 또는 Space 키로 펼칠 수 있습니다. 닫아도 제목에 포커스가 유지됩니다.</p></AccordionItem>
-      <AccordionItem title="어떤 내용을 넣으면 좋을까요?"><p>짧은 설명, 사용 안내, 자주 묻는 질문처럼 필요할 때 확인할 내용을 담습니다. 반드시 읽어야 하는 오류와 핵심 정보는 펼치지 않아도 볼 수 있게 표시하세요.</p><p><a href="#/components/feedback">상태와 알림 예시 보기</a></p></AccordionItem>
+      <AccordionItem title="어떤 내용을 넣으면 좋을까요?"><p>짧은 설명, 사용 안내, 자주 묻는 질문처럼 필요할 때 확인할 내용을 담습니다. 반드시 읽어야 하는 오류와 핵심 정보는 펼치지 않아도 볼 수 있게 표시하세요.</p><p><a href="#/components/alert">Alert 예시 보기</a></p></AccordionItem>
       <AccordionItem title={<span className="react-studio-icon-label"><Icon name="settings" />알림 설정은 어디서 변경하나요?</span>}><p>설정 화면에서 이메일과 활동 알림을 변경할 수 있습니다.</p></AccordionItem>
     </Accordion>
   </Section>;
@@ -195,7 +219,7 @@ export function OverlayDemos() {
       <p role="status" className="component-helper">{dividedFeedback}</p>
       <Dialog variant="divided" open={dialog === 'divided'} onOpenChange={closeDialog} closeOnBackdrop aria-labelledby="studio-divided-title" aria-describedby="studio-divided-description">
         <DialogHeader><div><h2 id="studio-divided-title">프로젝트 상세</h2><p id="studio-divided-description">프로젝트의 기본 정보와 공유 범위를 확인합니다.</p></div><button type="button" className="icon-button" aria-label="프로젝트 상세 닫기" onClick={() => setDialog(null)}><Icon name="x" /></button></DialogHeader>
-        <DialogBody><div className="react-studio-stack"><div><Badge variant="primary">진행 중</Badge></div><DetailRows style={{margin:0}} items={[["프로젝트", "디자인 시스템 고도화"], ["담당 팀", "프로덕트 디자인"], ["공유 범위", "초대한 팀원만"], ["최근 수정", "2026-11-03"]]} /><p>공통 컴포넌트와 패턴을 정리하고, 제품 전반에 일관된 사용 경험을 적용합니다.</p></div></DialogBody>
+        <DialogBody><div className="react-studio-stack"><div><Badge color="primary">진행 중</Badge></div><DetailRows style={{margin:0}} items={[["프로젝트", "디자인 시스템 고도화"], ["담당 팀", "프로덕트 디자인"], ["공유 범위", "초대한 팀원만"], ["최근 수정", "2026-11-03"]]} /><p>공통 컴포넌트와 패턴을 정리하고, 제품 전반에 일관된 사용 경험을 적용합니다.</p></div></DialogBody>
         <DialogFooter><Button variant="outline" onClick={() => setDialog(null)}>취소</Button><Button onClick={() => { setDialog(null); setDividedFeedback('프로젝트 상세를 확인했습니다.'); }}>확인</Button></DialogFooter>
       </Dialog>
       <Dialog variant="divided" style={{maxHeight:'min(640px, calc(100dvh - 32px))'}} open={dialog === 'divided-scroll'} onOpenChange={closeDialog} closeOnBackdrop aria-labelledby="studio-divided-scroll-title" aria-describedby="studio-divided-scroll-description">
@@ -251,7 +275,7 @@ export function TooltipDemos() {
 export function CardDemos() {
   return <>
     <Section title="기본 카드" description="제목, 요약, 상태와 보조 정보를 같은 순서로 배치합니다.">
-      <Grid columns={{base:1,sm:2}} rowGap={6} columnGap={8} alignItems="start" className="react-studio-field-grid"><Card><CardLabel>PROJECT</CardLabel><CardTitle>디자인 시스템</CardTitle><CardDescription>일관된 제품 경험을 위한 공통 기준을 만듭니다.</CardDescription><CardFooter><Badge variant="primary">진행 중</Badge><span>최근 수정 · 오늘</span></CardFooter></Card><Card><CardLabel>GUIDE</CardLabel><CardTitle>브랜드 가이드</CardTitle><CardDescription>브랜드의 시각 언어와 사용 원칙을 정리합니다.</CardDescription><CardFooter><Badge>검토 중</Badge><span>최근 수정 · 어제</span></CardFooter></Card></Grid>
+      <Grid columns={{base:1,sm:2}} rowGap={6} columnGap={8} alignItems="start" className="react-studio-field-grid"><Card><CardLabel>PROJECT</CardLabel><CardTitle>디자인 시스템</CardTitle><CardDescription>일관된 제품 경험을 위한 공통 기준을 만듭니다.</CardDescription><CardFooter><Badge color="primary">진행 중</Badge><span>최근 수정 · 오늘</span></CardFooter></Card><Card><CardLabel>GUIDE</CardLabel><CardTitle>브랜드 가이드</CardTitle><CardDescription>브랜드의 시각 언어와 사용 원칙을 정리합니다.</CardDescription><CardFooter><Badge>검토 중</Badge><span>최근 수정 · 어제</span></CardFooter></Card></Grid>
     </Section>
     <Section title="동작이 있는 카드" description="radius={8}로 모서리를 조절하고 이동할 곳을 설명하는 링크를 제공합니다.">
       <Card radius={8} className="react-studio-card-sample"><CardLabel>RESOURCE</CardLabel><CardTitle>컴포넌트 살펴보기</CardTitle><CardDescription>자주 쓰는 UI 요소와 사용 예시를 확인합니다.</CardDescription><CardFooter><a className="button button--outline button-inline" href="#/components/buttons">컴포넌트 보기 <Icon name="arrow-right" /></a></CardFooter></Card>

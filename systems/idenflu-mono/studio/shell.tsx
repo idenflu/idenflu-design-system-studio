@@ -10,7 +10,7 @@ const menuRoutes = navigation.map(path => routes.find(item => item.route === pat
 const groups = [...new Set(menuRoutes.filter(item => item.route !== 'overview').map(item => item.group.split(' / ')[0]))];
 const currentGroups = (group:string) => ({[group.split(' / ')[0]]:true, [group]:true});
 const normalize = (text: string) => text.toLocaleLowerCase().replace(/[\s_-]+/g, '');
-const aliases: Record<string, string> = {foundations:'foundations/colors', states:'foundations/states', components:'components/buttons', patterns:'patterns/form/basic', 'components/empty-state':'patterns/empty-state', 'patterns/profile':'patterns/form/profile'};
+const aliases: Record<string, string> = {foundations:'foundations/colors', states:'foundations/states', components:'components/buttons', patterns:'patterns/form/basic', 'components/empty-state':'patterns/empty-state', 'patterns/profile':'patterns/form/profile', 'components/feedback':'components/badge'};
 // An unknown hash renders a not-found document at the requested address instead of silently jumping to Overview.
 export const notFoundRouteId = 'not-found';
 const notFoundRoute = (requested:string):DocumentRoute => ({route:notFoundRouteId, title:'문서를 찾을 수 없습니다', group:'Not found', description:`#/${requested} 주소에 해당하는 문서가 없습니다. 주소를 확인하거나 아래에서 이동하세요.`, searchTerms:''});

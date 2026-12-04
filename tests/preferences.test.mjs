@@ -163,6 +163,8 @@ test('successful updates apply CSS, persist exact state and return exportable cu
   const expectedProperties = {
     '--font-size-base': '16px',
     '--line-height-base': '26px',
+    '--badge-base-font-size': '16px',
+    '--badge-base-line-height': '26px',
     '--space-unit': '5px',
     '--control-base-height': '44px',
     '--radius-control': '6px',

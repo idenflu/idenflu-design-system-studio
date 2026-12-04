@@ -71,7 +71,7 @@ test('all base and semantic colors update the palette and rendered components wi
   await expect(page.getByRole('button', { name: '저장하기', exact: true })).toHaveCSS('background-color', rgb('#7041a5'));
   await expect(page.locator('.react-studio-color-link')).toHaveCSS('color', rgb('#6b42a1'));
   await expect(page.locator('.react-studio-color-surface')).toHaveCSS('background-color', rgb('#edf2f7'));
-  await expect(page.locator('.badge--success')).toHaveCSS('color', rgb('#237346'));
+  await expect(page.locator('.idsBadge-success')).toHaveCSS('color', rgb('#237346'));
   const sizes = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
   expect(sizes.scroll).toBeLessThanOrEqual(sizes.width);
 });
@@ -273,7 +273,7 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
         <span data-kind="bars" class="spinner-bars spinner--inverse"><span></span><span></span><span></span></span>
         <svg data-kind="nova" class="nova-spinner nova-spinner--inverse" viewBox="0 0 24 24"><path class="nova-spinner__facet" d="M2 2H22V22Z" /></svg>`;
       frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
-        <div id="canvas" style="background:var(--canvas)"><span id="badge" class="badge badge--danger">오류</span><p id="helper" class="component-helper is-error">입력 오류</p><p id="field" class="field-error">필수 항목</p></div>
+        <div id="canvas" style="background:var(--canvas)"><span id="badge" class="idsBadge-root idsBadge-danger idsBadge-default">오류</span><p id="helper" class="component-helper is-error">입력 오류</p><p id="field" class="field-error">필수 항목</p></div>
         <div id="inverse" style="background:var(--inverse-canvas)">${spinners}</div>
         <button id="button" class="button">처리 중 ${spinners}</button>
       </body></html>`;

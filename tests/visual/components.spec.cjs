@@ -12,7 +12,7 @@ test.beforeAll(async () => {
       import { Button, Badge, TextField, Select, NumberField, DatePicker, TimePicker, DataGrid } from './dist/index.js';
       const columns = [
         {id:'name',header:'프로젝트',width:472,accessor:row=>row.name},
-        {id:'status',header:'상태',width:236,accessor:row=>row.status,cell:row=><Badge variant="primary">{row.status}</Badge>},
+        {id:'status',header:'상태',width:236,accessor:row=>row.status,cell:row=><Badge color="primary">{row.status}</Badge>},
         {id:'owner',header:'담당자',width:236,accessor:row=>row.owner},
       ];
       const rows=[{id:'1',name:'디자인 시스템',status:'진행 중',owner:'김민수'},{id:'2',name:'컴포넌트 가이드',status:'검토 중',owner:'이서연'}];
@@ -20,7 +20,7 @@ test.beforeAll(async () => {
         <header style={{marginBottom:24}}><h1>컴포넌트 시각 기준</h1><p>제목과 작업, 입력과 목록을 함께 확인합니다.</p><Button variant="outline">보조 작업</Button></header>
         <section><h2>작업과 상태</h2><div className="row">
           <Button>저장</Button><Button variant="outline">취소</Button><Button variant="danger" appearance="outline">삭제</Button><Button disabled>처리 불가</Button>
-        </div><div className="row">{['neutral','primary','success','warning','danger'].map(variant=><Badge key={variant} variant={variant} appearance="solid">{variant}</Badge>)}</div></section>
+        </div><div className="row">{['neutral','primary','success','warning','danger'].map(variant=><Badge key={variant} color={variant} variant="fill">{variant}</Badge>)}</div></section>
         <section><h2>입력과 선택</h2><div className="fields">
           <TextField label="프로젝트명" defaultValue="디자인 시스템" helperText="이름을 입력하세요." />
           <TextField label="검증 오류" defaultValue="" error="필수 입력입니다." />

@@ -7,6 +7,8 @@
 ### 추가
 
 - `Chip`에 `closable`, `removeLabel`, `onRemove`를 추가해 X 버튼에 삭제 동작을 연결할 수 있습니다.
+- `Badge`에 `rounded`와 `dot`을 추가하고, `BadgeAnchor`로 아이콘이나 텍스트 위에 숫자와 점을 겹쳐 표시할 수 있습니다.
+- `Badge`의 `max`로 숫자 상한을 지정하면 그 값을 넘는 개수를 `max+`로 표시합니다.
 
 ### 수정
 
@@ -15,6 +17,8 @@
 ### 호환성
 
 - `Chip`을 버튼으로 통일하고 `interactive`, `density`, `variant="ghost"`를 제거합니다. 표시용 칩은 `Badge`로 옮기고, 동작 칩의 SM·MD·LG 기본 높이는 각각 20·24·28px을 사용합니다. 기존 `.chip` 선택자는 `.idsChip-root`로 변경합니다.
+- `Badge`의 기존 색상 `variant`는 `color`로, `appearance="solid"`는 `variant="fill"`로 변경합니다. 기존 `.badge` 선택자는 `.idsBadge-root`로 변경하고, 배지의 이벤트 핸들러와 포커스 속성은 버튼이나 링크로 옮깁니다.
+- Compact 표에서 작은 배지를 표시하려면 `Badge`에 `size="sm"`을 지정합니다.
 
 ## 0.15.0
 

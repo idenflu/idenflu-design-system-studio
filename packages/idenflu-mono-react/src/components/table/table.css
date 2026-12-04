@@ -22,7 +22,7 @@
 .table-scroll[data-scroll-vertically] > .data-table > :where(thead) { inset-block-start: 0; }
 .table-scroll[data-scroll-vertically] > .data-table > :where(tfoot) { inset-block-end: 0; }
 .data-table { --table-cell-padding-inline:var(--space-4); --table-cell-padding-block:calc(var(--space-unit) * 3.5); --table-header-padding-block:calc(var(--space-unit) * 2.5); --table-rule:var(--border); --table-divider:var(--divider); width: 100%; min-width: 420px; border-collapse: collapse; text-align: left; font-size:var(--font-size-body); line-height:var(--line-height-body); font-variant-numeric:tabular-nums; }
-.data-table[data-density="compact"] { --table-cell-padding-block:var(--space-2); --table-header-padding-block:var(--space-2); --badge-height:var(--badge-sm-height); --badge-font-size:var(--badge-sm-font-size); --badge-line-height:var(--badge-sm-line-height); --badge-icon-size:var(--badge-sm-icon-size); --badge-padding-inline:var(--badge-sm-padding-inline); }
+.data-table[data-density="compact"] { --table-cell-padding-block:var(--space-2); --table-header-padding-block:var(--space-2); }
 .data-table :where(.table-cell) { padding: var(--table-cell-padding-block) var(--table-cell-padding-inline); border-bottom: 1px solid var(--table-divider); vertical-align:middle; overflow-wrap:anywhere; }
 .data-table :where(.table-header-cell) { font-weight:var(--font-weight-medium); }
 .data-table > :where(.table-header) > :where(.table-row) > :where(.table-header-cell) { padding-block: var(--table-header-padding-block); border-block: 1px solid var(--table-rule); color: var(--text-secondary); }

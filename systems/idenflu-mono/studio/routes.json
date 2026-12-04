@@ -140,11 +140,18 @@
     "searchTerms": "아코디언 접기 펼치기 accordion details"
   },
   {
-    "route": "components/feedback",
-    "title": "Badges & alerts",
+    "route": "components/badge",
+    "title": "Badge",
     "group": "Components",
-    "description": "상태와 피드백을 색상과 문구로 함께 전달합니다.",
-    "searchTerms": "알림 상태 배지 badge alert"
+    "description": "상태, 카테고리, 알림 개수와 새 알림 유무를 짧게 표시합니다.",
+    "searchTerms": "상태 카테고리 배지 알림 개수 점 badge badgeanchor"
+  },
+  {
+    "route": "components/alert",
+    "title": "Alert",
+    "group": "Components",
+    "description": "안내, 작업 결과, 주의와 오류를 관련 콘텐츠 가까이에 표시합니다.",
+    "searchTerms": "인라인 알림 안내 성공 주의 오류 alert"
   },
   {
     "route": "components/progress",

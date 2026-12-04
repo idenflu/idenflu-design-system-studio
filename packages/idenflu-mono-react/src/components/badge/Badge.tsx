@@ -1,13 +1,104 @@
-import * as React from 'react';
-import { classes } from '../../shared/classes';
-import { type Size } from '../../shared/types';
+import * as React from "react";
+import { cva } from "class-variance-authority";
+import { type Size } from "../../shared/types";
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  /** Inherit the surrounding size when omitted; otherwise use sm, md or lg. */
+export type BadgeColor =
+  | "neutral"
+  | "primary"
+  | "success"
+  | "warning"
+  | "danger";
+export type BadgeVariant = "default" | "fill";
+
+type BadgeSpanProps = Omit<
+  React.HTMLAttributes<HTMLSpanElement>,
+  | `on${string}`
+  | "children"
+  | "color"
+  | "tabIndex"
+  | "contentEditable"
+  | "draggable"
+  | "dangerouslySetInnerHTML"
+>;
+
+type BadgeContentProps = {
+  dot?: false;
+  children?: React.ReactNode;
+  variant?: BadgeVariant;
+  rounded?: boolean;
+};
+
+export type BadgeProps = BadgeSpanProps & {
+  /** Inherits the surrounding size when omitted. */
   size?: Size;
-  variant?: 'neutral' | 'primary' | 'success' | 'warning' | 'danger';
-  /** Fill the background with the status color and use contrasting text. */
-  appearance?: 'default' | 'solid';
-}
+  color?: BadgeColor;
+  /** Caps a numeric child. A value above max renders as `${max}+`. */
+  max?: number;
+} & (
+    | BadgeContentProps
+    | { dot: true; children?: never; variant?: never; rounded?: never }
+  );
 
-export function Badge({ size, variant = 'neutral', appearance = 'default', className, ...props }: BadgeProps) { return <span {...props} {...(size ? {'data-size':size} : {})} className={classes('badge', variant !== 'neutral' && `badge--${variant}`, appearance === 'solid' && 'badge--solid', className)} />; }
+const badgeContent = (children: React.ReactNode, max: number | undefined) => {
+  if (max === undefined || !Number.isFinite(max)) return children;
+  const value =
+    typeof children === "number"
+      ? children
+      : typeof children === "string" &&
+        children.trim() !== "" &&
+        Number.isFinite(Number(children))
+      ? Number(children)
+      : undefined;
+  if (value === undefined || value <= max) return children;
+  return `${max}+`;
+};
+
+const badgeClasses = cva("idsBadge-root", {
+  variants: {
+    color: {
+      neutral: "idsBadge-neutral",
+      primary: "idsBadge-primary",
+      success: "idsBadge-success",
+      warning: "idsBadge-warning",
+      danger: "idsBadge-danger",
+    },
+    variant: { default: "idsBadge-default", fill: "idsBadge-fill" },
+    rounded: { true: "idsBadge-rounded", false: null },
+    dot: { true: "idsBadge-dot", false: null },
+  },
+});
+
+export const Badge = ({
+  size = "md",
+  color = "neutral",
+  variant = "default",
+  rounded = false,
+  dot = false,
+  max,
+  children,
+  className,
+  ...props
+}: BadgeProps) => {
+  const spanProps = Object.fromEntries(
+    Object.entries(props).filter(([name]) => !/^on[A-Z]/.test(name))
+  );
+  return (
+    <span
+      {...spanProps}
+      tabIndex={undefined}
+      contentEditable={undefined}
+      draggable={undefined}
+      dangerouslySetInnerHTML={undefined}
+      data-size={size}
+      className={badgeClasses({
+        color,
+        variant: dot ? null : variant,
+        rounded: !dot && rounded,
+        dot,
+        className,
+      })}
+    >
+      {dot ? null : badgeContent(children, max)}
+    </span>
+  );
+};

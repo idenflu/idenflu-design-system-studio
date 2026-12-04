@@ -109,7 +109,7 @@ const columns:DataGridColumn<Project>[] = [
   {id:'name',header:'프로젝트',accessor:row=>row.name,flex:1,minWidth:200,maxWidth:1200},
   {id:'owner',header:'담당자',accessor:row=>row.owner,width:120},
   {id:'status',header:'상태',accessor:row=>row.status,width:120,
-    cell:row=><Badge variant={statusAppearance[row.status].variant}><Icon name={statusAppearance[row.status].icon} />{row.status}</Badge>},
+    cell:row=><Badge color={statusAppearance[row.status].variant}><Icon name={statusAppearance[row.status].icon} />{row.status}</Badge>},
 ];
 
 // loading은 실제 앱의 조회·저장 상태를 연결합니다.

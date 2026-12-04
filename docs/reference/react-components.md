@@ -74,17 +74,20 @@
 
 ## Badge
 
-`Badge`는 상태를 짧은 문구로 표시하는 `span`입니다. 선택하거나 필터링하는 분류에는 `Chip`을 사용합니다. `variant`로 상태색, `appearance="solid"`로 상태색 배경과 반전 텍스트를 지정합니다. 기본 `appearance="default"`는 연한 배경을 사용합니다.
+`Badge`는 짧은 상태, 카테고리, 알림 개수 또는 새 알림 유무를 표시하는 `span`입니다. 텍스트 옆에는 `Badge`를 배치하고, 아이콘 위에 숫자나 점을 겹치려면 `BadgeAnchor`를 사용합니다. 버튼과 링크가 클릭을 담당하며, 선택하거나 필터링하는 분류에는 `Chip`을 사용합니다.
 
 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
 | `size` | `'sm' \| 'md' \| 'lg'` | 상위 크기 또는 `md` | 상위 `data-size`를 따르며 명시하면 해당 배지의 크기를 우선합니다. |
-| `variant` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | 상태의 의미에 맞는 색상입니다. |
-| `appearance` | `'default' \| 'solid'` | `'default'` | 연한 배경 또는 상태색 배경입니다. |
-| `children` | `ReactNode` | — | 상태 문구와 선택적인 장식 아이콘입니다. |
+| `color` | `'neutral' \| 'primary' \| 'success' \| 'warning' \| 'danger'` | `'neutral'` | 표시할 정보의 의미에 맞는 색상입니다. |
+| `variant` | `'default' \| 'fill'` | `'default'` | 연한 배경 또는 상태색으로 채운 배경입니다. |
+| `rounded` | `boolean` | `false` | 라벨과 숫자 배지의 양끝을 둥글게 표시합니다. |
+| `dot` | `boolean` | `false` | 내용 없이 채워진 원을 표시합니다. 점의 지름은 SM·MD·LG 순서로 6·8·10px입니다. |
+| `max` | `number` | — | `children`가 숫자이고 이 값보다 크면 `max+`를 표시합니다. 같은 값과 더 작은 값은 그대로 둡니다. |
+| `children` | `ReactNode` | — | 짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다. |
 | `className` | `string` | — | 배지에 추가할 CSS 클래스입니다. |
 
-`id`, `title`, `aria-*`, `data-*`, 이벤트 등 `span`의 일반 HTML 속성도 전달합니다. 크기를 생략하면 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. Compact 표 안에서는 `sm`을 상속하며, `size="md"`나 `size="lg"`로 개별 크기를 지정할 수 있습니다.
+`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. Compact 표에서 작은 배지를 표시하려면 `size="sm"`을 지정합니다.
 
 문서와 설치한 패키지는 같은 크기 규칙을 사용합니다. 다음 수치는 기본 설정 기준이며 사용자 글자 크기·행간 설정에 따라 글자와 높이가 커질 수 있습니다. 높이는 내용이 잘리지 않도록 필요한 여유를 유지합니다.
 
@@ -94,16 +97,16 @@
 | `md` | 24px | 13px | 18px | 14px | 8px |
 | `lg` | 28px | 14px | 20px | 16px | 10px |
 
-크기는 `size`로 선택하고, 세부 조정은 `className` 범위에서 CSS 변수를 재정의합니다. `--badge-font-size`(글자), `--badge-line-height`(행간), `--badge-height`(높이), `--badge-icon-size`(아이콘), `--badge-padding-inline`(좌우 여백), `--badge-gap`(아이콘과 문구 간격)을 사용합니다. 글자나 행간을 직접 바꾸면 높이도 함께 조정하세요.
+개별 배지는 `size`를 지정하면 높이, 글자, 바로 안쪽에 배치한 아이콘, 점과 여백이 함께 조정됩니다. 개별 SVG 아이콘에 `size`를 지정하면 그 크기가 적용됩니다. 테마에서 배지 전체의 글자와 행간을 조정할 때는 루트의 `--badge-base-font-size`와 `--badge-base-line-height`에 길이 단위를 사용합니다.
 
 ```tsx
 import { Badge, Icon } from '@idenflu/mono-react';
 
 export function StatusBadges() {
   return <>
-    <Badge size="sm" variant="success">완료</Badge>
-    <Badge size="md" variant="success"><Icon name="check-circle" />완료</Badge>
-    <Badge size="lg" variant="success" appearance="solid">
+    <Badge size="sm" color="success">완료</Badge>
+    <Badge size="md" color="success"><Icon name="check-circle" />완료</Badge>
+    <Badge size="lg" color="success" variant="fill">
       <Icon name="check-circle" />완료
     </Badge>
     <div data-size="sm">
@@ -111,6 +114,31 @@ export function StatusBadges() {
       <Badge size="md">MD 지정</Badge>
     </div>
   </>;
+}
+```
+
+### BadgeAnchor
+
+- `children`은 위치 기준이 되는 아이콘이나 텍스트입니다.
+- `badge`에 겹칠 `Badge`를 전달합니다. 생략하거나 `null`을 전달하면 기준 요소만 표시합니다.
+- `offset`은 `top`, `bottom`, `left`, `right`를 px 단위로 받습니다. 각 축에서 한 방향을 지정할 수 있으며 생략한 축은 `top: 0` 또는 `right: 0`을 적용합니다. 음수는 바깥쪽으로 이동합니다. `left`와 `right`는 RTL에서도 물리적 방향을 가리킵니다.
+
+버튼의 접근 가능한 이름에 배지의 의미를 포함하고, 이름으로 전달한 배지에는 `aria-hidden`을 지정합니다.
+
+```tsx
+import { Badge, BadgeAnchor, Icon, IconButton } from '@idenflu/mono-react';
+
+export function NotificationButton({ unread }: { unread: boolean }) {
+  return (
+    <IconButton label={unread ? '알림, 읽지 않은 알림 있음' : '알림'}>
+      <BadgeAnchor
+        badge={unread ? <Badge color="danger" size="sm" dot aria-hidden /> : null}
+        offset={{ top: -2, right: -2 }}
+      >
+        <Icon name="bell" />
+      </BadgeAnchor>
+    </IconButton>
+  );
 }
 ```
 
@@ -908,7 +936,7 @@ export function ProjectForm() {
 </div>
 ```
 
-표 전체에 고정폭 숫자를 적용합니다. 숫자 열은 `table-numeric`(끝 정렬), 날짜는 `table-date`, 두 줄 셀은 `table-primary`·`table-secondary`, 빈 값 안내는 `table-muted` 클래스를 사용합니다. compact에서는 배지 높이를 20px로 맞추고, 표 안의 체크박스는 행 높이를 늘리지 않습니다.
+표 전체에 고정폭 숫자를 적용합니다. 숫자 열은 `table-numeric`(끝 정렬), 날짜는 `table-date`, 두 줄 셀은 `table-primary`·`table-secondary`, 빈 값 안내는 `table-muted` 클래스를 사용합니다. compact 표에서 20px 높이의 배지를 쓰려면 `size="sm"`을 지정합니다. 표 안의 체크박스는 행 높이를 늘리지 않습니다.
 
 행 hover 배경은 `interactive`를 지정한 표에만 표시합니다. 행 클릭으로 선택하거나 상세를 여는 표에 사용하며, 포인터 커서와 행 안의 키보드 포커스 표시도 함께 적용합니다. 선택한 행에는 `data-selected="true"`를 지정해 배경과 시작선으로 강조합니다. 선택 상태는 체크박스처럼 키보드로 조작할 수 있는 컨트롤로도 제공합니다.
 

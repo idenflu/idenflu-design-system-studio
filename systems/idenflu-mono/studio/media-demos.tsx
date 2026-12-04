@@ -402,7 +402,7 @@ export function LoadingDemos() {
               key={item.kind}
             >
               <div className="react-studio-row">
-                <Spinner kind={item.kind} label={`${item.title} 로딩 중`} />
+                <Spinner variant={item.kind} label={`${item.title} 로딩 중`} />
               </div>
               <h3 className="react-studio-example-title">{item.title}</h3>
               <p className="react-studio-caption">{item.description}</p>
@@ -419,9 +419,9 @@ export function LoadingDemos() {
         >
           {(
             [
-              { size: "small", label: "SM", dimension: "16px" },
-              { size: "medium", label: "MD", dimension: "24px" },
-              { size: "large", label: "LG", dimension: "32px" },
+              { size: "sm", label: "SM", dimension: "16px" },
+              { size: "md", label: "MD", dimension: "24px" },
+              { size: "lg", label: "LG", dimension: "32px" },
             ] as const
           ).map((item) => (
             <div key={item.size} className="react-studio-example">
@@ -442,32 +442,31 @@ export function LoadingDemos() {
           <div className="react-studio-example react-studio-stack">
             <h3 className="react-studio-example-title">Primary</h3>
             <div className="react-studio-row" role="status">
-              <Spinner size="small" aria-hidden="true" />
+              <Spinner size="sm" aria-hidden="true" />
               불러오는 중
             </div>
           </div>
           <div className="react-studio-example react-studio-stack">
             <h3 className="react-studio-example-title">Neutral</h3>
             <div className="react-studio-row" role="status">
-              <Spinner size="small" variant="neutral" aria-hidden="true" />
+              <Spinner size="sm" variant="ring" aria-hidden="true" />
               동기화 중
             </div>
           </div>
           <div className="react-studio-example react-studio-stack react-studio-inverse spinner-usage--dark">
             <h3 className="react-studio-example-title">Inverse</h3>
             <div className="react-studio-row" role="status">
-              <Spinner size="small" variant="inverse" aria-hidden="true" />
+              <Spinner size="sm" variant="bars" aria-hidden="true" />
               불러오는 중
             </div>
           </div>
         </div>
         <div className="spinner-button-examples">
           <Button variant="outline" disabled>
-            <Spinner size="small" aria-hidden="true" /> 불러오는 중
+            <Spinner size="sm" aria-hidden="true" /> 불러오는 중
           </Button>
           <Button className="spinner-button-primary" disabled>
-            <Spinner size="small" variant="inverse" aria-hidden="true" /> 저장
-            중
+            <Spinner size="sm" variant="bars" aria-hidden="true" /> 저장 중
           </Button>
         </div>
       </Section>

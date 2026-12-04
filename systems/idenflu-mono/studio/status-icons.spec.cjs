@@ -3,9 +3,9 @@ const base='/systems/idenflu-mono/index.html#/';
 const workflow=[['대기','circle-dashed'],['진행 중','circle-dot'],['완료','check-circle'],['주의','warning'],['오류','x-circle']];
 
 test('status semantics stay consistent across badge, toast and data grid examples',{tag:['@mobile','@theme']},async({page})=>{
-  await page.goto(base+'components/feedback');
+  await page.goto(base+'components/badge');
   for(const [group,solid] of [['상태별 배지',false],['반전 상태별 배지',true]]) {
-    const badges=page.getByRole('group',{name:group,exact:true}).locator('.badge');
+    const badges=page.getByRole('group',{name:group,exact:true}).locator('.idsBadge-root');
     await expect(badges).toHaveText(workflow.map(([label])=>label));
     for(let i=0;i<workflow.length;i++) {
       const icon=workflow[i][1];
@@ -28,7 +28,7 @@ test('status semantics stay consistent across badge, toast and data grid example
   const guide=page.locator('#data-grid-status-demo');
   const grid=guide.getByRole('group',{name:'상태 기준 데이터그리드',exact:true});
   for(const [state,icon] of [['대기','circle-dashed'],['진행 중','circle-dot'],['검토 중','circle-dot'],['보류','pause-circle'],['비활성','minus-circle'],['완료','check-circle'],['안내','info'],['주의','warning'],['오류','x-circle'],['차단','ban']]) {
-    const badge=grid.locator('tbody .badge').filter({hasText:new RegExp(`^${state}$`)});
+    const badge=grid.locator('tbody .idsBadge-root').filter({hasText:new RegExp(`^${state}$`)});
     await expect(badge.locator(`.icon-${icon}`)).toHaveCount(1);
   }
   await guide.getByRole('button',{name:'반전',exact:true}).click();
@@ -45,8 +45,8 @@ test('access icons separate role labels from permission outcomes and fit all pre
     const boxes=await section.locator('.studio-icon-expansion-list .ui-icon').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,mask:getComputedStyle(n).maskImage})));
     for(const box of boxes){expect(box.width).toBe(size);expect(box.height).toBe(size);expect(box.mask).not.toBe('none');}
   }
-  await expect(section.getByRole('group',{name:'역할 표시 예시'}).locator('.badge')).toHaveText(['소유자','관리자','편집자','뷰어']);
-  await expect(section.getByRole('group',{name:'접근 상태 예시'}).locator('.badge')).toHaveText(['허용','접근 거부','계정 잠금','권한 확인']);
+  await expect(section.getByRole('group',{name:'역할 표시 예시'}).locator('.idsBadge-root')).toHaveText(['소유자','관리자','편집자','뷰어']);
+  await expect(section.getByRole('group',{name:'접근 상태 예시'}).locator('.idsBadge-root')).toHaveText(['허용','접근 거부','계정 잠금','권한 확인']);
   const statuses=page.locator('#status-icon-guide');
   await expect(statuses.locator('tbody tr')).toHaveCount(10);
   await statuses.getByRole('button',{name:'14px',exact:true}).click();

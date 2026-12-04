@@ -126,7 +126,7 @@ export function RoleManagementPage({roles,members,onSave,onCreate,onUpdate,onDel
             const connections=drafts[role.id]??role;
             return <button className="layout-master-item layout-role-item" type="button" key={role.id} aria-label={role.name} aria-pressed={selected?.id===role.id} onClick={()=>setSelectedId(role.id)}>
               <span><strong>{role.name}</strong><small>권한 {connections.permissions.length}개 · 알림 {notificationCount(connections)}개</small></span>
-              <Badge variant="neutral">{memberCount(role)}명</Badge>
+              <Badge color="neutral">{memberCount(role)}명</Badge>
             </button>;
           })}
           {!visible.length&&<p className="layout-empty" role="status">{roles.length?'검색 결과가 없습니다.':'등록된 역할이 없습니다. 역할을 추가해주세요.'}</p>}
@@ -136,12 +136,12 @@ export function RoleManagementPage({roles,members,onSave,onCreate,onUpdate,onDel
         {selected&&draft?<>
           <header className="layout-role-header">
             <Avatar variant="neutral"><Icon name="shield-check"/></Avatar>
-            <div><div className="layout-role-title"><h2>{selected.name}</h2><Badge variant="warning" style={{visibility:dirty?'visible':'hidden'}} aria-hidden={!dirty}>변경 중</Badge></div><p>{selected.description||'역할 설명이 없습니다.'}</p><span className="layout-role-members"><Icon name="users"/>이 역할을 사용하는 멤버 {memberCount(selected)}명</span></div>
+            <div><div className="layout-role-title"><h2>{selected.name}</h2><Badge color="warning" style={{visibility:dirty?'visible':'hidden'}} aria-hidden={!dirty}>변경 중</Badge></div><p>{selected.description||'역할 설명이 없습니다.'}</p><span className="layout-role-members"><Icon name="users"/>이 역할을 사용하는 멤버 {memberCount(selected)}명</span></div>
             <div className="layout-role-header-actions"><Button variant="outline" size="sm" onClick={()=>openEditor(selected)}><Icon name="edit"/>역할 수정</Button><Button variant="outline" color="danger" size="sm" className="layout-role-delete" onClick={()=>{setReplacementId('');setDeleteId(selected.id);}}><Icon name="trash"/>역할 삭제</Button></div>
           </header>
           <Tabs className="layout-role-tabs" label="역할 연결 정보" items={[
             {value:'permissions',label:`권한 ${draft.permissions.length}`,content:<>
-              <div className="layout-role-section-heading"><div><h3>사용 권한</h3><p>이 역할에 허용할 작업을 선택하세요.</p></div><Badge variant="neutral">{draft.permissions.length} / {rolePermissions.length}</Badge></div>
+              <div className="layout-role-section-heading"><div><h3>사용 권한</h3><p>이 역할에 허용할 작업을 선택하세요.</p></div><Badge color="neutral">{draft.permissions.length} / {rolePermissions.length}</Badge></div>
               <div className="layout-role-permission-search">
                 <TextField ref={permissionInput} label="사용 권한 검색" type="search" value={permissionQuery} onChange={event=>setPermissionQuery(event.target.value)} prefix={<Icon name="search"/>} prefixDecorative placeholder="권한 이름, 설명 또는 그룹 검색" aria-describedby={`${dialogId}-permission-results`}/>
                 <p id={`${dialogId}-permission-results`} role="status">{normalizedPermissionQuery?`검색 결과 ${visiblePermissions.length}개`:`전체 ${rolePermissions.length}개`}</p>
@@ -164,7 +164,7 @@ export function RoleManagementPage({roles,members,onSave,onCreate,onUpdate,onDel
               {!visiblePermissions.length&&<div className="layout-empty layout-role-permission-empty"><p>검색 결과가 없습니다.</p><Button variant="outline" size="sm" onClick={()=>{setPermissionQuery('');permissionInput.current?.focus();}}>검색 초기화</Button></div>}
             </>},
             {value:'notifications',label:`알림 ${notificationCount(draft)}`,content:<>
-              <div className="layout-role-section-heading"><div><h3>수신 알림</h3><p>이 역할을 가진 멤버에게 전달할 알림과 수신 방법을 선택하세요.</p></div><Badge variant="neutral">{notificationCount(draft)} / {roleNotifications.length}</Badge></div>
+              <div className="layout-role-section-heading"><div><h3>수신 알림</h3><p>이 역할을 가진 멤버에게 전달할 알림과 수신 방법을 선택하세요.</p></div><Badge color="neutral">{notificationCount(draft)} / {roleNotifications.length}</Badge></div>
               <div className="layout-role-notifications">
                 <div className="layout-role-notification-head" aria-hidden="true"><span>알림</span><span>앱</span><span>이메일</span></div>
                 {roleNotifications.map(item=>{

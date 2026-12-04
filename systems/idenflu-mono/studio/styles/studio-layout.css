@@ -839,7 +839,7 @@
 .semantic-color > p {
   margin-top: calc(var(--space-unit) * 1.5);
 }
-.semantic-color > .badge {
+.semantic-color > .idsBadge-root {
   margin-top: var(--space-3);
 }
 .size-token-table {

@@ -9,7 +9,7 @@ import { DateTimeDemos } from './datetime-demos';
 import { TimePickerDemos, timePickerUsage } from './time-picker-demos';
 import { DateTimeUsageExamples } from './datetime-usage-examples';
 import { IconDemos, TypographyDemos, SizeDemos, StateDemos } from './foundation-demos';
-import { TabsDemos, FeedbackDemos, AccordionDemos, OverlayDemos, TooltipDemos, CardDemos } from './content-demos';
+import { TabsDemos, BadgeDemos, AlertDemos, AccordionDemos, OverlayDemos, TooltipDemos, CardDemos } from './content-demos';
 import { ButtonDemos } from './buttons/button-demos';
 import { ButtonGroupDemos, buttonGroupUsage } from './buttons/button-group-demos';
 import { buttonUsage } from './buttons/button-usage';
@@ -105,8 +105,8 @@ import '@idenflu/mono-react/theme.css';
 export function ColorExample() {
   return <>
     <Button>저장하기</Button>
-    <Badge variant="success">완료</Badge>
-    <Badge variant="warning">검토 필요</Badge>
+    <Badge color="success">완료</Badge>
+    <Badge color="warning">검토 필요</Badge>
     <Alert variant="success"><strong>저장 완료</strong><p>변경사항이 적용되었습니다.</p></Alert>
     <div style={{ background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }}>
       <h3>프로젝트 설정</h3>
@@ -134,10 +134,10 @@ export function IconExample() {
     </IconButton>
     <Button variant="outline"><Icon name="user-plus" />멤버 초대</Button>
     <Badge><Icon name="star" />소유자</Badge>
-    <Badge variant="success"><Icon name="shield-check" />접근 허용</Badge>
-    <Badge variant="danger"><Icon name="shield-off" />접근 거부</Badge>
-    <Badge variant="primary"><Icon name="circle-dot" />진행 중</Badge>
-    <Badge variant="danger" appearance="solid"><Icon name="x-circle" />오류</Badge>
+    <Badge color="success"><Icon name="shield-check" />접근 허용</Badge>
+    <Badge color="danger"><Icon name="shield-off" />접근 거부</Badge>
+    <Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
+    <Badge color="danger" variant="fill"><Icon name="x-circle" />오류</Badge>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
       <Icon name="columns" style={{ '--icon-size': '20px' } as CSSProperties} />
       <span>표시 열</span>
@@ -365,7 +365,8 @@ function ComponentPage({ route }: { route:string }) {
     case 'components/progress': return <ProgressDemos />;
     case 'components/loading': return <LoadingDemos />;
     case 'components/file-upload': return <FileDemos />;
-    case 'components/feedback': return <FeedbackDemos />;
+    case 'components/badge': return <BadgeDemos />;
+    case 'components/alert': return <AlertDemos />;
     case 'components/accordion': return <AccordionDemos />;
     case 'components/overlays': return <OverlayDemos />;
     case 'components/table': return <TableDemos />;

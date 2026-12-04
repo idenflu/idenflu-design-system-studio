@@ -19,7 +19,7 @@ function createCases() {
     ['checkbox', '.idsSelection', h(C.Checkbox, {label:'동의', defaultChecked:true})],
     ['radio', '.idsSelection', h(C.Radio, {label:'선택', defaultChecked:true})],
     ['switch', '.idsSelection-switch', h(C.Switch, {label:'알림', defaultChecked:true})],
-    ['badge', '.badge', h(C.Badge, {variant:'success'}, '완료')],
+    ['badge', '.idsBadge-root', h(C.Badge, {color:'success'}, '완료')],
     ['alert', '.inline-alert', h(C.Alert, {variant:'warning'}, '입력 내용을 확인해주세요.')],
     ['progress', '.progress-bar', h(C.Progress, {value:60,max:100,'aria-label':'처리 진행률'})],
     ['circle-progress', '.progress-circle', h(C.CircleProgress, {value:60,label:'전체 진행률'})],

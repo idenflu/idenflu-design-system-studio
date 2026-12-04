@@ -26,7 +26,7 @@ export function PageHeaderDemos() {
       <div className="react-studio-stack">
         <div className="react-studio-example"><PageHeader title="멤버 관리" headingLevel={3} description="워크스페이스에 참여한 멤버와 역할을 확인하세요." /></div>
         <div className="react-studio-example"><PageHeader eyebrow="EQUIPMENT MANAGEMENT" headingLevel={3}
-          title={<>물류 1동 입고 구간 컨베이어와 하위 유닛 관리 <Badge variant="success">가동 중</Badge></>}
+          title={<>물류 1동 입고 구간 컨베이어와 하위 유닛 관리 <Badge color="success">가동 중</Badge></>}
           description="여러 유닛으로 구성된 컨베이어의 기본 정보와 점검 상태를 확인하고, 선택한 설비의 관리 작업을 진행합니다."
           actions={<><Button variant="outline"><Icon name="download" />점검 이력 내보내기</Button><Button><Icon name="edit" />기본 정보 수정</Button></>} /></div>
         <div className="react-studio-example"><PageHeader title="워크스페이스 설정" headingLevel={3} /></div>

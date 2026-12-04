@@ -18,7 +18,7 @@ export function AccessIconDemos() {
       <Badge><Icon name="star" />소유자</Badge><Badge><Icon name="user-settings" />관리자</Badge><Badge><Icon name="edit" />편집자</Badge><Badge><Icon name="visibility" />뷰어</Badge>
     </div>
     <div className="react-studio-row" role="group" aria-label="접근 상태 예시">
-      <Badge variant="success"><Icon name="shield-check" />허용</Badge><Badge variant="danger"><Icon name="shield-off" />접근 거부</Badge><Badge><Icon name="user-lock" />계정 잠금</Badge><Badge variant="warning"><Icon name="shield-alert" />권한 확인</Badge>
+      <Badge color="success"><Icon name="shield-check" />허용</Badge><Badge color="danger"><Icon name="shield-off" />접근 거부</Badge><Badge><Icon name="user-lock" />계정 잠금</Badge><Badge color="warning"><Icon name="shield-alert" />권한 확인</Badge>
     </div>
     <p className="react-studio-caption">인물과 보조 기호가 함께 있는 아이콘은 16px 이상을 권장합니다. 상태와 역할 이름을 함께 표시하세요.</p>
   </Section>;

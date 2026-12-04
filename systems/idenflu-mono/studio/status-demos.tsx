@@ -17,7 +17,7 @@ export function StatusIconDemos() {
         <TableHeaderCell scope="row">{item.label}</TableHeaderCell>
         <TableCell><div className="studio-status-icon-sample"><Icon name={item.icon} style={{'--icon-size':`${size}px`} as React.CSSProperties} /><code>{item.icon}</code></div></TableCell>
         <TableCell><div className="studio-status-icon-sample"><Icon name={item.solidIcon} style={{'--icon-size':`${size}px`} as React.CSSProperties} /><code>{item.solidIcon===item.icon?'기본형 유지':item.solidIcon}</code></div></TableCell>
-        <TableCell><StatusBadge status={status} /></TableCell><TableCell>{item.description}</TableCell>
+        <TableCell><StatusBadge status={status} size="sm" /></TableCell><TableCell>{item.description}</TableCell>
       </TableRow>;})}</TableBody>
     </Table></TableContainer>
     <p className="react-studio-caption">진행 상태의 점은 정지형입니다. 처리 중인 요청에는 Spinner를 사용하고, 취소·차단·오류는 상태 문구와 사유를 함께 표시하세요.</p>
@@ -25,13 +25,13 @@ export function StatusIconDemos() {
 }
 
 export function DataGridStatusDemos() {
-  const [appearance,setAppearance]=React.useState<'default'|'solid'>('default');
+  const [variant,setVariant]=React.useState<'default'|'fill'>('default');
   const columns:DataGridColumn<typeof rows[number]>[]=[
-    {id:'status',header:'상태',accessor:row=>row.label,width:130,minWidth:120,filter:'select',filterOptions:rows.map(row=>({value:row.label,label:row.label})),cell:row=><StatusBadge status={row.status} appearance={appearance} />},
+    {id:'status',header:'상태',accessor:row=>row.label,width:130,minWidth:120,filter:'select',filterOptions:rows.map(row=>({value:row.label,label:row.label})),cell:row=><StatusBadge status={row.status} variant={variant} />},
     {id:'description',header:'사용 기준',accessor:row=>row.description,flex:1,minWidth:300,maxWidth:1600},
   ];
   return <Section id="data-grid-status-demo" title="상태 표시" description="배지·토스트와 같은 상태 도형을 셀에서 사용합니다. accessor는 문자열을 반환해 검색·정렬·내보내기의 원시 값을 유지합니다.">
-    <Segmented label="그리드 상태 배지 스타일" value={appearance} onValueChange={value=>setAppearance(value==='solid'?'solid':'default')} options={[{value:'default',label:'기본'},{value:'solid',label:'반전'}]} />
+    <Segmented label="그리드 상태 배지 스타일" value={variant} onValueChange={value=>setVariant(value==='fill'?'fill':'default')} options={[{value:'default',label:'기본'},{value:'fill',label:'반전'}]} />
     <DataGrid label="상태 기준 데이터그리드" rows={rows} columns={columns} getRowId={row=>row.id} getRowLabel={row=>row.label} searchable={false} pagination={false} defaultDensity="compact" showColumnVisibility={false} maxHeight={440} />
   </Section>;
 }

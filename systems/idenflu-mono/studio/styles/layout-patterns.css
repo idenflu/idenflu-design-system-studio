@@ -72,8 +72,6 @@
 .layout-account-menu .action-menu > button { padding:4px 8px; gap:var(--space-1); }
 .layout-account-name { max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .layout-account-menu .action-menu > button > .ui-icon { width:12px; height:12px; }
-.layout-notification-trigger { display:flex; position:relative; }
-.layout-notification-trigger i { position:absolute; width:5px; height:5px; right:0; top:0; border-radius:50%; background:var(--danger); }
 .layout-notification-popover .popover-content { width:min(340px,calc(100vw - 32px)); max-width:none; padding:0; }
 .layout-notification-popover header { display:flex; justify-content:space-between; align-items:center; padding:var(--space-3) var(--space-4); border-bottom:1px solid var(--border); }
 .layout-notification-popover h2 { font-size:var(--font-size-body); font-weight:var(--font-weight-semibold); }
@@ -189,7 +187,7 @@
 .layout-recent header p { margin-top:var(--space-2); }
 .layout-recent > button { display:flex; align-items:center; gap:var(--space-3); width:100%; padding:var(--space-4) 0; border:0; border-top:1px solid var(--divider); background:transparent; color:var(--text); text-align:start; }
 .layout-recent > button:hover { color:var(--primary); }
-.layout-recent > button > span:not(.badge):not(.ui-icon):not(.layout-recent-icon) { display:grid; flex:1; min-width:0; gap:var(--space-1); }
+.layout-recent > button > span:not(.idsBadge-root):not(.ui-icon):not(.layout-recent-icon) { display:grid; flex:1; min-width:0; gap:var(--space-1); }
 .layout-recent > button small { color:var(--text-secondary); }
 .layout-recent > button > .ui-icon { flex:none; width:14px; height:14px; }
 .layout-recent-icon { display:grid; place-items:center; width:32px; height:32px; background:var(--surface); }
@@ -229,7 +227,7 @@
 .layout-master-item strong, .layout-master-item small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .layout-master-item strong { font-size:var(--font-size-body); font-weight:var(--font-weight-medium); }
 .layout-master-item small, .layout-master-header > div > span { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.layout-master-item > .badge { flex:none; }
+.layout-master-item > .idsBadge-root { flex:none; }
 .layout-role-list-title, .layout-role-title { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
 .layout-role-list-title { gap:var(--space-2); }
 .layout-role-list-title h2 { display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--space-2); min-width:0; }

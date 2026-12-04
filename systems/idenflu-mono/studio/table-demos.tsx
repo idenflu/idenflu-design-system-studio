@@ -66,7 +66,7 @@ function FillHeightTableDemo() {
         </TableHeader>
         <TableBody>
           {projects.slice(0, rowCount).map(project => <TableRow key={project.name}>
-            <TableCell>{project.name}</TableCell><TableCell>{project.team}</TableCell><TableCell><ProjectStatusBadge value={project.status} /></TableCell>
+            <TableCell>{project.name}</TableCell><TableCell>{project.team}</TableCell><TableCell><ProjectStatusBadge value={project.status} size="sm" /></TableCell>
           </TableRow>)}
         </TableBody>
         <TableFooter>
@@ -101,7 +101,7 @@ export function TableDemos() {
         <caption className="sr-only">프로젝트별 담당 팀·담당자와 진행 상태</caption>
         <colgroup><col className="table-col-project" /><col className="table-col-team" /><col className="table-col-owner" /><col className="table-col-status" /></colgroup>
         <TableHeader><TableRow><TableHeaderCell scope="col">프로젝트</TableHeaderCell><TableHeaderCell scope="col">담당 팀</TableHeaderCell><TableHeaderCell scope="col">담당자</TableHeaderCell><TableHeaderCell scope="col">상태</TableHeaderCell></TableRow></TableHeader>
-        <TableBody>{visible.map(row => <TableRow key={row.name}><TableCell>{row.name}</TableCell><TableCell>{row.team}</TableCell><TableCell>{row.owner ?? <span className="table-muted">미지정</span>}</TableCell><TableCell><ProjectStatusBadge value={row.status} /></TableCell></TableRow>)}</TableBody>
+        <TableBody>{visible.map(row => <TableRow key={row.name}><TableCell>{row.name}</TableCell><TableCell>{row.team}</TableCell><TableCell>{row.owner ?? <span className="table-muted">미지정</span>}</TableCell><TableCell><ProjectStatusBadge value={row.status} size={density === 'compact' ? 'sm' : undefined} /></TableCell></TableRow>)}</TableBody>
       </Table>
       <div className="react-studio-table-footer">
         <p role="status" className="component-helper">{(page - 1) * pageSize + 1}–{Math.min(page * pageSize, projects.length)} / {projects.length}개 프로젝트</p>
@@ -116,7 +116,7 @@ export function TableDemos() {
         <caption className="sr-only">워크스페이스 멤버의 이메일·팀·가입일과 계정 상태</caption>
         <colgroup><col className="table-col-member" /><col className="table-col-team" /><col className="table-col-date" /><col className="table-col-status" /></colgroup>
         <TableHeader><TableRow><TableHeaderCell scope="col">멤버</TableHeaderCell><TableHeaderCell scope="col">소속 팀</TableHeaderCell><TableHeaderCell scope="col">가입일</TableHeaderCell><TableHeaderCell scope="col">상태</TableHeaderCell></TableRow></TableHeader>
-        <TableBody>{members.map(member => <TableRow key={member.email}><TableCell><div className="react-studio-table-person"><Avatar size="sm" shape="circle" variant={member.status === '활성' ? 'primary' : 'neutral'} aria-hidden="true">{member.name.slice(0, 1)}</Avatar><div><span className="table-primary">{member.name}</span><span className="table-secondary">{member.email}</span></div></div></TableCell><TableCell>{member.team ?? <span className="table-muted">미지정</span>}</TableCell><TableCell className="table-date">{member.joined ? <time dateTime={member.joined}>{formatDate(member.joined)}</time> : <span className="table-muted">가입 전</span>}</TableCell><TableCell><Badge variant={member.variant}>{member.status}</Badge></TableCell></TableRow>)}</TableBody>
+        <TableBody>{members.map(member => <TableRow key={member.email}><TableCell><div className="react-studio-table-person"><Avatar size="sm" shape="circle" variant={member.status === '활성' ? 'primary' : 'neutral'} aria-hidden="true">{member.name.slice(0, 1)}</Avatar><div><span className="table-primary">{member.name}</span><span className="table-secondary">{member.email}</span></div></div></TableCell><TableCell>{member.team ?? <span className="table-muted">미지정</span>}</TableCell><TableCell className="table-date">{member.joined ? <time dateTime={member.joined}>{formatDate(member.joined)}</time> : <span className="table-muted">가입 전</span>}</TableCell><TableCell><Badge color={member.variant}>{member.status}</Badge></TableCell></TableRow>)}</TableBody>
       </Table>
       <p className="react-studio-caption">전체 6명 · 활성 3명 · 초대 중 2명 · 비활성 1명</p>
     </Section>
@@ -126,7 +126,7 @@ export function TableDemos() {
         <caption className="sr-only">2026년 11월 이용 요금·수량·청구 금액과 결제 상태</caption>
         <colgroup><col className="table-col-invoice" /><col className="table-col-date" /><col className="table-col-quantity" /><col className="table-col-amount" /><col className="table-col-status" /></colgroup>
         <TableHeader><TableRow><TableHeaderCell scope="col">청구 항목</TableHeaderCell><TableHeaderCell scope="col">청구일</TableHeaderCell><TableHeaderCell scope="col" className="table-numeric">수량</TableHeaderCell><TableHeaderCell scope="col" className="table-numeric">금액</TableHeaderCell><TableHeaderCell scope="col">상태</TableHeaderCell></TableRow></TableHeader>
-        <TableBody>{invoices.map(invoice => <TableRow key={invoice.id}><TableCell><span className="table-primary">{invoice.name}</span><span className="table-secondary">{invoice.id}</span></TableCell><TableCell className="table-date"><time dateTime={invoice.date}>{formatDate(invoice.date)}</time></TableCell><TableCell className="table-numeric">{formatNumber.format(invoice.quantity)}</TableCell><TableCell className="table-numeric">{formatNumber.format(invoice.amount)}원</TableCell><TableCell><Badge variant={invoice.variant}>{invoice.status}</Badge></TableCell></TableRow>)}</TableBody>
+        <TableBody>{invoices.map(invoice => <TableRow key={invoice.id}><TableCell><span className="table-primary">{invoice.name}</span><span className="table-secondary">{invoice.id}</span></TableCell><TableCell className="table-date"><time dateTime={invoice.date}>{formatDate(invoice.date)}</time></TableCell><TableCell className="table-numeric">{formatNumber.format(invoice.quantity)}</TableCell><TableCell className="table-numeric">{formatNumber.format(invoice.amount)}원</TableCell><TableCell><Badge size="sm" color={invoice.variant}>{invoice.status}</Badge></TableCell></TableRow>)}</TableBody>
         <TableFooter><TableRow><TableHeaderCell scope="row" colSpan={3}>합계</TableHeaderCell><TableCell className="table-numeric">{formatNumber.format(invoiceTotal)}원</TableCell><TableCell>5건</TableCell></TableRow></TableFooter>
       </Table>
       <p className="react-studio-caption">통화: KRW · 음수 금액은 환불 또는 크레딧을 의미합니다. 좁은 화면에서는 각 표를 가로로 스크롤하세요.</p>

@@ -10,7 +10,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 const React = await import('react');
 const { createRoot } = await import('react-dom/client');
 const { renderToString } = await import('react-dom/server');
-const { Badge, Icon, Table } = await import('../dist/index.js');
+const { Badge, BadgeAnchor, Icon, Table } = await import('../dist/index.js');
 const { act, createElement: h } = React;
 after(() => dom.window.close());
 
@@ -30,9 +30,9 @@ test('Badge maps each explicit size to data-size while preserving content, varia
   try {
     for (const size of ['sm', 'md', 'lg']) {
       await f.render(h(Badge, {
-        size, variant: 'success', appearance: 'solid', className: 'custom-badge',
+        size, color: 'success', variant: 'fill', rounded: true, className: 'custom-badge',
         id: 'status', title: '처리 상태', role: 'status', 'data-record': 'complete',
-        onClick: () => clicks++,
+        onClick: () => clicks++, tabIndex: 0,
       }, h(Icon, { name: 'check' }), '완료'));
       const badge = f.container.querySelector('#status');
       assert.equal(badge.tagName, 'SPAN');
@@ -42,17 +42,19 @@ test('Badge maps each explicit size to data-size while preserving content, varia
       assert.equal(badge.getAttribute('title'), '처리 상태');
       assert.equal(badge.getAttribute('data-record'), 'complete');
       assert.equal(badge.textContent, '완료');
-      assert.equal(badge.className, 'badge badge--success badge--solid custom-badge');
+      assert.equal(badge.className, 'idsBadge-root idsBadge-success idsBadge-fill idsBadge-rounded custom-badge');
       assert.equal(badge.querySelector('.ui-icon').getAttribute('aria-hidden'), 'true');
       assert.equal(badge.hasAttribute('variant'), false);
-      assert.equal(badge.hasAttribute('appearance'), false);
+      assert.equal(badge.hasAttribute('color'), false);
+      assert.equal(badge.hasAttribute('rounded'), false);
+      assert.equal(badge.hasAttribute('tabindex'), false);
       await act(async () => badge.click());
     }
-    assert.equal(clicks, 3);
+    assert.equal(clicks, 0);
   } finally { await f.dispose(); }
 });
 
-test('Badge leaves its size unset for scope and compact table inheritance, but retains an explicit md override', async () => {
+test('Badge leaves its size unset for surrounding size inheritance and retains an explicit md override', async () => {
   const f = fixture();
   try {
     const render = size => h('div', { 'data-size': 'lg' },
@@ -70,7 +72,7 @@ test('Badge leaves its size unset for scope and compact table inheritance, but r
     await f.render(render(undefined));
     assert.equal(badge.hasAttribute('data-size'), false);
     assert.equal(badge.hasAttribute('size'), false);
-    assert.equal(badge.className, 'badge');
+    assert.equal(badge.className, 'idsBadge-root idsBadge-neutral idsBadge-default');
   } finally { await f.dispose(); }
 });
 
@@ -78,7 +80,7 @@ test('Badge preserves an existing data-size unless the public size prop explicit
   const f = fixture();
   try {
     await f.render(h(Badge, { 'data-size': 'lg' }, '기존 크기'));
-    const badge = f.container.querySelector('.badge');
+    const badge = f.container.querySelector('.idsBadge-root');
     assert.equal(badge.getAttribute('data-size'), 'lg');
     await f.render(h(Badge, { 'data-size': 'lg', size: 'sm' }, '명시 크기'));
     assert.equal(badge.getAttribute('data-size'), 'sm');
@@ -92,7 +94,7 @@ test('Badge server markup exposes explicit sizes without fixing the default or l
   const markup = renderToString(h('div', null,
     h(Badge, { id: 'default' }, '기본'),
     ...['sm', 'md', 'lg'].map(size => h(Badge, {
-      key: size, id: size, size, variant: 'warning', appearance: 'solid',
+      key: size, id: size, size, color: 'warning', variant: 'fill',
     }, h(Icon, { name: 'warning' }), size)),
   ));
   const container = document.createElement('div');
@@ -101,9 +103,63 @@ test('Badge server markup exposes explicit sizes without fixing the default or l
   for (const size of ['sm', 'md', 'lg']) {
     const badge = container.querySelector(`#${size}`);
     assert.equal(badge.getAttribute('data-size'), size);
-    assert.ok(badge.classList.contains('badge--warning'));
-    assert.ok(badge.classList.contains('badge--solid'));
+    assert.ok(badge.classList.contains('idsBadge-warning'));
+    assert.ok(badge.classList.contains('idsBadge-fill'));
     assert.ok(badge.querySelector('.ui-icon'));
   }
-  assert.equal(container.querySelector('[size], [variant], [appearance]'), null);
+  assert.equal(container.querySelector('[size], [variant], [color]'), null);
+});
+
+test('Badge caps a numeric child at max and leaves other content unchanged', async () => {
+  const f = fixture();
+  try {
+    await f.render(h(Badge, { id: 'count', max: 99 }, 124));
+    const badge = f.container.querySelector('#count');
+    assert.equal(badge.textContent, '99+');
+    assert.equal(badge.hasAttribute('max'), false);
+    await f.render(h(Badge, { id: 'count', max: 99 }, '99'));
+    assert.equal(badge.textContent, '99');
+    await f.render(h(Badge, { id: 'count', max: 99 }, '100'));
+    assert.equal(badge.textContent, '99+');
+    await f.render(h(Badge, { id: 'count', max: 99 }, h(Icon, { name: 'bell' }), '124'));
+    assert.equal(badge.textContent, '124');
+    assert.ok(badge.querySelector('.ui-icon'));
+    await f.render(h(Badge, { id: 'count', dot: true, max: 9, color: 'danger' }));
+    assert.equal(badge.textContent, '');
+    assert.ok(badge.classList.contains('idsBadge-dot'));
+  } finally { await f.dispose(); }
+});
+
+test('BadgeAnchor defaults each axis and updates opposing offsets when its badge changes', async () => {
+  const f = fixture();
+  try {
+    const dot = h(Badge, { dot: true, color: 'danger', 'aria-hidden': true });
+    const count = h(Badge, { variant: 'fill', rounded: true }, '99+');
+    const render = (badge, offset) => f.render(h(BadgeAnchor, { badge, offset }, h(Icon, { name: 'bell' })));
+    const overlay = () => f.container.querySelector('.idsBadgeAnchor-overlay');
+
+    await render(dot);
+    assert.equal(overlay().style.top, '0px');
+    assert.equal(overlay().style.right, '0px');
+    assert.equal(overlay().textContent, '');
+    assert.equal(overlay().querySelector('.idsBadge-dot').getAttribute('aria-hidden'), 'true');
+
+    await render(count, { bottom: -2, left: 3 });
+    assert.equal(overlay().style.top, '');
+    assert.equal(overlay().style.right, '');
+    assert.equal(overlay().style.bottom, '-2px');
+    assert.equal(overlay().style.left, '3px');
+    assert.equal(overlay().textContent, '99+');
+
+    await render(dot, { left: -1 });
+    assert.equal(overlay().style.top, '0px');
+    assert.equal(overlay().style.bottom, '');
+    assert.equal(overlay().style.left, '-1px');
+
+    await render(null);
+    assert.equal(overlay(), null);
+    assert.ok(f.container.querySelector('.icon-bell'));
+  } finally {
+    await f.dispose();
+  }
 });
