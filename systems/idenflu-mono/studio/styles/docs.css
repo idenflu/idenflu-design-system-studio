@@ -35,7 +35,7 @@
 .route-selection .switch-examples { margin-top: var(--space-7); }
 .route-tabs .tabs { max-width: 800px; }
 .route-feedback .component-body { max-width: 760px; }
-.route-accordion .accordion { max-width: 800px; }
+.route-accordion .idsAccordion-root { max-width: 800px; }
 .route-buttons .variant-grid { max-width: 880px; }
 .route-buttons .component-subsection { max-width: 880px; }
 .route-table .data-table { min-width: 480px; }
