@@ -49,6 +49,118 @@ test('public component families own their typography and geometry without docume
   await expect(page.locator('#host')).toHaveCSS('font-size','18px');
 });
 
+test('Progress variants and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const bars = [
+    ['normal', 'primary', '8px'],
+    ['thin', 'success', '4px'],
+    ['thick', 'warning', '12px'],
+    ['normal', 'danger', '8px'],
+  ];
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    bars.map(([thickness, variant]) => h(C.Progress, {
+      key: variant, thickness, variant, value: 60, max: 100, 'aria-label': variant,
+    })),
+    h(C.CircleProgress, {value: 30, max: 50, variant: 'success', label: '원형 진행률'}),
+    h(C.SegmentedProgress, {value: 2, total: 4, label: '분할 진행률'}),
+  ));
+  await page.goto('/');
+  await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head><body></body></html>`);
+  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  await page.locator('body').evaluate((body, html) => { body.innerHTML = html; }, markup);
+
+  const token = name => page.locator('html').evaluate((root, property) => {
+    const probe = root.ownerDocument.createElement('span');
+    probe.style.color = `var(--${property})`;
+    root.ownerDocument.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, name);
+  const trackColor = await token('control-border');
+  for (const [, variant, height] of bars) {
+    const bar = page.getByRole('progressbar', {name: variant});
+    await expect(bar).toHaveCSS('height', height);
+    await expect(bar).toHaveJSProperty('position', 0.6);
+    const fill = await bar.evaluate(element =>
+      getComputedStyle(element).getPropertyValue('--progress-fill').trim(),
+    );
+    expect(fill).toBe(await page.locator('html').evaluate((root, name) =>
+      getComputedStyle(root).getPropertyValue(`--${name}`).trim(), variant));
+  }
+
+  const circle = page.getByRole('progressbar', {name: '원형 진행률'});
+  await expect(circle).toHaveCSS('width', '72px');
+  await expect(circle).toHaveText('60%');
+  await expect(circle.locator('.idsCircleProgress-track')).toHaveCSS('stroke', trackColor);
+  await expect(circle.locator('.idsCircleProgress-value')).toHaveCSS('stroke', await token('success'));
+
+  const segmented = page.getByRole('progressbar', {name: '분할 진행률'});
+  const segments = segmented.locator('.idsSegmentedProgress-segment');
+  await expect(segmented).toHaveCSS('column-gap', '4px');
+  await expect(segments).toHaveCount(4);
+  const primary = await token('primary');
+  expect(await segments.evaluateAll(elements =>
+    elements.map(element => getComputedStyle(element).backgroundColor),
+  )).toEqual([primary, primary, trackColor, trackColor]);
+});
+
+test('Progress transitions follow value changes and respect reduced motion', async ({page}) => {
+  await page.goto('/');
+  await page.setContent('<div id="progress-fixture"></div>');
+  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h, Fragment} from 'react';
+        import {flushSync} from 'react-dom';
+        import {createRoot} from 'react-dom/client';
+        import {Progress, CircleProgress, SegmentedProgress} from './dist/index.js';
+        const root = createRoot(document.getElementById('progress-fixture'));
+        window.renderProgress = step => flushSync(() => root.render(h(Fragment, null,
+          h(Progress, {value: step, max: 5, 'aria-label': '선형'}),
+          h(CircleProgress, {value: step, max: 5, label: '원형'}),
+          h(SegmentedProgress, {value: step, total: 5, label: '분할'}),
+          h(Progress, {'aria-label': '값 미지정'}),
+        )));
+        window.renderProgress(1);
+      `,
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+  const bar = page.getByRole('progressbar', {name:'선형'});
+  const circle = page.getByRole('progressbar', {name:'원형'});
+  const pending = page.getByRole('progressbar', {name:'값 미지정'});
+  await expect(bar).toHaveCSS('background-size', '20% 100%');
+  await expect(pending).toHaveJSProperty('position', -1);
+  const changedProperties = step => page.evaluate(async value => {
+    window.renderProgress(value);
+    await new Promise(requestAnimationFrame);
+    return document.getElementById('progress-fixture').getAnimations({subtree:true})
+      .map(animation => animation.transitionProperty);
+  }, step);
+
+  expect(await changedProperties(4)).toEqual(expect.arrayContaining([
+    'background-size', 'stroke-dashoffset', 'background-color',
+  ]));
+  await expect(bar).toHaveJSProperty('value', 4);
+  await expect(circle).toHaveAttribute('aria-valuenow', '4');
+  await expect(circle).toHaveText('80%');
+  expect(await changedProperties(2)).toContain('background-size');
+  await expect(bar).toHaveCSS('background-size', '40% 100%');
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await changedProperties(5)).toEqual([]);
+  await expect(bar).toHaveCSS('background-size', '100% 100%');
+  await expect(circle.locator('.idsCircleProgress-value')).toHaveCSS('stroke-dashoffset', '0px');
+  await expect(page.locator('.idsSegmentedProgress-segment[data-complete]')).toHaveCount(5);
+});
+
 test('Alert severity, icons, outlines and actions work with the public stylesheet', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
   const severityIcons = [
     ['info', 'info'], ['success', 'check-circle'], ['warning', 'warning'], ['danger', 'x-circle'],

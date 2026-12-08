@@ -1,19 +1,138 @@
-.progress-bar { --progress-fill:var(--primary); display:block; width:100%; height:8px; border:0; border-radius:var(--radius-control); appearance:none; background:var(--disabled); }
-.progress-bar::-webkit-progress-bar { background:var(--disabled); }
-.progress-bar::-webkit-progress-value { background:var(--progress-fill); }
-.progress-bar::-moz-progress-bar { background:var(--progress-fill); }
-.progress-bar--thin { height:4px; }
-.progress-bar--thick { height:12px; }
-.progress-bar--success { --progress-fill:var(--success); }
-.progress-bar--warning { --progress-fill:var(--warning); }
-.progress-bar--danger { --progress-fill:var(--danger); }
-.progress-segments { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-1); }
-.progress-segments > span { height:8px; background:var(--disabled); }
-.progress-segments > .is-complete { background:var(--primary); }
-.progress-circle { --progress-fill:var(--primary); position:relative; display:grid; place-items:center; flex:0 0 72px; width:72px; height:72px; }
-.progress-circle svg { position:absolute; inset:0; width:100%; height:100%; transform:rotate(-90deg); }
-.progress-circle circle { fill:none; stroke-width:3; }
-.progress-circle-track { stroke:var(--disabled); }
-.progress-circle-value { stroke:var(--progress-fill); }
-.progress-circle > span { position:relative; font-size:var(--font-size-body); line-height:var(--line-height-control); font-weight:var(--font-weight-semibold); font-variant-numeric:tabular-nums; }
-.progress-circle--success { --progress-fill:var(--success); }
+.idsProgress-root {
+  --progress-fill: var(--primary);
+  --track-color: var(--control-border);
+
+  display: block;
+  width: 100%;
+  height: 8px;
+  border: 0;
+  border-radius: var(--control-radius);
+
+  &::-webkit-progress-bar {
+    background-color: var(--track-color);
+  }
+
+  &::-webkit-progress-value {
+    background-color: var(--progress-fill);
+  }
+
+  &::-moz-progress-bar {
+    background-color: var(--progress-fill);
+  }
+}
+
+.idsProgress-thin {
+  height: 4px;
+}
+
+.idsProgress-thick {
+  height: 12px;
+}
+
+@media (forced-colors: none) {
+  .idsProgress-root[data-determinate] {
+    background: linear-gradient(var(--progress-fill), var(--progress-fill)) left /
+      var(--progress-position, 0%) 100% no-repeat var(--track-color);
+
+    &:dir(rtl) {
+      background-position: right;
+    }
+
+    &::-webkit-progress-bar,
+    &::-webkit-progress-value {
+      background: transparent;
+    }
+
+    &::-moz-progress-bar {
+      background: transparent;
+    }
+  }
+}
+
+.idsCircleProgress-root {
+  --progress-fill: var(--primary);
+  --track-color: var(--control-border);
+
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+
+  & > .idsCircleProgress-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  & .idsCircleProgress-track,
+  & .idsCircleProgress-value {
+    fill: none;
+    stroke-width: 2;
+  }
+
+  & .idsCircleProgress-track {
+    stroke: var(--track-color);
+  }
+
+  & .idsCircleProgress-value {
+    stroke: var(--progress-fill);
+  }
+
+  & > .idsCircleProgress-label {
+    position: relative;
+    font-size: var(--font-size-body);
+    font-weight: var(--font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.idsProgress-success,
+.idsCircleProgress-success {
+  --progress-fill: var(--success);
+}
+
+.idsProgress-warning {
+  --progress-fill: var(--warning);
+}
+
+.idsProgress-danger {
+  --progress-fill: var(--danger);
+}
+
+.idsSegmentedProgress-root {
+  --progress-fill: var(--primary);
+  --track-color: var(--control-border);
+
+  display: grid;
+  gap: var(--space-01);
+
+  & > .idsSegmentedProgress-segment {
+    height: 8px;
+    background-color: var(--track-color);
+
+    &[data-complete] {
+      background-color: var(--progress-fill);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .idsProgress-root[data-determinate] {
+    transition: background-size var(--motion-normal, 240ms)
+      var(--motion-easing, ease-out);
+  }
+
+  .idsCircleProgress-root .idsCircleProgress-value {
+    transition: stroke-dashoffset var(--motion-normal, 240ms)
+      var(--motion-easing, ease-out);
+  }
+
+  .idsSegmentedProgress-root > .idsSegmentedProgress-segment {
+    transition: background-color var(--motion-normal, 240ms)
+      var(--motion-easing, ease-out);
+  }
+}

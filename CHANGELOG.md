@@ -11,6 +11,7 @@
 - `Badge`의 `max`로 숫자 상한을 지정하면 그 값을 넘는 개수를 `max+`로 표시합니다.
 - `AlertTitle`과 `AlertDescription`으로 인라인 알림을 구성하고 `action`으로 버튼이나 링크를 전달할 수 있습니다.
 - `Alert`는 `severity`별 기본 아이콘을 표시합니다. `icon`으로 아이콘을 교체하거나 `icon={null}`로 숨길 수 있습니다.
+- 선형, 원형, 분할형 Progress는 값이 바뀔 때 채움 상태를 전환합니다. 모션 감소 설정에서는 값이 즉시 반영됩니다.
 
 ### 수정
 
@@ -22,6 +23,7 @@
 - `Badge`의 기존 색상 `variant`는 `color`로, `appearance="solid"`는 `variant="fill"`로 변경합니다. 기존 `.badge` 선택자는 `.idsBadge-root`로 변경하고, 배지의 이벤트 핸들러와 포커스 속성은 버튼이나 링크로 옮깁니다.
 - Compact 표에서 작은 배지를 표시하려면 `Badge`에 `size="sm"`을 지정합니다.
 - `Alert variant="success"` 또는 `Alert color="success"`로 지정하던 상태값은 `Alert severity="success"`로 옮깁니다. `AlertColor`는 `AlertSeverity`로 바뀝니다. 기본 외형의 왼쪽 보더를 제거하고 `variant="outline"`으로 전체 테두리를 표시할 수 있습니다. 기존 `.inline-alert` 선택자는 `.idsAlert-root`로 변경합니다. 기존 제목과 본문에 알림 스타일을 적용하려면 `AlertTitle`과 `AlertDescription`을 사용합니다.
+- Progress 셀렉터를 갱신합니다. `.progress-bar`는 `.idsProgress-root`로, 두께·색상 셀렉터는 `.idsProgress-thin`, `.idsProgress-thick`, `.idsProgress-success`, `.idsProgress-warning`, `.idsProgress-danger`로 바뀝니다. 원형은 `.idsCircleProgress-root`, `.idsCircleProgress-success`, `.idsCircleProgress-ring`, `.idsCircleProgress-track`, `.idsCircleProgress-value`, `.idsCircleProgress-label`을 사용합니다. 분할형은 `.idsSegmentedProgress-root`와 `.idsSegmentedProgress-segment`를 사용하고, 완료 구간은 `.idsSegmentedProgress-segment[data-complete]`로 선택합니다.
 
 ## 0.15.0
 

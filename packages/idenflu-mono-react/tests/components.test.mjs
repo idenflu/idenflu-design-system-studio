@@ -353,17 +353,24 @@ test('inline MultiSelect removes chips and clears the remaining values', async (
   } finally { await f.dispose(); }
 });
 
-test('loading and progress variants expose their status and actual value', async () => {
+test('loading variants expose their status', async () => {
   const f = fixture();
   try {
-    await f.render(h('div', null, h(Spinner, {kind:'dots',label:'동기화 중'}), h(Spinner, {kind:'bars',label:'처리 중'}), h(CircleProgress,{value:25,max:50,label:'업로드'}), h(SegmentedProgress,{value:3,total:5,label:'단계'})));
+    await f.render(h('div', null, h(Spinner, {kind:'dots',label:'동기화 중'}), h(Spinner, {kind:'bars',label:'처리 중'})));
     assert.equal(f.container.querySelectorAll('.spinner-dots > span').length, 3);
     assert.equal(f.container.querySelectorAll('.spinner-bars > span').length, 3);
+  } finally { await f.dispose(); }
+});
+
+test('progress variants expose their actual value and completed segments', async () => {
+  const f = fixture();
+  try {
+    await f.render(h('div', null, h(CircleProgress,{value:25,max:50,label:'업로드'}), h(SegmentedProgress,{value:3,total:5,label:'단계'})));
     const [circle, segmented] = f.container.querySelectorAll('[role=progressbar]');
     assert.equal(circle.getAttribute('aria-valuenow'), '25');
     assert.equal(circle.textContent, '50%');
     assert.equal(segmented.getAttribute('aria-valuenow'), '3');
-    assert.equal(segmented.querySelectorAll('.is-complete').length, 3);
+    assert.equal(segmented.querySelectorAll('.idsSegmentedProgress-segment[data-complete]').length, 3);
   } finally { await f.dispose(); }
 });
 

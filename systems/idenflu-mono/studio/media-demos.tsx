@@ -181,6 +181,63 @@ function ProgressExample({
   );
 }
 
+function ProgressMotionExample() {
+  const total = 5;
+  const [step, setStep] = React.useState(0);
+  const percent = (step / total) * 100;
+
+  return (
+    <Section
+      id="progress-motion"
+      title="값 변경 애니메이션"
+      className="react-studio-progress-section"
+      description="단계를 바꾸면 선형, 원형, 분할형 진행률의 전환을 한 번에 비교할 수 있습니다."
+    >
+      <div className="react-studio-example">
+        <div className="react-studio-sample-grid">
+          <ProgressExample label="선형 진행률" value={percent} />
+          <div className="react-studio-progress-circle-sample">
+            <CircleProgress value={percent} label="원형 진행률" />
+            <span>원형 진행률</span>
+          </div>
+          <div className="react-studio-progress-example">
+            <div className="react-studio-progress-meta">
+              <span>분할 진행률</span>
+              <strong>{step} / {total} 단계</strong>
+            </div>
+            <SegmentedProgress value={step} total={total} label="분할 진행률" />
+          </div>
+        </div>
+        <div className="react-studio-row">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={step === 0}
+            onClick={() => setStep((current) => Math.max(0, current - 1))}
+          >
+            이전 단계
+          </Button>
+          <Button
+            type="button"
+            disabled={step === total}
+            onClick={() => setStep((current) => Math.min(total, current + 1))}
+          >
+            다음 단계
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={step === 0}
+            onClick={() => setStep(0)}
+          >
+            초기화
+          </Button>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
 export function ProgressDemos() {
   const [value, setValue] = React.useState(60);
   return (
@@ -217,6 +274,7 @@ export function ProgressDemos() {
           </div>
         </div>
       </Section>
+      <ProgressMotionExample />
       <Section
         title="상태별 표현"
         className="react-studio-progress-section"

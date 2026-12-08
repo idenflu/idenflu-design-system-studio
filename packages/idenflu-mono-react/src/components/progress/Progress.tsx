@@ -1,23 +1,178 @@
-import * as React from 'react';
-import { classes } from '../../shared/classes';
+import * as React from "react";
+import { cva } from "class-variance-authority";
+import { classes } from "../../shared/classes";
+import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 
-export interface ProgressProps extends React.ProgressHTMLAttributes<HTMLProgressElement> { thickness?: 'thin' | 'normal' | 'thick'; variant?: 'primary' | 'success' | 'warning' | 'danger' }
+export interface ProgressProps
+  extends React.ProgressHTMLAttributes<HTMLProgressElement> {
+  thickness?: "thin" | "normal" | "thick";
+  variant?: "primary" | "success" | "warning" | "danger";
+}
 
-export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(function Progress({ thickness = 'normal', variant = 'primary', className, ...props }, ref) { return <progress {...props} ref={ref} className={classes('progress-bar', thickness !== 'normal' && `progress-bar--${thickness}`, variant !== 'primary' && `progress-bar--${variant}`, className)} />; });
+const progressClasses = cva("idsProgress-root", {
+  variants: {
+    thickness: {
+      thin: "idsProgress-thin",
+      normal: null,
+      thick: "idsProgress-thick",
+    },
+    variant: {
+      primary: null,
+      success: "idsProgress-success",
+      warning: "idsProgress-warning",
+      danger: "idsProgress-danger",
+    },
+  },
+});
 
-export interface CircleProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> { value: number; max?: number; label: string; variant?: 'primary' | 'success' }
+export const Progress = React.forwardRef<HTMLProgressElement, ProgressProps>(
+  function Progress(
+    { thickness = "normal", variant = "primary", className, ...props },
+    ref
+  ) {
+    const progressRef = React.useRef<HTMLProgressElement>(null);
 
-export function CircleProgress({ value, max = 100, label, variant = 'primary', className, ...props }: CircleProgressProps) {
+    useClientLayoutEffect(() => {
+      const progress = progressRef.current;
+      if (!progress) return;
+
+      const syncPosition = () => {
+        // Use the native ratio for default, clamped and imperative values.
+        const position = progress.position;
+        progress.toggleAttribute("data-determinate", position >= 0);
+        if (position >= 0) {
+          progress.style.setProperty("--progress-position", `${position * 100}%`);
+        }
+      };
+
+      syncPosition();
+      const observer = new MutationObserver(syncPosition);
+      observer.observe(progress, { attributeFilter: ["value", "max"] });
+      return () => observer.disconnect();
+    }, []);
+
+    React.useImperativeHandle(ref, () => progressRef.current!, []);
+
+    return (
+      <progress
+        {...props}
+        ref={progressRef}
+        className={progressClasses({ thickness, variant, className })}
+      />
+    );
+  }
+);
+
+export interface CircleProgressProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  value: number;
+  max?: number;
+  label: string;
+  variant?: "primary" | "success";
+}
+
+const circleProgressClasses = cva("idsCircleProgress-root", {
+  variants: {
+    variant: {
+      primary: null,
+      success: "idsCircleProgress-success",
+    },
+  },
+});
+
+export const CircleProgress = ({
+  value,
+  max = 100,
+  label,
+  variant = "primary",
+  className,
+  ...props
+}: CircleProgressProps) => {
   const safeMax = Number.isFinite(max) && max > 0 ? max : 100;
-  const safeValue = Number.isFinite(value) ? Math.min(safeMax, Math.max(0, value)) : 0;
-  const percent = Math.round(safeValue / safeMax * 100);
-  return <div {...props} className={classes('progress-circle', variant === 'success' && 'progress-circle--success', className)} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={safeMax} aria-valuenow={safeValue}><svg viewBox="0 0 36 36" aria-hidden="true"><circle className="progress-circle-track" cx="18" cy="18" r="15.9155" /><circle className="progress-circle-value" cx="18" cy="18" r="15.9155" strokeDasharray={`${percent} ${100 - percent}`} /></svg><span aria-hidden="true">{percent}%</span></div>;
+  const safeValue = Number.isFinite(value)
+    ? Math.min(safeMax, Math.max(0, value))
+    : 0;
+  const percent = Math.round((safeValue / safeMax) * 100);
+
+  return (
+    <div
+      {...props}
+      className={circleProgressClasses({ variant, className })}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={safeMax}
+      aria-valuenow={safeValue}
+    >
+      <svg
+        className="idsCircleProgress-ring"
+        viewBox="0 0 36 36"
+        aria-hidden="true"
+      >
+        <circle
+          className="idsCircleProgress-track"
+          cx="18"
+          cy="18"
+          r="15.9155"
+        />
+        <circle
+          className="idsCircleProgress-value"
+          cx="18"
+          cy="18"
+          r="15.9155"
+          pathLength={100}
+          strokeDasharray="100 100"
+          strokeDashoffset={100 - percent}
+        />
+      </svg>
+      <span className="idsCircleProgress-label" aria-hidden="true">
+        {percent}%
+      </span>
+    </div>
+  );
+};
+
+export interface SegmentedProgressProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
+  value: number;
+  total: number;
+  label: string;
 }
 
-export interface SegmentedProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> { value: number; total: number; label: string }
-
-export function SegmentedProgress({ value, total, label, className, ...props }: SegmentedProgressProps) {
+export const SegmentedProgress = ({
+  value,
+  total,
+  label,
+  className,
+  ...props
+}: SegmentedProgressProps) => {
   const count = Number.isFinite(total) ? Math.max(1, Math.floor(total)) : 1;
-  const current = Number.isFinite(value) ? Math.min(count, Math.max(0, Math.floor(value))) : 0;
-  return <div {...props} className={classes('progress-segments', className)} style={{ ...props.style, gridTemplateColumns:`repeat(${count}, minmax(0, 1fr))` }} role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={count} aria-valuenow={current}>{Array.from({length:count}, (_, index) => <span key={index} aria-hidden="true" className={index < current ? 'is-complete' : undefined} />)}</div>;
-}
+  const current = Number.isFinite(value)
+    ? Math.min(count, Math.max(0, Math.floor(value)))
+    : 0;
+
+  return (
+    <div
+      {...props}
+      className={cva("idsSegmentedProgress-root")({ className })}
+      style={{
+        ...props.style,
+        gridTemplateColumns: `repeat(${count}, minmax(0, 1fr))`,
+      }}
+      role="progressbar"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={count}
+      aria-valuenow={current}
+    >
+      {Array.from({ length: count }, (_, index) => (
+        <span
+          key={index}
+          className="idsSegmentedProgress-segment"
+          data-complete={index < current ? "" : undefined}
+          aria-hidden="true"
+        />
+      ))}
+    </div>
+  );
+};
