@@ -2,6 +2,7 @@ import { CodeBlock } from '@idenflu/mono-react';
 import { Section } from './demo-layout';
 
 const payload = '{"targets":{"audit.history.cleanup":{"contextPath":"platform.audit","retentionDays":1,"description":"Remove audit history entries after the configured retention period."}},"id":9007199254740993}';
+const longPath = '{"path":"platform.audit.history.cleanup.scheduled.retentionPolicy"}';
 const settings = '<settings><audit><retentionDays>1</retentionDays></audit></settings>';
 
 export const codeBlockUsage = `import { CodeBlock } from '@idenflu/mono-react';
@@ -27,6 +28,9 @@ export function CodeBlockDemos() {
   return <>
     <Section title="JSON 포맷팅" description="공백 4칸으로 들여씁니다. 본문 높이가 160px을 넘으면 본문 안에서 스크롤합니다.">
       <CodeBlock code={payload} language="json" format="pretty" indentSize={4} copy maxHeight={160} aria-label="스케줄 Payload JSON" />
+    </Section>
+    <Section title="긴 JSON 줄바꿈" description="wrap을 켜면 공백이 없는 긴 문자열도 본문 너비에 맞춰 줄바꿈됩니다.">
+      <CodeBlock code={longPath} language="json" format="pretty" wrap aria-label="긴 경로 JSON" />
     </Section>
     <Section title="XML 포맷팅" description="기본 들여쓰기는 공백 2칸입니다. wrap을 켜면 긴 줄을 본문 너비에 맞춰 표시합니다.">
       <CodeBlock code={settings} language="xml" format="pretty" wrap />

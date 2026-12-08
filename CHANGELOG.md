@@ -19,6 +19,7 @@
 
 ### 호환성
 
+- CodeBlock의 루트·헤더·언어명·복사 버튼·본문 선택자를 각각 `.idsCodeBlock-root`, `.idsCodeBlock-header`, `.idsCodeBlock-language`, `.idsCodeBlock-copy`, `.idsCodeBlock-body`로 변경합니다. `wrap`을 켜면 루트에 `.idsCodeBlock-wrap`이 추가됩니다.
 - Divider에 표시할 라벨은 자식에서 `label` 속성으로 옮깁니다. `<Divider label="추가 정보" />`로 사용합니다.
 - Divider 루트와 라벨은 `.idsDivider-root`와 `.idsDivider-label`로 선택합니다. 기존 `.divider--*`는 `.idsDivider-horizontal`, `.idsDivider-vertical`, `.idsDivider-solid`, `.idsDivider-dashed`, `.idsDivider-start`, `.idsDivider-center`, `.idsDivider-end`, `.idsDivider-labeled`로 바뀝니다.
 - 목록 루트 선택자 `.simple-list`와 `.selectable-list`는 `.idsList-root`와 `.idsSelectableList-root`로 바뀝니다. `ListItem`과 `SelectableListItem`은 각각 `.idsList-item`과 `.idsSelectableList-item`으로 선택합니다.
