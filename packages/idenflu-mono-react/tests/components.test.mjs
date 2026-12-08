@@ -282,22 +282,24 @@ test('Tooltip activation dismisses without stealing focus or replacing the child
 test('Divider exposes its orientation and label while decorative lines stay hidden', async () => {
   const f = fixture(); const ref = React.createRef();
   try {
-    await f.render(h(Divider, {ref, 'data-example':'divider'}, '추가 정보'));
+    await f.render(h(Divider, {ref, 'data-example':'divider', label:h('strong', null, '추가 정보')}));
     const divider = f.container.querySelector('[role="separator"]');
     assert.equal(ref.current, divider);
     assert.equal(divider.getAttribute('data-example'), 'divider');
     assert.equal(divider.getAttribute('aria-orientation'), 'horizontal');
-    assert.equal(document.getElementById(divider.getAttribute('aria-labelledby')).textContent, '추가 정보');
+    assert.equal(document.getElementById(divider.getAttribute('aria-labelledby')).querySelector('strong').textContent, '추가 정보');
+    assert.equal(divider.hasAttribute('label'), false);
     assert.equal(divider.tabIndex, -1);
     await f.render(h(Divider, {orientation:'vertical', 'aria-label':'도구 그룹 구분'}));
     assert.equal(divider.getAttribute('aria-orientation'), 'vertical');
     assert.equal(divider.getAttribute('aria-label'), '도구 그룹 구분');
     assert.equal(divider.hasAttribute('aria-labelledby'), false);
-    await f.render(h(Divider, {decorative:true}, '장식'));
+    await f.render(h(Divider, {decorative:true, label:'장식'}));
     assert.equal(divider.getAttribute('role'), 'presentation');
     assert.equal(divider.getAttribute('aria-hidden'), 'true');
     assert.equal(divider.hasAttribute('aria-orientation'), false);
     assert.equal(divider.hasAttribute('aria-labelledby'), false);
+    assert.equal(divider.textContent, '장식');
   } finally { await f.dispose(); }
 });
 

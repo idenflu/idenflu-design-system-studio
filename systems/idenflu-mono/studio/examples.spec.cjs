@@ -99,8 +99,17 @@ test('Divider is discoverable in Korean and its examples fit the viewport', {tag
   const bounds = await vertical.boundingBox();
   expect(bounds.height).toBeGreaterThan(10);
   expect(bounds.width).toBeLessThan(3);
+  const labeledVertical = page.locator('[aria-orientation="vertical"]').and(page.getByRole('separator', {name:'또는', exact:true}));
+  await expect(labeledVertical).toBeVisible();
+  await expect(labeledVertical).toHaveText('또는');
+  const lineHeights = await labeledVertical.evaluate(element => ['::before', '::after'].map(pseudo =>
+    parseFloat(getComputedStyle(element, pseudo).height),
+  ));
+  expect(lineHeights[0]).toBeGreaterThan(0);
+  expect(lineHeights[1]).toBeGreaterThan(0);
   await expect(page.getByRole('link', {name:'기존 문서 보기', exact:true})).toHaveCount(0);
   await expect(page.locator('.react-studio-code code')).toContainText("import { Divider } from '@idenflu/mono-react'");
+  await expect(page.locator('.react-studio-code code')).toContainText('<Divider orientation="vertical" label="또는" />');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
 });
 

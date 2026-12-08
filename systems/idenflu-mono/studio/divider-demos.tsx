@@ -12,13 +12,22 @@ export function DividerDemos() {
     </Section>
     <Section title="텍스트 구분선" description="가운데 또는 시작·끝에 짧은 문구를 넣어 다음 영역의 의미를 설명합니다.">
       <div className="react-studio-stack">
-        <div className="react-studio-example"><span className="react-studio-caption">가운데 정렬</span><Divider>또는</Divider></div>
-        <div className="react-studio-example"><span className="react-studio-caption">시작 정렬</span><Divider align="start">기본 정보</Divider></div>
-        <div className="react-studio-example"><span className="react-studio-caption">끝 정렬</span><Divider align="end">추가 설정</Divider></div>
+        <div className="react-studio-example"><span className="react-studio-caption">가운데 정렬</span><Divider label="또는" /></div>
+        <div className="react-studio-example"><span className="react-studio-caption">시작 정렬</span><Divider align="start" label="기본 정보" /></div>
+        <div className="react-studio-example"><span className="react-studio-caption">끝 정렬</span><Divider align="end" label="추가 설정" /></div>
       </div>
     </Section>
     <Section title="세로 구분선" description="한 줄에 배치된 정보나 도구 그룹을 구분합니다. 구분선 높이는 부모 영역에 맞춰 늘어납니다.">
-      <div className="react-studio-example"><div className="react-studio-divider-inline"><span>디자인 팀</span><Divider orientation="vertical" aria-label="담당 팀과 문서 수 구분" /><span>문서 3개</span></div></div>
+      <div className="react-studio-stack">
+        <div className="react-studio-example"><div className="react-studio-divider-inline"><span>디자인 팀</span><Divider orientation="vertical" aria-label="담당 팀과 문서 수 구분" /><span>문서 3개</span></div></div>
+        <div className="react-studio-example">
+          <div className="react-studio-divider-inline" style={{ minHeight: 'var(--space-20)' }}>
+            <span>파일 업로드</span>
+            <Divider orientation="vertical" label="또는" />
+            <span>링크로 가져오기</span>
+          </div>
+        </div>
+      </div>
     </Section>
     <Section title="선 스타일" description="기본 실선과 점선을 비교합니다. 장식만 필요한 경우 decorative로 구분선의 의미를 숨깁니다.">
       <Grid columns={{base:1,sm:2}} rowGap={6} columnGap={8} alignItems="start" className="react-studio-field-grid">

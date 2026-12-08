@@ -65,12 +65,17 @@ export function DividerExample() {
     <p>프로젝트 정보</p>
     <Divider />
     <p>공유 설정</p>
-    <Divider align="start">추가 정보</Divider>
+    <Divider align="start" label="추가 정보" />
     <Divider variant="dashed" decorative />
     <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
       <span>디자인 팀</span>
       <Divider orientation="vertical" />
       <span>문서 3개</span>
+    </div>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-04)', minHeight: 'var(--space-20)' }}>
+      <span>파일 업로드</span>
+      <Divider orientation="vertical" label="또는" />
+      <span>링크로 가져오기</span>
     </div>
   </div>;
 }`,

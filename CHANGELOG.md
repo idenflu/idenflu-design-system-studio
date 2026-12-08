@@ -19,6 +19,8 @@
 
 ### 호환성
 
+- Divider에 표시할 라벨은 자식에서 `label` 속성으로 옮깁니다. `<Divider label="추가 정보" />`로 사용합니다.
+- Divider 루트와 라벨은 `.idsDivider-root`와 `.idsDivider-label`로 선택합니다. 기존 `.divider--*`는 `.idsDivider-horizontal`, `.idsDivider-vertical`, `.idsDivider-solid`, `.idsDivider-dashed`, `.idsDivider-start`, `.idsDivider-center`, `.idsDivider-end`, `.idsDivider-labeled`로 바뀝니다.
 - 목록 루트 선택자 `.simple-list`와 `.selectable-list`는 `.idsList-root`와 `.idsSelectableList-root`로 바뀝니다. `ListItem`과 `SelectableListItem`은 각각 `.idsList-item`과 `.idsSelectableList-item`으로 선택합니다.
 - `SelectableListItem`의 현재 항목은 `aria-current="true"`로 표시합니다. 현재 항목은 마우스나 터치의 입력 대상에서 제외되며, `aria-pressed`는 토글 버튼 상태를 표시합니다.
 - `DialogHeader`, `DialogBody`, `DialogFooter`를 제거합니다. 각각 `DialogTitle`, `DialogContent`, `DialogActions`를 사용합니다. 대응하는 CSS 선택자는 `.idsDialog-title`, `.idsDialog-content`, `.idsDialog-actions`입니다. `Dialog` 루트와 구분선형은 `.idsDialog-root`와 `.idsDialog-divided`로 선택합니다.

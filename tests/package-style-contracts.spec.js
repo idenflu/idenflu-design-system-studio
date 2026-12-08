@@ -49,6 +49,36 @@ test('public component families own their typography and geometry without docume
   await expect(page.locator('#host')).toHaveCSS('font-size','18px');
 });
 
+test('Divider draws its lines with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.Divider, {'aria-label':'기본 구분선'}),
+    h(C.Divider, {variant:'dashed', align:'start', className:'custom-divider', label:'추가 정보'}),
+    h('div', {style:{display:'flex'}},
+      '디자인 팀', h(C.Divider, {orientation:'vertical', variant:'dashed', 'aria-label':'팀 구분'}), '개발 팀'),
+  ));
+  await mount(page, testInfo, markup);
+
+  const solid = page.getByRole('separator', {name:'기본 구분선'});
+  const labeled = page.getByRole('separator', {name:'추가 정보'});
+  const vertical = page.getByRole('separator', {name:'팀 구분'});
+  const pseudoStyle = (divider, pseudo, property) => divider.evaluate(
+    (element, [selector, name]) => getComputedStyle(element, selector).getPropertyValue(name),
+    [pseudo, property],
+  );
+
+  expect(await pseudoStyle(solid, '::before', 'border-top-width')).toBe('1px');
+  expect(await pseudoStyle(solid, '::before', 'border-top-style')).toBe('solid');
+  expect(await pseudoStyle(solid, '::after', 'display')).toBe('none');
+  await expect(labeled).toHaveClass(/\bcustom-divider\b/);
+  await expect(labeled).toHaveCSS('gap', '16px');
+  await expect(labeled.locator('.idsDivider-label')).toHaveText('추가 정보');
+  expect(await pseudoStyle(labeled, '::before', 'flex-basis')).toBe('24px');
+  expect(await pseudoStyle(labeled, '::after', 'border-top-style')).toBe('dashed');
+  expect(await pseudoStyle(vertical, '::before', 'border-inline-start-width')).toBe('1px');
+  expect(await pseudoStyle(vertical, '::before', 'border-inline-start-style')).toBe('dashed');
+  expect(await pseudoStyle(vertical, '::before', 'border-top-width')).toBe('0px');
+});
+
 test('Progress variants and segments render with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const bars = [
     ['normal', 'primary', '8px'],

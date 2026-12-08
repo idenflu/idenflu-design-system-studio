@@ -855,13 +855,13 @@ export function ChipExample() {
 
 ## Divider
 
-`Divider`는 기본 가로 구분선이며, `orientation="vertical"`로 세로 구분선을 표시합니다. 세로 구분선은 flex 부모에서 높이에 맞춰 늘어나므로 블록 안에서 사용할 때는 부모 높이나 `style`을 지정합니다. 자식 텍스트는 `align="start | center | end"`로 정렬하고, `variant="dashed"`는 점선을 표시합니다. 의미 있는 구분선은 `separator`로 제공하며 장식용은 `decorative`로 숨깁니다.
+`Divider`는 기본 가로 구분선이며, `orientation="vertical"`로 세로 구분선을 표시합니다. 세로 구분선은 flex 부모에서 높이에 맞춰 늘어나므로 블록 안에서 사용할 때는 부모 높이나 `style`을 지정합니다. `label`로 표시할 내용을 전달하고 `align="start | center | end"`로 정렬합니다. `variant="dashed"`는 점선을 표시합니다. 의미 있는 구분선은 `separator`로 제공하며 장식용은 `decorative`로 숨깁니다.
 
 ```tsx
 import { Divider } from '@idenflu/mono-react';
 
 <Divider />
-<Divider align="start">추가 정보</Divider>
+<Divider align="start" label="추가 정보" />
 <Divider variant="dashed" decorative />
 ```
 
