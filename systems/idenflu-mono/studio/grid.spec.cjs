@@ -23,14 +23,14 @@ test.beforeAll(async () => {
           <GridItem id="clamped-span" colSpan={9}>가용 너비 안의 병합</GridItem>
         </Grid>
         <Grid id="outer" columns={4} gap={8} alignItems="end" justifyItems="center">
-          <GridItem colSpan="full" style={{width:'100%'}}>
+          <GridItem colSpan="full" width="100%">
             <Grid id="nested">
               <GridItem id="nested-item">독립 기본값</GridItem>
               <GridItem id="nested-full" colSpan="full">전체 너비</GridItem>
             </Grid>
           </GridItem>
         </Grid>
-        <Grid id="axis-gaps" columns={2} gap={{base:2,md:8}} rowGap={{sm:4,lg:6}} columnGap={10}>
+        <Grid id="axis-gaps" columns={2} gap={{base:2,md:8}} rowGap={{sm:4,lg:6}} columnGap={10} paddingBlock={12}>
           <div>첫째</div><div>둘째</div>
         </Grid>
       </>;
@@ -77,6 +77,7 @@ test('nested grids and axis overrides stay independent and follow spacing tokens
   await expect(page.locator('#nested')).toHaveCSS('align-items','stretch');
   await expect(page.locator('#nested')).toHaveCSS('justify-items','stretch');
   await expect(page.locator('#nested-item')).toHaveCSS('align-self','auto');
+  await expect(page.locator('#axis-gaps')).toHaveCSS('padding-top','12px');
   const nested = await page.locator('#nested').boundingBox();
   expect((await page.locator('#nested-item').boundingBox()).width).toBeCloseTo(nested.width, 0);
   for (const [width, rowGap] of [[320,8],[600,16],[900,16],[1200,24]]) {
@@ -134,11 +135,11 @@ test('migrated field, size and form layouts preserve their spacing and full-widt
   ]) {
     await page.goto(`/systems/idenflu-mono/index.html#/${route}`);
     const grid = page.locator(selector).first();
-    await expect(grid).toHaveClass(/\bmono-grid\b/);
+    await expect(grid).toHaveClass(/\bidsGrid-root\b/);
     await expect.poll(() => columnCount(grid)).toBe(mobile ? 1 : count);
     await expect(grid).toHaveCSS('row-gap',`${rowGap}px`);
     await expect(grid).toHaveCSS('column-gap',`${columnGap}px`);
-    for (const item of await grid.locator(':scope > .mono-grid-item').all()) {
+    for (const item of await grid.locator(':scope > .idsGridItem-root').all()) {
       expect((await item.boundingBox()).width).toBeCloseTo((await grid.boundingBox()).width, 0);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);

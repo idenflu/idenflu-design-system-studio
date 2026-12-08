@@ -6,6 +6,7 @@
 
 ### 추가
 
+- `Grid`와 `GridItem`에서 `padding`, `width`, `backgroundColor` 등 Box와 같은 스타일 속성을 사용할 수 있습니다.
 - `Chip`에 `closable`, `removeLabel`, `onRemove`를 추가해 X 버튼에 삭제 동작을 연결할 수 있습니다.
 - `Badge`에 `rounded`와 `dot`을 추가하고, `BadgeAnchor`로 아이콘이나 텍스트 위에 숫자와 점을 겹쳐 표시할 수 있습니다.
 - `Badge`의 `max`로 숫자 상한을 지정하면 그 값을 넘는 개수를 `max+`로 표시합니다.
@@ -19,6 +20,7 @@
 
 ### 호환성
 
+- Grid 선택자 `.mono-grid`와 `.mono-grid-item`을 각각 `.idsGrid-root`와 `.idsGridItem-root`로 변경합니다. Grid와 GridItem의 CSS 사용자 정의 속성 접두사는 `--mono-grid-`에서 `--grid-`로 변경합니다.
 - CodeBlock의 루트·헤더·언어명·복사 버튼·본문 선택자를 각각 `.idsCodeBlock-root`, `.idsCodeBlock-header`, `.idsCodeBlock-language`, `.idsCodeBlock-copy`, `.idsCodeBlock-body`로 변경합니다. `wrap`을 켜면 루트에 `.idsCodeBlock-wrap`이 추가됩니다.
 - Divider에 표시할 라벨은 자식에서 `label` 속성으로 옮깁니다. `<Divider label="추가 정보" />`로 사용합니다.
 - Divider 루트와 라벨은 `.idsDivider-root`와 `.idsDivider-label`로 선택합니다. 기존 `.divider--*`는 `.idsDivider-horizontal`, `.idsDivider-vertical`, `.idsDivider-solid`, `.idsDivider-dashed`, `.idsDivider-start`, `.idsDivider-center`, `.idsDivider-end`, `.idsDivider-labeled`로 바뀝니다.

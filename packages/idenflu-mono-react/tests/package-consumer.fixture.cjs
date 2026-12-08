@@ -20,7 +20,7 @@ async function main() {
     React.createElement(GridItem, { colSpan: 'full' }, React.createElement(Button, null, React.createElement(icons.SearchIcon, { label: '검색' }), '검색')),
     React.createElement(Select, { label: '담당 팀', options: [{ value: 'design', label: '디자인' }], defaultValue: 'design', name: 'team' }),
     React.createElement(Dialog, { open: false, modal: false, onOpenChange() {}, 'aria-label': '설정' }, '설정')));
-  assert.match(markup, /class="mono-grid/);
+  assert.match(markup, /class="idsGrid-root/);
   assert.match(markup, /role="combobox"/);
   assert.match(markup, /aria-label="검색"/);
   assert.match(markup, /value="design"/);

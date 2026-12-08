@@ -885,6 +885,8 @@ import { Divider } from '@idenflu/mono-react';
 
 `Grid`는 CSS Grid를 기반으로 카드·폼·대시보드의 열 수, 간격과 정렬을 지정합니다. `GridItem`은 직접 자식 항목의 열·행 병합과 개별 정렬을 지정합니다. 두 컴포넌트는 `div`의 일반 HTML 속성·이벤트·`className`·`style`·`ref`를 전달하며 별도의 ARIA 역할을 부여하지 않습니다. 데이터 표의 검색·정렬·선택 기능은 `DataGrid`에서 제공합니다.
 
+두 컴포넌트는 `padding`, `width`, `backgroundColor`, `pt`, `mt` 등 `Box`의 스타일 속성을 인라인 스타일로 적용합니다. 아래 표에 정의된 속성에는 해당 컴포넌트의 반응형 배치 규칙이 적용됩니다. 같은 CSS 속성을 `style`에도 지정하면 `style`이 우선합니다. 각 루트는 `.idsGrid-root`와 `.idsGridItem-root`로 선택할 수 있습니다.
+
 | 컴포넌트 | 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- | --- |
 | Grid | `columns` | `ResponsiveValue<number>` | `1` | 양의 정수 열 수. 각 열은 가용 공간을 균등하게 나눕니다. |
@@ -896,7 +898,7 @@ import { Divider } from '@idenflu/mono-react';
 | GridItem | `rowSpan` | `ResponsiveValue<number>` | `1` | 양의 정수 행 병합 수 |
 | GridItem | `alignSelf`·`justifySelf` | 반응형 정렬 값 또는 `'auto'` | `'auto'` | 항목 하나의 세로·가로 정렬을 재정의합니다. `alignSelf`는 baseline도 지원합니다. |
 
-`GridSpacing`은 `0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12`입니다. 숫자는 픽셀이 아닌 디자인 토큰이며 `gap={6}`은 `--space-6`을 사용합니다. 기본 여백에서 24px이고 `--space-unit`이나 화면 조정의 여백 배율을 바꾸면 함께 바뀝니다. `rowGap`·`columnGap`을 명시한 구간부터 해당 축의 값이 유지되며, 축 값을 아직 지정하지 않은 구간은 `gap`을 따릅니다.
+`GridSpacing`은 `0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 10 | 12`입니다. 숫자는 픽셀이 아닌 디자인 토큰이며 `gap={6}`은 `--space-06`을 사용합니다. 기본 여백에서 24px이고 `--space-unit`이나 화면 조정의 여백 배율을 바꾸면 함께 바뀝니다. `rowGap`·`columnGap`을 명시한 구간부터 해당 축의 값이 유지되며, 축 값을 아직 지정하지 않은 구간은 `gap`을 따릅니다.
 
 각 배치 속성은 단일 값 또는 `{ base, sm, md, lg, xl }` 객체를 받습니다. `sm`은 600px, `md`는 900px, `lg`는 1200px, `xl`은 1440px부터 적용하는 화면 너비 기준입니다. 생략한 구간은 앞 구간의 값을 이어받으며 `base`도 생략하면 해당 속성의 기본값을 사용합니다. 화면 크기에 따라 DOM을 교체하지 않아 입력값과 포커스를 유지합니다.
 
@@ -910,7 +912,7 @@ import '@idenflu/mono-react/theme.css';
 
 export function ProjectForm() {
   return <form onSubmit={event => event.preventDefault()}>
-    <Grid columns={{ base:1, sm:2, lg:3 }} gap={6} alignItems="start">
+    <Grid columns={{ base:1, sm:2, lg:3 }} gap={6} alignItems="start" padding={16}>
       <TextField label="프로젝트 이름" name="name" required />
       <Select label="담당 팀" name="team" defaultValue="design"
               options={[{ value:'design', label:'프로덕트 디자인' },

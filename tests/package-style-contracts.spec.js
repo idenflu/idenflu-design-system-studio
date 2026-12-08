@@ -816,7 +816,7 @@ test('standalone calendar disabled days and controls inside Popover retain their
   const search=page.getByRole('button',{name:'검색 실행',exact:true});
   await expect(search).toBeVisible();
   await expect(search).toHaveCSS('margin-top','0px');
-  const grid=page.locator('.mono-grid');
+  const grid=page.locator('.idsGrid-root');
   await expect(grid).toHaveCSS('display','grid');
   const columns=await grid.evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' '));
   expect(columns).toHaveLength(2);

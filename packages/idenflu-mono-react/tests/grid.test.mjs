@@ -19,7 +19,7 @@ function fixture() {
   const root = createRoot(container);
   return {container, render:element => act(async () => root.render(element)), dispose:async () => {await act(async () => root.unmount()); container.remove();}};
 }
-const value = (element, property, breakpoint) => element.style.getPropertyValue(`--mono-grid-${property}-${breakpoint}`);
+const value = (element, property, breakpoint) => element.style.getPropertyValue(`--grid-${property}-${breakpoint}`);
 
 test('Grid responsive markup is deterministic without browser globals or viewport measurement', () => {
   const view = h(Grid, {columns:{sm:2, lg:4}, gap:{base:2, md:8}, 'aria-label':'프로젝트 정보'},
@@ -36,7 +36,7 @@ test('Grid responsive markup is deterministic without browser globals or viewpor
   assert.equal(renderToString(view), server);
   const markup = new JSDOM(server);
   try {
-    const grid = markup.window.document.querySelector('.mono-grid');
+    const grid = markup.window.document.querySelector('.idsGrid-root');
     assert.equal(grid.getAttribute('aria-label'), '프로젝트 정보');
     assert.equal(grid.getAttribute('role'), null);
     assert.equal(grid.children[0].getAttribute('name'), 'name');
@@ -53,12 +53,14 @@ test('Grid and GridItem forward native props, refs and caller styles without lay
     await f.render(h(Grid, {
       id:'layout', ref:gridRef, className:'project-layout', columns:2, gap:4,
       rowGap:2, columnGap:8, alignItems:'center', justifyItems:'end',
-      style:{gridTemplateColumns:'1fr 2fr', '--mono-grid-columns-base':3},
+      padding:16, gridTemplateColumns:'2fr 1fr',
+      style:{gridTemplateColumns:'1fr 2fr', '--grid-columns-base':3},
       'data-purpose':'form', 'aria-labelledby':'layout-name', onClick:() => clicks.push('grid'),
     }, h(GridItem, {
       id:'field', ref:itemRef, className:'project-field', colSpan:'full', rowSpan:2,
       alignSelf:'end', justifySelf:'start', tabIndex:0,
-      style:{padding:'4px', '--mono-grid-item-column-base':'2 / -1'},
+      width:'100%', pt:8, margin:4,
+      style:{padding:'4px', '--grid-item-column-base':'2 / -1'},
       onClick:() => clicks.push('item'),
     }, '필드')));
     const grid = f.container.firstElementChild, item = grid.firstElementChild;
@@ -66,19 +68,23 @@ test('Grid and GridItem forward native props, refs and caller styles without lay
     assert.equal(itemRef.current, item);
     assert.equal(grid.tagName, 'DIV');
     assert.equal(item.tagName, 'DIV');
-    assert.ok(grid.classList.contains('project-layout'));
-    assert.ok(item.classList.contains('project-field'));
+    assert.deepEqual([...grid.classList], ['idsGrid-root', 'project-layout']);
+    assert.deepEqual([...item.classList], ['idsGridItem-root', 'project-field']);
     assert.equal(grid.dataset.purpose, 'form');
     assert.equal(grid.getAttribute('aria-labelledby'), 'layout-name');
     assert.equal(grid.getAttribute('role'), null);
     assert.equal(item.getAttribute('role'), null);
     assert.equal(item.tabIndex, 0);
     assert.equal(grid.style.gridTemplateColumns, '1fr 2fr');
+    assert.equal(grid.style.padding, '16px');
     assert.equal(value(grid, 'columns', 'base'), '3');
     assert.equal(item.style.padding, '4px');
+    assert.equal(item.style.paddingTop, '4px');
+    assert.equal(item.style.width, '100%');
+    assert.equal(item.style.margin, '4px');
     assert.equal(value(item, 'item-column', 'base'), '2 / -1');
-    for (const name of ['columns','gap','rowgap','columngap','alignitems','justifyitems']) assert.equal(grid.hasAttribute(name), false);
-    for (const name of ['colspan','rowspan','alignself','justifyself']) assert.equal(item.hasAttribute(name), false);
+    for (const name of ['columns','gap','rowgap','columngap','alignitems','justifyitems','padding','gridtemplatecolumns']) assert.equal(grid.hasAttribute(name), false);
+    for (const name of ['colspan','rowspan','alignself','justifyself','width','pt','margin']) assert.equal(item.hasAttribute(name), false);
     await act(async () => item.click());
     assert.deepEqual(clicks, ['item','grid']);
     await f.render(null);
@@ -95,8 +101,8 @@ test('axis gaps follow the shared gap until explicitly overridden and retain spa
       alignItems:{sm:'center'}, justifyItems:{lg:'end'},
     }));
     const grid = f.container.firstElementChild;
-    assert.deepEqual(['base','sm','md','lg','xl'].map(bp => value(grid, 'row-gap', bp)), ['var(--space-2)','var(--space-4)','var(--space-8)','var(--space-8)','var(--space-8)']);
-    assert.deepEqual(['base','sm','md','lg','xl'].map(bp => value(grid, 'column-gap', bp)), ['var(--space-0)','var(--space-0)','var(--space-0)','var(--space-0)','var(--space-12)']);
+    assert.deepEqual(['base','sm','md','lg','xl'].map(bp => value(grid, 'row-gap', bp)), ['var(--space-02)','var(--space-04)','var(--space-08)','var(--space-08)','var(--space-08)']);
+    assert.deepEqual(['base','sm','md','lg','xl'].map(bp => value(grid, 'column-gap', bp)), ['0px','0px','0px','0px','var(--space-12)']);
     assert.equal(value(grid, 'columns', 'sm'), '1');
     assert.equal(value(grid, 'columns', 'xl'), '3');
     assert.equal(value(grid, 'align', 'base'), 'stretch');
@@ -117,14 +123,14 @@ test('rerendering sparse responsive props replaces old values while keeping chil
     assert.equal(item.firstElementChild, input);
     assert.equal(input.value, '저장 전 입력');
     assert.equal(value(grid, 'columns', 'lg'), '1');
-    assert.equal(value(grid, 'row-gap', 'xl'), 'var(--space-6)');
-    assert.equal(value(grid, 'column-gap', 'xl'), 'var(--space-6)');
+    assert.equal(value(grid, 'row-gap', 'xl'), 'var(--space-06)');
+    assert.equal(value(grid, 'column-gap', 'xl'), 'var(--space-06)');
     assert.equal(value(grid, 'align', 'lg'), 'stretch');
-    assert.equal(value(item, 'item-column', 'lg'), 'span min(1, var(--mono-grid-columns, 1))');
+    assert.equal(value(item, 'item-column', 'lg'), 'span min(1, var(--grid-columns, 1))');
     await f.render(view({columns:{lg:3}, gap:{md:10}}));
     assert.equal(value(grid, 'columns', 'base'), '1');
     assert.equal(value(grid, 'columns', 'xl'), '3');
-    assert.equal(value(grid, 'row-gap', 'sm'), 'var(--space-6)');
+    assert.equal(value(grid, 'row-gap', 'sm'), 'var(--space-06)');
     assert.equal(value(grid, 'row-gap', 'xl'), 'var(--space-10)');
   } finally {await f.dispose();}
 });
@@ -140,7 +146,7 @@ test('nested grids and items define their own defaults at every breakpoint', asy
     assert.equal(value(outer, 'columns', 'lg'), '6');
     for (const bp of ['base','sm','md','lg','xl']) {
       assert.equal(value(inner, 'columns', bp), '1');
-      assert.equal(value(inner, 'row-gap', bp), 'var(--space-6)');
+      assert.equal(value(inner, 'row-gap', bp), 'var(--space-06)');
       assert.equal(value(inner, 'align', bp), 'stretch');
       assert.equal(value(innerItem, 'item-row', bp), 'span 1');
       assert.equal(value(innerItem, 'item-align', bp), 'auto');
@@ -156,8 +162,8 @@ test('GridItem responsive spans and self alignment carry forward with safe posit
     await f.render(h(Grid, {columns:0}, h(GridItem, {colSpan:{sm:2.9, lg:'full'}, rowSpan:{base:-2, md:2.9}, alignSelf:{sm:'center'}, justifySelf:{lg:'end'}}, '내용')));
     const grid = f.container.firstElementChild, item = grid.firstElementChild;
     assert.equal(value(grid, 'columns', 'base'), '1');
-    assert.equal(value(item, 'item-column', 'base'), 'span min(1, var(--mono-grid-columns, 1))');
-    assert.equal(value(item, 'item-column', 'md'), 'span min(2, var(--mono-grid-columns, 1))');
+    assert.equal(value(item, 'item-column', 'base'), 'span min(1, var(--grid-columns, 1))');
+    assert.equal(value(item, 'item-column', 'md'), 'span min(2, var(--grid-columns, 1))');
     assert.equal(value(item, 'item-column', 'xl'), '1 / -1');
     assert.equal(value(item, 'item-row', 'sm'), 'span 1');
     assert.equal(value(item, 'item-row', 'xl'), 'span 2');
