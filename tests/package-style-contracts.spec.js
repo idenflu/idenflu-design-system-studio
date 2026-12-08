@@ -249,6 +249,75 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
   }
 });
 
+test('Toast adapts the action layout and keeps fill actions readable with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
+  await page.goto('/');
+  await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head><body></body></html>`);
+  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+
+  const renderToast = props => page.locator('body').evaluate((body, html) => {
+    body.innerHTML = html;
+  }, renderToStaticMarkup(h(C.Toast, {
+    action: h(C.Button, {variant:'ghost'}, '다시 시도'),
+    onDismiss() {},
+    ...props,
+  }, '변경사항을 저장하지 못했습니다. 연결을 확인한 뒤 다시 시도해 주세요.')));
+  const toast = page.locator('.idsToast-root');
+  const message = toast.locator('.idsToast-message');
+  const action = toast.getByRole('button', {name:'다시 시도'});
+  const dismiss = toast.getByRole('button', {name:'알림 닫기'});
+
+  await renderToast({icon:null, onDismiss:undefined, className:'custom-toast'});
+  await expect(toast).toHaveClass('idsToast-root idsToast-info custom-toast');
+  await expect(toast).toHaveCSS('position', 'fixed');
+  if (isMobile) await expect(message).toHaveCSS('grid-column', '1 / 4');
+
+  const expectActionLayout = async () => {
+    const messageBounds = await message.boundingBox();
+    const actionBounds = await action.boundingBox();
+    if (isMobile) {
+      expect(actionBounds.y).toBeGreaterThanOrEqual(messageBounds.y + messageBounds.height);
+    } else {
+      expect(actionBounds.x).toBeGreaterThanOrEqual(messageBounds.x + messageBounds.width);
+      expect(actionBounds.y + actionBounds.height / 2).toBeCloseTo(messageBounds.y + messageBounds.height / 2, 0);
+    }
+  };
+  await expectActionLayout();
+
+  const luminance = color => {
+    const values = color.match(/[\d.]+/g).slice(0, 3).map(value => {
+      const channel = Number(value) / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+  };
+  for (const severity of ['info', 'success', 'warning', 'danger']) {
+    await renderToast({severity, variant:'fill'});
+    const colors = await toast.evaluate(element => {
+      const {backgroundColor, color} = getComputedStyle(element);
+      return {backgroundColor, color};
+    });
+    const foreground = luminance(colors.color);
+    const background = luminance(colors.backgroundColor);
+    expect((Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    await expect(action).toHaveCSS('color', colors.color);
+    await expect(dismiss).toHaveCSS('color', colors.color);
+    const bounds = await toast.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(0);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width);
+    await expectActionLayout();
+  }
+
+  await page.emulateMedia({forcedColors:'active'});
+  await page.keyboard.press('Tab');
+  await expect(action).toBeFocused();
+  await expect(action).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Tab');
+  await expect(dismiss).toBeFocused();
+  await expect(dismiss).toHaveCSS('outline-style', 'solid');
+});
+
 test('NumberField metadata need no Studio typography or reset', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   await mount(page,testInfo,renderCases().markup);
   const number = page.locator('[data-case="number-field"]');

@@ -19,11 +19,11 @@ test('status semantics stay consistent across badge, toast and data grid example
   for (const icon of await work.locator('.icon-ban').all()) await expect(icon).toBeVisible();
   await page.goto(base+'components/overlays');
   await page.getByRole('button',{name:'오류 알림 표시',exact:true}).click();
-  await expect(page.locator('.toast[role="alert"] .icon-x-circle')).toBeVisible();
+  await expect(page.locator('.idsToast-root[role="alert"] .icon-x-circle')).toBeVisible();
   await page.getByRole('button',{name:'주의 배경 토스트',exact:true}).click();
-  await expect(page.locator('.toast .icon-warning')).toBeVisible();
+  await expect(page.locator('.idsToast-root .icon-warning')).toBeVisible();
   await page.getByRole('button',{name:'오류 배경 토스트',exact:true}).click();
-  await expect(page.locator('.toast .icon-x-circle')).toBeVisible();
+  await expect(page.locator('.idsToast-root .icon-x-circle')).toBeVisible();
   await page.goto(base+'components/data-grid');
   const guide=page.locator('#data-grid-status-demo');
   const grid=guide.getByRole('group',{name:'상태 기준 데이터그리드',exact:true});

@@ -232,7 +232,7 @@ export function OverlayExample() {
         <Button onClick={() => { setOpen(false); setNotice(true); }}>확인</Button>
       </DialogFooter>
     </Dialog>
-    {notice && <Toast variant="success" appearance="solid" onDismiss={() => setNotice(false)}>
+    {notice && <Toast severity="success" variant="fill" onDismiss={() => setNotice(false)}>
       공유 범위를 확인했습니다.
     </Toast>}
   </>;

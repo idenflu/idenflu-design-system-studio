@@ -770,14 +770,14 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/mono-react
 
 ## Toast
 
-`Toast`의 `variant`에는 `info`·`success`·`warning`·`danger`를 지정하고, `action`에 재시도·실행 취소 버튼을 넣을 수 있습니다. 기본 알림 역할은 `status`이며 `danger`는 `alert`입니다. 자동으로 닫히지 않으므로 표시 상태와 닫기 동작을 앱에서 연결합니다.
+`Toast`의 `severity`에는 `info`·`success`·`warning`·`danger`를 지정합니다. 기본값은 `info`입니다. 기본 알림 역할은 `status`이며 `danger`는 `alert`입니다. `action`에 전달한 재시도·실행 취소 버튼은 기본적으로 메시지 옆에, 화면 너비가 600px 이하일 때는 메시지 아래에 표시됩니다. 표시 상태와 닫기 동작은 앱에서 연결합니다.
 
-기본 `appearance="default"`는 왼쪽 표시선에 상태 색상을 사용합니다. `appearance="solid"`는 배경 전체에 상태 색상을 적용하며 글자·닫기 버튼·ghost 동작 버튼도 함께 맞춥니다. 직접 색상을 재정의할 때는 `--toast-on-info`·`--toast-on-success`·`--toast-on-warning`·`--toast-on-danger`로 배경 위 글자색을 지정할 수 있습니다. 스튜디오 화면 조정에서는 색상 변경 시 이 글자색을 자동으로 보정합니다.
+기본 `variant="default"`는 왼쪽 표시선에 상태 색상을 사용합니다. `variant="fill"`은 배경 전체에 상태 색상을 적용하며 글자·닫기 버튼·ghost 동작 버튼도 함께 맞춥니다. 직접 색상을 재정의할 때는 `--toast-on-info`·`--toast-on-success`·`--toast-on-warning`·`--toast-on-danger`로 배경 위 글자색을 지정할 수 있습니다. 스튜디오 화면 조정에서는 색상 변경 시 이 글자색을 자동으로 보정합니다.
 
-상태에 따라 완료 `check-circle`·안내 `info`·주의 `warning`·오류 `error-circle`이 기본 표시됩니다. `appearance="solid"`에서는 대응하는 `-fill` 아이콘으로 강조합니다. `icon`에 다른 React 아이콘을 전달해 바꾸거나 `icon={null}`로 숨길 수 있습니다. 아이콘은 장식으로 처리하며 의미는 메시지와 알림 역할로 전달합니다.
+상태에 따라 완료 `check-circle`·안내 `info`·주의 `warning`·오류 `x-circle`이 기본 표시됩니다. `icon`에 다른 React 아이콘을 전달해 바꾸거나 `icon={null}`로 숨길 수 있습니다. 아이콘은 장식으로 처리하며 의미는 메시지와 알림 역할로 전달합니다.
 
 ```tsx
-<Toast variant="danger" appearance="solid" onDismiss={dismissToast}
+<Toast severity="danger" variant="fill" onDismiss={dismissToast}
   action={<Button variant="ghost" onClick={retrySave}>다시 시도</Button>}>
   저장하지 못했습니다. 다시 시도해주세요.
 </Toast>

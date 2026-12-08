@@ -169,7 +169,7 @@ test('project dialog rejects whitespace and creates a named project with dismiss
   await dialog.getByRole('button', {name:'만들기', exact:true}).click();
   await expect(dialog).not.toBeVisible();
   await expect(page.getByText('계정 개선 프로젝트를 만들었습니다.', {exact:true})).toBeVisible();
-  const toast = page.locator('.toast');
+  const toast = page.locator('.idsToast-root');
   await expect(toast).toContainText('계정 개선 프로젝트가 생성되었습니다.');
   await toast.getByRole('button', {name:'알림 닫기', exact:true}).click();
   await expect(toast).toHaveCount(0);
@@ -204,11 +204,11 @@ test('informational and destructive dialogs cancel safely and restore sample dat
   await expect(page.getByText('샘플 프로젝트 1개', {exact:true})).toBeVisible();
 });
 
-test('toast retry, replacement and undo actions update the examples', async ({ page }) => {
+test('toast retry, replacement and undo actions update the examples', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
   const errorTrigger = page.getByRole('button', {name:'오류 알림 표시', exact:true});
   await errorTrigger.click();
-  const toast = page.locator('.toast');
+  const toast = page.locator('.idsToast-root');
   await expect(toast).toHaveAttribute('role', 'alert');
   await expect(errorTrigger).toBeFocused();
   await toast.getByRole('button', {name:'다시 시도', exact:true}).click();

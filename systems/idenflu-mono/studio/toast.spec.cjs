@@ -12,23 +12,23 @@ function contrast(first,second) {
 async function colors(toast) {
   return toast.evaluate(element=>{
     const style=getComputedStyle(element);
-    return {background:style.backgroundColor,text:style.color,icon:getComputedStyle(element.querySelector('.toast-icon')).color,
-      close:getComputedStyle(element.querySelector('.icon-button')).color};
+    return {background:style.backgroundColor,text:style.color,icon:getComputedStyle(element.querySelector('.idsToast-icon')).color,
+      close:getComputedStyle(element.querySelector('.idsToast-dismiss')).color};
   });
 }
 
-test('solid toast variants color the whole background and provide matching status icons', {tag:['@theme','@mobile']}, async ({page})=>{
+test('fill toasts color the whole background and provide matching status icons', {tag:['@theme','@mobile']}, async ({page})=>{
   await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
   const backgrounds=new Set();
-  for(const [name,variant,icon] of [['성공','success','check-circle'],['안내','info','info'],['주의','warning','warning'],['오류','danger','x-circle']]) {
+  for(const [name,severity,icon] of [['성공','success','check-circle'],['안내','info','info'],['주의','warning','warning'],['오류','danger','x-circle']]) {
     const trigger=page.getByRole('button',{name:`${name} 배경 토스트`,exact:true});
     await trigger.click();
-    const toast=page.locator('.toast');
-    await expect(toast).toHaveClass(new RegExp(`toast--${variant}`));
-    await expect(toast).toHaveClass(/toast--solid/);
-    await expect(toast).toHaveAttribute('role',variant==='danger'?'alert':'status');
-    await expect(toast.locator(`.toast-icon .icon-${icon}`)).toBeVisible();
-    await expect(toast.locator('.toast-icon')).toHaveAttribute('aria-hidden','true');
+    const toast=page.locator('.idsToast-root');
+    await expect(toast).toHaveClass(new RegExp(`idsToast-${severity}`));
+    await expect(toast).toHaveClass(/idsToast-fill/);
+    await expect(toast).toHaveAttribute('role',severity==='danger'?'alert':'status');
+    await expect(toast.locator(`.idsToast-icon .icon-${icon}`)).toBeVisible();
+    await expect(toast.locator('.idsToast-icon')).toHaveAttribute('aria-hidden','true');
     const palette=await colors(toast);
     backgrounds.add(palette.background);
     expect(contrast(palette.text,palette.background)).toBeGreaterThanOrEqual(4.5);
@@ -45,24 +45,26 @@ test('solid toast variants color the whole background and provide matching statu
   expect(backgrounds.size).toBe(4);
 });
 
-test('solid retry retains the appearance and undo restores the archived example', {tag:['@theme','@mobile']},async({page,isMobile})=>{
+test('retry retains the fill variant and undo restores the archived example', {tag:['@theme','@mobile']},async({page,isMobile})=>{
   await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
   const error=page.getByRole('button',{name:'오류 배경 토스트',exact:true});
   await error.click();
-  const toast=page.locator('.toast');
+  const toast=page.locator('.idsToast-root');
   const retry=toast.getByRole('button',{name:'다시 시도',exact:true});
+  const message=await toast.locator('.idsToast-message').boundingBox(),action=await retry.boundingBox();
   if(isMobile) {
-    const message=await toast.locator('p').boundingBox(),action=await retry.boundingBox();
     expect(message.width).toBeGreaterThan(120);
     expect(action.y).toBeGreaterThanOrEqual(message.y+message.height);
+  } else {
+    expect(action.x).toBeGreaterThanOrEqual(message.x+message.width);
+    await retry.hover();
   }
-  if(!isMobile) await retry.hover();
   const background=(await colors(toast)).background;
   expect(contrast(await retry.evaluate(element=>getComputedStyle(element).color),background)).toBeGreaterThanOrEqual(4.5);
   await retry.focus();
   await retry.press('Enter');
-  await expect(toast).toHaveClass(/toast--solid/);
-  await expect(toast).toHaveClass(/toast--success/);
+  await expect(toast).toHaveClass(/idsToast-fill/);
+  await expect(toast).toHaveClass(/idsToast-success/);
   await expect(toast.locator('.icon-check-circle')).toBeVisible();
   await expect(toast).toHaveAttribute('role','status');
   await expect(error).toBeFocused();
@@ -76,7 +78,7 @@ test('solid retry retains the appearance and undo restores the archived example'
   await expect(page.getByText('초안 문서 · 목록에 표시 중',{exact:true})).toBeVisible();
 });
 
-test('solid toast text and controls remain readable with custom status colors and forced colors', {tag:'@theme'},async({page})=>{
+test('fill toast text and controls remain readable with custom status colors and forced colors', {tag:'@theme'},async({page})=>{
   await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
   await page.evaluate(()=>{
     const theme=document.documentElement.dataset.theme;
@@ -84,7 +86,7 @@ test('solid toast text and controls remain readable with custom status colors an
   });
   for(const name of ['성공','안내','주의','오류']) {
     await page.getByRole('button',{name:`${name} 배경 토스트`,exact:true}).click();
-    const toast=page.locator('.toast'),palette=await colors(toast);
+    const toast=page.locator('.idsToast-root'),palette=await colors(toast);
     expect(contrast(palette.text,palette.background)).toBeGreaterThanOrEqual(4.5);
     expect(palette.close).toBe(palette.text);
     expect(palette.icon).toBe(palette.text);
@@ -92,7 +94,7 @@ test('solid toast text and controls remain readable with custom status colors an
   }
   await page.emulateMedia({forcedColors:'active'});
   await page.getByRole('button',{name:'오류 배경 토스트',exact:true}).click();
-  const toast=page.locator('.toast'),palette=await colors(toast);
+  const toast=page.locator('.idsToast-root'),palette=await colors(toast);
   expect(contrast(palette.text,palette.background)).toBeGreaterThanOrEqual(4.5);
   const close=toast.getByRole('button',{name:'알림 닫기',exact:true});
   await close.focus();

@@ -304,40 +304,43 @@ test('Divider exposes its orientation and label while decorative lines stay hidd
 test('Toast exposes urgency and keeps its action separate from dismissing the notice', async () => {
   const f = fixture(); let retries = 0, dismissals = 0;
   try {
-    await f.render(h(Toast, {variant:'danger', onDismiss:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
-    const toast = f.container.querySelector('.toast');
+    await f.render(h(Toast, {severity:'danger', onDismiss:() => dismissals++, action:h('button', {type:'button', onClick:() => retries++}, '다시 시도')}, '저장 실패'));
+    const toast = f.container.querySelector('.idsToast-root');
     assert.equal(toast.getAttribute('role'), 'alert');
     assert.equal(toast.getAttribute('aria-atomic'), 'true');
     assert.equal(toast.querySelector('p').textContent, '저장 실패');
-    await click(toast.querySelector('.toast-action button'));
+    await click(toast.querySelector('.idsToast-action button'));
     assert.equal(retries, 1);
     assert.equal(dismissals, 0);
     await click(toast.querySelector('[aria-label="알림 닫기"]'));
     assert.equal(dismissals, 1);
-    await f.render(h(Toast, {variant:'danger', role:'status'}, '우선순위 조정'));
-    assert.equal(f.container.querySelector('.toast').getAttribute('role'), 'status');
-    await f.render(h(Toast, {variant:'success'}, '저장 완료'));
-    assert.equal(f.container.querySelector('.toast').getAttribute('role'), 'status');
+    await f.render(h(Toast, {severity:'danger', role:'status'}, '우선순위 조정'));
+    assert.equal(f.container.querySelector('.idsToast-root').getAttribute('role'), 'status');
+    await f.render(h(Toast, {severity:'success'}, '저장 완료'));
+    assert.equal(f.container.querySelector('.idsToast-root').getAttribute('role'), 'status');
   } finally { await f.dispose(); }
 });
 
 test('Toast supplies status icons and supports replacing or hiding them', async () => {
   const f = fixture();
   try {
-    for (const appearance of ['default','solid']) for (const [variant,base] of [['info','info'],['success','check-circle'],['warning','warning'],['danger','x-circle']]) {
-      const icon=base;
-      await f.render(h(Toast, {variant,appearance}, '상태 안내'));
-      assert.ok(f.container.querySelector(`.toast-icon .icon-${icon}`));
-      assert.equal(f.container.querySelector('.toast-icon').getAttribute('aria-hidden'), 'true');
-      assert.equal(f.container.querySelector('.toast').getAttribute('appearance'), null);
-      assert.equal(f.container.querySelector('.toast').getAttribute('role'),variant==='danger'?'alert':'status');
+    for (const variant of ['default','fill']) for (const [severity,icon] of [['info','info'],['success','check-circle'],['warning','warning'],['danger','x-circle']]) {
+      await f.render(h(Toast, {severity,variant}, '상태 안내'));
+      assert.ok(f.container.querySelector(`.idsToast-icon .icon-${icon}`));
+      assert.equal(f.container.querySelector('.idsToast-icon').getAttribute('aria-hidden'), 'true');
+      const toast = f.container.querySelector('.idsToast-root');
+      assert.equal(toast.hasAttribute('severity'), false);
+      assert.equal(toast.hasAttribute('variant'), false);
+      assert.ok(toast.classList.contains(`idsToast-${severity}`));
+      assert.equal(toast.classList.contains('idsToast-fill'), variant === 'fill');
+      assert.equal(toast.getAttribute('role'), severity === 'danger' ? 'alert' : 'status');
     }
     await f.render(h(Toast, {icon:h(Icon,{name:'download'})}, '다운로드 완료'));
-    assert.ok(f.container.querySelector('.toast-icon .icon-download'));
-    assert.equal(f.container.querySelector('.toast-icon .icon-info'), null);
+    assert.ok(f.container.querySelector('.idsToast-icon .icon-download'));
+    assert.equal(f.container.querySelector('.idsToast-icon .icon-info'), null);
     await f.render(h(Toast, {icon:null}, '텍스트 안내'));
-    assert.equal(f.container.querySelector('.toast-icon'), null);
-    assert.equal(f.container.querySelector('.toast').getAttribute('role'), 'status');
+    assert.equal(f.container.querySelector('.idsToast-icon'), null);
+    assert.equal(f.container.querySelector('.idsToast-root').getAttribute('role'), 'status');
   } finally {await f.dispose();}
 });
 

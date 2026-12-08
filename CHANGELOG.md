@@ -24,6 +24,7 @@
 - Compact 표에서 작은 배지를 표시하려면 `Badge`에 `size="sm"`을 지정합니다.
 - `Alert variant="success"` 또는 `Alert color="success"`로 지정하던 상태값은 `Alert severity="success"`로 옮깁니다. `AlertColor`는 `AlertSeverity`로 바뀝니다. 기본 외형의 왼쪽 보더를 제거하고 `variant="outline"`으로 전체 테두리를 표시할 수 있습니다. 기존 `.inline-alert` 선택자는 `.idsAlert-root`로 변경합니다. 기존 제목과 본문에 알림 스타일을 적용하려면 `AlertTitle`과 `AlertDescription`을 사용합니다.
 - Progress 셀렉터를 갱신합니다. `.progress-bar`는 `.idsProgress-root`로, 두께·색상 셀렉터는 `.idsProgress-thin`, `.idsProgress-thick`, `.idsProgress-success`, `.idsProgress-warning`, `.idsProgress-danger`로 바뀝니다. 원형은 `.idsCircleProgress-root`, `.idsCircleProgress-success`, `.idsCircleProgress-ring`, `.idsCircleProgress-track`, `.idsCircleProgress-value`, `.idsCircleProgress-label`을 사용합니다. 분할형은 `.idsSegmentedProgress-root`와 `.idsSegmentedProgress-segment`를 사용하고, 완료 구간은 `.idsSegmentedProgress-segment[data-complete]`로 선택합니다.
+- Toast의 기존 상태 `variant`는 `severity`로, `appearance="solid"`는 `variant="fill"`로 옮깁니다. 기존 `.toast` 루트는 `.idsToast-root`로, 배경형 `.idsToast-solid`는 `.idsToast-fill`로 바뀝니다. 상태는 `.idsToast-info`, `.idsToast-success`, `.idsToast-warning`, `.idsToast-danger`로 선택합니다. 메시지·아이콘·동작·닫기 버튼은 각각 `.idsToast-message`, `.idsToast-icon`, `.idsToast-action`, `.idsToast-dismiss`를 사용합니다.
 
 ## 0.15.0
 
