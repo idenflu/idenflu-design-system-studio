@@ -168,7 +168,7 @@ test('empty patterns offer working search reset and project registration navigat
   await expect(page.getByRole('heading',{name:'검색 결과가 없습니다',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'검색 초기화',exact:true}).click();
   await expect(page.getByRole('searchbox',{name:'프로젝트 검색',exact:true})).toHaveValue('');
-  await expect(page.locator('.simple-list li')).toHaveCount(3);
+  await expect(page.locator('.idsList-root .idsList-item')).toHaveCount(3);
   await page.getByRole('link',{name:'프로젝트 만들기',exact:true}).click();
   await expect(page).toHaveURL(/patterns\/form\/project$/);
 });

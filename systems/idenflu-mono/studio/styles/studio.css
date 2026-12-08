@@ -599,10 +599,14 @@
     justify-self: start;
   }
 }
-.react-studio-section .simple-list,
-.react-studio-section .selectable-list,
+.react-studio-section .idsList-root,
+.react-studio-section .idsSelectableList-root,
 .react-studio-section .step-panel {
   margin-top: 0;
+}
+.react-studio-list-state {
+  flex-shrink: 0;
+  font-size: var(--font-size-caption);
 }
 .react-studio .docs-toc {
   max-width: 1040px;

@@ -19,6 +19,8 @@
 
 ### 호환성
 
+- 목록 루트 선택자 `.simple-list`와 `.selectable-list`는 `.idsList-root`와 `.idsSelectableList-root`로 바뀝니다. `ListItem`과 `SelectableListItem`은 각각 `.idsList-item`과 `.idsSelectableList-item`으로 선택합니다.
+- `SelectableListItem`의 현재 항목은 `aria-current="true"`로 표시합니다. 현재 항목은 마우스나 터치의 입력 대상에서 제외되며, `aria-pressed`는 토글 버튼 상태를 표시합니다.
 - `DialogHeader`, `DialogBody`, `DialogFooter`를 제거합니다. 각각 `DialogTitle`, `DialogContent`, `DialogActions`를 사용합니다. 대응하는 CSS 선택자는 `.idsDialog-title`, `.idsDialog-content`, `.idsDialog-actions`입니다. `Dialog` 루트와 구분선형은 `.idsDialog-root`와 `.idsDialog-divided`로 선택합니다.
 - `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as`로 `h1`부터 `h6`까지 지정합니다. 제목과 설명 또는 닫기 버튼을 함께 배치할 때는 `<header>`로 묶습니다.
 - `DialogActions`를 `<div>`로 렌더링합니다. `DialogContent`가 있는 창에서는 본문만 스크롤되며, 스크롤 이벤트는 `DialogContent`의 `onScroll`에서 받습니다.

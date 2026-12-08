@@ -220,6 +220,41 @@ test('table sections retain their rules and the scroll region is keyboard focusa
   }
 });
 
+test('list examples cap scrolling and fill the space between the title and selection summary', {tag:['@theme','@mobile']}, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/list');
+  const capped = page.getByRole('list', {name:'최대 높이가 있는 프로젝트 목록'});
+  await expect(capped).toHaveCSS('max-height', '128px');
+  await capped.press('End');
+  await expect(capped).toBeFocused();
+  await expect.poll(() => capped.evaluate(list => list.scrollTop)).toBeGreaterThan(0);
+
+  const section = page.getByRole('region', {name:'남은 높이 채우기'});
+  const filled = section.getByRole('group', {name:'프로젝트 목록'});
+  const summary = section.getByRole('status');
+  const layout = () => filled.evaluate(list => ({
+    height: list.clientHeight,
+    contentHeight: list.scrollHeight,
+    summaryOffset: list.nextElementSibling.getBoundingClientRect().bottom - list.parentElement.getBoundingClientRect().bottom,
+    overflowWidth: list.scrollWidth - list.clientWidth,
+  }));
+  const initial = await layout();
+  expect(initial.contentHeight).toBe(initial.height);
+  expect(initial.summaryOffset).toBeCloseTo(0, 0);
+  expect(initial.overflowWidth).toBe(0);
+
+  await section.getByRole('button', {name:'항목 더 보기'}).click();
+  const expanded = await layout();
+  expect(expanded.height).toBe(initial.height);
+  expect(expanded.contentHeight).toBeGreaterThan(expanded.height);
+  await filled.evaluate(list => { list.scrollTop = list.scrollHeight; });
+  expect(await filled.evaluate(list => list.scrollTop)).toBeGreaterThan(0);
+  const project = filled.getByRole('button', {name:'웹사이트 개선'});
+  await project.click();
+  await expect(project).toHaveAttribute('aria-current', 'true');
+  await expect(summary).toHaveText('선택: 웹사이트 개선');
+  expect((await layout()).summaryOffset).toBeCloseTo(0, 0);
+});
+
 test('fill-height table keeps its header and footer at the viewport edges as rows grow', {tag:['@theme','@mobile']}, async ({ page, isMobile }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/table');
   const region = page.getByRole('region', { name: '프로젝트 표 스크롤', exact: true });

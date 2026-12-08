@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { List, ListItem } from '../list/List';
 
 export type DataStatus = 'loading' | 'error' | 'empty' | 'no-results' | 'success';
 export interface DataStateOptions<T> {
@@ -47,6 +48,6 @@ export function DataState<T>({ load, matches, initialItems, renderItem, getKey, 
     {state.status === 'empty' && <button type="button" className="button button--outline button-inline" onClick={() => void state.reload()}>목록 불러오기</button>}
     {state.status === 'no-results' && <button type="button" className="button button--ghost button-inline" onClick={() => state.setQuery('')}>검색 초기화</button>}
     {state.status === 'success' && <button type="button" className="button button--outline button-inline" onClick={() => void state.reload()}>새로고침</button>}
-    {state.status === 'success' && <ul className="simple-list">{state.visibleItems.map((item, index) => <li key={getKey(item, index)}>{renderItem(item, index)}</li>)}</ul>}
+    {state.status === 'success' && <List>{state.visibleItems.map((item, index) => <ListItem key={getKey(item, index)}>{renderItem(item, index)}</ListItem>)}</List>}
   </section>;
 }

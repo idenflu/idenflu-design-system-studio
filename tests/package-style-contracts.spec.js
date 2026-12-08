@@ -538,6 +538,97 @@ test('ring and dual spinners rotate with continuous easing', async ({page},testI
   }
 });
 
+test('list styles cover native items, keyboard focus and selection states', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.List, {className:'custom-list', maxHeight:96},
+      h(C.ListItem, {className:'custom-item'}, '디자인 시스템'),
+      h('li', null, '브랜드 가이드'),
+      h(C.ListItem, null, '웹사이트 개선')),
+    h(C.SelectableList, {className:'custom-group', 'aria-label':'프로젝트'},
+      h(C.SelectableListItem, {className:'custom-option', 'aria-current':true}, '선택된 프로젝트'),
+      h(C.SelectableListItem, {disabled:true}, '보관된 프로젝트'),
+      h('button', {type:'button'}, '새 프로젝트')),
+  ));
+  await mount(page, testInfo, markup);
+  await page.evaluate(() => {
+    const viewport = document.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    document.head.append(viewport);
+  });
+
+  const list = page.locator('.idsList-root');
+  const items = list.getByRole('listitem');
+  await expect(list).toContainClass('idsList-root custom-list');
+  await expect(items.first()).toHaveClass('idsList-item custom-item');
+  await expect(items.nth(1)).toHaveCSS('display', 'flex');
+  await expect(items.first()).toHaveCSS('padding-inline-start', '12px');
+  await expect(items.first()).toHaveCSS('border-bottom-width', '1px');
+  await page.keyboard.press('Tab');
+  await expect(list).toBeFocused();
+  await expect(list).not.toHaveCSS('box-shadow', 'none');
+  await page.keyboard.press('End');
+  await expect.poll(() => list.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+
+  const group = page.getByRole('group', {name:'프로젝트'});
+  const active = group.getByRole('button', {name:'선택된 프로젝트'});
+  const disabled = group.getByRole('button', {name:'보관된 프로젝트'});
+  const native = group.getByRole('button', {name:'새 프로젝트'});
+  await expect(group).toHaveClass('idsSelectableList-root custom-group');
+  await expect(active).toHaveClass('idsSelectableList-item custom-option');
+  await expect(disabled).toBeDisabled();
+  await expect(native).toHaveCSS('display', 'flex');
+  const color = (element, property) => element.evaluate(
+    (node, name) => getComputedStyle(node)[name], property,
+  );
+  const selectedBackground = await color(active, 'backgroundColor');
+  expect(selectedBackground).not.toBe('rgba(0, 0, 0, 0)');
+  expect(selectedBackground).not.toBe(await color(native, 'backgroundColor'));
+  expect(await color(disabled, 'color')).not.toBe(await color(native, 'color'));
+  await page.keyboard.press('Tab');
+  await expect(active).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(native).toBeFocused();
+  expect(await group.evaluate(node => node.scrollWidth)).toBe(await group.evaluate(node => node.clientWidth));
+});
+
+test('current list items ignore pointer input while pressed items remain interactive', {tag:['@theme','@mobile']}, async ({page,isMobile},testInfo) => {
+  const markup = renderToStaticMarkup(h(C.SelectableList, {'aria-label':'프로젝트'},
+    h(C.SelectableListItem, {'aria-current':true}, '현재 프로젝트'),
+    h(C.SelectableListItem, {'aria-pressed':true}, '고정된 프로젝트'),
+  ));
+  await mount(page, testInfo, markup);
+
+  const current = page.getByRole('button', {name:'현재 프로젝트'});
+  const pressed = page.getByRole('button', {name:'고정된 프로젝트'});
+  const currentColor = await current.evaluate(button => getComputedStyle(button).backgroundColor);
+  expect(currentColor).not.toBe('rgba(0, 0, 0, 0)');
+  await expect(pressed).not.toHaveCSS('background-color', currentColor);
+  await expect(current).toHaveCSS('pointer-events', 'none');
+  await expect(pressed).toHaveCSS('pointer-events', 'auto');
+  await page.locator('.idsSelectableList-item').evaluateAll(buttons => {
+    for (const button of buttons) {
+      for (const event of ['pointerover', 'pointerdown', 'click']) {
+        button.addEventListener(event, () => button.setAttribute(`data-received-${event}`, 'true'));
+      }
+    }
+  });
+
+  const bounds = await current.boundingBox();
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  await page.mouse.click(x, y);
+  if (isMobile) await page.touchscreen.tap(x, y);
+  for (const event of ['pointerover', 'pointerdown', 'click']) {
+    await expect(current).not.toHaveAttribute(`data-received-${event}`, 'true');
+  }
+  await expect(current).toHaveCSS('background-color', currentColor);
+  await page.keyboard.press('Tab');
+  await expect(current).toBeFocused();
+  await pressed.click();
+  await expect(pressed).toHaveAttribute('data-received-click', 'true');
+});
+
 test('lists and tables size to their rows, cap overflow, or fill their flex parent', {tag:'@mobile'}, async ({page},testInfo) => {
   const rows = Array.from({length:20}, (_, index) => `프로젝트 ${index + 1}`);
   const tableRow = (Component, text) => h(C.TableRow, {key:text}, h(Component, null, text));

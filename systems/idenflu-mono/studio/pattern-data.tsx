@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Badge, Button, Icon, Spinner, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField, useDataState } from '@idenflu/mono-react';
+import { Badge, Button, Icon, List, ListItem, Spinner, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField, useDataState } from '@idenflu/mono-react';
 import { Section } from './demo-layout';
 
 const projects = [{id:'system',name:'디자인 시스템',team:'디자인',status:'진행 중'},{id:'brand',name:'브랜드 가이드',team:'디자인',status:'검토 중'},{id:'website',name:'웹사이트 개선',team:'개발',status:'준비 중'}];
@@ -46,7 +46,7 @@ export function EmptyStatePattern() {
     <Section title="검색 결과 없음" description="검색어를 바꾸거나 초기화하면 목록을 다시 표시합니다.">
       <TextField label="프로젝트 검색" type="search" value={query} onChange={event => setQuery(event.target.value)} prefix={<Icon name="search" />} prefixDecorative />
       <p role="status" className="component-helper">{visible.length ? `${visible.length}개 프로젝트` : '검색 결과가 없습니다.'}</p>
-      {!visible.length ? <div className="empty-example react-pattern-empty"><Icon name="search" className="empty-icon" /><h3>검색 결과가 없습니다</h3><p>검색어를 바꾸거나 필터를 확인해주세요.</p><div><Button variant="outline" onClick={() => setQuery('')}>검색 초기화</Button></div></div> : <ul className="simple-list">{visible.map(item => <li key={item.id}>{item.name}</li>)}</ul>}
+      {!visible.length ? <div className="empty-example react-pattern-empty"><Icon name="search" className="empty-icon" /><h3>검색 결과가 없습니다</h3><p>검색어를 바꾸거나 필터를 확인해주세요.</p><div><Button variant="outline" onClick={() => setQuery('')}>검색 초기화</Button></div></div> : <List>{visible.map(item => <ListItem key={item.id}>{item.name}</ListItem>)}</List>}
     </Section>
   </>;
 }

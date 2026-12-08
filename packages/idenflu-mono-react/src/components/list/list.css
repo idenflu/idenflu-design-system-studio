@@ -1,69 +1,76 @@
-.simple-list {
-  list-style: none;
+.idsList-root,
+.idsSelectableList-root {
+  box-sizing: border-box;
   padding: 0;
-  margin-top: var(--space-5);
   border-top: 1px solid var(--border);
+  font-family: var(--font-family-body, inherit);
 }
-.simple-list li {
+
+.idsList-root {
+  &.idsList-scrollable:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus-on-light, var(--primary));
+  }
+}
+
+.idsList-item,
+:where(.idsList-root) li {
   display: flex;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: calc(var(--space-unit) * 3.5) var(--space-3);
-  border-bottom: 1px solid var(--divider);
-}
-.selectable-list {
-  margin-top: var(--space-5);
-  border-top: 1px solid var(--border);
-}
-.selectable-list button {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: var(--space-4);
+  justify-content: space-between;
+  gap: var(--space-04);
+  padding-block: var(--space-03);
+  padding-inline: var(--space-03);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.idsSelectableList-item,
+:where(.idsSelectableList-root) button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-04);
   width: 100%;
-  padding: calc(var(--space-unit) * 3.5) var(--space-3);
+  padding-block: var(--space-03);
+  padding-inline: var(--space-03);
   border: 0;
-  border-bottom: 1px solid var(--divider);
-  background: var(--field-background);
-  color: var(--text);
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent;
   font: inherit;
-  text-align: left;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+  }
+
+  &:active:not(:disabled),
+  &[aria-pressed="true"] {
+    background: var(--surface-pressed);
+  }
+
+  &[aria-current="true"] {
+    background: var(--selected-surface, var(--surface-selected));
+    pointer-events: none;
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+  }
 }
-.selectable-list button:hover:not(:disabled) {
-  background: var(--surface);
-}
-.selectable-list button[aria-pressed="true"] {
-  background: var(--info-surface);
-  color: var(--primary);
-}
-.selectable-list strong,
-.selectable-list small {
-  display: block;
-}
-.selectable-list strong {
-  font-weight: var(--font-weight-medium);
-}
-.selectable-list small {
-  margin-top: var(--space-1);
-  color: var(--text-secondary);
-  font-size: var(--font-size-caption);
-  line-height: var(--line-height-caption);
-}
-.selectable-list button:disabled {
-  color: var(--disabled-text);
-}
-.list-state {
-  flex-shrink: 0;
-  font-size: var(--font-size-caption);
-}
-:is(.simple-list, .selectable-list)[data-scrollable] {
+
+.idsList-scrollable {
   min-height: 0;
   overflow: auto;
 }
-:is(.simple-list, .selectable-list)[data-fill-height] {
+
+.idsSelectableList-scrollable {
+  min-height: 0;
+  overflow: auto;
+}
+
+.idsList-fillHeight {
   flex: 1 1 0;
 }
-.simple-list[data-scrollable]:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--focus-on-light);
+
+.idsSelectableList-fillHeight {
+  flex: 1 1 0;
 }
