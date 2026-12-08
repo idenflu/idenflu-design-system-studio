@@ -144,7 +144,7 @@ test('required team selection validates, submits and resets', async ({ page }) =
 test('select examples show option descriptions and decorative icons while choosing values', async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/select');
   const described = page.getByRole('combobox', {name:/^담당 팀 · 설명:/});
-  await expect(described.locator('.select-prefix-icon')).toHaveAttribute('aria-hidden', 'true');
+  await expect(described.locator('.idsSelect-prefixIcon')).toHaveAttribute('aria-hidden', 'true');
   await expect(described.locator('.icon-user')).toBeVisible();
   await described.click();
   const options = page.getByRole('listbox', {name:'담당 팀 · 설명'});
@@ -153,13 +153,13 @@ test('select examples show option descriptions and decorative icons while choosi
   await expect(described).toContainText('브랜드 디자인');
   await expect(described.locator('.icon-user')).toBeVisible();
   const iconSelect = page.getByRole('combobox', {name:/^보기 방식 · 아이콘:/});
-  await expect(iconSelect.locator('.select-option-icon')).toHaveAttribute('aria-hidden', 'true');
+  await expect(iconSelect.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
   await iconSelect.press('ArrowDown');
   await iconSelect.press('ArrowDown');
   await iconSelect.press('Enter');
   await expect(iconSelect).toContainText('격자 보기');
   const tag = page.getByRole('button', {name:'격자 보기 제거'});
-  await expect(tag.locator('.select-option-icon')).toHaveAttribute('aria-hidden', 'true');
+  await expect(tag.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
   await tag.click();
   await expect(tag).toHaveCount(0);
 });

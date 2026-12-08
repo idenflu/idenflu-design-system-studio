@@ -497,16 +497,16 @@ test('Select option descriptions and decorative icons preserve keyboard selectio
     await f.render(h('form', null, h(Select, {label:'팀', name:'team', options, defaultValue:'a'})));
     const form = f.container.querySelector('form'), trigger = form.querySelector('[role=combobox]');
     assert.equal(trigger.getAttribute('aria-label'), '팀: 디자인');
-    assert.equal(trigger.querySelector('.select-option-icon').getAttribute('aria-hidden'), 'true');
+    assert.equal(trigger.querySelector('.idsSelect-optionIcon').getAttribute('aria-hidden'), 'true');
     await click(trigger);
     const items = [...form.querySelectorAll('[role=option]')];
     assert.match(items[0].textContent, /제품을 설계합니다/);
-    assert.equal(items[0].querySelector('.select-option-icon').getAttribute('aria-hidden'), 'true');
+    assert.equal(items[0].querySelector('.idsSelect-optionIcon').getAttribute('aria-hidden'), 'true');
     await key(trigger, 'ArrowDown');
     await key(trigger, 'Enter');
     assert.equal(trigger.getAttribute('aria-label'), '팀: 개발');
     assert.equal(new dom.window.FormData(form).get('team'), 'b');
-    assert.equal(trigger.querySelector('.select-option-icon').textContent, '◆');
+    assert.equal(trigger.querySelector('.idsSelect-optionIcon').textContent, '◆');
   } finally { await f.dispose(); }
 });
 
@@ -517,15 +517,15 @@ test('Select prefix icon remains decorative across selection and form reset', as
     await f.render(h('form', null, h(Select, {label:'팀', name:'team', options, prefixIcon:h('span', {'aria-label':'장식'}, '★')})));
     const form = f.container.querySelector('form'), trigger = form.querySelector('[role=combobox]');
     assert.equal(trigger.getAttribute('aria-label'), '팀: 선택하세요');
-    assert.equal(trigger.querySelector('.select-prefix-icon').getAttribute('aria-hidden'), 'true');
+    assert.equal(trigger.querySelector('.idsSelect-prefixIcon').getAttribute('aria-hidden'), 'true');
     await click(trigger);
     await click([...form.querySelectorAll('[role=option]')].find(option => option.textContent.includes('개발')));
     assert.equal(trigger.getAttribute('aria-label'), '팀: 개발');
     assert.equal(new dom.window.FormData(form).get('team'), 'b');
-    assert.equal(trigger.querySelector('.select-prefix-icon').textContent, '★');
+    assert.equal(trigger.querySelector('.idsSelect-prefixIcon').textContent, '★');
     await act(async () => form.reset());
     assert.equal(trigger.getAttribute('aria-label'), '팀: 선택하세요');
-    assert.equal(trigger.querySelector('.select-prefix-icon').textContent, '★');
+    assert.equal(trigger.querySelector('.idsSelect-prefixIcon').textContent, '★');
   } finally { await f.dispose(); }
 });
 
@@ -539,16 +539,16 @@ test('prefix icons activate search and inline multi-select without enabling disa
       h(MultiSelect, {label:'팀', options, prefixIcon, presentation:'inline'}),
       h(SearchSelect, {label:'비활성', options, prefixIcon, disabled:true}),
     ));
-    const [search, multi, disabled] = f.container.querySelectorAll('.custom-select');
-    await click(search.querySelector('.select-prefix-icon'));
+    const [search, multi, disabled] = f.container.querySelectorAll('.idsSelect-root');
+    await click(search.querySelector('.idsSelect-prefixIcon'));
     assert.equal(document.activeElement, search.querySelector('[role=combobox]'));
     assert.equal(search.querySelector('[role=combobox]').getAttribute('aria-expanded'), 'true');
-    await click(multi.querySelector('.select-prefix-icon'));
+    await click(multi.querySelector('.idsSelect-prefixIcon'));
     assert.equal(multi.querySelector('[role=combobox]').getAttribute('aria-expanded'), 'true');
     await click(multi.querySelector('[role=option]'));
     assert.ok(multi.querySelector('[aria-label="디자인 제거"]'));
-    assert.equal(multi.querySelector('.select-prefix-icon').getAttribute('aria-hidden'), 'true');
-    await click(disabled.querySelector('.select-prefix-icon'));
+    assert.equal(multi.querySelector('.idsSelect-prefixIcon').getAttribute('aria-hidden'), 'true');
+    await click(disabled.querySelector('.idsSelect-prefixIcon'));
     assert.equal(disabled.querySelector('[role=combobox]').getAttribute('aria-expanded'), 'false');
   } finally { await f.dispose(); }
 });

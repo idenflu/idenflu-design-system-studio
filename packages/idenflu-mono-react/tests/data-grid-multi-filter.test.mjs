@@ -49,17 +49,17 @@ test('popup search preserves choices, summaries retain the full accessible name 
     await f.render({...base,onFiltersChange:value=>changes.push(value)});
     const list=await open(f.node,'팀 필터');
     await option(list,'디자인');await option(list,'개발');
-    assert.equal(list.closest('.select-popup').hidden,false);assert.deepEqual(names(f.node),['Alpha','Beta','Gamma']);
+    assert.equal(list.closest('.idsSelect-popup').hidden,false);assert.deepEqual(names(f.node),['Alpha','Beta','Gamma']);
     assert.deepEqual(changes.at(-1),{team:['design','dev']});
     const trigger=control(f.node,'팀 필터');
-    assert.equal(trigger.querySelector('.select-value-text').textContent,'디자인 외 1개');
+    assert.equal(trigger.querySelector('.idsSelect-valueText').textContent,'디자인 외 1개');
     assert.equal(trigger.getAttribute('aria-label'),'팀 필터: 디자인, 개발');
     const search=f.node.querySelector('input[aria-label="팀 필터 검색"]');
     await input(search,'기획');assert.equal(list.querySelectorAll('[role="option"]').length,1);
     assert.deepEqual(names(f.node),['Alpha','Beta','Gamma']);assert.equal(changes.length,2);
     await input(search,'');await option(list,'디자인');await option(list,'개발');
     assert.deepEqual(changes.at(-1),{team:[]});assert.deepEqual(names(f.node),rows.map(row=>row.name));
-    assert.equal(trigger.querySelector('.select-value-text').textContent,'전체');
+    assert.equal(trigger.querySelector('.idsSelect-valueText').textContent,'전체');
     assert.equal(button(f.node,'필터 초기화'),undefined);
   }finally{await f.dispose();}
 });
@@ -111,13 +111,13 @@ test('MultiSelect summary is opt-in, keeps its accessible names and does not lim
   const props={label:'팀',options:columns[1].filterOptions,defaultValue:['design','dev','plan']};
   try{
     await act(async()=>root.render(h(MultiSelect,props)));
-    const trigger=node.querySelector('button[role="combobox"]');assert.equal(trigger.querySelector('.select-value-text').textContent,'디자인, 개발, 기획');
+    const trigger=node.querySelector('button[role="combobox"]');assert.equal(trigger.querySelector('.idsSelect-valueText').textContent,'디자인, 개발, 기획');
     await act(async()=>root.render(h(MultiSelect,{...props,maxVisibleLabels:1})));
-    assert.equal(trigger.querySelector('.select-value-text').textContent,'디자인 외 2개');assert.equal(trigger.getAttribute('aria-label'),'팀: 디자인, 개발, 기획');
+    assert.equal(trigger.querySelector('.idsSelect-valueText').textContent,'디자인 외 2개');assert.equal(trigger.getAttribute('aria-label'),'팀: 디자인, 개발, 기획');
     await act(async()=>root.render(h(MultiSelect,{...props,maxVisibleLabels:0})));
-    assert.equal(trigger.querySelector('.select-value-text').textContent,'디자인, 개발, 기획');
+    assert.equal(trigger.querySelector('.idsSelect-valueText').textContent,'디자인, 개발, 기획');
     await act(async()=>root.render(h(MultiSelect,{...props,maxVisibleLabels:1,presentation:'inline'})));
-    assert.equal(node.querySelectorAll('.multi-inline-chip').length,3);
+    assert.equal(node.querySelectorAll('.idsSelect-tag').length,3);
   }finally{await act(async()=>root.unmount());node.remove();}
 });
 

@@ -16,7 +16,7 @@ async function expectReadOnlyRoles(dialog, labels) {
   await expect(trigger).toBeDisabled();
   for (const label of labels) await expect(dialog.getByRole('button', { name: `${label} 제거`, exact: true })).toBeDisabled();
   await trigger.evaluate(element => element.click());
-  await expect(dialog.locator('.custom-select[data-multiselect] .select-popup:not([hidden])')).toHaveCount(0);
+  await expect(dialog.locator('.idsSelect-root[data-multiselect] .idsSelect-popup:not([hidden])')).toHaveCount(0);
 }
 
 test('profile roles are disabled and stay unchanged when personal information is saved or cancelled', async ({ page, isMobile }) => {

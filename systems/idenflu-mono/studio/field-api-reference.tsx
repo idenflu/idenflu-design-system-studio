@@ -51,7 +51,7 @@ export function SelectAPIReference() {return <>
       ['prefixIcon','undefined','값 앞의 장식 아이콘입니다. 입력값이나 제출값에 포함하지 않습니다.'],
       ['checkbox','true','옵션 텍스트 앞에 Checkbox를 표시합니다. false로 지정하면 선택된 옵션에 체크 아이콘을 표시합니다.'],
       ['popupStrategy',"'absolute'",'기본은 래퍼 기준 배치입니다. 스크롤·클리핑 컨테이너에서는 fixed로 화면 경계를 따라 배치할 수 있습니다.'],
-      ['className','undefined','custom-select 래퍼에 추가합니다. 라벨은 이 래퍼 밖에 있습니다.'],
+      ['className','undefined','idsSelect-root 래퍼에 추가합니다. 라벨은 이 래퍼 밖에 있습니다.'],
       ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error나 내부 필수 오류가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
     ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[
@@ -86,9 +86,9 @@ export function SelectAPIReference() {return <>
   ]} /></Section>
   <Section id="select-styles" title="스타일" description="입력과 팝업은 같은 테마·크기 토큰을 사용합니다."><ReferenceTable label="Select 스타일" rows={[
     ...sharedStyles,
-    ['.custom-select / .select-trigger / .select-popup','CSS 선택자','컴포넌트 내부','전체 래퍼·기본 트리거·팝업입니다. className 아래에 범위를 제한해 조정하세요.'],
-    ['.select-option / .multi-inline-tags / .multi-inline-more','CSS 선택자','컴포넌트 내부','옵션·태그 영역·축약 버튼입니다. 선택 배열은 CSS로 숨겨진 태그가 아니라 value에서 관리하세요.'],
-    ['.component-helper / .field-error','CSS 선택자','필드 도움말·오류','오류 문구와 연결된 ID, aria-describedby·aria-invalid는 유지하세요. error는 기본형·검색형·태그형의 오류 경계를 함께 표시합니다.'],
+    ['.idsSelect-root / .idsSelect-trigger / .idsSelect-popup','CSS 선택자','컴포넌트 내부','전체 래퍼·기본 트리거·팝업입니다. className 아래에 범위를 제한해 조정하세요.'],
+    ['.idsSelect-option / .idsSelect-tags / .idsSelect-more','CSS 선택자','컴포넌트 내부','옵션·태그 영역·축약 버튼입니다. 선택 배열은 CSS로 숨겨진 태그가 아니라 value에서 관리하세요.'],
+    ['.idsField-helper / .idsField-error','CSS 선택자','필드 도움말·오류','오류 문구와 연결된 ID, aria-describedby·aria-invalid는 유지하세요. error는 기본형·검색형·태그형의 오류 경계를 함께 표시합니다.'],
   ]} /></Section>
 </>;}
 

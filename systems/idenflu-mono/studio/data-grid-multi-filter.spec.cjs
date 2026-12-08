@@ -29,7 +29,7 @@ test('searchable multi-filters combine OR and AND, keep choices and reset to all
   await expect(teams.getByRole('option',{name:'프로덕트 디자인',exact:true})).toHaveAttribute('aria-selected','true');
   await expect(teams.getByRole('option',{name:'개발',exact:true})).toHaveAttribute('aria-selected','true');
   await teamSearch.press('Escape');await expect(teamTrigger).toBeFocused();
-  await expect(teamTrigger.locator('.select-value-text')).toHaveText('프로덕트 디자인 외 1개');
+  await expect(teamTrigger.locator('.idsSelect-valueText')).toHaveText('프로덕트 디자인 외 1개');
   await expect(teamTrigger).toHaveAccessibleName('담당 팀 필터: 프로덕트 디자인, 개발');
   expect(await grid.locator('.data-grid-filter-row').evaluate(element=>element.getBoundingClientRect().height)).toBeCloseTo(height,0);
   const statuses=await open(grid,'상태 필터');
@@ -62,7 +62,7 @@ test('multi-filter summaries follow sm md lg sizing and fixed popups fit the vie
     await example.getByRole('combobox',{name:/^복수 필터 크기:/}).click();
     await example.getByRole('listbox',{name:'복수 필터 크기',exact:true}).getByRole('option',{name:label,exact:true}).click();
     await expect(grid.locator('.data-grid-filter-row')).toHaveAttribute('data-size',size);
-    const expected=await grid.locator('.data-grid-search .idsTextField-group').evaluate(element=>element.getBoundingClientRect().height);
+    const expected=await grid.locator('.data-grid-search .idsField-group').evaluate(element=>element.getBoundingClientRect().height);
     const heights=await grid.locator('.data-grid-filter-row input.idsTextField-input,.data-grid-filter-row button[role="combobox"]').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height));
     expect(heights).toHaveLength(5);for(const height of heights)expect(height).toBeCloseTo(expected,0);
     expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeCloseTo(bodyHeight,0);
@@ -72,8 +72,8 @@ test('multi-filter summaries follow sm md lg sizing and fixed popups fit the vie
     expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.y).toBeGreaterThanOrEqual(0);
     expect(bounds.x+bounds.width).toBeLessThanOrEqual(viewport.width+1);expect(bounds.y+bounds.height).toBeLessThanOrEqual(viewport.height+1);
     await opened.search.press('Escape');
-    await expect(triggerFor(grid,'담당 팀 필터').locator('.select-value-text')).toHaveText('프로덕트 디자인 외 1개');
-    expect(await triggerFor(grid,'담당 팀 필터').locator('.select-summary-count').evaluate(element=>element.getBoundingClientRect().right <= element.closest('.select-value-text').getBoundingClientRect().right + 1)).toBe(true);
+    await expect(triggerFor(grid,'담당 팀 필터').locator('.idsSelect-valueText')).toHaveText('프로덕트 디자인 외 1개');
+    expect(await triggerFor(grid,'담당 팀 필터').locator('.idsSelect-summaryCount').evaluate(element=>element.getBoundingClientRect().right <= element.closest('.idsSelect-valueText').getBoundingClientRect().right + 1)).toBe(true);
     await expect(grid.locator('tbody tr[data-grid-row-id]')).toHaveCount(4);
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);

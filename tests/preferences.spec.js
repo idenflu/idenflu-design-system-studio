@@ -86,7 +86,7 @@ test('previous defaults migrate to 36px while an explicit new 38px preference su
 
 test('size tokens render matching button, input and select heights at 32, 36 and 40px', async ({page}) => {
   await openApp(page,'foundations/sizes');
-  const sizes = await page.locator('.route-sizes .react-studio-size-grid > section').evaluateAll(cards => cards.map(card => ['.button','.idsTextField-input','.select-trigger'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
+  const sizes = await page.locator('.route-sizes .react-studio-size-grid > section').evaluateAll(cards => cards.map(card => ['.idsButton-root','.idsField-input','.idsSelect-trigger'].map(selector => card.querySelector(selector).getBoundingClientRect().height)));
   expect(sizes).toEqual([[32,32,32],[36,36,36],[40,40,40]]);
 });
 

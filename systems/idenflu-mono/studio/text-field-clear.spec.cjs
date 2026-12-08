@@ -4,15 +4,15 @@ test('search TextField uses the shared clear action, resets its filter and keeps
   await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
   const toolbar=page.locator('#text-field-hide-label-toolbar');
   const search=toolbar.getByRole('searchbox',{name:'프로젝트 검색',exact:true});
-  const group=toolbar.locator('.idsTextField-group');
+  const group=search.locator('..');
   const dimensions=()=>group.evaluate(element=>{const box=element.getBoundingClientRect();return {width:box.width,height:box.height};});
   const before=await dimensions();
   await search.fill('없는 프로젝트');
   const clear=toolbar.getByRole('button',{name:'프로젝트 검색 지우기',exact:true});
   await expect(clear).toBeVisible();
-  await expect(clear).toHaveClass(/idsTextField-action/);
+  await expect(clear).toHaveClass(/\bidsField-action\b/);
   expect(await dimensions()).toEqual(before);
-  const comparison=page.getByRole('button',{name:'검색어 지우기',exact:true});
+  const comparison=page.getByRole('button',{name:'검색 지우기',exact:true});
   await page.getByRole('searchbox',{name:'검색',exact:true}).fill('스타일 비교');
   const styles=locator=>locator.evaluate(element=>{
     const css=getComputedStyle(element),icon=getComputedStyle(element.querySelector('.ui-icon'));
@@ -26,7 +26,13 @@ test('search TextField uses the shared clear action, resets its filter and keeps
   if(isMobile) await clear.tap(); else await clear.click();
   await expect(search).toHaveValue('');await expect(search).toBeFocused();await expect(clear).toBeHidden();
   await expect(toolbar.getByRole('status')).toContainText('4개 프로젝트');
-  await search.fill('브랜드');await search.press('Tab');await expect(clear).toBeFocused();await clear.press('Enter');
+  const fieldRing=()=>group.evaluate(element=>getComputedStyle(element,'::after').boxShadow);
+  await search.fill('브랜드');
+  await expect.poll(fieldRing).not.toBe('none');
+  await search.press('Tab');await expect(clear).toBeFocused();
+  await expect.poll(fieldRing).toBe('none');
+  await expect(clear).not.toHaveCSS('box-shadow','none');
+  await clear.press('Enter');
   await expect(search).toHaveValue('');await expect(search).toBeFocused();
   expect(await dimensions()).toEqual(before);
 });

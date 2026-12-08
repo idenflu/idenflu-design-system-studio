@@ -35,6 +35,7 @@ const options = [
   { value: "marketing", label: "마케팅" },
   { value: "operations", label: "운영", disabled: true },
 ];
+const tagSummaryValues = ["design", "development", "marketing"];
 const multipleOptions = [
   { value: "design", label: "디자인" },
   { value: "development", label: "개발" },
@@ -649,6 +650,60 @@ export function SelectDemos() {
             선택 초기화
           </Button>
         </div>
+      </Section>
+      <Section title="태그 사이즈">
+        <Grid
+          columns={{ base: 1, sm: 2 }}
+          gap={6}
+          alignItems="start"
+          className="react-studio-field-grid"
+        >
+          {sizes.flatMap((size) =>
+            [false, true].map((readOnly) => {
+              const label = `${size.toUpperCase()} ${readOnly ? "읽기 전용 태그" : "편집 가능 태그"}`;
+              return (
+                <MultiSelect
+                  key={label}
+                  label={label}
+                  options={options}
+                  size={size}
+                  presentation="inline"
+                  defaultValue={["design"]}
+                  readOnly={readOnly}
+                />
+              );
+            })
+          )}
+        </Grid>
+      </Section>
+      <Section
+        title="+N개 축약"
+        description="세 팀을 선택한 상태에서 태그 하나와 나머지 개수를 표시하거나 개수만 표시합니다."
+      >
+        <Grid
+          columns={{ base: 1, sm: 2 }}
+          gap={6}
+          alignItems="start"
+          className="react-studio-field-grid"
+        >
+          {[1, 0].flatMap((maxVisibleTags) =>
+            [false, true].map((readOnly) => {
+              const limit = maxVisibleTags === 1 ? "태그 하나와 개수" : "개수만 표시";
+              const label = readOnly ? `${limit} · 읽기 전용` : limit;
+              return (
+                <MultiSelect
+                  key={label}
+                  label={label}
+                  options={options}
+                  presentation="inline"
+                  defaultValue={tagSummaryValues}
+                  maxVisibleTags={maxVisibleTags}
+                  readOnly={readOnly}
+                />
+              );
+            })
+          )}
+        </Grid>
       </Section>
       <Section title="필수 선택">
         <form

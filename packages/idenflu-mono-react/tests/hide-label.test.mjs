@@ -31,7 +31,7 @@ function linkedLabel(container, control, hidden) {
   const label = container.querySelector('label');
   assert.equal(label.control, control);
   assert.equal(label.htmlFor, control.id);
-  assert.equal(label.matches('.sr-only, .idsTextField-labelHidden > .idsTextField-label'), hidden);
+  assert.equal(label.matches('.idsField-labelHidden > .idsField-label'), hidden);
   assert.equal(label.hasAttribute('hidden'), false);
   assert.equal(label.hasAttribute('aria-hidden'), false);
   assert.equal(control.hasAttribute('aria-hidden'), false);
@@ -121,7 +121,7 @@ for (const [name, Component, variant] of selectVariants) {
       }));
       await f.render(render(undefined));
       const control = f.container.querySelector('[role=combobox]');
-      assert.equal(linkedLabel(f.container, control, false).querySelector('.field-required')?.textContent.trim(), '필수');
+      assert.equal(linkedLabel(f.container, control, false).querySelector('.idsField-required')?.textContent.trim(), '필수');
 
       await f.render(render(true));
       assert.equal(linkedLabel(f.container, control, true).textContent, '팀');
@@ -132,7 +132,7 @@ for (const [name, Component, variant] of selectVariants) {
 
       await click(control);
       if (multiple && variant.searchable) {
-        const search = f.container.querySelector('.multi-search-input');
+        const search = f.container.querySelector('.idsSelect-popupInput');
         assert.equal(search.getAttribute('aria-label'), '팀 검색');
         assert.equal(document.activeElement, search);
       }
@@ -158,12 +158,12 @@ test('hidden labels retain their control connections in server markup', () => {
   ));
   const container = document.createElement('div');
   container.innerHTML = markup;
-  const labels = [...container.querySelectorAll('label')];
+  const labels = [...container.querySelectorAll('.idsField-label')];
   assert.equal(labels.length, 7);
   const controlIds = new Set();
   for (const label of labels) {
     assert.ok(label.control);
-    assert.equal(label.matches('.sr-only, .idsTextField-labelHidden > .idsTextField-label'), true);
+    assert.equal(label.matches('.idsField-labelHidden > .idsField-label'), true);
     assert.equal(label.hasAttribute('hidden'), false);
     assert.equal(label.hasAttribute('aria-hidden'), false);
     controlIds.add(label.control.id);

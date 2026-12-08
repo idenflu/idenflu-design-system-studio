@@ -22,9 +22,9 @@ test('floating screen settings update the workspace and persist after reload',as
   await dialog.getByRole('slider',{name:'컨트롤 높이'}).fill('48');
   await expect(page.locator('.layout-workspace-sidebar .tree-item').first()).toHaveCSS('font-size','18px');
   await expect(panel(page).locator('.layout-page-heading h1')).toHaveCSS('font-size','30px');
-  await expect(panel(page).locator('.layout-filter-panel .select-trigger').first()).toHaveCSS('height','48px');
+  await expect(panel(page).locator('.layout-filter-panel .idsSelect-trigger').first()).toHaveCSS('height','48px');
   await page.reload();
-  await expect(panel(page).locator('.layout-filter-panel .select-trigger').first()).toHaveCSS('height','48px');
+  await expect(panel(page).locator('.layout-filter-panel .idsSelect-trigger').first()).toHaveCSS('height','48px');
   await trigger.click();
   await expect(dialog.getByRole('slider',{name:'글자 크기'})).toHaveValue('18');
   await dialog.getByRole('button',{name:'화면 조정 닫기'}).click();
@@ -412,7 +412,7 @@ test('project filter popups escape clipping and stay within the viewport',{tag:'
   await page.goto(sample);
   const assertFixedPopup=async trigger=>{
     await trigger.click();
-    const popup=panel(page).locator('.select-popup[data-popup-strategy="fixed"]:visible');
+    const popup=panel(page).locator('.idsSelect-popup[data-popup-strategy="fixed"]:visible');
     await expect(popup).toHaveCSS('position','fixed');
     await expect.poll(()=>popup.evaluate(element=>{
       const bounds=element.getBoundingClientRect();
@@ -432,7 +432,7 @@ test('project filter popups escape clipping and stay within the viewport',{tag:'
     await trigger.press('Escape');
     await expect(trigger).toBeFocused();
   }
-  await expect(panel(page).locator('.select-popup:visible')).toHaveCount(0);
+  await expect(panel(page).locator('.idsSelect-popup:visible')).toHaveCount(0);
 });
 
 test('project search finds names and IDs on submit with compact headers and consistent defaults',async({page,isMobile})=>{
@@ -453,7 +453,7 @@ test('project search finds names and IDs on submit with compact headers and cons
     await expect(search.locator('.field-label, .idsTextField-label')).toHaveText(['프로젝트명 / ID','담당 팀','프로젝트 상태']);
     await expect(clear).toHaveCount(0);
     const textColor=await search.getByRole('combobox',{name:'담당 팀: 전체 팀',exact:true}).evaluate(element=>getComputedStyle(element).color);
-    await expect(search.locator('.multi-inline-placeholder')).toHaveCSS('color',textColor);
+    await expect(search.locator('.idsSelect-placeholder')).toHaveCSS('color',textColor);
     await keyword.fill(`  ${id.toLowerCase()}  `);
     await expect(results).toHaveCount(originalCount);
     await keyword.press('Enter');
@@ -480,7 +480,7 @@ test('project search finds names and IDs on submit with compact headers and cons
     await clear.click();
     await expect(clear).toHaveCount(0);
     await expect(search.getByRole('combobox',{name:'프로젝트 상태: 전체 상태',exact:true})).toBeVisible();
-    await expect(search.locator('.multi-inline-placeholder')).toHaveCSS('color',textColor);
+    await expect(search.locator('.idsSelect-placeholder')).toHaveCSS('color',textColor);
   }
 });
 

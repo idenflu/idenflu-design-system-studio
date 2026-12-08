@@ -75,6 +75,7 @@
   --surface-hover: var(--color-neutral-100);
   --surface-pressed: var(--color-neutral-150);
   --surface-selected: var(--color-blue-100);
+  --surface-selected-hover: var(--color-blue-200);
   --surface-disabled: var(--color-neutral-100);
   --overlay-backdrop: rgb(28 28 28 / 32%);
   --disabled: var(--color-neutral-100);
@@ -154,6 +155,8 @@
   --selected-surface: var(--color-blue-900);
   --disabled: var(--color-neutral-850);
   --overlay-backdrop: rgb(0 0 0 / 64%);
+  --surface-selected: var(--selected-surface);
+  --surface-selected-hover: var(--color-blue-800);
 
   /* Text */
   --text: var(--color-neutral-100);

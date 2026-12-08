@@ -16,7 +16,7 @@ for (const height of [1000, 520]) {
       await project.evaluate(element=>{element.scrollTop=Math.max(0,element.scrollTop-30);});
       await expect.poll(()=>project.evaluate(element=>element.scrollTop)).toBeLessThan(previous);
       await expect.poll(async()=>{
-        const trigger=await team.boundingBox(), popup=await project.locator('.select-popup:not([hidden])').boundingBox();
+        const trigger=await team.boundingBox(), popup=await project.locator('.idsSelect-popup:not([hidden])').boundingBox();
         return Math.min(Math.abs(popup.y-(trigger.y+trigger.height)-6),Math.abs(trigger.y-(popup.y+popup.height)-6));
       }).toBeLessThan(2);
     }

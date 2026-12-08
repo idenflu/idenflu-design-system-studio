@@ -68,7 +68,7 @@ test('detail fields adapt to their panel width without truncating current values
   const team = detail.getByRole('combobox', { name: '담당 팀: 프로덕트 디자인', exact: true });
   const due = detail.getByRole('textbox', { name: '목표 마감일', exact: true });
   const fits = async () => {
-    expect(await team.locator('.select-value-text').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await team.locator('.idsSelect-valueText').evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await expect(due).toHaveValue('2026-11-12');
     expect(await due.evaluate(element => {
       const style = getComputedStyle(element);

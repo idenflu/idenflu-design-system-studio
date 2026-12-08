@@ -61,6 +61,7 @@ export const componentStyles = [
   "src/components/toast/toast.css",
   "src/components/tree/tree.css",
   "src/components/chip/chip.css",
+  "src/components/select/inline-select-tags.css",
   "src/components/list/list.css",
   "src/components/progress/progress.css",
   "src/components/slider/slider.css",

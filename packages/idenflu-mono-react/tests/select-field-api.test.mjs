@@ -41,20 +41,19 @@ for (const {name,Component,props,tag,empty} of variants) {
       assert.equal(control,f.node.querySelector('[id$="-trigger"]'));
       assert.notEqual(control,native);
       assert.equal(control.getAttribute('aria-invalid'),'true','external errors override aria-invalid=false');
-      assert.ok(control.closest('.custom-select').classList.contains('is-invalid'));
       const ids=control.getAttribute('aria-describedby').split(' ');
       assert.equal(new Set(ids).size,3);
       assert.deepEqual(ids.map(id=>document.getElementById(id).textContent),[
         '조직에서 사용할 팀입니다.','팀을 선택하세요.','선택한 팀에 접근할 수 없습니다.',
       ]);
-      assert.equal(f.node.querySelectorAll('.field-error').length,1);
+      assert.equal(f.node.querySelectorAll('.idsField-error').length,1);
       await act(async()=>control.focus());
       assert.equal(document.activeElement,control);
       await render({error:undefined,helperText:undefined});
       assert.equal(ref.current,control,'a normal update keeps the public DOM ref stable');
       assert.equal(control.getAttribute('aria-invalid'),'false');
       assert.equal(control.getAttribute('aria-describedby'),'external-description');
-      assert.equal(f.node.querySelector('.field-error'),null);
+      assert.equal(f.node.querySelector('.idsField-error'),null);
       assert.equal(f.node.querySelector('[helpertext],[error],[buttonref],[inputref]'),null);
     } finally { await f.dispose(); }
     assert.equal(ref.current,null,'unmount clears the ref');
@@ -71,8 +70,8 @@ for (const {name,Component,props,tag,empty} of variants) {
       await act(async()=>{valid=form.checkValidity();});
       assert.equal(valid,false);
       assert.equal(document.activeElement,ref.current,'native required failure focuses the public control');
-      assert.equal(f.node.querySelectorAll('.field-error').length,1);
-      assert.equal(f.node.querySelector('.field-error').textContent,'서버에서 사용할 수 없는 팀입니다.');
+      assert.equal(f.node.querySelectorAll('.idsField-error').length,1);
+      assert.equal(f.node.querySelector('.idsField-error').textContent,'서버에서 사용할 수 없는 팀입니다.');
       assert.equal(f.node.textContent.includes('항목을 선택해주세요.'),false,'server error wins over native fallback');
       if(ref.current.getAttribute('aria-expanded')!=='true') await click(ref.current);
       await click(f.node.querySelector('[role="option"]'));
@@ -81,10 +80,10 @@ for (const {name,Component,props,tag,empty} of variants) {
       assert.equal(ref.current.getAttribute('aria-invalid'),'true','selection does not clear app-owned errors');
       await act(async()=>form.reset());
       assert.equal(new dom.window.FormData(form).get('team'),tag==='INPUT'||Component===Select?'':null);
-      assert.equal(f.node.querySelector('.field-error').textContent,'서버에서 사용할 수 없는 팀입니다.');
+      assert.equal(f.node.querySelector('.idsField-error').textContent,'서버에서 사용할 수 없는 팀입니다.');
       // Passing no external error after a reset also clears the attempted native error.
       await f.render(h('form',null,h(Component,{label:'담당 팀',name:'team',required:true,options,...props,ref})));
-      assert.equal(f.node.querySelector('.field-error'),null);
+      assert.equal(f.node.querySelector('.idsField-error'),null);
       assert.notEqual(ref.current.getAttribute('aria-invalid'),'true');
       assert.deepEqual(changes,[Array.isArray(empty)?['design']:'design'],'reset does not emit a user change');
       await act(async()=>{valid=form.checkValidity();});
@@ -105,8 +104,7 @@ test('Select accepts an empty explicit error and preserves external invalid stat
     control=f.node.querySelector('[role="combobox"]');
     assert.equal(control.getAttribute('aria-invalid'),'true');
     assert.equal(control.getAttribute('aria-describedby'),null);
-    assert.ok(control.closest('.custom-select').classList.contains('is-invalid'));
-    assert.equal(f.node.querySelector('.field-error'),null);
+    assert.equal(f.node.querySelector('.idsField-error'),null);
   } finally { await f.dispose(); }
 });
 
@@ -134,7 +132,7 @@ test('MultiSelect ref follows presentation changes and callback ref replacement'
     await f.render(h(MultiSelect,{label:'팀',options,ref:first,presentation:'inline'}));
     const inline=assigned.at(-1);
     assert.notEqual(inline,initial);
-    assert.ok(inline.classList.contains('multi-inline-trigger'));
+    assert.ok(inline.classList.contains('idsSelect-inlineTrigger'));
     assert.ok(assigned.includes(null));
     await f.render(h(MultiSelect,{label:'팀',options,ref:second,presentation:'inline'}));
     assert.equal(assigned.at(-1),null);
@@ -173,8 +171,8 @@ for (const {name,Component,props,empty} of variants) {
       await act(async()=>control.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true})));
       assert.equal(control.getAttribute('aria-expanded'),'false');
       if (control.tagName==='INPUT') assert.equal(control.readOnly,true);
-      assert.equal(f.node.querySelectorAll('.multi-inline-chip button, button.multi-inline-chip').length,0);
-      for (const button of f.node.querySelectorAll('.multi-clear,.multi-inline-clear')) assert.equal(button.disabled,true);
+      assert.equal(f.node.querySelectorAll('.idsSelect-tag button, button.idsSelect-tag').length,0);
+      for (const button of f.node.querySelectorAll('.idsSelect-clear,.idsSelect-inlineClear')) assert.equal(button.disabled,true);
       assert.deepEqual(new dom.window.FormData(form).getAll('team'),Array.isArray(initial)?initial:[initial]);
       assert.deepEqual(changes,[]);
       await render(false);

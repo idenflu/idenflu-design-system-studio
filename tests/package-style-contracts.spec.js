@@ -4,14 +4,16 @@ const { React, C, h, renderToStaticMarkup, renderCases } = require('./fixtures/p
 const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
 const { resolve } = require('node:path');
 
-async function mount(page, testInfo, content) {
+const addPublicStyles = page => page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+
+async function mount(page, testInfo, content, applyStyles = addPackageStyles) {
   await page.goto('/');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
     body { font:18px/1.6 Georgia,serif; background:#fff4e5; color:#353535; }
     #cases { display:grid; gap:24px; width:min(760px, calc(100vw - 32px)); }
     [data-case] { min-width:0; }
   </style></head><body><p id="host">기존 앱 본문</p><main id="cases">${content}</main></body></html>`);
-  await addPackageStyles(page);
+  await applyStyles(page);
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
 }
 
@@ -25,6 +27,66 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#161616' : '#ffffff');
   await page.emulateMedia({ forcedColors: 'active' });
   expect(await canvas()).toBe('canvas');
+});
+
+test('Select uses shared sizes and styles its states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const options = [{value:'one', label:'디자인'}];
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.Select, {options, label:'담당 팀', size:'sm', className:'team-select', error:'팀을 선택하세요', popupStrategy:'fixed'}),
+    h(C.SearchSelect, {options, label:'팀 검색', size:'lg', disabled:true}),
+    h(C.MultiSelect, {options, label:'참여 팀', presentation:'inline', defaultValue:['one']}),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+
+  const trigger = page.getByRole('combobox', {name:/^담당 팀:/});
+  const root = page.locator('.team-select');
+  await expect(root).toHaveClass(/\bidsSelect-root\b/);
+  await expect(root).toHaveAttribute('data-size','sm');
+  await expect(trigger).toHaveCSS('height','32px');
+  await expect(root.locator('.idsSelect-popup')).toBeHidden();
+  await expect(trigger).toHaveAccessibleDescription('팀을 선택하세요');
+  await page.keyboard.press('Tab');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).not.toHaveCSS('box-shadow','none');
+
+  const search = page.getByRole('combobox', {name:'팀 검색'});
+  await expect(search).toBeDisabled();
+  await expect(search.locator('..')).toHaveCSS('height','40px');
+  await expect(search.locator('..')).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  const tags = page.getByRole('group', {name:'참여 팀 선택 항목'});
+  await expect(tags.locator('.idsSelect-tag')).toHaveCSS('height','24px');
+  await expect(tags.getByRole('button', {name:'디자인 제거'})).toHaveClass('idsChip-remove');
+  await expect(tags.locator('.idsSelect-metrics button:enabled')).toHaveCount(0);
+  expect(await tags.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
+test('Select variants draw invalid borders and focus rings from aria-invalid', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const options = [{value:'one', label:'디자인'}];
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.Select, {options, label:'기본 선택'}),
+    h(C.SearchSelect, {options, label:'검색 선택'}),
+    h(C.MultiSelect, {options, label:'태그 선택', presentation:'inline'}),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+  const danger = await page.locator('#cases').evaluate(element => {
+    element.style.color = 'var(--border-danger)';
+    return getComputedStyle(element).color;
+  });
+
+  for (const [name, grouped] of [['기본 선택', false], ['검색 선택', true], ['태그 선택', true]]) {
+    const control = page.getByRole('combobox', {name:new RegExp(`^${name}(?::|$)`)});
+    const frame = grouped ? control.locator('..') : control;
+    await expect(frame).not.toHaveCSS('border-color', danger);
+    await control.evaluate(element => element.setAttribute('aria-invalid','true'));
+    await expect(frame).toHaveCSS('border-color', danger);
+    await control.focus();
+    const ring = await frame.evaluate((element, group) =>
+      getComputedStyle(element, group ? '::after' : null).boxShadow, grouped);
+    expect(ring).toContain(danger);
+    await control.blur();
+    await control.evaluate(element => element.setAttribute('aria-invalid','false'));
+    await expect(frame).not.toHaveCSS('border-color', danger);
+  }
 });
 
 test('public component families own their typography and geometry without document CSS', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
@@ -382,7 +444,7 @@ test('TextField and NumberField share input alignment and grouped control styles
     h(C.TextField, {label:'단독 텍스트', alignment:'center'}),
     h(C.TextField, {label:'그룹 텍스트', alignment:'end', size:'sm', prefix:'약'}),
   ));
-  await mount(page, testInfo, markup);
+  await mount(page, testInfo, markup, addPublicStyles);
 
   for (const [name, alignment] of [['기본값', 'end'], ['시작 정렬', 'start'], ['가운데 정렬', 'center'], ['끝 정렬', 'end']]) {
     await expect(page.getByRole('spinbutton', {name})).toHaveCSS('text-align', alignment);
@@ -394,13 +456,16 @@ test('TextField and NumberField share input alignment and grouped control styles
   await expect(standalone).toHaveCSS('height', '36px');
   const grouped = page.getByRole('textbox', {name:'그룹 텍스트', exact:true});
   await expect(grouped).toHaveCSS('text-align', 'end');
-  await expect(page.locator('.idsTextField-group').filter({has:grouped})).toHaveCSS('height', '32px');
-  await expect(page.locator('.idsNumberField-control')).toHaveCount(4);
-  const controls = page.locator('.idsNumberField-control');
+  const textGroup = page.locator('.idsField-group').filter({has:grouped});
+  await expect(textGroup).toHaveCSS('height', '32px');
+  await grouped.focus();
+  expect(await textGroup.evaluate(element => getComputedStyle(element, '::after').boxShadow)).not.toBe('none');
+  const controls = page.locator('.idsField-group').filter({has:page.getByRole('spinbutton')});
+  await expect(controls).toHaveCount(4);
   for (const [index, height] of ['36px', '32px', '36px', '40px'].entries()) {
     await expect(controls.nth(index)).toHaveCSS('height', height);
   }
-  await expect(page.locator('.idsNumberField-root.center-field').getByRole('spinbutton')).toHaveAccessibleName('가운데 정렬');
+  await expect(page.locator('.idsField-root.center-field').getByRole('spinbutton')).toHaveAccessibleName('가운데 정렬');
   await expect(page.getByRole('spinbutton', {name:'끝 정렬'})).toBeDisabled();
   await expect(input).toHaveAccessibleDescription('이상 명');
   expect(await input.evaluate(element => element.parentElement.scrollWidth)).toBeLessThanOrEqual(
@@ -483,13 +548,10 @@ test('default Drawer sections have their own spacing and aligned actions', {tag:
   expect(spacing.overflow).toBe(false);
 });
 
-test('text and searchable fields keep disabled and error appearances outside form patterns', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const options=[{value:'one',label:'디자인'}];
+test('text areas and date fields keep disabled and error appearances outside form patterns', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,
     h(C.TextArea,{label:'오류 설명',error:'설명을 확인해주세요.'}),
     h(C.TextArea,{label:'비활성 설명',disabled:true,defaultValue:'입력 불가'}),
-    h(C.SearchSelect,{label:'비활성 검색',disabled:true,options,defaultValue:'one'}),
-    h(C.MultiSelect,{label:'비활성 태그',disabled:true,presentation:'inline',options,defaultValue:['one']}),
     h(C.DatePicker,{label:'비활성 일자',disabled:true,defaultValue:'2026-11-12'}),
   ));
   await mount(page,testInfo,markup);
@@ -507,14 +569,105 @@ test('text and searchable fields keep disabled and error appearances outside for
     expect(shadow).not.toBe('none');
     await input.blur();
   }
-  for(const name of ['비활성 설명','비활성 검색','비활성 일자']) {
-    const input=name==='비활성 검색' ? page.getByRole('combobox',{name,exact:true}) : page.getByLabel(name,{exact:true});
+  for(const name of ['비활성 설명','비활성 일자']) {
+    const input=page.getByLabel(name,{exact:true});
     await expect(input).toBeDisabled();
     await expect(input).toHaveCSS('color',tokens.disabled);
   }
-  for(const selector of ['.text-area:disabled','.search-select-control','.multi-inline-control','.date-field']) {
+  for(const selector of ['.text-area:disabled','.date-field']) {
     await expect(page.locator(selector)).toHaveCSS('background-color',tokens.surface);
   }
+});
+
+test('inline Select sizes its chips and badges without changing the control height', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const options = [{value:'one', label:'디자인'}, {value:'two', label:'개발'}];
+  const sizes = [
+    {size:'sm', tagHeight:20, controlHeight:32},
+    {size:'md', tagHeight:24, controlHeight:36},
+    {size:'lg', tagHeight:28, controlHeight:40},
+  ];
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    ...sizes.flatMap(({size}) => [false, true].map(readOnly =>
+      h(C.MultiSelect, {
+        key:`${size}-${readOnly}`, label:`${size} ${readOnly ? '읽기 전용' : '편집 가능'}`,
+        size, options, readOnly, presentation:'inline', defaultValue:['one','two'], maxVisibleTags:1,
+      }))),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = document.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+
+  for (const {size, tagHeight, controlHeight} of sizes) {
+    for (const readOnly of [false, true]) {
+      const name = `${size} ${readOnly ? '읽기 전용' : '편집 가능'}`;
+      const control = page.getByRole('combobox', {name:`${name}: 디자인, 개발`}).locator('..');
+      await expect(control).toHaveCSS('height', `${controlHeight}px`);
+      const tagClass = readOnly ? '.idsBadge-root' : '.idsChip-root';
+      const tag = control.locator(`.idsSelect-tag${tagClass}`);
+      await expect(tag).toHaveAttribute('data-size', size);
+      await expect(tag).toHaveCSS('height', `${tagHeight}px`);
+      const metric = control.locator(`.idsSelect-tagMetric${tagClass}`).first();
+      await expect(metric).toHaveAttribute('data-size', size);
+      expect((await tag.boundingBox()).width).toBeCloseTo((await metric.boundingBox()).width);
+      const more = control.locator('.idsSelect-more');
+      await expect(more).toHaveText('+1개');
+      if (readOnly) {
+        await expect(more).toHaveAttribute('data-size', size);
+        await expect(more).toHaveCSS('height', `${tagHeight}px`);
+        await expect(control.locator('[data-more-metric]')).toHaveAttribute('data-size', size);
+      }
+    }
+  }
+
+  await page.locator('#cases .idsSelect-root').evaluateAll(elements => {
+    for (const element of elements) element.style.setProperty('--control-base-height', '48px');
+  });
+  for (const {size, controlHeight} of sizes) {
+    const controls = page.locator(`.idsSelect-root[data-size="${size}"] > .idsSelect-inlineControl`);
+    for (const control of await controls.all()) {
+      await expect(control).toHaveCSS('height', `${controlHeight + 12}px`);
+    }
+  }
+});
+
+test('disabled Select variants match TextField appearance', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const options = [{value:'one', label:'디자인'}];
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.TextField, {label:'텍스트 입력', defaultValue:'디자인', disabled:true}),
+    h(C.Select, {label:'기본 선택', options, defaultValue:'one', disabled:true}),
+    h(C.SearchSelect, {label:'검색 선택', options, defaultValue:'one', disabled:true}),
+    h(C.MultiSelect, {label:'복수 선택', options, defaultValue:['one'], disabled:true}),
+    h(C.MultiSelect, {label:'태그 선택', options, defaultValue:['one'], disabled:true, readOnly:true, presentation:'inline'}),
+    h(C.MultiSelect, {label:'읽기 전용 태그', options:[...options, {value:'two', label:'개발'}], defaultValue:['one','two'], readOnly:true, presentation:'inline', maxVisibleTags:1}),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+  const reference = await page.getByRole('textbox', {name:'텍스트 입력'}).evaluate(element => {
+    const {backgroundColor, borderTopColor, color, cursor} = getComputedStyle(element);
+    return {backgroundColor, borderTopColor, color, cursor};
+  });
+
+  for (const [name, grouped] of [['기본 선택', false], ['검색 선택', true], ['복수 선택', false], ['태그 선택', true]]) {
+    const control = page.getByRole('combobox', {name:new RegExp(`^${name}(?::|$)`)});
+    const frame = grouped ? control.locator('..') : control;
+    await expect(control).toBeDisabled();
+    await expect(frame).toHaveCSS('background-color', reference.backgroundColor);
+    await expect(frame).toHaveCSS('border-top-color', reference.borderTopColor);
+    await expect(frame).toHaveCSS('cursor', reference.cursor);
+    await expect(control).toHaveCSS('color', reference.color);
+  }
+  const tag = page.getByRole('group', {name:'태그 선택 선택 항목'}).getByText('디자인', {exact:true});
+  await expect(tag.filter({visible:true})).toHaveCSS('color', reference.color);
+  const readOnlyTags = page.getByRole('group', {name:'읽기 전용 태그 선택 항목'});
+  await expect(readOnlyTags.locator('.idsSelect-tag.idsBadge-root')).toHaveText('디자인');
+  await expect(readOnlyTags.locator('.idsSelect-more.idsBadge-root')).toHaveText('+1개');
+  await expect(readOnlyTags.getByRole('button')).toHaveCount(0);
+  const visibleBadge = await readOnlyTags.locator('.idsSelect-tag').boundingBox();
+  const measuredBadge = await readOnlyTags.locator('[data-tag-metric]').first().boundingBox();
+  expect(visibleBadge.width).toBeCloseTo(measuredBadge.width);
 });
 
 test('all Spinner kinds respect small, medium and large sizes', {tag:['@theme','@mobile']}, async ({page},testInfo) => {

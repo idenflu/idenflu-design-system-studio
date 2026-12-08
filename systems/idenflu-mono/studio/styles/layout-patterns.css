@@ -141,7 +141,7 @@
 .layout-page-content:has(> .data-grid) > .layout-filter-panel.layout-filter-panel--borderless { border-color:transparent; border-inline-width:0; padding-inline:0; }
 .layout-filter-panel > div { width:180px; }
 .layout-filter-panel > div:has(.layout-project-keyword) { width:280px; max-width:100%; }
-.layout-project-status-filter .multi-inline-placeholder { color:var(--text); }
+.layout-project-status-filter .idsSelect-placeholder { color:var(--text); }
 @media (min-width:601px) { .layout-filter-panel > div:has(> .layout-project-status-filter) { width:240px; } }
 @media (max-width:600px) {
   .layout-filter-panel:has(.layout-project-status-filter) > div { flex-basis:calc(50% - var(--space-2) / 2); }
@@ -429,7 +429,7 @@
   .layout-page-content > .data-grid .data-grid-selection { order:-1; flex-basis:100%; border-inline-end:0; }
   .layout-page-content > .data-grid .data-grid-page-tools { display:contents; }
   .layout-page-content > .data-grid .data-grid-page-size .field-label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
-  .layout-page-content > .data-grid .data-grid-page-size .select-trigger { width:72px; }
+  .layout-page-content > .data-grid .data-grid-page-size .idsSelect-trigger { width:72px; }
   .layout-page-content > .data-grid .data-grid-footer > .component-helper { flex:1; min-width:0; }
   .layout-page-content > .data-grid .data-grid-footer .pagination { flex-basis:100%; justify-content:flex-start; }
 }

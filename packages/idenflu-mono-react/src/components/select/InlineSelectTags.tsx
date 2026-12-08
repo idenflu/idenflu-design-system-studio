@@ -1,5 +1,8 @@
 import * as React from 'react';
+import { type Size } from '../../shared/types';
 import { type SelectOption } from './Select';
+import { Badge } from '../badge/Badge';
+import { Chip } from '../chip/Chip';
 
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
 function tagLimit(value: number | 'responsive' | undefined) {
@@ -10,6 +13,7 @@ interface InlineSelectTagsProps {
   label: string;
   placeholder: string;
   options: readonly SelectOption[];
+  size?: Size;
   disabled?: boolean;
   readOnly?: boolean;
   maxVisibleTags?: number | 'responsive';
@@ -20,7 +24,7 @@ interface InlineSelectTagsProps {
   onFocusControl: () => void;
 }
 
-export function InlineSelectTags({label, placeholder, options, disabled, readOnly, maxVisibleTags, open, listId, onRemove, onOpen, onFocusControl}: InlineSelectTagsProps) {
+export function InlineSelectTags({label, placeholder, options, size, disabled, readOnly, maxVisibleTags, open, listId, onRemove, onOpen, onFocusControl}: InlineSelectTagsProps) {
   const host = React.useRef<HTMLDivElement>(null);
   const measure = React.useRef<HTMLDivElement>(null);
   const focusControl = React.useRef(onFocusControl);
@@ -59,8 +63,8 @@ export function InlineSelectTags({label, placeholder, options, disabled, readOnl
       }
       const focused = element.ownerDocument.activeElement as HTMLElement | null;
       const index = focused?.getAttribute('data-selected-tag-index');
-      if (element.contains(focused) && ((index != null && Number(index) >= count) || (focused?.matches('button.multi-inline-more') && count === options.length))) focusControl.current();
-      element.style.setProperty('--multi-more-width', `${moreWidth}px`);
+      if (element.contains(focused) && ((index != null && Number(index) >= count) || (focused?.matches('button.idsSelect-more') && count === options.length))) focusControl.current();
+      element.style.setProperty('--select-more-width', `${moreWidth}px`);
       setFitted(previous => previous === count ? previous : count);
     };
     update();
@@ -73,17 +77,74 @@ export function InlineSelectTags({label, placeholder, options, disabled, readOnl
     return () => { active = false; observer?.disconnect(); win.removeEventListener('resize', update); };
   }, [options, limit]);
 
-  const content = (option: SelectOption) => <>
-    {option.icon && <span className="select-option-icon" aria-hidden="true">{option.icon}</span>}
-    <span className="multi-inline-chip-label">{option.label}</span>
-    {!readOnly && <span className="ui-icon icon-x" aria-hidden="true" />}
-  </>;
-  return <div ref={host} className={`multi-inline-tags${hiddenCount ? ' has-overflow' : ''}`} role="group" aria-label={`${label} 선택 항목`}>
-    {options.length ? options.slice(0, visibleCount).map((option, index) => readOnly ? <span key={option.value} className="multi-inline-chip">{content(option)}</span> : <button key={option.value} type="button" className="multi-inline-chip" data-selected-tag-index={index} aria-label={`${option.label} 제거`} disabled={disabled || option.disabled} onClick={() => onRemove(option.value)}>{content(option)}</button>) : <span className="multi-inline-placeholder">{placeholder}</span>}
-    {hiddenCount > 0 && (readOnly ? <span className="multi-inline-more">+{hiddenCount}개</span> : <button className="multi-inline-more" type="button" disabled={disabled} aria-label={`${label} 선택 항목 ${hiddenCount}개 더 보기`} aria-haspopup="listbox" aria-expanded={open} aria-controls={listId} onClick={onOpen}>+{hiddenCount}개</button>)}
-    <div ref={measure} className="multi-inline-metrics" aria-hidden="true">
-      {options.map(option => <span key={option.value} className="multi-inline-tag-metric" data-tag-metric>{content(option)}</span>)}
-      <span className="multi-inline-more" data-more-metric>+{options.length}개</span>
+  const renderTag = (option: SelectOption, index?: number) => {
+    const className = index === undefined ? "idsSelect-tagMetric" : "idsSelect-tag";
+    const content = (
+      <span className="idsSelect-tagContent">
+        {option.icon && <span className="idsSelect-optionIcon" aria-hidden="true">{option.icon}</span>}
+        <span className="idsSelect-tagLabel">{option.label}</span>
+      </span>
+    );
+
+    return readOnly ? (
+      <Badge className={className} size={size}>{content}</Badge>
+    ) : (
+      <Chip
+        className={className}
+        size={size}
+        closable
+        removeLabel={`${option.label} 제거`}
+        disabled={index === undefined || disabled || option.disabled}
+        data-selected-tag-index={index}
+        onRemove={index === undefined ? undefined : () => onRemove(option.value)}
+      >
+        {content}
+      </Chip>
+    );
+  };
+
+  const renderMore = (count: number, measuring = false) => {
+    const className = measuring ? "idsSelect-moreMetric" : "idsSelect-more";
+    const metric = measuring ? "" : undefined;
+    const content = `+${count}개`;
+
+    return readOnly ? (
+      <Badge className={className} size={size} data-more-metric={metric}>{content}</Badge>
+    ) : (
+      <button
+        className={className}
+        type="button"
+        disabled={measuring || disabled}
+        data-more-metric={metric}
+        aria-label={`${label} 선택 항목 ${count}개 더 보기`}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        onClick={measuring ? undefined : onOpen}
+      >
+        {content}
+      </button>
+    );
+  };
+
+  return (
+    <div ref={host} className="idsSelect-tags" data-overflow={hiddenCount ? "" : undefined} role="group" aria-label={`${label} 선택 항목`}>
+      {options.length ? (
+        options.slice(0, visibleCount).map((option, index) => (
+          <React.Fragment key={option.value}>{renderTag(option, index)}</React.Fragment>
+        ))
+      ) : (
+        <span className="idsSelect-placeholder">{placeholder}</span>
+      )}
+      {hiddenCount > 0 && renderMore(hiddenCount)}
+      <div ref={measure} className="idsSelect-metrics" aria-hidden="true">
+        {options.map(option => (
+          <span key={option.value} className="idsSelect-tagMeasure" data-tag-metric>
+            {renderTag(option)}
+          </span>
+        ))}
+        {renderMore(options.length, true)}
+      </div>
     </div>
-  </div>;
+  );
 }

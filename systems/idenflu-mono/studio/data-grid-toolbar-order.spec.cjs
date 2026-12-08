@@ -227,20 +227,20 @@ test('toolbar configuration keeps stable control widths and complete single-line
   const expectStableWidths = async () => {
     const current = await controls.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().width));
     for (const [index,width] of current.entries()) expect(width).toBeCloseTo(widths[index],1);
-    for (const text of await controls.locator('.select-value-text').evaluateAll(elements => elements.map(element => ({fits:element.scrollWidth <= element.clientWidth})))) {
+    for (const text of await controls.locator('.idsSelect-valueText').evaluateAll(elements => elements.map(element => ({fits:element.scrollWidth <= element.clientWidth})))) {
       expect(text.fits).toBe(true);
     }
   };
   const expectOptionsFit = async (name,labels) => {
     const trigger = settings.getByRole('combobox', {name:new RegExp(`^${name}:`)});
     await trigger.click();
-    const optionLabels = settings.getByRole('listbox', {name,exact:true}).locator('.option-label');
+    const optionLabels = settings.getByRole('listbox', {name,exact:true}).locator('.idsSelect-optionLabel');
     await expect(optionLabels).toHaveText(labels);
     const metrics = await optionLabels.evaluateAll(elements => elements.map(element => {
       const range = element.ownerDocument.createRange();
       range.selectNodeContents(element);
       const lines = new Set([...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0).map(rect => rect.top));
-      const copy = element.closest('.select-option-copy');
+      const copy = element.closest('.idsSelect-optionCopy');
       return {
         text:element.textContent,
         lines:lines.size,

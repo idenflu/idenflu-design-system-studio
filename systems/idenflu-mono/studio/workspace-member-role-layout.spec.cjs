@@ -24,15 +24,15 @@ for (const { width, adjusted } of [{ width: 1440, adjusted: false }, { width: 10
       await page.evaluate(() => window.IdenfluPreferences.set({ fontSize: 18, spacing: 150, controlHeight: 48 }));
     }
     const { panel, row } = await openMemberRoles(page);
-    const chips = row.locator('.multi-inline-chip');
+    const chips = row.locator('.idsSelect-tag');
     const visibleCount = await chips.count();
     expect(visibleCount).toBeGreaterThan(0);
     expect(visibleCount).toBeLessThanOrEqual(3);
-    if (visibleCount < 3) await expect(row.locator('button.multi-inline-more')).toHaveText(`+${3-visibleCount}개`);
+    if (visibleCount < 3) await expect(row.locator('button.idsSelect-more')).toHaveText(`+${3-visibleCount}개`);
     const boxes = await chips.evaluateAll(nodes => nodes.map(node => ({ top: node.getBoundingClientRect().top, bottom: node.getBoundingClientRect().bottom })));
     expect(Math.max(...boxes.map(box => box.top)) - Math.min(...boxes.map(box => box.top))).toBeLessThanOrEqual(1);
-    const firstControl = await row.locator('.multi-inline-control').boundingBox();
-    const otherControl = await panel.locator('tbody tr').filter({ hasText: 'seoyeon@example.com' }).locator('.multi-inline-control').boundingBox();
+    const firstControl = await row.locator('.idsSelect-inlineControl').boundingBox();
+    const otherControl = await panel.locator('tbody tr').filter({ hasText: 'seoyeon@example.com' }).locator('.idsSelect-inlineControl').boundingBox();
     expect(Math.abs(firstControl.height - otherControl.height)).toBeLessThanOrEqual(1);
     await expect(row.getByRole('combobox', { name: /김민수 역할:.*관리자.*편집자.*뷰어/ })).toBeVisible();
   });
@@ -43,12 +43,12 @@ test('narrow role fields summarize tags and keep all roles keyboard editable', a
   await page.setViewportSize({ width: 1024, height: 900 });
   const { panel, row, trigger } = await openMemberRoles(page);
   await row.locator('.layout-inline-select').evaluate(element => { element.style.width = '140px'; });
-  const tags = row.locator('.multi-inline-tags');
+  const tags = row.locator('.idsSelect-tags');
   const more = tags.getByRole('button', { name: /더 보기$/ });
   await expect(more).toBeVisible();
   expect(await tags.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-  const firstControl = await row.locator('.multi-inline-control').boundingBox();
-  const otherControl = await panel.locator('tbody tr').filter({ hasText: 'seoyeon@example.com' }).locator('.multi-inline-control').boundingBox();
+  const firstControl = await row.locator('.idsSelect-inlineControl').boundingBox();
+  const otherControl = await panel.locator('tbody tr').filter({ hasText: 'seoyeon@example.com' }).locator('.idsSelect-inlineControl').boundingBox();
   expect(Math.abs(firstControl.height - otherControl.height)).toBeLessThanOrEqual(1);
   await more.focus();
   await more.press('Enter');

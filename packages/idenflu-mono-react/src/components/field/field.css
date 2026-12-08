@@ -11,16 +11,18 @@
 }
 
 .idsField-group {
+  --field-group-ring: var(--field-group-focus, var(--focus, var(--primary)));
+
   position: relative;
   display: flex;
   align-items: stretch;
   min-width: 0;
-  height: var(--control-height);
+  height: var(--control-height, var(--control-base-height));
   border: 1px solid var(--control-border);
-  border-radius: var(--control-radius);
-  background: var(--surface-raised);
-  transition: border-color var(--motion-fast) var(--motion-easing) box-shadow
-    var(--motion-fast) var(--motion-easing);
+  border-radius: var(--field-group-radius, var(--control-radius));
+  background: var(--field-group-background, var(--surface-raised));
+  transition: border-color var(--motion-fast, 120ms) var(--motion-easing, ease),
+    box-shadow var(--motion-fast, 120ms) var(--motion-easing, ease);
 
   /* Input 스타일 초기화 */
   & .idsField-input {
@@ -57,18 +59,16 @@
       content: "";
       position: absolute;
       inset: -1px;
-      z-index: var(--z-focus);
-      box-shadow: inset 0 0 0 2px var(--focus);
+      z-index: var(--z-focus, 1);
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 2px var(--field-group-ring);
       pointer-events: none;
     }
   }
 
-  &:is(:has(> .idsField-input[aria-invalid="true"])) {
+  &:has(> .idsField-input[aria-invalid="true"]) {
+    --field-group-ring: var(--border-danger);
     border-color: var(--border-danger);
-
-    &::after {
-      box-shadow: inset 0 0 0 2px var(--border-danger);
-    }
   }
 
   &:has(> .idsField-input:disabled) {
@@ -83,7 +83,7 @@
   }
 
   &:has(input[readonly]:not(:disabled)) {
-    color: var(--disabled-text);
+    color: var(--text-disabled);
 
     & * {
       color: currentColor;
@@ -146,17 +146,25 @@
 }
 
 .idsField-action {
-  flex: 0 0 calc(var(--control-height) - 2px);
+  --field-action-size: calc(
+    var(--control-height, var(--control-base-height)) - 2px
+  );
+
+  flex: 0 0 var(--field-action-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: calc(var(--control-height) - 2px);
-  height: calc(var(--control-height) - 2px);
+  width: var(--field-action-size);
+  height: var(--field-action-size);
   margin: 0;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--text-secondary);
+
+  &[hidden] {
+    display: none;
+  }
 
   &:hover:not(:disabled) {
     background: var(--surface-hover);
@@ -165,7 +173,7 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--focus-on-light);
+    box-shadow: inset 0 0 0 2px var(--focus-on-light, var(--primary));
   }
 
   &:disabled {
@@ -194,7 +202,7 @@
 }
 
 .idsField-helper {
-  margin-block-start: var(--space-1);
+  margin-block-start: var(--space-01);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);

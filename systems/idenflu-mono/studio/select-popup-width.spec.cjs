@@ -5,14 +5,14 @@ const labels=['전체','SI 구축','솔루션 납품'];
 // Narrow the first single Select like a content-sized filter row and use the labels from the reported case.
 async function openSelect(page,wrapperStyle) {
   await page.goto(url);
-  const trigger=page.locator('.custom-select:not([data-multiselect]):not(.search-select) > .select-trigger').first();
+  const trigger=page.locator('.idsSelect-root:not([data-multiselect]):not(.idsSelect-search) > .idsSelect-trigger').first();
   await trigger.evaluate((node,[labels,style])=>{
-    const root=node.closest('.custom-select');
+    const root=node.closest('.idsSelect-root');
     root.parentElement.setAttribute('style',style);
-    root.querySelectorAll('.option-label').forEach((label,index)=>{ label.textContent=labels[index%labels.length]; });
+    root.querySelectorAll('.idsSelect-optionLabel').forEach((label,index)=>{ label.textContent=labels[index%labels.length]; });
   },[labels,wrapperStyle]);
   await trigger.click();
-  const popup=trigger.locator('..').locator('.select-popup');
+  const popup=trigger.locator('..').locator('.idsSelect-popup');
   await expect(popup).toBeVisible();
   return {trigger,popup};
 }
@@ -21,14 +21,14 @@ function measure(popup) {
   return popup.evaluate(node=>{
     const box=element=>element.getBoundingClientRect();
     return {
-      trigger:box(node.parentElement.querySelector('.select-trigger')).width,
+      trigger:box(node.parentElement.querySelector('.idsSelect-trigger')).width,
       popup:{left:box(node).left,right:box(node).right,width:box(node).width},
       viewport:document.documentElement.clientWidth,
-      options:[...node.querySelectorAll('.select-option')].slice(0,3).map(option=>{
-        const label=option.querySelector('.option-label');
+      options:[...node.querySelectorAll('.idsSelect-option')].slice(0,3).map(option=>{
+        const label=option.querySelector('.idsSelect-optionLabel');
         return {
           lines:Math.round(box(label).height/parseFloat(getComputedStyle(label).lineHeight)),
-          checkInset:Math.round(box(option.querySelector('.select-option-checkbox')).left-box(option).left),
+          checkInset:Math.round(box(option.querySelector('.idsSelect-optionCheckbox')).left-box(option).left),
         };
       }),
     };
@@ -60,5 +60,5 @@ test('a widened list near the viewport edge stays visible and keyboard selectabl
   await trigger.press('ArrowDown');
   await trigger.press('Enter');
   await expect(popup).toBeHidden();
-  await expect(popup.locator('.select-option').nth(1)).toHaveAttribute('aria-selected','true');
+  await expect(popup.locator('.idsSelect-option').nth(1)).toHaveAttribute('aria-selected','true');
 });

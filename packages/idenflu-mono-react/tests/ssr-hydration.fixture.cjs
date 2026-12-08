@@ -74,7 +74,7 @@ async function main() {
         assert.equal(document.activeElement,ref.current);
       }
       await act(async()=>refs.team.current.click());
-      await act(async()=>refs.team.current.closest('.custom-select').querySelectorAll('[role="option"]')[1].click());
+      await act(async()=>refs.team.current.closest('.idsSelect-root').querySelectorAll('[role="option"]')[1].click());
       async function edit(ref,value) {
         await act(async()=>{
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(ref.current,value);

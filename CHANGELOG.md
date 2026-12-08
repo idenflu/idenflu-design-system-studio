@@ -17,6 +17,7 @@
 ### 수정
 
 - `Dialog`의 기본 너비를 콘텐츠에 맞춥니다. 기존 기본 너비인 640px을 지정하려면 `size="md"`를 사용합니다.
+- 태그형 `MultiSelect`는 태그의 X 버튼으로 선택값을 제거합니다. 라벨을 눌러도 태그를 제거하거나 목록을 열지 않으며, 읽기 전용 태그와 축약 개수는 Badge로 표시합니다.
 
 ### 호환성
 
@@ -26,6 +27,8 @@
 - Divider 루트와 라벨은 `.idsDivider-root`와 `.idsDivider-label`로 선택합니다. 기존 `.divider--*`는 `.idsDivider-horizontal`, `.idsDivider-vertical`, `.idsDivider-solid`, `.idsDivider-dashed`, `.idsDivider-start`, `.idsDivider-center`, `.idsDivider-end`, `.idsDivider-labeled`로 바뀝니다.
 - 목록 루트 선택자 `.simple-list`와 `.selectable-list`는 `.idsList-root`와 `.idsSelectableList-root`로 바뀝니다. `ListItem`과 `SelectableListItem`은 각각 `.idsList-item`과 `.idsSelectableList-item`으로 선택합니다.
 - `SelectableListItem`의 현재 항목은 `aria-current="true"`로 표시합니다. 현재 항목은 마우스나 터치의 입력 대상에서 제외되며, `aria-pressed`는 토글 버튼 상태를 표시합니다.
+- Select 계열의 CSS 선택자를 갱신합니다. 루트·기본 트리거·팝업·옵션은 각각 `.idsSelect-root`, `.idsSelect-trigger`, `.idsSelect-popup`, `.idsSelect-option`을 사용합니다. 검색 입력과 태그 컨트롤은 `.idsSelect-searchInput`, `.idsSelect-inlineControl`이고, 태그 영역과 축약 버튼은 `.idsSelect-tags`, `.idsSelect-more`입니다. 도움말과 오류에는 `.idsField-helper`, `.idsField-error`를 사용합니다.
+- 네이티브 `<select>`에 제공하던 `.select-input` 스타일을 제거합니다.
 - `DialogHeader`, `DialogBody`, `DialogFooter`를 제거합니다. 각각 `DialogTitle`, `DialogContent`, `DialogActions`를 사용합니다. 대응하는 CSS 선택자는 `.idsDialog-title`, `.idsDialog-content`, `.idsDialog-actions`입니다. `Dialog` 루트와 구분선형은 `.idsDialog-root`와 `.idsDialog-divided`로 선택합니다.
 - `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as`로 `h1`부터 `h6`까지 지정합니다. 제목과 설명 또는 닫기 버튼을 함께 배치할 때는 `<header>`로 묶습니다.
 - `DialogActions`를 `<div>`로 렌더링합니다. `DialogContent`가 있는 창에서는 본문만 스크롤되며, 스크롤 이벤트는 `DialogContent`의 `onScroll`에서 받습니다.
