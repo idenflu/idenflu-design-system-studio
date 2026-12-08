@@ -748,7 +748,25 @@ import { Button, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon } from '@i
 
 ## Alert
 
-`Alert`는 관련 입력이나 작업 영역에 표시하는 인라인 안내입니다. `variant="info | success | warning | danger"`로 의미에 맞는 색상을 사용합니다. 정적인 안내에는 알림 역할을 생략하고, 작업 후 나타나는 완료 안내에는 `role="status"`, 즉시 알려야 하는 오류에는 `role="alert"`를 지정합니다.
+`Alert`는 관련 입력이나 작업 영역에 표시하는 인라인 안내입니다. `severity`는 `info`(기본값), `success`, `warning`, `danger`를 지원합니다. `variant="default"`는 상태에 맞는 배경을 사용하고, `variant="outline"`은 투명한 배경에 1px 테두리를 표시합니다.
+
+기본 아이콘은 `info`에 `info`, `success`에 `check-circle`, `warning`에 `warning`, `danger`에 `x-circle`을 사용합니다. `icon={<Icon name="info" />}`처럼 React 노드를 전달해 바꿀 수 있고, `icon={null}`로 아이콘과 그 간격을 없앨 수 있습니다. 아이콘은 장식으로 처리하며 상태의 의미는 메시지에 담습니다.
+
+`AlertTitle`은 기본적으로 `strong`으로 렌더링되며, 문서 구조에 맞춰 `as="h2"`처럼 제목 수준을 지정할 수 있습니다. `AlertDescription`은 본문을 단락으로 렌더링합니다. 각 구성 요소는 필요할 때 추가하며, 텍스트만 자식으로 전달할 수도 있습니다. `action`에 전달한 버튼이나 링크는 본문 아래에 표시됩니다.
+
+정적인 안내에는 알림 역할을 생략하고, 작업 후 나타나는 완료 안내에는 `role="status"`, 즉시 알려야 하는 오류에는 `role="alert"`를 지정합니다. 동적 메시지와 동작이 함께 있으면 본문을 감싼 요소에 역할을 지정합니다.
+
+```tsx
+import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/mono-react';
+
+<Alert severity="danger" variant="outline"
+  action={<Button type="button" size="sm" onClick={retrySave}>다시 시도</Button>}>
+  <div role="alert">
+    <AlertTitle>저장 실패</AlertTitle>
+    <AlertDescription>연결을 확인한 뒤 다시 시도해 주세요.</AlertDescription>
+  </div>
+</Alert>
+```
 
 ## Toast
 

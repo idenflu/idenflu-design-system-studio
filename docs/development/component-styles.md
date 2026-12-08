@@ -1,0 +1,24 @@
+# React 컴포넌트 클래스와 CSS
+
+`packages/idenflu-mono-react/src/components/`에서 새 컴포넌트를 만들거나 기존 컴포넌트의 클래스와 CSS를 정리할 때 참고합니다. Button은 색상과 외형 조합, TextField는 내부 슬롯과 상태 선택자, Alert는 두 패턴을 적용한 예시입니다.
+
+## 클래스 조합
+
+- 루트나 내부 요소의 클래스는 `ids<Component>-<part>` 형식을 사용합니다. 예를 들어 Button은 `idsButton-root`와 `idsButton-loadingLabel`을, TextField는 공유 필드 클래스인 `idsField-root`와 `idsField-action`을 사용합니다.
+- 속성에 따라 클래스가 달라지는 루트는 `cva`로 조합합니다. Button은 `color`와 `variant`를, Alert는 `severity`와 `variant`를 별도 축으로 정의합니다. 기본 Alert에는 `idsAlert-root idsAlert-info`가 붙고, `outline`을 선택하면 `idsAlert-outline`이 추가됩니다.
+- 고정 슬롯에는 해당 슬롯 클래스를 직접 지정합니다. 호출부의 `className`을 받는 슬롯에는 `classes()`로 기본 클래스와 합칩니다. 루트에 `cva`를 쓴다면 `className`을 그 호출에 전달합니다. TextField처럼 루트와 실제 입력이 나뉘는 컴포넌트는 각 클래스가 적용되는 DOM 위치를 기존 공개 API에 맞춥니다.
+
+[Button 구현](../../packages/idenflu-mono-react/src/components/button/Button.tsx) · [TextField 구현](../../packages/idenflu-mono-react/src/components/text-field/TextField.tsx) · [Alert 구현](../../packages/idenflu-mono-react/src/components/alert/Alert.tsx)
+
+## CSS 적용
+
+- 컴포넌트 CSS에 루트 레이아웃, 외형, 슬롯과 상태 규칙을 둡니다. 색상 클래스는 `--alert-bg`나 `--button-border`처럼 컴포넌트가 사용하는 변수를 설정하고, 루트와 외형 클래스는 이 변수를 배경이나 테두리에 적용합니다. 테두리는 컴포넌트의 디자인과 레이아웃에 맞춥니다. Button `outline`은 inset 그림자를, Alert `outline`과 TextField 입력은 실제 테두리를 사용합니다.
+- 색상·간격·글꼴·컨트롤 설정은 현재 [공통 스타일 입력](../../packages/idenflu-mono-react/src/styles/)을 먼저 확인합니다. `idsControl`과 `data-size`는 Button·TextField처럼 공통 컨트롤 크기를 사용하는 요소에 적용합니다.
+- 상태와 요소 관계는 클래스에 범위를 두고 CSS 중첩을 사용합니다. TextField는 그룹 안의 `.idsField-input`으로 입력기 상태를 구분하고, Alert는 제목 바로 뒤에 설명이 있을 때만 두 요소 사이에 간격을 둡니다.
+- 새 컴포넌트 CSS를 추가할 때는 [스타일 빌드 입력](../../packages/idenflu-mono-react/scripts/styles.mjs)의 `componentStyles`에 등록합니다. 소비 앱은 `@idenflu/mono-react/styles.css`로 불러옵니다. 작업에 참고할 공통 스타일과 제외할 단독 산출물은 [deprecated 스타일](deprecated-styles.md)에서 확인합니다.
+
+[Button CSS](../../packages/idenflu-mono-react/src/components/button/button.css) · [TextField의 공유 필드 CSS](../../packages/idenflu-mono-react/src/components/field/field.css) · [Alert CSS](../../packages/idenflu-mono-react/src/components/alert/alert.css)
+
+## 변경 확인
+
+기존 클래스를 바꿀 때는 Studio, 테스트, 소비 앱에 안내한 셀렉터를 먼저 확인합니다. 공개 셀렉터를 변경하는 경우 릴리스 노트에 새 이름을 남깁니다. 패키지를 빌드한 뒤 공개 `styles.css`만 불러온 환경에서 스타일을 확인하고, 변경 범위에 따라 밝은·어두운 테마, 좁은 화면, 키보드 포커스와 비활성 상태를 확인합니다. [검사 안내](testing.md)

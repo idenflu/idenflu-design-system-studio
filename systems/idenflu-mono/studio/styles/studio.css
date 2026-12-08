@@ -341,20 +341,11 @@
   align-items: center;
   gap: var(--space-2);
 }
-.react-studio-icon-label > .ui-icon,
-.react-studio-icon-alert > .ui-icon {
+.react-studio-icon-label > .ui-icon {
   flex: 0 0 16px;
   width: 16px;
   height: 16px;
   color: var(--text-secondary);
-}
-.react-studio-icon-alert {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-3);
-}
-.react-studio-icon-alert > .ui-icon {
-  margin-top: 3px;
 }
 .react-studio-demo > * {
   min-width: 0;

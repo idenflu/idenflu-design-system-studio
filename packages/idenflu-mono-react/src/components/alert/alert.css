@@ -1,6 +1,92 @@
-.inline-alert { padding: calc(var(--space-unit) * 3.5) var(--space-4); border-left: 2px solid var(--primary); background: var(--info-surface); }
-.inline-alert strong { font-size:var(--font-size-body); line-height:var(--line-height-body); font-weight:var(--font-weight-medium); }
-.inline-alert p { margin-top: calc(var(--space-unit) * 0.5); color: var(--text-secondary); }
-.inline-alert--success { border-left-color: var(--success); background: var(--success-surface); }
-.inline-alert--warning { border-left-color: var(--warning); background: var(--warning-surface); }
-.inline-alert--danger { border-left-color: var(--danger); background: var(--danger-surface); }
+.idsAlert-root {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-02);
+  padding: calc(var(--space-03)) var(--space-04);
+  background: var(
+    --alert-bg,
+    color-mix(in srgb, var(--alert-border) 10%, var(--canvas))
+  );
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+
+  & .idsAlert-icon {
+    --icon-size: calc(var(--space-unit) * 4.5);
+
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: 1lh;
+    color: var(--alert-border);
+
+    & > svg {
+      width: var(--icon-size);
+      height: var(--icon-size);
+    }
+  }
+
+  & .idsAlert-body {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & .idsAlert-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-02);
+
+    &:not(:empty) {
+      margin-block-start: var(--space-03);
+    }
+  }
+}
+
+.idsAlert-title {
+  display: block;
+  color: var(--alert-title-color);
+  font-weight: var(--font-weight-medium);
+
+  + .idsAlert-description {
+    margin-block-start: var(--space-01);
+  }
+}
+
+.idsAlert-description {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+/* Severity */
+
+.idsAlert-info {
+  --alert-bg: var(--info-surface);
+  --alert-border: var(--info);
+  --alert-title-color: var(--info-dark);
+}
+
+.idsAlert-success {
+  --alert-bg: var(--success-surface);
+  --alert-border: var(--success);
+  --alert-title-color: var(--success-dark);
+}
+
+.idsAlert-warning {
+  --alert-bg: var(--warning-surface);
+  --alert-border: var(--warning);
+  --alert-title-color: var(--warning-dark);
+}
+
+.idsAlert-danger {
+  --alert-bg: var(--danger-surface);
+  --alert-border: var(--danger);
+  --alert-title-color: var(--danger-dark);
+}
+
+/* Variant */
+
+.idsAlert-outline {
+  background: transparent;
+  border: 1px solid var(--alert-border);
+}

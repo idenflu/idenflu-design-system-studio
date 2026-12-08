@@ -49,6 +49,94 @@ test('public component families own their typography and geometry without docume
   await expect(page.locator('#host')).toHaveCSS('font-size','18px');
 });
 
+test('Alert severity, icons, outlines and actions work with the public stylesheet', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
+  const severityIcons = [
+    ['info', 'info'], ['success', 'check-circle'], ['warning', 'warning'], ['danger', 'x-circle'],
+  ];
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.Alert, {id:'plain', className:'custom-alert'}, '안내 문구'),
+    severityIcons.map(([severity]) => h('section', {key:severity, 'data-severity':severity},
+      h(C.Alert, {severity}, h(C.AlertDescription, null, '기본 알림')),
+      h(C.Alert, {severity, variant:'outline'}, h(C.AlertDescription, null, '테두리 알림')),
+    )),
+    h(C.Alert, {id:'override', severity:'warning', icon:h('svg', {role:'img', 'aria-label':'사용자 아이콘'})}, '아이콘 교체'),
+    h(C.Alert, {id:'hidden-icon', icon:null}, '아이콘 숨김'),
+    h(C.Alert, {id:'with-action', severity:'danger', variant:'outline', action:h(React.Fragment, null,
+      h(C.Button, {type:'button', style:{width:180}}, '다시 시도'),
+      h(C.Button, {type:'button', style:{width:180}}, '상세 보기'),
+    )},
+    h(C.AlertTitle, {as:'h2'}, '저장 실패'),
+    h(C.AlertDescription, null, '연결을 확인한 뒤 다시 시도해 주세요. '.repeat(4))),
+  ));
+  await page.goto('/');
+  await page.setContent(`<!doctype html><html data-theme="${testInfo.project.use.colorScheme}"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head><body style="color: var(--text)">${markup}</body></html>`);
+  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+
+  const backgrounds = [];
+  for (const [severity, icon] of severityIcons) {
+    const alerts = page.locator(`[data-severity="${severity}"] > .idsAlert-root`);
+    await expect(alerts.nth(0)).toHaveClass(`idsAlert-root idsAlert-${severity}`);
+    await expect(alerts.nth(1)).toHaveClass(`idsAlert-root idsAlert-outline idsAlert-${severity}`);
+    const indicators = alerts.locator(`.idsAlert-icon[aria-hidden="true"] .icon-${icon}`);
+    await expect(indicators).toHaveCount(2);
+    await expect(indicators.first()).toBeVisible();
+    const [defaultStyle, outlineStyle] = await alerts.evaluateAll(elements => elements.map(element => {
+      const style = getComputedStyle(element);
+      return {
+        background:style.backgroundColor,
+        borderWidths:[style.borderTopWidth, style.borderRightWidth, style.borderBottomWidth, style.borderLeftWidth],
+      };
+    }));
+    expect(defaultStyle.borderWidths).toEqual(Array(4).fill('0px'));
+    expect(outlineStyle.borderWidths).toEqual(Array(4).fill('1px'));
+    expect(outlineStyle.background).toBe('rgba(0, 0, 0, 0)');
+    backgrounds.push(defaultStyle.background);
+  }
+  expect(new Set(backgrounds).size).toBe(severityIcons.length);
+
+  const plain = page.locator('#plain');
+  await expect(plain).toHaveText('안내 문구');
+  await expect(plain).toHaveCSS('background-color', backgrounds[0]);
+  await expect(plain).toHaveClass('idsAlert-root idsAlert-info custom-alert');
+  await expect(plain.locator('.idsAlert-icon .icon-info')).toBeVisible();
+  await expect(plain.locator('.idsAlert-action')).toHaveCount(0);
+  const override = page.locator('#override');
+  await expect(override.locator('.idsAlert-icon svg')).toBeVisible();
+  await expect(override.locator('.icon-warning')).toHaveCount(0);
+  await expect(override.getByRole('img')).toHaveCount(0);
+  const hidden = page.locator('#hidden-icon');
+  await expect(hidden.locator('.idsAlert-icon')).toHaveCount(0);
+  const contentOffset = root => root.locator('.idsAlert-body').evaluate(body =>
+    body.getBoundingClientRect().left - body.parentElement.getBoundingClientRect().left);
+  expect(await contentOffset(hidden)).toBeLessThan(await contentOffset(plain));
+  const alert = page.locator('#with-action');
+  const title = alert.getByRole('heading', {name:'저장 실패', level:2});
+  await expect(title).toBeVisible();
+  const textColor = await page.locator('body').evaluate(body => getComputedStyle(body).color);
+  await expect(title).toHaveCSS('color', textColor);
+  const retry = alert.getByRole('button', {name:'다시 시도'});
+  const details = alert.getByRole('button', {name:'상세 보기'});
+  await page.keyboard.press('Tab');
+  await expect(retry).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(details).toBeFocused();
+  const retryBounds = await retry.boundingBox();
+  const detailsBounds = await details.boundingBox();
+  expect(retryBounds.x).toBe((await title.boundingBox()).x);
+  if (isMobile) {
+    expect(detailsBounds.y).toBeGreaterThan(retryBounds.y);
+    expect(detailsBounds.x).toBe(retryBounds.x);
+    expect(await alert.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(
+      await alert.evaluate(element => element.clientWidth),
+    );
+  } else {
+    expect(detailsBounds.y).toBe(retryBounds.y);
+    expect(detailsBounds.x).toBeGreaterThan(retryBounds.x);
+  }
+});
+
 test('NumberField metadata need no Studio typography or reset', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   await mount(page,testInfo,renderCases().markup);
   const number = page.locator('[data-case="number-field"]');

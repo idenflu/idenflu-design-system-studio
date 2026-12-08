@@ -20,7 +20,7 @@ function createCases() {
     ['radio', '.idsSelection', h(C.Radio, {label:'선택', defaultChecked:true})],
     ['switch', '.idsSelection-switch', h(C.Switch, {label:'알림', defaultChecked:true})],
     ['badge', '.idsBadge-root', h(C.Badge, {color:'success'}, '완료')],
-    ['alert', '.inline-alert', h(C.Alert, {variant:'warning'}, '입력 내용을 확인해주세요.')],
+    ['alert', '.idsAlert-root', h(C.Alert, {severity:'warning'}, '입력 내용을 확인해주세요.')],
     ['progress', '.progress-bar', h(C.Progress, {value:60,max:100,'aria-label':'처리 진행률'})],
     ['circle-progress', '.progress-circle', h(C.CircleProgress, {value:60,label:'전체 진행률'})],
     ['segmented-progress', '.progress-segments', h(C.SegmentedProgress, {value:2,total:4,label:'등록 단계'})],

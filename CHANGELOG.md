@@ -9,6 +9,8 @@
 - `Chip`에 `closable`, `removeLabel`, `onRemove`를 추가해 X 버튼에 삭제 동작을 연결할 수 있습니다.
 - `Badge`에 `rounded`와 `dot`을 추가하고, `BadgeAnchor`로 아이콘이나 텍스트 위에 숫자와 점을 겹쳐 표시할 수 있습니다.
 - `Badge`의 `max`로 숫자 상한을 지정하면 그 값을 넘는 개수를 `max+`로 표시합니다.
+- `AlertTitle`과 `AlertDescription`으로 인라인 알림을 구성하고 `action`으로 버튼이나 링크를 전달할 수 있습니다.
+- `Alert`는 `severity`별 기본 아이콘을 표시합니다. `icon`으로 아이콘을 교체하거나 `icon={null}`로 숨길 수 있습니다.
 
 ### 수정
 
@@ -19,6 +21,7 @@
 - `Chip`을 버튼으로 통일하고 `interactive`, `density`, `variant="ghost"`를 제거합니다. 표시용 칩은 `Badge`로 옮기고, 동작 칩의 SM·MD·LG 기본 높이는 각각 20·24·28px을 사용합니다. 기존 `.chip` 선택자는 `.idsChip-root`로 변경합니다.
 - `Badge`의 기존 색상 `variant`는 `color`로, `appearance="solid"`는 `variant="fill"`로 변경합니다. 기존 `.badge` 선택자는 `.idsBadge-root`로 변경하고, 배지의 이벤트 핸들러와 포커스 속성은 버튼이나 링크로 옮깁니다.
 - Compact 표에서 작은 배지를 표시하려면 `Badge`에 `size="sm"`을 지정합니다.
+- `Alert variant="success"` 또는 `Alert color="success"`로 지정하던 상태값은 `Alert severity="success"`로 옮깁니다. `AlertColor`는 `AlertSeverity`로 바뀝니다. 기본 외형의 왼쪽 보더를 제거하고 `variant="outline"`으로 전체 테두리를 표시할 수 있습니다. 기존 `.inline-alert` 선택자는 `.idsAlert-root`로 변경합니다. 기존 제목과 본문에 알림 스타일을 적용하려면 `AlertTitle`과 `AlertDescription`을 사용합니다.
 
 ## 0.15.0
 

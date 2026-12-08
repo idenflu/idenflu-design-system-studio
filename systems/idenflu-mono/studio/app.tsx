@@ -95,19 +95,15 @@ export function TypographyExample() {
                helperText="팀원이 알아보기 쉬운 이름을 입력해주세요." />
   </>;
 }`,
-  'foundations/colors': `import { Alert, Badge, Button, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
+  'foundations/colors': `import { Alert, AlertDescription, AlertTitle, Badge, Button, TextField } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function ColorExample() {
   return <>
     <Button>저장하기</Button>
     <Badge color="success">완료</Badge>
     <Badge color="warning">검토 필요</Badge>
-    <Alert variant="success"><strong>저장 완료</strong><p>변경사항이 적용되었습니다.</p></Alert>
+    <Alert severity="success"><AlertTitle>저장 완료</AlertTitle><AlertDescription>변경사항이 적용되었습니다.</AlertDescription></Alert>
     <div style={{ background: 'var(--surface)', color: 'var(--text)', border: '1px solid var(--border)' }}>
       <h3>프로젝트 설정</h3>
       <TextField label="프로젝트 이름" defaultValue="idenflu mono" />

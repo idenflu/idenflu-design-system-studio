@@ -178,30 +178,31 @@ export function BadgeExample() {
   </div>;
 }`,
   'components/alert': `import { useState } from 'react';
-import { Alert, Button, Icon } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
+import { Alert, AlertDescription, AlertTitle, Button, Icon } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function AlertExample() {
   const [result, setResult] = useState<'success' | 'danger' | null>(null);
   return <div style={{ display: 'grid', gap: 16 }}>
-    <Alert variant="info"><strong>안내</strong><p>변경사항은 저장 후 적용됩니다.</p></Alert>
-    <Alert variant="success"><strong>완료</strong><p>모든 변경사항을 저장했습니다.</p></Alert>
-    <Alert variant="warning"><strong>주의</strong><p>저장 공간을 확인해주세요.</p></Alert>
-    <Alert variant="danger"><strong>오류</strong><p>연결을 확인하고 다시 시도해주세요.</p></Alert>
+    <Alert><AlertTitle>안내</AlertTitle><AlertDescription>변경사항은 저장 후 적용됩니다.</AlertDescription></Alert>
+    <Alert severity="warning" variant="outline" icon={<Icon name="info" />}>
+      <AlertDescription>저장 공간을 확인해 주세요.</AlertDescription>
+    </Alert>
+    <Alert icon={null}>변경사항은 저장 후 적용됩니다.</Alert>
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
       <Button variant="outline" onClick={() => setResult('success')}>완료 예시 표시</Button>
       <Button variant="outline" onClick={() => setResult('danger')}>오류 예시 표시</Button>
     </div>
-    {result === 'success' && <Alert variant="success" role="status">
-      <strong><Icon name="check-circle" /> 저장 완료</strong>
-      <p>모든 변경사항을 저장했습니다.</p>
+    {result === 'success' && <Alert severity="success" role="status">
+      <AlertTitle>저장 완료</AlertTitle>
+      <AlertDescription>모든 변경사항을 저장했습니다.</AlertDescription>
     </Alert>}
-    {result === 'danger' && <Alert variant="danger" role="alert">
-      <strong>저장 실패</strong><p>연결을 확인한 뒤 다시 시도해주세요.</p>
+    {result === 'danger' && <Alert severity="danger" variant="outline"
+      action={<Button type="button" size="sm" onClick={() => setResult('success')}>다시 시도</Button>}>
+      <div role="alert">
+        <AlertTitle>저장 실패</AlertTitle>
+        <AlertDescription>연결을 확인한 뒤 다시 시도해 주세요.</AlertDescription>
+      </div>
     </Alert>}
   </div>;
 }`,

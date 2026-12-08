@@ -1,6 +1,84 @@
-import * as React from 'react';
-import { classes } from '../../shared/classes';
+import * as React from "react";
+import { cva } from "class-variance-authority";
+import { classes } from "../../shared/classes";
+import { feedbackIconNames } from "../../shared/status-icons";
+import { Icon } from "../icon/Icon";
 
-export interface AlertProps extends React.HTMLAttributes<HTMLDivElement> { variant?: 'info' | 'success' | 'warning' | 'danger' }
+export type AlertSeverity = "info" | "success" | "warning" | "danger";
+export type AlertVariant = "default" | "outline";
 
-export function Alert({ variant = 'info', className, ...props }: AlertProps) { return <div {...props} className={classes('inline-alert', variant !== 'info' && `inline-alert--${variant}`, className)} />; }
+export interface AlertProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "color"> {
+  severity?: AlertSeverity;
+  variant?: AlertVariant;
+  icon?: React.ReactNode;
+  action?: React.ReactNode;
+}
+
+const alertClasses = cva("idsAlert-root", {
+  variants: {
+    variant: {
+      default: null,
+      outline: "idsAlert-outline",
+    },
+    severity: {
+      info: "idsAlert-info",
+      success: "idsAlert-success",
+      warning: "idsAlert-warning",
+      danger: "idsAlert-danger",
+    },
+  },
+});
+
+export const Alert = ({
+  severity = "info",
+  variant = "default",
+  icon,
+  action,
+  children,
+  className,
+  dangerouslySetInnerHTML,
+  ...props
+}: AlertProps) => {
+  const indicator =
+    icon === undefined ? <Icon name={feedbackIconNames[severity]} /> : icon;
+
+  return (
+    <div {...props} className={alertClasses({ variant, severity, className })}>
+      {indicator != null && typeof indicator !== "boolean" && (
+        <span className="idsAlert-icon" aria-hidden="true">
+          {indicator}
+        </span>
+      )}
+      <div className="idsAlert-body">
+        {dangerouslySetInnerHTML == null ? children : (
+          <div dangerouslySetInnerHTML={dangerouslySetInnerHTML} />
+        )}
+        {action != null && typeof action !== "boolean" && (
+          <div className="idsAlert-action">{action}</div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export interface AlertTitleProps extends React.HTMLAttributes<HTMLElement> {
+  as?: "strong" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+}
+
+export const AlertTitle = ({
+  as: Title = "strong",
+  className,
+  ...props
+}: AlertTitleProps) => {
+  return <Title {...props} className={classes("idsAlert-title", className)} />;
+};
+
+export const AlertDescription = ({
+  className,
+  ...props
+}: React.HTMLAttributes<HTMLParagraphElement>) => {
+  return (
+    <p {...props} className={classes("idsAlert-description", className)} />
+  );
+};

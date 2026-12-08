@@ -96,6 +96,11 @@ test('Badge and Alert have separate navigation, demos and React examples', { tag
   await expect(feedback.getByRole('status')).toContainText('저장 완료');
   await feedback.getByRole('button', { name: '오류 예시 표시' }).click();
   await expect(feedback.getByRole('alert')).toContainText('저장 실패');
+  await expect(feedback.getByRole('alert').getByRole('button')).toHaveCount(0);
+  await page.keyboard.press('Tab');
+  await expect(feedback.getByRole('button', { name: '다시 시도' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(feedback.getByRole('status')).toContainText('저장 완료');
 
   await page.goto(base + 'components/accordion');
   await page.locator('summary').filter({ hasText: '어떤 내용을 넣으면 좋을까요?' }).click();
