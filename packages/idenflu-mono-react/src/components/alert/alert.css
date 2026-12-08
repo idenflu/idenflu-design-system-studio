@@ -11,17 +11,15 @@
   line-height: var(--line-height-body);
 
   & .idsAlert-icon {
-    --icon-size: calc(var(--space-unit) * 4.5);
-
     display: flex;
     flex: none;
     align-items: center;
     min-height: 1lh;
     color: var(--alert-border);
 
-    & > svg {
-      width: var(--icon-size);
-      height: var(--icon-size);
+    & > :is(svg, .idsIcon-root) {
+      width: calc(var(--space-unit) * 4.5);
+      height: calc(var(--space-unit) * 4.5);
     }
   }
 

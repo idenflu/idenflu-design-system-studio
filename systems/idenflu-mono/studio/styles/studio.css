@@ -15,7 +15,7 @@
   height: 32px;
   padding: 7px;
 }
-.react-studio :is(.studio-settings-open, .theme-toggle) .ui-icon {
+.react-studio :is(.studio-settings-open, .theme-toggle) .idsIcon-root {
   width: 18px;
   height: 18px;
 }
@@ -31,22 +31,22 @@
 .react-studio .docs-navigation .nav-children a {
   padding-left: var(--space-4);
 }
-.react-studio .nav-group > summary .ui-icon {
+.react-studio .nav-group > summary .idsIcon-root {
   flex: none;
   width: 16px;
   height: 16px;
   transition: transform var(--motion-fast) var(--motion-easing);
 }
-.react-studio .nav-group[open] > summary .ui-icon {
+.react-studio .nav-group[open] > summary .idsIcon-root {
   transform: rotate(180deg);
 }
-.react-studio .nav-subgroup > summary .ui-icon {
+.react-studio .nav-subgroup > summary .idsIcon-root {
   flex: none;
   width: 16px;
   height: 16px;
   transition: transform var(--motion-fast) var(--motion-easing);
 }
-.react-studio .nav-subgroup[open] > summary .ui-icon {
+.react-studio .nav-subgroup[open] > summary .idsIcon-root {
   transform: rotate(180deg);
 }
 .react-studio .sidebar .nav-children a[aria-current="page"],
@@ -76,7 +76,7 @@
   display: grid;
   place-items: center;
 }
-.docs-search-clear .ui-icon {
+.docs-search-clear .idsIcon-root {
   width: 16px;
   height: 16px;
 }
@@ -341,7 +341,7 @@
   align-items: center;
   gap: var(--space-2);
 }
-.react-studio-icon-label > .ui-icon {
+.react-studio-icon-label > .idsIcon-root {
   flex: 0 0 16px;
   width: 16px;
   height: 16px;
@@ -536,7 +536,7 @@
   background: var(--success-surface);
   color: var(--success);
 }
-.react-studio-processing-visual.is-complete .ui-icon {
+.react-studio-processing-visual.is-complete .idsIcon-root {
   width: 32px;
   height: 32px;
 }
@@ -646,9 +646,6 @@
   padding: var(--space-3);
   border: 1px solid var(--divider);
 }
-.studio-icon-expansion-list .ui-icon {
-  --icon-size: var(--preview-icon-size, 18px);
-}
 .studio-icon-expansion-list code {
   max-width: 100%;
   color: var(--text-secondary);
@@ -664,7 +661,7 @@
   gap: var(--space-2);
   white-space: nowrap;
 }
-.studio-status-icon-sample .ui-icon {
+.studio-status-icon-sample .idsIcon-root {
   flex: none;
 }
 .studio-status-icon-sample code {
@@ -826,10 +823,6 @@
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-.react-studio-icons .ui-icon {
-  --icon-size: var(--catalog-icon-size, 24px);
-  flex: none;
-}
 .studio-icon-card > span,
 .studio-icon-card > small {
   max-width: 100%;
@@ -877,9 +870,6 @@
   display: grid;
   justify-items: start;
   gap: var(--space-2);
-}
-.react-studio-icon-pair .ui-icon {
-  --icon-size: 24px;
 }
 .react-studio-icon-pair small {
   color: var(--text-secondary);
@@ -1349,9 +1339,6 @@
   min-width: 0;
   padding-block: var(--space-5);
   border-top: 1px solid var(--divider);
-}
-.icon-catalog .ui-icon {
-  --icon-size: 24px;
 }
 .icon-catalog li > span:last-child {
   color: var(--text-secondary);

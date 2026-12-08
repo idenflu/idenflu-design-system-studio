@@ -36,7 +36,7 @@
 .data-grid-sort:disabled { cursor:default; }
 .data-grid-sort-icon { display:inline-flex; align-items:center; gap:var(--space-1); flex:none; color:var(--text-muted); }
 .data-grid-sort-icon.is-active { color:var(--primary); }
-.data-grid-sort-icon .ui-icon { width:14px; height:14px; }
+.data-grid-sort-icon .idsIcon-root { width:14px; height:14px; }
 .data-grid-sort-priority { font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); font-variant-numeric:tabular-nums; }
 .data-grid .data-grid-table[data-interactive] tbody tr[data-row-selectable="true"] { cursor:pointer; }
 .data-grid .data-grid-select-column { width:52px; }
@@ -48,7 +48,7 @@
 .data-grid-state { position:sticky; inset-inline-start:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-3); min-height:220px; max-width:100%; padding:var(--space-8); color:var(--text-secondary); }
 .data-grid .data-grid-table:has(.data-grid-state-cell) { height:100%; }
 .data-grid .data-grid-state-cell, .data-grid-state { height:100%; }
-.data-grid-state > .ui-icon { width:24px; height:24px; }
+.data-grid-state > .idsIcon-root { width:24px; height:24px; }
 .data-grid-state strong { color:var(--text); font-weight:var(--font-weight-medium); }
 .data-grid-state p { margin:0; }
 .data-grid-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3) var(--space-4); padding:var(--space-3) var(--space-4); }

@@ -115,7 +115,7 @@ export function ColorExample() {
     </div>
   </>;
 }`,
-  'foundations/icons': `import { useState, type CSSProperties } from 'react';
+  'foundations/icons': `import { useState } from 'react';
 import { Badge, Button, Icon, IconButton, TextField } from '@idenflu/mono-react';
 import '@idenflu/mono-react/tokens.css';
 import '@idenflu/mono-react/base.css';
@@ -140,7 +140,7 @@ export function IconExample() {
     <Badge color="primary"><Icon name="circle-dot" />진행 중</Badge>
     <Badge color="danger" variant="fill"><Icon name="x-circle" />오류</Badge>
     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-      <Icon name="columns" style={{ '--icon-size': '20px' } as CSSProperties} />
+      <Icon name="columns" size={20} />
       <span>표시 열</span>
     </div>
     <Button variant="outline" aria-pressed="true"><Icon name="bookmark" />북마크됨</Button>
@@ -321,12 +321,12 @@ function FoundationIcons() {
     <div className="studio-icon-filters" role="group" aria-label="아이콘 분류">{['전체', ...iconCategories.map(item => item.label), '상태·기타'].map(label => <Button key={label} size="sm" variant="outline" aria-pressed={category === label} onClick={() => setCategory(label)}>{label}</Button>)}</div>
     <p className="component-helper" role="status">전체 {componentIcons.length}개 중 {visible.length}개 · 아이콘을 선택하면 사용 코드를 확인할 수 있습니다.</p>
     <Dialog open={!!chosen} onOpenChange={open => { if (!open) setSelected(null); }} closeOnBackdrop aria-label="아이콘 사용 코드" className="studio-icon-dialog">{chosen && <div className="studio-icon-detail">
-      <div className="react-studio-row"><Icon name={chosen.name as IconName} /><strong>{chosen.name}</strong><Button size="sm" variant="outline" onClick={() => setSelected(null)}>선택 닫기</Button></div>
-      <CodeContent key={chosen.name} code={`import { Icon } from '@idenflu/mono-react';\nimport { ${chosen.component} } from '@idenflu/mono-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" />`} />
+      <div className="react-studio-row"><Icon name={chosen.name as IconName} size={Number(size)} /><strong>{chosen.name}</strong><Button size="sm" variant="outline" onClick={() => setSelected(null)}>선택 닫기</Button></div>
+      <CodeContent key={chosen.name} code={`import { Icon } from '@idenflu/mono-react';\nimport { ${chosen.component} } from '@idenflu/mono-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />`} />
     </div>}</Dialog>
-    {visible.length ? <ul className="react-studio-icons" style={{'--catalog-icon-size': `${size}px`} as React.CSSProperties}>{visible.map(({name, component}) => <li key={name}>
+    {visible.length ? <ul className="react-studio-icons">{visible.map(({name, component}) => <li key={name}>
       <button type="button" className="studio-icon-card" aria-label={`${name} 사용 코드`} aria-pressed={selected === name} onClick={() => setSelected(name)}>
-        <Icon name={name as IconName} /><span>{name}</span><small>{component}</small>
+        <Icon name={name as IconName} size={Number(size)} /><span>{name}</span><small>{component}</small>
       </button>
     </li>)}</ul> : <div className="studio-icon-empty"><strong>검색 결과가 없습니다.</strong><p>다른 이름이나 분류로 검색해 보세요.</p><Button variant="outline" onClick={() => {setQuery(''); setCategory('전체');}}>검색 초기화</Button></div>}
   </div>;

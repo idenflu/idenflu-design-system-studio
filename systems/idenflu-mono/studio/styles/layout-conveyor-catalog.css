@@ -31,7 +31,7 @@
 .cv-catalog-card-body { flex:1; padding:var(--space-5); }
 .cv-catalog-card-body > h2 { margin:0; min-height:calc(var(--line-height-title) * 2); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); overflow-wrap:anywhere; }
 .cv-catalog-location { display:flex; align-items:flex-start; gap:var(--space-1); margin-top:var(--space-2); color:var(--text-secondary); font-size:var(--font-size-caption); overflow-wrap:anywhere; }
-.cv-catalog-location .ui-icon { flex:none; width:14px; height:14px; margin-top:2px; }
+.cv-catalog-location .idsIcon-root { flex:none; width:14px; height:14px; margin-top:2px; }
 .cv-catalog-metrics { display:grid; grid-template-columns:1fr 1fr; gap:var(--space-3); margin-top:var(--space-5); }
 .cv-catalog-metrics > div + div { border-inline-start:1px solid var(--divider); padding-inline-start:var(--space-4); }
 .cv-catalog-metrics dt { color:var(--text-secondary); font-size:var(--font-size-caption); }
@@ -42,7 +42,7 @@
 .cv-catalog-card-footer .avatar { flex:none; }
 .cv-catalog-card-footer > .button { flex:none; }
 .cv-catalog-empty { display:flex; flex-direction:column; align-items:center; gap:var(--space-3); padding:var(--space-12) var(--space-5); border:1px solid var(--border); text-align:center; }
-.cv-catalog-empty > .ui-icon { color:var(--text-muted); width:24px; height:24px; }
+.cv-catalog-empty > .idsIcon-root { color:var(--text-muted); width:24px; height:24px; }
 .cv-catalog-empty h2 { font-size:var(--font-size-title); }
 .cv-catalog-empty p { margin-bottom:var(--space-2); color:var(--text-secondary); }
 .cv-detail-drawer .drawer-header { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-4); }
@@ -67,7 +67,7 @@
 .cv-detail-flow { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); padding:var(--space-4); margin-top:var(--space-4); background:var(--surface); }
 .cv-detail-flow > span { display:flex; align-items:center; gap:var(--space-2); min-width:0; padding:var(--space-2) var(--space-3); border:1px solid var(--border-control); background:var(--field-background); font-size:var(--font-size-caption); }
 .cv-detail-flow > span small { color:var(--text-secondary); font-size:inherit; }
-.cv-detail-flow > .ui-icon { flex:none; width:12px; height:12px; color:var(--text-muted); }
+.cv-detail-flow > .idsIcon-root { flex:none; width:12px; height:12px; color:var(--text-muted); }
 .cv-detail-units { padding:0; margin-top:var(--space-4); list-style:none; }
 .cv-detail-units > li { display:flex; align-items:flex-start; gap:var(--space-3); padding-block:var(--space-4); border-top:1px solid var(--divider); }
 .cv-detail-units > li:first-child { border-top:0; }

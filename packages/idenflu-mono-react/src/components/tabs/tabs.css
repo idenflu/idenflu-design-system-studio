@@ -92,7 +92,7 @@
   background: transparent;
   color: var(--text-secondary);
 }
-.tab-close .ui-icon {
+.tab-close .idsIcon-root {
   width: 14px;
   height: 14px;
 }
@@ -129,7 +129,7 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
-.tabs[data-orientation="vertical"] > .tab-list .tab .ui-icon {
+.tabs[data-orientation="vertical"] > .tab-list .tab .idsIcon-root {
   color: inherit;
 }
 .tabs[data-orientation="vertical"] > .tab-list .tab[aria-selected="true"] {

@@ -4,7 +4,7 @@ const url='/systems/idenflu-mono/index.html#/foundations/icons';
 test('workflow icons retain readable size previews and stay within narrow pages',{tag:['@mobile','@theme']},async({page})=>{
   await page.goto(url);
   const additions=page.locator('#icon-workflow-additions');
-  const icons=additions.locator('.ui-icon');
+  const icons=additions.locator('.idsIcon-root');
   await expect(icons).toHaveCount(24);
   for(const size of [14,16,18,20]) {
     await additions.getByRole('button',{name:`${size}px`,exact:true}).click();
@@ -20,7 +20,7 @@ test('workflow icons retain readable size previews and stay within narrow pages'
 test('device and equipment icons render at every preview size and fill the equipment category',{tag:['@mobile','@theme']},async({page})=>{
   await page.goto(url);
   const additions=page.locator('#icon-device-additions');
-  const icons=additions.locator('.ui-icon');
+  const icons=additions.locator('.idsIcon-root');
   await expect(icons).toHaveCount(26);
   for(const size of [14,16,18,20]) {
     await additions.getByRole('button',{name:`${size}px`,exact:true}).click();
@@ -39,7 +39,7 @@ test('workflow examples cycle sort directions and let keyboard users pin and res
   await page.goto(url);
   const example=page.locator('#icon-workflow-examples');
   const sort=example.getByRole('button',{name:'정렬 없음',exact:true});
-  await expect(sort.locator('.ui-icon')).toHaveCount(0);
+  await expect(sort.locator('.idsIcon-root')).toHaveCount(0);
   await sort.click();await expect(example.getByRole('button',{name:'오름차순',exact:true}).locator('.icon-sort-ascending')).toHaveCount(1);
   await example.getByRole('button',{name:'오름차순',exact:true}).click();await expect(example.getByRole('button',{name:'내림차순',exact:true}).locator('.icon-sort-descending')).toHaveCount(1);
   const pin=example.getByRole('button',{name:'상단에 고정',exact:true});
@@ -54,8 +54,8 @@ test('workflow examples cycle sort directions and let keyboard users pin and res
 test('theme controls use common sun and moon icons and preserve theme across reloads',{tag:['@mobile','@theme']},async({page})=>{
   await page.goto(url);
   const button=page.locator('.theme-toggle');
-  await expect(button.locator('.ui-icon')).toHaveCount(2);
-  await expect(button.locator('.ui-icon')).toHaveCount(2);
+  await expect(button.locator('.idsIcon-root')).toHaveCount(2);
+  await expect(button.locator('.idsIcon-root')).toHaveCount(2);
   const initial=await page.locator('html').getAttribute('data-theme');
   const verify=async theme=>{
     await expect(button.locator(theme==='dark'?'.icon-sun':'.icon-moon')).toBeVisible();

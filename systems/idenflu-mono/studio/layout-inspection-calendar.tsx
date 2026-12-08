@@ -157,7 +157,7 @@ export function InspectionCalendarPage({active=true,conveyors,inspections,reques
               <span className="inspection-agenda-item-top"><time>{item.startTime} – {inspectionEndTime(item)}</time><Badge color={inspectionStatusVariant(item.status)}>{inspectionStatusLabels[item.status]}</Badge></span>
               <strong>{item.title}</strong><span>{conveyor?.name}</span><small>{conveyor?.code}<span aria-hidden="true"> · </span>{item.owner}</small>
             </button>;
-          }):<div className="inspection-agenda-empty"><Icon name="calendar"/><h3>{hasFilters?'조건에 맞는 점검이 없습니다':'예정된 점검이 없습니다'}</h3><p>{hasFilters?'설비나 상태 필터를 변경해보세요.':'이 날짜에 새 점검을 등록해보세요.'}</p></div>}</div>
+          }):<div className="inspection-agenda-empty"><Icon name="calendar" size={24}/><h3>{hasFilters?'조건에 맞는 점검이 없습니다':'예정된 점검이 없습니다'}</h3><p>{hasFilters?'설비나 상태 필터를 변경해보세요.':'이 날짜에 새 점검을 등록해보세요.'}</p></div>}</div>
           <Button variant="outline" onClick={event=>openCreate(selectedDate,event.currentTarget)} disabled={!conveyors.length}><Icon name="plus"/>이 날짜에 등록</Button>
         </aside>
       </div>

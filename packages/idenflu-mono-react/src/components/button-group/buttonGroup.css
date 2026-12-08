@@ -59,5 +59,16 @@
   > .idsButton-root[data-size] {
   --control-height: inherit;
   --control-padding-inline: inherit;
-  --icon-size: inherit;
+}
+
+.idsButtonGroup-sm > .idsButton-root .idsIcon-root,
+.idsButtonGroup-root:not([data-size]) > .idsButton-root[data-size="sm"] .idsIcon-root {
+  width: 14px;
+  height: 14px;
+}
+
+.idsButtonGroup-lg > .idsButton-root .idsIcon-root,
+.idsButtonGroup-root:not([data-size]) > .idsButton-root[data-size="lg"] .idsIcon-root {
+  width: 18px;
+  height: 18px;
 }

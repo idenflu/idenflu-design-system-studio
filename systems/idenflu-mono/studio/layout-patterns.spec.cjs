@@ -445,7 +445,7 @@ test('project search finds names and IDs on submit with compact headers and cons
     const results=grid.locator('tr[data-grid-row-id]');
     const originalCount=await results.count();
     const id=await results.first().getAttribute('data-grid-row-id');
-    const name=await results.first().locator('.layout-project-link-title > span:not(.ui-icon)').innerText();
+    const name=await results.first().locator('.layout-project-link-title > span:not(.idsIcon-root)').innerText();
     const team=await results.first().locator('td').nth(3).innerText();
     const status=await results.first().locator('td').nth(2).innerText();
     const clear=search.getByRole('button',{name:'프로젝트 상태 모두 지우기',exact:true});

@@ -28,7 +28,7 @@ test('screen settings preview a color immediately and restore focus after Escape
   const primary=settings(page).getByRole('textbox',{name:'Primary HEX',exact:true});
   await primary.fill('#26734d');
   await primary.press('Enter');
-  await expect(page.locator('.layout-project-link-title .ui-icon').first()).toHaveCSS('color','rgb(38, 115, 77)');
+  await expect(page.locator('.layout-project-link-title .idsIcon-root').first()).toHaveCSS('color','rgb(38, 115, 77)');
   await expect(settings(page)).toBeVisible();
   await primary.press('Escape');
   await expect(settings(page)).toBeHidden();

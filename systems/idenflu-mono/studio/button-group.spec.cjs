@@ -24,8 +24,8 @@ test("ButtonGroup size controls its buttons and takes precedence over a child si
     const copy = group.getByRole("button", { name: "복사" });
     const download = group.getByRole("button", { name: "내보내기" });
     await expect(group).toHaveAttribute("data-size", size);
-    await expect(copy.locator(".ui-icon")).toHaveCSS("width", iconWidth);
-    await expect(download.locator(".ui-icon")).toHaveCSS("width", iconWidth);
+    await expect(copy.locator(".idsIcon-root")).toHaveCSS("width", iconWidth);
+    await expect(download.locator(".idsIcon-root")).toHaveCSS("width", iconWidth);
 
     const dimensions = await copy.evaluate((button) => {
       const style = getComputedStyle(button);
@@ -38,7 +38,7 @@ test("ButtonGroup size controls its buttons and takes precedence over a child si
     await expect(download).toHaveCSS("min-height", `${dimensions.height}px`);
     await expect(download).toHaveCSS("padding-inline-start", `${dimensions.padding}px`);
     await expect(download).toHaveCSS("gap", `${dimensions.gap}px`);
-    await expect(download.locator(".ui-icon")).toHaveCSS("width", iconWidth);
+    await expect(download.locator(".idsIcon-root")).toHaveCSS("width", iconWidth);
   }
   for (const key of ["height", "padding", "gap"]) {
     expect(metrics[0][key]).toBeLessThan(metrics[1][key]);
@@ -47,9 +47,9 @@ test("ButtonGroup size controls its buttons and takes precedence over a child si
 
   const unsized = page.getByRole("group", { name: "파일 작업", exact: true });
   const copy = unsized.getByRole("button", { name: "복사" });
-  await expect(copy.locator(".ui-icon")).toHaveCSS("width", "16px");
+  await expect(copy.locator(".idsIcon-root")).toHaveCSS("width", "16px");
   await copy.evaluate((button) => { button.dataset.size = "sm"; });
-  await expect(copy.locator(".ui-icon")).toHaveCSS("width", "14px");
+  await expect(copy.locator(".idsIcon-root")).toHaveCSS("width", "14px");
 });
 
 test("ButtonGroup shares outline and interaction styles across colors", {
@@ -85,7 +85,7 @@ test("ButtonGroup shares outline and interaction styles across colors", {
     [remove, colors["danger-text"]],
     [restore, colors["disabled-text"]],
   ]) {
-    await expect(button.locator(".ui-icon")).toHaveCSS("background-color", color);
+    await expect(button.locator(".idsIcon-root")).toHaveCSS("background-color", color);
   }
   for (const button of [copy, download, remove]) {
     await expect(button).toHaveCSS("background-color", colors["surface-raised"]);

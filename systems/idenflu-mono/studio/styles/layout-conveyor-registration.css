@@ -11,12 +11,11 @@
 .cv-registration-heading p { color:var(--text-secondary); font-size:var(--font-size-body); line-height:var(--line-height-body); }
 .cv-registration-fields { display:grid; gap:var(--space-6); padding:var(--space-6); }
 .cv-registration-initial-status { display:flex; align-items:flex-start; gap:var(--space-2); padding:var(--space-3); color:var(--text-secondary); background:var(--surface); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
-.cv-registration-initial-status > .ui-icon { flex:none; margin-top:2px; }
+.cv-registration-initial-status > .idsIcon-root { flex:none; margin-top:2px; }
 .cv-registration-error { display:flex; align-items:flex-start; gap:var(--space-2); margin:var(--space-5) var(--space-6) 0; padding:var(--space-3); border-inline-start:2px solid var(--danger); color:var(--danger-text); background:var(--danger-surface); font-size:var(--font-size-body); line-height:var(--line-height-body); }
-.cv-registration-error .ui-icon { flex:none; margin-top:2px; }
+.cv-registration-error .idsIcon-root { flex:none; margin-top:2px; }
 .cv-registration-summary { min-width:0; padding:var(--space-5); border:1px solid var(--border); background:var(--surface); }
 .cv-registration-summary-icon { display:flex; align-items:center; justify-content:center; width:44px; height:44px; margin-bottom:var(--space-4); color:var(--primary); background:var(--selected-surface); }
-.cv-registration-summary-icon .ui-icon { --icon-size:24px; }
 .cv-registration-summary-kicker { color:var(--text-secondary); font-size:var(--font-size-caption); letter-spacing:.8px; }
 .cv-registration-summary > h2 { margin:var(--space-2) 0 var(--space-1); font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); overflow-wrap:anywhere; }
 .cv-registration-summary > p { color:var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); overflow-wrap:anywhere; }

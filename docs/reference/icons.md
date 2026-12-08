@@ -12,10 +12,11 @@ import '@idenflu/mono-react/fields.css';
 import '@idenflu/mono-react/theme.css';
 
 <Icon name="search" />
+<Icon name="search" size={24} />
 <SearchIcon size={20} label="검색" />
 ```
 
-`Icon`은 장식용이며 현재 글자색과 `--icon-size`를 따릅니다. 개별 컴포넌트는 기본 16px이며 `size`로 크기를 지정합니다. 장식용이면 접근성 트리에서 숨겨지고, 의미를 전달하면 `label`을 지정합니다. 아이콘만 있는 버튼에는 버튼의 접근 가능한 이름을 지정하세요.
+`Icon`과 개별 아이콘 컴포넌트의 기본 크기는 16px입니다. 숫자 `size`를 전달하면 가로와 세로에 픽셀 단위로 적용합니다. `Icon`은 현재 글자색으로 표시되며 접근성 트리에서 숨겨집니다. 의미를 전달하는 개별 아이콘에는 `label`을 지정하세요. 아이콘만 있는 버튼에는 버튼의 접근 가능한 이름을 지정하세요.
 
 기존 이름과 Filled 아이콘은 최종 목록에서 제거되었습니다. 예를 들어 `add`, `close`, `person`, `microsoft-excel`은 각각 `plus`, `x`, `user`, `excel`로 변경합니다.
 

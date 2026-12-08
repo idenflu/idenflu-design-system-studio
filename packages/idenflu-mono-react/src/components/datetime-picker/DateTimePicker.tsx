@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Icon } from '../icon/Icon';
 import { RequiredMark } from '../../shared/RequiredMark';
 import { useEscapeLayer } from '../../shared/escape-layer';
 
@@ -299,7 +300,7 @@ function DateTimeWidget({ label, id, name, size, disabled, readOnly, required, h
     onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}
     onInvalid={() => setError(externalError || validate(draft))}
     onKeyDown={event => { if (event.nativeEvent.isComposing) return; if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); openPanel(endpoint); } else if (event.key === 'Enter') { event.preventDefault(); if (!open) publish(draft); } }} />;
-  const trigger = <button ref={triggerRef} className="date-trigger" type="button" disabled={disabled || readOnly} aria-label={range ? '기간 및 시간 선택 열기' : '날짜 및 시간 선택 열기'} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-popup`} onClick={() => open ? close(true) : openPanel()}><span className="ui-icon icon-calendar" aria-hidden="true" /></button>;
+  const trigger = <button ref={triggerRef} className="date-trigger" type="button" disabled={disabled || readOnly} aria-label={range ? '기간 및 시간 선택 열기' : '날짜 및 시간 선택 열기'} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-popup`} onClick={() => open ? close(true) : openPanel()}><Icon name="calendar" /></button>;
   const year = cursor.getFullYear(), month = cursor.getMonth(), offset = makeDay(year, month, 1).getDay(), count = makeDay(year, month + 1, 0).getDate();
   const rows = Math.ceil((offset + count) / 7);
   const first = parse(panel[0])?.day, last = range ? parse(panel[1])?.day : undefined;
@@ -321,7 +322,7 @@ function DateTimeWidget({ label, id, name, size, disabled, readOnly, required, h
         </div>}
         <div className="datetime-panel">
           <div className="datetime-calendar">
-            <div className="calendar-header"><button type="button" className="calendar-nav" aria-label="이전 달" onClick={() => setCursor(clampDay(moveMonth(cursor, -1)))}><span className="ui-icon icon-keyboard-arrow-down" style={{ transform: 'rotate(90deg)' }} aria-hidden="true" /></button><strong id={`${base}-month`} aria-live="polite">{year}년 {month + 1}월</strong><button type="button" className="calendar-nav" aria-label="다음 달" onClick={() => setCursor(clampDay(moveMonth(cursor, 1)))}><span className="ui-icon icon-keyboard-arrow-down" style={{ transform: 'rotate(-90deg)' }} aria-hidden="true" /></button></div>
+            <div className="calendar-header"><button type="button" className="calendar-nav" aria-label="이전 달" onClick={() => setCursor(clampDay(moveMonth(cursor, -1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(90deg)' }} /></button><strong id={`${base}-month`} aria-live="polite">{year}년 {month + 1}월</strong><button type="button" className="calendar-nav" aria-label="다음 달" onClick={() => setCursor(clampDay(moveMonth(cursor, 1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(-90deg)' }} /></button></div>
             <div className="calendar-weekdays" aria-hidden="true">{'일월화수목금토'.split('').map(day => <span key={day}>{day}</span>)}</div>
             <div className="calendar-grid" role="grid" aria-labelledby={`${base}-month`} aria-multiselectable={range || undefined} onPointerLeave={() => setPreview(null)}>
               {Array.from({ length: rows }, (_, row) => <div className="calendar-row" role="row" key={row}>{Array.from({ length: 7 }, (_, column) => {

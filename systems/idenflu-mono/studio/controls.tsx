@@ -146,7 +146,7 @@ export function ThemeControl({ tooltipPosition }: { tooltipPosition?: 'bottom' }
   }, []);
   const label = `${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`;
   return <Tooltip content={label} position={tooltipPosition}><button type="button" className="icon-button theme-toggle" aria-label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
-    <Icon name="moon" className="theme-icon-moon" />
-    <Icon name="sun" className="theme-icon-sun" />
+    <Icon name="moon" size={18} className="theme-icon-moon" />
+    <Icon name="sun" size={18} className="theme-icon-sun" />
   </button></Tooltip>;
 }

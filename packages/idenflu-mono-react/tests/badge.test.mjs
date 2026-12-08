@@ -43,7 +43,7 @@ test('Badge maps each explicit size to data-size while preserving content, varia
       assert.equal(badge.getAttribute('data-record'), 'complete');
       assert.equal(badge.textContent, '완료');
       assert.equal(badge.className, 'idsBadge-root idsBadge-success idsBadge-fill idsBadge-rounded custom-badge');
-      assert.equal(badge.querySelector('.ui-icon').getAttribute('aria-hidden'), 'true');
+      assert.equal(badge.querySelector('.idsIcon-root').getAttribute('aria-hidden'), 'true');
       assert.equal(badge.hasAttribute('variant'), false);
       assert.equal(badge.hasAttribute('color'), false);
       assert.equal(badge.hasAttribute('rounded'), false);
@@ -105,7 +105,7 @@ test('Badge server markup exposes explicit sizes without fixing the default or l
     assert.equal(badge.getAttribute('data-size'), size);
     assert.ok(badge.classList.contains('idsBadge-warning'));
     assert.ok(badge.classList.contains('idsBadge-fill'));
-    assert.ok(badge.querySelector('.ui-icon'));
+    assert.ok(badge.querySelector('.idsIcon-root'));
   }
   assert.equal(container.querySelector('[size], [variant], [color]'), null);
 });
@@ -123,7 +123,7 @@ test('Badge caps a numeric child at max and leaves other content unchanged', asy
     assert.equal(badge.textContent, '99+');
     await f.render(h(Badge, { id: 'count', max: 99 }, h(Icon, { name: 'bell' }), '124'));
     assert.equal(badge.textContent, '124');
-    assert.ok(badge.querySelector('.ui-icon'));
+    assert.ok(badge.querySelector('.idsIcon-root'));
     await f.render(h(Badge, { id: 'count', dot: true, max: 9, color: 'danger' }));
     assert.equal(badge.textContent, '');
     assert.ok(badge.classList.contains('idsBadge-dot'));

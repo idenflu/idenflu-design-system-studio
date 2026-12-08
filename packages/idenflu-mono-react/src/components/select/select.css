@@ -19,7 +19,6 @@
 
   &
     :where(
-      .ui-icon,
       .idsSelect-chevron,
       .idsSelect-clearIcon,
       .idsSelect-optionCheck

@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { Icon } from '../icon/Icon';
 import { RequiredMark } from '../../shared/RequiredMark';
 import { useEscapeLayer } from '../../shared/escape-layer';
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
@@ -237,7 +238,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(fu
         <button ref={trigger} className="date-trigger" type="button" disabled={disabled || readOnly} aria-label={`${title} 열기`}
           aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-popup`} onMouseDown={event => event.preventDefault()}
           onBlur={event => { if (!open && !root.current?.contains(event.relatedTarget as Node | null)) publish(draft); }}
-          onClick={() => open ? close(true) : openPanel()}><span className="ui-icon icon-clock" aria-hidden="true" /></button>
+          onClick={() => open ? close(true) : openPanel()}><Icon name="clock" /></button>
       </div>
       {name && <input type="hidden" name={name} value={current ?? ''} disabled={disabled} />}
       {open && <div ref={popup} className="date-popup time-popup" id={`${base}-popup`} role="dialog" aria-label={title} tabIndex={-1} popover="manual"

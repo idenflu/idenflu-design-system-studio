@@ -1235,9 +1235,7 @@
 .empty-example--compact {
   padding-block: var(--space-10);
 }
-.empty-icon.ui-icon,
-.upload-icon.ui-icon {
-  --icon-size: 32px;
+.empty-icon.idsIcon-root {
   color: var(--text-secondary);
 }
 .empty-example h3 {

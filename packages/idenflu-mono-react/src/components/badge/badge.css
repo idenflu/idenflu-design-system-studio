@@ -16,9 +16,9 @@
   white-space: nowrap;
 
   & .idsIcon {
-    width: var(--badge-icon-size, var(--icon-size, 16px));
-    height: var(--badge-icon-size, var(--icon-size, 16px));
-    flex: 0 0 var(--badge-icon-size, var(--icon-size, 16px));
+    flex: none;
+    width: var(--badge-icon-size, 16px);
+    height: var(--badge-icon-size, 16px);
   }
 }
 

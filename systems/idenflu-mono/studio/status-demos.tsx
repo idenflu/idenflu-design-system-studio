@@ -15,8 +15,8 @@ export function StatusIconDemos() {
       <TableHeader><TableRow><TableHeaderCell scope="col">상태</TableHeaderCell><TableHeaderCell scope="col">기본</TableHeaderCell><TableHeaderCell scope="col">강조</TableHeaderCell><TableHeaderCell scope="col">배지</TableHeaderCell><TableHeaderCell scope="col">사용 기준</TableHeaderCell></TableRow></TableHeader>
       <TableBody>{statuses.map(status=>{const item=statusDefinitions[status];return <TableRow key={status} data-status={status}>
         <TableHeaderCell scope="row">{item.label}</TableHeaderCell>
-        <TableCell><div className="studio-status-icon-sample"><Icon name={item.icon} style={{'--icon-size':`${size}px`} as React.CSSProperties} /><code>{item.icon}</code></div></TableCell>
-        <TableCell><div className="studio-status-icon-sample"><Icon name={item.solidIcon} style={{'--icon-size':`${size}px`} as React.CSSProperties} /><code>{item.solidIcon===item.icon?'기본형 유지':item.solidIcon}</code></div></TableCell>
+        <TableCell><div className="studio-status-icon-sample"><Icon name={item.solidIcon} size={Number(size)} /><code>{item.solidIcon}</code></div></TableCell>
+        <TableCell><div className="studio-status-icon-sample"><Icon name={item.solidIcon} size={Number(size)} /><code>기본형 유지</code></div></TableCell>
         <TableCell><StatusBadge status={status} size="sm" /></TableCell><TableCell>{item.description}</TableCell>
       </TableRow>;})}</TableBody>
     </Table></TableContainer>

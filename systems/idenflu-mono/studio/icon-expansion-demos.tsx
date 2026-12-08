@@ -32,23 +32,23 @@ export function IconExpansionDemos() {
   return <>
     <Section id="icon-device-additions" title="목록·설비·데이터·기기 아이콘 26종" description="목록 접기·펼치기, 설비·물류, 데이터 흐름과 기기를 나타냅니다. line-height는 가운데 줄을 없애 줄 간격만 표현합니다.">
       <Segmented label="목록·설비·데이터·기기 아이콘 미리보기 크기" value={size} onValueChange={setSize} options={previewSizes.map(value=>({value:String(value),label:`${value}px`}))} />
-      <div className="studio-icon-expansion-groups" style={{'--preview-icon-size':`${size}px`} as React.CSSProperties}>
+      <div className="studio-icon-expansion-groups">
         {deviceGroups.map(group=><section className="studio-icon-expansion-group" key={group.label} aria-label={group.label}>
           <header><h3 className="react-studio-example-title">{group.label}</h3><p className="react-studio-caption">{group.description}</p></header>
-          <ul className="studio-icon-expansion-list">{group.icons.map(item=><li key={item.name}><Icon name={item.name} /><code>{item.name}</code><span className="react-studio-caption">{item.label}</span></li>)}</ul>
+          <ul className="studio-icon-expansion-list">{group.icons.map(item=><li key={item.name}><Icon name={item.name} size={Number(size)} /><code>{item.name}</code><span className="react-studio-caption">{item.label}</span></li>)}</ul>
         </section>)}
       </div>
     </Section>
     <Section id="icon-equipment-additions" title="행 간격·설비 아이콘 4종" description="데이터그리드의 행 간격과 컨베이어·점검 작업을 구분합니다.">
       <Segmented label="행 간격·설비 아이콘 미리보기 크기" value={size} onValueChange={setSize} options={previewSizes.map(value=>({value:String(value),label:`${value}px`}))} />
-      <ul className="studio-icon-expansion-list" style={{'--preview-icon-size':`${size}px`} as React.CSSProperties}>{equipmentIcons.map(item=><li key={item.name}><Icon name={item.name} /><code>{item.name}</code><span className="react-studio-caption">{item.label}</span></li>)}</ul>
+      <ul className="studio-icon-expansion-list">{equipmentIcons.map(item=><li key={item.name}><Icon name={item.name} size={Number(size)} /><code>{item.name}</code><span className="react-studio-caption">{item.label}</span></li>)}</ul>
     </Section>
     <Section id="icon-workflow-additions" title="업무·데이터 아이콘 24종" description="정렬·열 관리·문서·권한에 필요한 아이콘입니다. 작은 크기에서도 의미를 구분할 수 있도록 같은 그리드와 선 두께로 구성했습니다.">
       <Segmented label="아이콘 미리보기 크기" value={size} onValueChange={setSize} options={previewSizes.map(value=>({value:String(value),label:`${value}px`}))} />
-      <div className="studio-icon-expansion-groups" style={{'--preview-icon-size':`${size}px`} as React.CSSProperties}>
+      <div className="studio-icon-expansion-groups">
         {groups.map(group=><section className="studio-icon-expansion-group" key={group.label} aria-label={group.label}>
           <header><h3 className="react-studio-example-title">{group.label}</h3><p className="react-studio-caption">{group.description}</p></header>
-          <ul className="studio-icon-expansion-list">{group.names.map(name=><li key={name}><Icon name={name} /><code>{name}</code></li>)}</ul>
+          <ul className="studio-icon-expansion-list">{group.names.map(name=><li key={name}><Icon name={name} size={Number(size)} /><code>{name}</code></li>)}</ul>
         </section>)}
       </div>
     </Section>

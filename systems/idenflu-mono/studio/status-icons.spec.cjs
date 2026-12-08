@@ -10,7 +10,7 @@ test('status semantics stay consistent across badge, toast and data grid example
     for(let i=0;i<workflow.length;i++) {
       const icon=workflow[i][1];
       await expect(badges.nth(i).locator(`.icon-${icon}`)).toBeVisible();
-      await expect(badges.nth(i).locator('.ui-icon')).toHaveAttribute('aria-hidden','true');
+      await expect(badges.nth(i).locator('.idsIcon-root')).toHaveAttribute('aria-hidden','true');
     }
   }
   const work=page.getByRole('group',{name:'업무 상태별 배지',exact:true});
@@ -42,7 +42,7 @@ test('access icons separate role labels from permission outcomes and fit all pre
   await expect(section.locator('.studio-icon-expansion-list li')).toHaveCount(10);
   for(const size of [14,16,18,20]) {
     await section.getByRole('button',{name:`${size}px`,exact:true}).click();
-    const boxes=await section.locator('.studio-icon-expansion-list .ui-icon').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,mask:getComputedStyle(n).maskImage})));
+    const boxes=await section.locator('.studio-icon-expansion-list .idsIcon-root').evaluateAll(nodes=>nodes.map(n=>({width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,mask:getComputedStyle(n).maskImage})));
     for(const box of boxes){expect(box.width).toBe(size);expect(box.height).toBe(size);expect(box.mask).not.toBe('none');}
   }
   await expect(section.getByRole('group',{name:'역할 표시 예시'}).locator('.idsBadge-root')).toHaveText(['소유자','관리자','편집자','뷰어']);
@@ -50,8 +50,12 @@ test('access icons separate role labels from permission outcomes and fit all pre
   const statuses=page.locator('#status-icon-guide');
   await expect(statuses.locator('tbody tr')).toHaveCount(10);
   await statuses.getByRole('button',{name:'14px',exact:true}).click();
-  const progress=statuses.locator('tr[data-status="progress"] .studio-status-icon-sample .ui-icon').first();
-  await expect(progress).toHaveCSS('animation-name','none');
-  expect(await progress.evaluate(n=>n.getBoundingClientRect().width)).toBe(14);
+  const progress=statuses.locator('tr[data-status="progress"] .studio-status-icon-sample .idsIcon-root');
+  await expect(progress).toHaveCount(2);
+  for (const icon of await progress.all()) {
+    await expect(icon).toHaveCSS('animation-name','none');
+    await expect(icon).toHaveCSS('width','14px');
+    await expect(icon).toHaveCSS('height','14px');
+  }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
 });

@@ -102,7 +102,7 @@ function TextFieldHelpers() {
         onChange={(event) => setSearch(event.target.value)}
         placeholder="컴포넌트 검색"
         prefixDecorative
-        prefix={<span className="ui-icon icon-search" />}
+        prefix={<Icon name="search" />}
         clearable
         helperText={
           search
@@ -138,7 +138,7 @@ function TextFieldHelpers() {
           type="password"
           defaultValue="idenflu-mono"
           prefixDecorative
-          prefix={<span className="ui-icon icon-lock" />}
+          prefix={<Icon name="lock" />}
         />
       </GridItem>
       <GridItem colSpan="full" className="react-studio-field-wide">

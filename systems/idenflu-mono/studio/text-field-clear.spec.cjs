@@ -15,7 +15,7 @@ test('search TextField uses the shared clear action, resets its filter and keeps
   const comparison=page.getByRole('button',{name:'검색 지우기',exact:true});
   await page.getByRole('searchbox',{name:'검색',exact:true}).fill('스타일 비교');
   const styles=locator=>locator.evaluate(element=>{
-    const css=getComputedStyle(element),icon=getComputedStyle(element.querySelector('.ui-icon'));
+    const css=getComputedStyle(element),icon=getComputedStyle(element.querySelector('.idsIcon-root'));
     return {width:css.width,height:css.height,padding:css.padding,margin:css.margin,color:css.color,iconWidth:icon.width,iconHeight:icon.height};
   });
   expect(await styles(clear)).toEqual(await styles(comparison));

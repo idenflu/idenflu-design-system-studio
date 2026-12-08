@@ -159,7 +159,7 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
             </div>}
           </section>
           <aside className="cv-registration-summary" aria-label="등록 내용 요약">
-            <div className="cv-registration-summary-icon"><Icon name="columns"/></div><span className="cv-registration-summary-kicker">NEW CONVEYOR</span><h2>{draft.name.trim()||'새 컨베이어'}</h2><p>{draft.code.trim().toUpperCase()||'설비 코드 입력 전'}</p>
+            <div className="cv-registration-summary-icon"><Icon name="columns" size={24}/></div><span className="cv-registration-summary-kicker">NEW CONVEYOR</span><h2>{draft.name.trim()||'새 컨베이어'}</h2><p>{draft.code.trim().toUpperCase()||'설비 코드 입력 전'}</p>
             <dl><div><dt>설치 위치</dt><dd>{draft.location||'선택 전'}</dd></div><div><dt>설비 유형</dt><dd>{conveyorTypeLabels[draft.type]}</dd></div><div><dt>하위 유닛</dt><dd>{draft.units.length}개</dd></div><div><dt>총 이송 길이</dt><dd>{lengthText(draft.units)}</dd></div></dl>
             <div className="cv-registration-route" aria-hidden="true">{draft.units.map((unit,index)=><div key={unit.id}><span>{String(index+1).padStart(2,'0')}</span><div><i/>{conveyorUnitKindLabels[unit.kind]}</div></div>)}</div>
             <p className="component-helper">각 단계에서 입력한 내용을 확인하고, 마지막 단계에서 한 번에 등록합니다.</p>

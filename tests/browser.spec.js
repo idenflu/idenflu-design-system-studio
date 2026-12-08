@@ -100,7 +100,7 @@ for (const prefix of ['', '/dist']) {
     const failures = [];
     page.on('response', response => { if (response.status() >= 400 && /\.svg(?:$|\?)/.test(response.url())) failures.push(response.url()); });
     await page.goto(`${prefix}/systems/idenflu-mono/index.html#/foundations/icons`);
-    const icons = page.locator('.react-studio-icons .ui-icon');
+    const icons = page.locator('.react-studio-icons .idsIcon-root');
     await expect(icons).toHaveCount(iconNames.length);
     for (const name of iconNames) {
       const icon = page.locator(`.react-studio-icons .icon-${name}`);

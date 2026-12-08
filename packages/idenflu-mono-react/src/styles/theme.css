@@ -53,7 +53,6 @@
 .idsTextField-group:has(> :where(.idsTextField-input):focus),
 :is(.date-field, .date-range-fields, .idsNumberField-control, .search-select-control, .multi-inline-control, .multi-search-field):focus-within { outline:2px solid Highlight !important;
     outline-offset:-2px !important; }
-.ui-icon { forced-color-adjust:none; background-color:currentColor; }
 .button { forced-color-adjust:none; outline:1px solid ButtonText; outline-offset:-1px; }
 .button:disabled { --button-disabled-bg:ButtonFace; --button-disabled-text:GrayText; --button-disabled-shadow:none; color:GrayText; outline-color:GrayText; }
 :is(.select-option, .calendar-day, .idsChip-root)[aria-selected="true"], .select-option.is-active, .calendar-day[aria-pressed="true"], .idsChip-root[aria-pressed="true"]:enabled, .tree-item.is-selected, .tab[aria-selected="true"], .segmented-control > button[aria-pressed="true"] { forced-color-adjust:none;
