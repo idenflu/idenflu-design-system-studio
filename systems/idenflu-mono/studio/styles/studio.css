@@ -99,7 +99,7 @@
   padding-top: var(--space-7);
   border-top: 1px solid var(--divider);
 }
-.react-studio-section h2 {
+.react-studio-section h2:not(.idsDialog-title) {
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-semibold);
 }

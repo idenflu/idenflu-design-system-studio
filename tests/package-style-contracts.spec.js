@@ -445,7 +445,8 @@ test('default Drawer sections have their own spacing and aligned actions', {tag:
     const header=element.querySelector('.drawer-header').getBoundingClientRect();
     const body=element.querySelector('.drawer-body').getBoundingClientRect();
     const footer=element.querySelector('.drawer-footer').getBoundingClientRect();
-    return {body:body.top-header.bottom,footer:footer.top-body.bottom,overflow:element.scrollWidth>element.clientWidth};
+    const bounds=element.getBoundingClientRect();
+    return {body:body.top-header.bottom,footer:footer.top-body.bottom,overflow:element.scrollWidth>element.clientWidth || bounds.left<0 || bounds.right>innerWidth};
   });
   expect(spacing.body).toBeGreaterThanOrEqual(8);
   expect(spacing.footer).toBeGreaterThanOrEqual(24);

@@ -1,6 +1,6 @@
 import { PageHeader } from './page-heading';
 import * as React from 'react';
-import { Badge, Button, DatePicker, Dialog, DialogBody, DialogFooter, DialogHeader, Grid, Icon, NumberField, Select, Stepper, TextArea, TextField } from '@idenflu/mono-react';
+import { Badge, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Grid, Icon, NumberField, Select, Stepper, TextArea, TextField } from '@idenflu/mono-react';
 import {
   conveyorDriveLabels, conveyorDriveOptions, conveyorLocationOptions, conveyorOwnerOptions,
   conveyorStatusLabels, conveyorStatusVariant, conveyorTypeLabels, conveyorTypeOptions,
@@ -169,9 +169,9 @@ export function ConveyorRegistrationPage({active=true,existingCodes,onCreate,onC
       </form>
     </div>
     <Dialog open={active&&cancelOpen} onOpenChange={setCancelOpen} variant="divided" aria-labelledby={`${id}-cancel-title`}>
-      <DialogHeader><h2 id={`${id}-cancel-title`}>등록을 취소할까요?</h2><Button variant="ghost" iconOnly aria-label="확인 창 닫기" onClick={()=>setCancelOpen(false)}><Icon name="x"/></Button></DialogHeader>
-      <DialogBody><p>입력한 기본정보와 유닛 구성이 저장되지 않습니다. 계속 작성하거나 등록을 취소할 수 있습니다.</p></DialogBody>
-      <DialogFooter><Button variant="outline" onClick={()=>setCancelOpen(false)}>계속 작성</Button><Button variant="outline" color="danger" onClick={()=>{setCancelOpen(false);onCancel();}}>등록 취소</Button></DialogFooter>
+      <header><DialogTitle id={`${id}-cancel-title`}>등록을 취소할까요?</DialogTitle><Button variant="ghost" iconOnly aria-label="확인 창 닫기" onClick={()=>setCancelOpen(false)}><Icon name="x"/></Button></header>
+      <DialogContent><p>입력한 기본정보와 유닛 구성이 저장되지 않습니다. 계속 작성하거나 등록을 취소할 수 있습니다.</p></DialogContent>
+      <DialogActions><Button variant="outline" onClick={()=>setCancelOpen(false)}>계속 작성</Button><Button variant="outline" color="danger" onClick={()=>{setCancelOpen(false);onCancel();}}>등록 취소</Button></DialogActions>
     </Dialog>
   </>;
 }

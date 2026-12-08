@@ -256,7 +256,7 @@ test('project creation validates input and opens the newly created detail tab',{
   await page.goto(sample);
   await panel(page).getByRole('button',{name:'새 프로젝트',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'새 프로젝트',exact:true});
-  await expect(dialog.locator('.dialog-footer')).toHaveCSS('border-top-width','1px');
+  await expect(dialog.locator('.idsDialog-actions')).toHaveCSS('border-top-width','1px');
   await dialog.getByRole('button',{name:'프로젝트 만들기',exact:true}).click();
   await expect(dialog.getByRole('textbox',{name:'프로젝트 이름',exact:true})).toHaveAttribute('aria-invalid','true');
   await dialog.getByRole('textbox',{name:'프로젝트 이름',exact:true}).fill('레이아웃 검증');
@@ -268,7 +268,7 @@ test('project creation validates input and opens the newly created detail tab',{
   await dialog.getByRole('combobox',{name:'담당 팀: 프로덕트 디자인'}).click();
   await dialog.getByRole('option',{name:'플랫폼 개발',exact:true}).click();
   await dialog.getByRole('button',{name:'달력 열기'}).click();
-  const popup=await dialog.locator('.date-popup').boundingBox(),body=await dialog.locator('.dialog-body').boundingBox();
+  const popup=await dialog.locator('.date-popup').boundingBox(),body=await dialog.locator('.idsDialog-content').boundingBox();
   expect(popup).not.toBeNull();expect(body).not.toBeNull();
   expect(popup.x).toBeGreaterThanOrEqual(body.x);expect(popup.x+popup.width).toBeLessThanOrEqual(body.x+body.width);
   await dialog.getByRole('button',{name:'2026년 11월 21일',exact:true}).click();
@@ -286,7 +286,7 @@ test('member invitation validates and submits through the modal footer',async({p
   await navigate(page,'멤버 관리',isMobile);
   await panel(page).getByRole('button',{name:'멤버 초대',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'멤버 초대',exact:true});
-  await expect(dialog.locator('.dialog-footer')).toHaveCSS('border-top-width','1px');
+  await expect(dialog.locator('.idsDialog-actions')).toHaveCSS('border-top-width','1px');
   await dialog.getByRole('textbox',{name:'이름',exact:true}).fill('신규 멤버');
   const email=dialog.getByRole('textbox',{name:'이메일',exact:true});
   await email.fill('minsu@example.com');
@@ -303,7 +303,8 @@ test('quick search opens a matching menu and tab management preserves pinned hom
   await page.keyboard.press('ControlOrMeta+k');
   const search=page.getByRole('dialog',{name:'빠른 검색',exact:true});
   await expect(search.getByRole('searchbox')).toBeFocused();
-  await expect(search.locator('.dialog-header')).toHaveCSS('display','flex');
+  await expect(search.locator(':scope > header')).toHaveCSS('display','flex');
+  await expect(search.getByRole('heading',{name:'빠른 검색',level:2})).toBeVisible();
   await search.getByRole('searchbox').fill('검토');
   await search.getByRole('button',{name:/검토 요청/}).click();
   await expect(page.getByRole('tab',{name:'검토 요청',exact:true})).toHaveAttribute('aria-selected','true');

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Avatar, Badge, Button, DatePicker, Dialog, DialogBody, DialogFooter, DialogHeader, Drawer, DrawerBody, DrawerFooter, DrawerHeader, Grid, Icon, IconButton, Select, TextArea, TextField, TimePicker } from '@idenflu/mono-react';
+import { Avatar, Badge, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Drawer, DrawerBody, DrawerFooter, DrawerHeader, Grid, Icon, IconButton, Select, TextArea, TextField, TimePicker } from '@idenflu/mono-react';
 import { conveyorOwnerOptions, type Conveyor } from './layout-conveyor-data';
 import { inspectionDurationOptions, inspectionEndTime, inspectionKindLabels, inspectionStatusLabels, inspectionStatusVariant, validateInspection, type Inspection, type InspectionDraft, type InspectionErrors } from './layout-inspection-data';
 
@@ -59,8 +59,8 @@ export function InspectionEditor({open,initial,editingId,conveyors,inspections,o
     }
   };
   return <Dialog open={open} onOpenChange={value=>{if(!value)onClose();}} variant="divided" className="inspection-editor" aria-labelledby={`${id}-title`} aria-describedby={`${id}-description`} initialFocusRef={firstInput} closeOnBackdrop>
-    <DialogHeader><div><h2 id={`${id}-title`}>{title}</h2><p id={`${id}-description`}>점검할 설비와 시간을 정하고 담당자를 지정하세요.</p></div><IconButton label="점검 일정 편집 닫기" tooltip={false} onClick={onClose}><Icon name="x"/></IconButton></DialogHeader>
-    <DialogBody>
+    <header><div><DialogTitle id={`${id}-title`}>{title}</DialogTitle><p id={`${id}-description`}>점검할 설비와 시간을 정하고 담당자를 지정하세요.</p></div><IconButton label="점검 일정 편집 닫기" tooltip={false} onClick={onClose}><Icon name="x"/></IconButton></header>
+    <DialogContent>
       <form ref={form} id={`${id}-form`} className="inspection-editor-form" noValidate onSubmit={submit}>
         {message&&<p className="inspection-editor-error" role="alert"><Icon name="x-circle"/>{message}</p>}
         <TextField ref={node=>{firstInput.current=node;fields.current.title=node;}} label="점검 이름" name="inspection-title" value={draft.title} onChange={event=>change('title',event.target.value)} required maxLength={60} error={errors.title} placeholder="예: 구동부 정기 점검"/>
@@ -81,8 +81,8 @@ export function InspectionEditor({open,initial,editingId,conveyors,inspections,o
         <TextArea ref={node=>{fields.current.notes=node;}} label="점검 메모" name="inspection-notes" rows={3} value={draft.notes} onChange={event=>change('notes',event.target.value)} maxLength={500} error={errors.notes} placeholder="점검할 부위나 작업 전 확인할 내용을 적어주세요." helperText="선택 입력 · 최대 500자"/>
         <TextArea ref={node=>{fields.current.result=node;}} label="점검 결과" name="inspection-result" rows={3} value={draft.result} onChange={event=>change('result',event.target.value)} required={draft.status==='completed'} maxLength={1000} error={errors.result} placeholder="점검 결과와 조치 내용을 적어주세요." helperText={draft.status==='completed'?'완료한 점검의 결과를 입력해주세요. · 최대 1,000자':'점검 완료 후 결과를 기록할 수 있습니다. · 최대 1,000자'}/>
       </form>
-    </DialogBody>
-    <DialogFooter><Button variant="outline" onClick={onClose} disabled={saving}>취소</Button><Button type="submit" form={`${id}-form`} disabled={saving}><Icon name="save"/>{editingId?'변경사항 저장':'일정 등록'}</Button></DialogFooter>
+    </DialogContent>
+    <DialogActions><Button variant="outline" onClick={onClose} disabled={saving}>취소</Button><Button type="submit" form={`${id}-form`} disabled={saving}><Icon name="save"/>{editingId?'변경사항 저장':'일정 등록'}</Button></DialogActions>
   </Dialog>;
 }
 

@@ -202,16 +202,16 @@ test('document reset is an explicit opt-in for applications adopting the whole s
 
 for (const variant of ['default', 'divided']) {
   test(`${variant} dialog sections keep spacing and aligned actions with only package CSS`, {tag:['@theme','@mobile']}, async ({ page }, testInfo) => {
-    const { Dialog, DialogHeader, DialogBody, DialogFooter, Button } = require('../packages/idenflu-mono-react/dist/index.cjs');
+    const { Dialog, DialogTitle, DialogContent, DialogActions, Button } = require('../packages/idenflu-mono-react/dist/index.cjs');
     await setup(page);
     const before = await hostMetrics(page);
     const markup = renderToStaticMarkup(React.createElement(Dialog, {
       open: false, onOpenChange() {}, variant,
       'aria-labelledby': 'package-dialog-title', 'aria-describedby': 'package-dialog-description',
     },
-    React.createElement(DialogHeader, null, React.createElement('h2', {id:'package-dialog-title'}, '스케줄 관리 닫기')),
-    React.createElement(DialogBody, null, React.createElement('p', {id:'package-dialog-description'}, '저장하지 않은 작업 내용이 사라질 수 있습니다.')),
-    React.createElement(DialogFooter, null,
+    React.createElement(DialogTitle, {id:'package-dialog-title'}, '스케줄 관리 닫기'),
+    React.createElement(DialogContent, null, React.createElement('p', {id:'package-dialog-description'}, '저장하지 않은 작업 내용이 사라질 수 있습니다.')),
+    React.createElement(DialogActions, null,
       React.createElement(Button, {variant:'ghost'}, '취소'),
       React.createElement(Button, {variant:'danger'}, '탭 닫기'),
     )));
@@ -221,13 +221,14 @@ for (const variant of ['default', 'divided']) {
     expect(await hostMetrics(page)).toEqual(before);
     await page.locator('dialog').evaluate(element => element.showModal());
     const dialog = page.getByRole('dialog', {name:'스케줄 관리 닫기'});
-    const footer = dialog.locator('.dialog-footer');
+    await expect(dialog.getByRole('heading', {name:'스케줄 관리 닫기',level:2})).toBeVisible();
+    const footer = dialog.locator('.idsDialog-actions');
     await expect(footer).toHaveCSS('display', 'flex');
     await expect(footer).toHaveCSS('justify-content', 'flex-end');
     const geometry = await dialog.evaluate(element => {
-      const header = element.querySelector('.dialog-header').getBoundingClientRect();
-      const text = element.querySelector('.dialog-body p').getBoundingClientRect();
-      const footer = element.querySelector('.dialog-footer');
+      const header = element.querySelector('.idsDialog-title').getBoundingClientRect();
+      const text = element.querySelector('.idsDialog-content p').getBoundingClientRect();
+      const footer = element.querySelector('.idsDialog-actions');
       const buttons = [...footer.querySelectorAll('button')].map(button => button.getBoundingClientRect());
       const style = getComputedStyle(footer), bounds = footer.getBoundingClientRect();
       return {
@@ -235,7 +236,7 @@ for (const variant of ['default', 'divided']) {
         actionsGap: buttons[0].top - text.bottom,
         buttonGap: buttons[1].left - buttons[0].right,
         alignedRight: bounds.right - parseFloat(style.paddingRight) - parseFloat(style.borderRightWidth) - buttons[1].right,
-        headerBorder: getComputedStyle(element.querySelector('.dialog-header')).borderBottomWidth,
+        headerBorder: getComputedStyle(element.querySelector('.idsDialog-title')).borderBottomWidth,
         footerBorder: style.borderTopWidth,
         overflows: element.scrollWidth > element.clientWidth,
       };

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, DatePicker, Dialog, DialogHeader, DialogBody, DialogFooter, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/mono-react';
+import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/mono-react';
 import { Section } from './demo-layout';
 
 const sides = [{value:'right', label:'오른쪽'}, {value:'left', label:'왼쪽'}, {value:'top', label:'위쪽'}, {value:'bottom', label:'아래쪽'}] as const;
@@ -72,9 +72,9 @@ function LongContentDrawer() {
       </div></DrawerBody>
       <DrawerFooter><Button variant="outline" onClick={() => setOpen(false)}>닫기</Button><Button onClick={() => setConfirmOpen(true)}>설정 적용</Button></DrawerFooter>
       <Dialog variant="divided" open={confirmOpen} onOpenChange={setConfirmOpen} aria-labelledby={confirmId}>
-        <DialogHeader><h2 id={confirmId}>알림 설정 적용</h2></DialogHeader>
-        <DialogBody><p>{date ? `${date}부터 선택한` : '선택한'} 알림 설정을 적용할까요?</p></DialogBody>
-        <DialogFooter><Button variant="outline" onClick={() => setConfirmOpen(false)}>돌아가기</Button><Button onClick={() => { setConfirmOpen(false); setMessage('알림 설정을 적용했습니다.'); }}>적용</Button></DialogFooter>
+        <DialogTitle id={confirmId}>알림 설정 적용</DialogTitle>
+        <DialogContent><p>{date ? `${date}부터 선택한` : '선택한'} 알림 설정을 적용할까요?</p></DialogContent>
+        <DialogActions><Button variant="outline" onClick={() => setConfirmOpen(false)}>돌아가기</Button><Button onClick={() => { setConfirmOpen(false); setMessage('알림 설정을 적용했습니다.'); }}>적용</Button></DialogActions>
       </Dialog>
     </Drawer>
   </Section>;

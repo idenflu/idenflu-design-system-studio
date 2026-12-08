@@ -19,6 +19,9 @@
 
 ### 호환성
 
+- `DialogHeader`, `DialogBody`, `DialogFooter`를 제거합니다. 각각 `DialogTitle`, `DialogContent`, `DialogActions`를 사용합니다. 대응하는 CSS 선택자는 `.idsDialog-title`, `.idsDialog-content`, `.idsDialog-actions`입니다. `Dialog` 루트와 구분선형은 `.idsDialog-root`와 `.idsDialog-divided`로 선택합니다.
+- `DialogTitle`은 기본적으로 `h2`를 렌더링하며, `as`로 `h1`부터 `h6`까지 지정합니다. 제목과 설명 또는 닫기 버튼을 함께 배치할 때는 `<header>`로 묶습니다.
+- `DialogActions`를 `<div>`로 렌더링합니다. `DialogContent`가 있는 창에서는 본문만 스크롤되며, 스크롤 이벤트는 `DialogContent`의 `onScroll`에서 받습니다.
 - `Chip`을 버튼으로 통일하고 `interactive`, `density`, `variant="ghost"`를 제거합니다. 표시용 칩은 `Badge`로 옮기고, 동작 칩의 SM·MD·LG 기본 높이는 각각 20·24·28px을 사용합니다. 기존 `.chip` 선택자는 `.idsChip-root`로 변경합니다.
 - `Badge`의 기존 색상 `variant`는 `color`로, `appearance="solid"`는 `variant="fill"`로 변경합니다. 기존 `.badge` 선택자는 `.idsBadge-root`로 변경하고, 배지의 이벤트 핸들러와 포커스 속성은 버튼이나 링크로 옮깁니다.
 - Compact 표에서 작은 배지를 표시하려면 `Badge`에 `size="sm"`을 지정합니다.

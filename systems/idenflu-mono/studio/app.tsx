@@ -210,12 +210,8 @@ export function LoadingExample() {
 }`,
   'components/accordion':'<Accordion><AccordionItem title="제목">내용</AccordionItem></Accordion>',
   'components/overlays':`import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, DialogHeader, DialogBody, DialogFooter, NovaSpinner, Toast } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, NovaSpinner, Toast } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function OverlayExample() {
   const [open, setOpen] = useState(false);
@@ -224,13 +220,13 @@ export function OverlayExample() {
     <Button onClick={() => setOpen(true)}>안내 열기</Button>
     <Dialog open={open} onOpenChange={setOpen} closeOnBackdrop
             aria-labelledby="notice-title" aria-describedby="notice-description">
-      <DialogHeader><h2 id="notice-title">공유 범위 안내</h2></DialogHeader>
-      <DialogBody>
+      <DialogTitle id="notice-title">공유 범위 안내</DialogTitle>
+      <DialogContent>
         <p id="notice-description">초대한 팀원만 프로젝트를 볼 수 있습니다.</p>
-      </DialogBody>
-      <DialogFooter>
+      </DialogContent>
+      <DialogActions>
         <Button onClick={() => { setOpen(false); setNotice(true); }}>확인</Button>
-      </DialogFooter>
+      </DialogActions>
     </Dialog>
     {notice && <Toast severity="success" variant="fill" onDismiss={() => setNotice(false)}>
       공유 범위를 확인했습니다.
@@ -269,11 +265,11 @@ export function ProcessingDialogExample({ blocking = false }: { blocking?: boole
         </p>
         {blocking && <p>완료되면 자동으로 닫힙니다.</p>}
       </div>
-      {!blocking && <div className="dialog-actions">
-        <Button ref={action} variant={done ? 'primary' : 'outline'} onClick={() => setOpen(false)}>
+      {!blocking && <DialogActions>
+        <Button ref={action} variant={done ? 'default' : 'outline'} onClick={() => setOpen(false)}>
           {done ? '확인' : '작업 취소'}
         </Button>
-      </div>}
+      </DialogActions>}
     </Dialog>
   </>;
 }`,

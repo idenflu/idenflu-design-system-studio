@@ -349,9 +349,9 @@
 .layout-project-form-row > * { min-width:0; }
 .layout-sample-app ~ dialog, .layout-sample-app dialog { font-family:inherit; }
 .layout-command-dialog { width:min(560px,calc(100% - 32px)); height:min(640px,calc(100dvh - 48px)); padding:0; }
-.layout-command-dialog .dialog-body { display:flex; flex-direction:column; }
-.dialog.layout-project-create-dialog { width:min(520px,calc(100% - 32px)); }
-.dialog.layout-project-detail-dialog { width:min(920px,calc(100% - 48px)); }
+.layout-command-dialog .idsDialog-content { display:flex; flex-direction:column; }
+.idsDialog-root.layout-project-create-dialog { width:min(520px,calc(100% - 32px)); }
+.idsDialog-root.layout-project-detail-dialog { width:min(920px,calc(100% - 48px)); }
 .layout-command-results { flex:1; min-height:0; margin-top:var(--space-4); }
 .layout-command-results:has(> .layout-empty) { display:grid; place-items:center; }
 .layout-command-results section + section { margin-top:var(--space-4); }

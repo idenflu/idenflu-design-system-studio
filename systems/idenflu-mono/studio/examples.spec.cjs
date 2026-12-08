@@ -173,6 +173,7 @@ test('project dialog rejects whitespace and creates a named project with dismiss
   await expect(toast).toContainText('계정 개선 프로젝트가 생성되었습니다.');
   await toast.getByRole('button', {name:'알림 닫기', exact:true}).click();
   await expect(toast).toHaveCount(0);
+  await expect(page.getByRole('button', {name:'다이얼로그 열기', exact:true})).toBeFocused();
 });
 
 test('informational and destructive dialogs cancel safely and restore sample data', async ({ page }) => {

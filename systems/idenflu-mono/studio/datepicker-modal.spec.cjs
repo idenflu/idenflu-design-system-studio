@@ -6,7 +6,7 @@ for (const transformed of [false, true]) {
     await page.goto('/systems/idenflu-mono/index.html?layout=sidebar');
     await page.getByRole('button', { name: '새 프로젝트', exact: true }).click();
     const dialog = page.getByRole('dialog', { name: '새 프로젝트', exact: true });
-    const body = dialog.locator('.dialog-body');
+    const body = dialog.locator('.idsDialog-content');
     if (transformed) await body.evaluate(element => { element.style.transform = 'translateZ(0)'; });
     const trigger = dialog.getByRole('button', { name: '달력 열기', exact: true });
     await trigger.click();

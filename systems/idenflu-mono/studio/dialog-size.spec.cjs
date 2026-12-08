@@ -15,7 +15,7 @@ test.beforeAll(async () => {
       contents: `
         import * as React from 'react';
         import { createRoot } from 'react-dom/client';
-        import { Dialog, DialogBody, DialogFooter, DialogHeader } from './src';
+        import { Dialog, DialogContent, DialogActions, DialogTitle } from './src';
 
         function Fixture() {
           const [option, setOption] = React.useState(null);
@@ -31,6 +31,7 @@ test.beforeAll(async () => {
             { label: 'Large', size: 'lg' },
             { label: 'Custom', size: 720 },
             { label: 'Divided custom', size: 720, variant: 'divided' },
+            { label: 'Default form', tall: true },
             { label: 'Divided form', variant: 'divided', tall: true },
           ];
           return <>
@@ -38,8 +39,11 @@ test.beforeAll(async () => {
             <Dialog open={option !== null} onOpenChange={open => { if (!open) setOption(null); }}
               size={option?.size} variant={option?.variant} aria-label={option?.label}
               style={option?.tall ? {maxHeight: 240} : undefined}>
-              {option?.tall && <DialogHeader><button type="button">Close</button></DialogHeader>}
-              <DialogBody>
+              {option?.tall && <header>
+                <DialogTitle as="h3">Form fields</DialogTitle>
+                <button type="button">Close</button>
+              </header>}
+              <DialogContent>
                 {option?.contentWidth ? <div style={{width: option.contentWidth}}>Sample</div> :
                   option?.longText ? <p>{'unbroken'.repeat(160)}</p> : <>
                     <p>Sample content</p>
@@ -50,8 +54,8 @@ test.beforeAll(async () => {
                     Field {index + 1} <input />
                   </label>
                 ))}
-              </DialogBody>
-              <DialogFooter><button type="button">Confirm</button></DialogFooter>
+              </DialogContent>
+              <DialogActions><button type="button">Confirm</button></DialogActions>
             </Dialog>
           </>;
         }
@@ -124,32 +128,42 @@ test('unsized dialogs follow content width and wrap long text within viewport ma
   }
 });
 
-test('tabbing through a long divided form keeps each focused field clear of the fixed sections', {tag:'@mobile'}, async ({page}) => {
-  await mountFixture(page);
-  await page.getByRole('button', {name: 'Divided form'}).click();
-  const dialog = page.getByRole('dialog', {name: 'Divided form'});
-  const close = dialog.getByRole('button', {name: 'Close'});
-  const confirm = dialog.getByRole('button', {name: 'Confirm'});
-  const fields = await dialog.getByRole('textbox').all();
-  await expect(close).toBeFocused();
+for (const label of ['Default form', 'Divided form']) {
+  test(`${label}: tabbing scrolls the content and keeps fixed sections visible`, {tag:'@mobile'}, async ({page}) => {
+    await mountFixture(page);
+    await page.getByRole('button', {name: label, exact: true}).click();
+    const dialog = page.getByRole('dialog', {name: label, exact: true});
+    await expect(dialog.getByRole('heading', {name: 'Form fields', level: 3})).toBeVisible();
+    const close = dialog.getByRole('button', {name: 'Close'});
+    const confirm = dialog.getByRole('button', {name: 'Confirm'});
+    const content = dialog.locator('.idsDialog-content');
+    const fields = await dialog.getByRole('textbox').all();
+    await expect(close).toBeFocused();
+    const closeBefore = await close.boundingBox();
+    const confirmBefore = await confirm.boundingBox();
 
-  for (const [key, controls, last] of [
-    ['Tab', fields, confirm],
-    ['Shift+Tab', fields.toReversed(), close],
-  ]) {
-    for (const field of controls) {
+    for (const [key, controls, last] of [
+      ['Tab', fields, confirm],
+      ['Shift+Tab', fields.toReversed(), close],
+    ]) {
+      for (const field of controls) {
+        await page.keyboard.press(key);
+        await expect(field).toBeFocused();
+        expect(await field.evaluate(element => {
+          const bounds = element.getBoundingClientRect();
+          const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
+          return hit === element;
+        })).toBe(true);
+      }
       await page.keyboard.press(key);
-      await expect(field).toBeFocused();
-      expect(await field.evaluate(element => {
-        const bounds = element.getBoundingClientRect();
-        const hit = document.elementFromPoint(bounds.left + bounds.width / 2, bounds.top + bounds.height / 2);
-        return hit === element;
-      })).toBe(true);
+      await expect(last).toBeFocused();
+      if (key === 'Tab') expect(await content.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+      expect(await dialog.evaluate(element => element.scrollTop)).toBe(0);
+      expect((await close.boundingBox()).y).toBeCloseTo(closeBefore.y, 1);
+      expect((await confirm.boundingBox()).y).toBeCloseTo(confirmBefore.y, 1);
     }
-    await page.keyboard.press(key);
-    await expect(last).toBeFocused();
-  }
-});
+  });
+}
 
 test('studio preview changes the open dialog width with each selection', {tag:'@mobile'}, async ({page}) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
