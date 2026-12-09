@@ -3,32 +3,52 @@ const { addPackageStyles } = require('./package-styles.cjs');
 const React = require('../packages/idenflu-mono-react/node_modules/react');
 const { renderToStaticMarkup } = require('../packages/idenflu-mono-react/node_modules/react-dom/server');
 
-test('card parts use explicit classes and radius respects defaults and overrides', { tag: '@mobile' }, async ({ page }) => {
+test('card parts use the public stylesheet and radius respects defaults and overrides', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }, testInfo) => {
   const { Card, CardTitle, CardDescription, CardLabel, CardFooter } = require('../packages/idenflu-mono-react/dist/index.cjs');
   const h = React.createElement;
   const markup = renderToStaticMarkup(h(React.Fragment, null,
-    h(Card, { id: 'default', style: { '--radius-control': '5px' } },
+    h(Card, { id: 'default', className: 'custom-card' },
       h(CardLabel, { className: 'custom-label' }, 'LABEL'),
       h(CardTitle, { as: 'h2', id: 'title' }, 'Title'),
       h(CardDescription, null, 'Description'),
       h('div', null, h('h3', { id: 'nested-title' }, 'Nested title'), h('p', { id: 'nested-text' }, 'Nested text')),
-      h(CardFooter, null, 'Footer')),
+      h(CardFooter, null,
+        h('span', { id: 'footer-start', style: { width: 150 } }, 'Footer start'),
+        h('span', { id: 'footer-end', style: { width: 150 } }, 'Footer end'))),
     h(Card, { id: 'number', radius: 8 }),
     h(Card, { id: 'string', radius: '1rem' }),
     h(Card, { id: 'style', radius: 8, style: { borderRadius: 3 } }),
   ));
   await page.goto('/');
-  await page.setContent(`<div>${markup}</div>`);
+  const theme = testInfo.project.use.colorScheme;
+  await page.setContent(`<!doctype html><html data-theme="${theme}"><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>h3, p { margin-top: 4px; }</style>
+  </head><body>${markup}</body></html>`);
   await addPackageStyles(page);
-  await expect(page.locator('#default')).toHaveCSS('border-radius', '5px');
+  const card = page.getByRole('article').and(page.locator('#default'));
+  await expect(card).toHaveClass('idsCard-root custom-card');
+  await expect(card).toHaveCSS('border-radius', '0px');
+  await expect(card).toHaveCSS('padding', '24px');
+  await expect(card).toHaveCSS('border-top-width', '1px');
+  await expect(card).toHaveCSS('background-color', theme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
   await expect(page.locator('#number')).toHaveCSS('border-radius', '8px');
   await expect(page.locator('#string')).toHaveCSS('border-radius', '16px');
   await expect(page.locator('#style')).toHaveCSS('border-radius', '3px');
-  await expect(page.locator('#title')).toHaveClass('card-title');
-  await expect(page.locator('#title')).toHaveCSS('margin-top', '12px');
-  await expect(page.locator('#nested-title')).toHaveCSS('margin-top', '0px');
-  await expect(page.locator('#nested-text')).toHaveCSS('margin-top', '0px');
-  await expect(page.locator('.card-description')).toHaveCSS('margin-top', '8px');
-  await expect(page.locator('.custom-label')).toHaveClass(/card-label/);
-  await expect(page.locator('.card-footer')).toHaveCSS('display', 'flex');
+  const title = card.getByRole('heading', { level: 2, name: 'Title', exact: true });
+  await expect(title).toHaveClass('idsCard-title');
+  await expect(title).toHaveCSS('margin-top', '12px');
+  await expect(card.locator('#nested-title')).toHaveCSS('margin-top', '4px');
+  await expect(card.locator('#nested-text')).toHaveCSS('margin-top', '4px');
+  await expect(card.locator('.idsCard-description')).toHaveCSS('margin-top', '8px');
+  await expect(card.locator('.custom-label')).toHaveClass('idsCard-label custom-label');
+  const footer = card.locator('.idsCard-footer');
+  await expect(footer).toHaveCSS('display', 'flex');
+  await expect(footer).toHaveCSS('margin-top', '28px');
+  if (isMobile) {
+    const start = await footer.locator('#footer-start').boundingBox();
+    const end = await footer.locator('#footer-end').boundingBox();
+    expect(end.y).toBeGreaterThan(start.y);
+    expect(end.x + end.width).toBeLessThanOrEqual(page.viewportSize().width);
+  }
 });

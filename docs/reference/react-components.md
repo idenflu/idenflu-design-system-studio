@@ -899,7 +899,7 @@ import { Divider } from '@idenflu/mono-react';
 </Card>
 ```
 
-`radius`는 숫자(px) 또는 CSS 값 문자열을 받으며 생략하면 `--radius-control`을 사용합니다. `style.borderRadius`를 함께 지정하면 `style`이 우선합니다. 제목과 설명 스타일은 `card-title`, `card-description` 클래스에 적용됩니다. 기존 카드의 일반 `h3`와 `p`는 더 이상 이 전용 스타일을 자동으로 받지 않으므로 하위 컴포넌트나 클래스로 전환하세요.
+`radius`는 숫자(px) 또는 CSS 값 문자열을 받으며 기본값은 `0px`입니다. `style.borderRadius`를 함께 지정하면 `style`이 우선합니다. 루트와 하위 요소는 각각 `.idsCard-root`, `.idsCard-label`, `.idsCard-title`, `.idsCard-description`, `.idsCard-footer`로 선택합니다. 일반 `h3`와 `p`에 카드 제목과 설명 스타일을 적용하려면 해당 하위 컴포넌트나 클래스를 사용합니다.
 
 ## Grid·GridItem
 
