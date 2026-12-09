@@ -124,6 +124,7 @@
   /* Feedback */
   --info: var(--color-blue-500);
   --info-light: var(--color-blue-300);
+  --info-lightest: var(--color-blue-100);
   --info-dark: var(--color-blue-700);
   --success: var(--color-green-500);
   --success-light: var(--color-green-300);

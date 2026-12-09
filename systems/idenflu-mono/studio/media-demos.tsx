@@ -637,8 +637,8 @@ export function AvatarDemos() {
                 {people.map((person, index) => (
                   <Avatar
                     key={person.name}
-                    shape={shape}
-                    variant={index === 1 ? "neutral" : "primary"}
+                    variant={shape}
+                    color={index === 1 ? "neutral" : "primary"}
                     role="img"
                     aria-label={person.name}
                   >
@@ -646,8 +646,8 @@ export function AvatarDemos() {
                   </Avatar>
                 ))}
                 <Avatar
-                  shape={shape}
-                  variant="neutral"
+                  variant={shape}
+                  color="neutral"
                   role="img"
                   aria-label="외 1명"
                 >
