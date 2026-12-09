@@ -1,0 +1,80 @@
+.idsDropdownMenu-root {
+  box-sizing: border-box;
+  display: inline-flex;
+  position: relative;
+  font-family: var(--font-family-body, inherit);
+}
+
+.idsDropdownMenu-popup {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 10;
+  min-width: 160px;
+  max-width: calc(100vw - 48px);
+  padding: calc(var(--space-unit) * 1.5);
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 10%);
+
+  &:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    overflow: visible;
+  }
+}
+
+.idsDropdownMenu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-02);
+  width: 100%;
+  min-height: var(--control-height);
+  padding-block: var(--space-02);
+  padding-inline: var(--space-03);
+  border: 0;
+  background: transparent;
+  color: var(--dropdown-menu-item-color, var(--text));
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  &[data-size="sm"] {
+    padding-block: var(--space-01);
+  }
+
+  &[data-size="lg"] {
+    padding-block: var(--space-03);
+  }
+
+  &:not(:disabled):is(:hover, :focus) {
+    background: var(--surface-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  &.idsDropdownMenu-danger {
+    --dropdown-menu-item-color: var(--text-danger);
+  }
+
+  &:disabled {
+    --dropdown-menu-item-color: var(--text-disabled);
+  }
+
+  & > .idsDropdownMenu-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    color: var(--dropdown-menu-item-color, var(--text-secondary));
+  }
+}
+
+.idsDropdownMenu-divider {
+  margin-block: var(--space-01);
+}

@@ -60,6 +60,85 @@ test('Select uses shared sizes and styles its states with the public stylesheet'
   expect(await tags.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
 
+test('DropdownMenu styles and navigates items with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page, testInfo, '<div id="dropdown-fixture"></div>', addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h, Fragment} from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon} from './dist/index.js';
+        const renderMenu = (name, density) => h(DropdownMenu, {
+          key:name, trigger:h(Button, null, name), label:name + ' 메뉴', density, align:'end', onSelect() {},
+        },
+          h(DropdownMenuItem, {value:'edit'}, '편집'),
+          h(DropdownMenuItem, {value:'share', disabled:true}, '공유'),
+          h(DropdownMenuDivider),
+          h(DropdownMenuItem, {value:'delete', color:'danger', icon:h(Icon, {name:'trash'})}, '삭제'),
+        );
+        createRoot(document.getElementById('dropdown-fixture')).render(h(Fragment, null,
+          renderMenu('작업'), ...['sm', 'md', 'lg'].map(density => renderMenu(density, density)),
+        ));
+      `,
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+  const trigger = page.getByRole('button', {name:'작업', exact:true});
+  const menu = page.getByRole('menu', {name:'작업 메뉴', exact:true, includeHidden:true});
+  await expect(menu).toBeHidden();
+  await trigger.press('ArrowDown');
+  await expect(menu).toBeVisible();
+  await expect(menu).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(menu).not.toHaveCSS('box-shadow', 'none');
+  const edit = menu.getByRole('menuitem', {name:'편집'});
+  const disabled = menu.getByRole('menuitem', {name:'공유'});
+  const danger = menu.getByRole('menuitem', {name:'삭제'});
+  await expect(edit).toBeFocused();
+  await expect(edit).toHaveCSS('min-height', '36px');
+  await expect(edit).toHaveCSS('padding-block', '8px');
+  await expect(edit).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(disabled).toBeDisabled();
+  await expect(menu.getByRole('separator')).toBeVisible();
+  const itemColors = await menu.getByRole('menuitem').evaluateAll(items => items.map(item => getComputedStyle(item).color));
+  expect(new Set(itemColors).size).toBe(3);
+  await expect(danger.locator('[aria-hidden="true"]').first()).toHaveCSS('color', itemColors[2]);
+  await page.keyboard.press('ArrowDown');
+  await expect(danger).toBeFocused();
+
+  const width = await page.evaluate(() => window.innerWidth);
+  if (testInfo.project.use.isMobile) expect(width).toBe(320);
+  const bounds = await menu.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(0);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  for (const [density, minHeight, padding] of [['sm', '32px', '4px'], ['md', '36px', '8px'], ['lg', '40px', '12px']]) {
+    const densityTrigger = page.getByRole('button', {name:density, exact:true});
+    expect((await densityTrigger.boundingBox()).height).toBe((await trigger.boundingBox()).height);
+    await densityTrigger.press('ArrowDown');
+    const densityMenu = page.getByRole('menu', {name:`${density} 메뉴`, exact:true});
+    const itemStyles = await densityMenu.getByRole('menuitem').evaluateAll(items => items.map(item => {
+      const style = getComputedStyle(item);
+      return {minHeight:style.minHeight, padding:style.paddingBlock};
+    }));
+    expect(itemStyles).toEqual(Array.from({length:3}, () => ({minHeight, padding})));
+    await page.keyboard.press('Escape');
+    await expect(densityTrigger).toBeFocused();
+  }
+});
+
 test('Select variants draw invalid borders and focus rings from aria-invalid', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const options = [{value:'one', label:'디자인'}];
   const markup = renderToStaticMarkup(h(React.Fragment, null,

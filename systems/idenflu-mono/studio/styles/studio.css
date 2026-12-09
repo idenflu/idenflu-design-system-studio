@@ -121,7 +121,7 @@
     .segmented-control,
     .button-group,
     .popover-wrap,
-    .action-menu,
+    .idsDropdownMenu-root,
     .idsTooltip-root
   ) {
   justify-self: start;

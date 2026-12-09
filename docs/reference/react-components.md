@@ -304,6 +304,8 @@ export function ToolbarPopups() {
 
 ## DropdownMenu 구분선과 위험 항목
 
+`DropdownMenu`의 `density`는 모든 메뉴 항목의 세로 간격을 조절합니다. `sm`, `md`, `lg` 순서로 기본 최소 높이는 32px, 36px, 40px이고, 상하 패딩은 각각 4px, 8px, 12px입니다. 기본값은 `md`이며 트리거의 크기는 트리거에서 지정합니다.
+
 `DropdownMenuDivider`를 일반 작업과 삭제 항목 사이에 배치합니다. `DropdownMenuItem`의 `color="danger"`는 텍스트와 아이콘을 강조하며, 생략 시 기본값은 `default`입니다. 방향키 탐색은 구분선을 건너뜁니다.
 
 클릭이나 Enter·Space로 메뉴를 열면 트리거에 포커스가 유지됩니다. 트리거에서 ↓를 누르면 첫 번째 활성 항목으로, ↑를 누르면 마지막 활성 항목으로 이동합니다. 메뉴가 닫혀 있으면 방향키로 열면서 해당 항목으로 이동합니다.
@@ -324,7 +326,7 @@ export function ProjectMenu() {
 
   return (
     <>
-      <DropdownMenu trigger={<Button>더보기</Button>} label="프로젝트 작업" onSelect={setSelected}>
+      <DropdownMenu trigger={<Button>더보기</Button>} label="프로젝트 작업" density="sm" onSelect={setSelected}>
         <DropdownMenuItem value="수정">수정</DropdownMenuItem>
         <DropdownMenuItem value="복제">복제</DropdownMenuItem>
         <DropdownMenuDivider />

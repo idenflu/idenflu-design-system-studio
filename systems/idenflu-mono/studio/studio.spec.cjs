@@ -429,10 +429,10 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
     probe.remove();
     return color;
   }, token);
-  const disabledColor = await resolveTextColor(shareItem, '--disabled-text');
+  const disabledColor = await resolveTextColor(shareItem, '--text-disabled');
   await expect(shareItem).toHaveCSS('color', disabledColor);
   await expect(shareItem.locator('.icon-link')).toHaveCSS('background-color', disabledColor);
-  const dangerColor = await resolveTextColor(deleteItem, '--danger-text');
+  const dangerColor = await resolveTextColor(deleteItem, '--text-danger');
   await expect(deleteItem).toHaveCSS('color', dangerColor);
   await expect(deleteItem.locator('.icon-trash')).toHaveCSS('background-color', dangerColor);
   await expect(copyItem).not.toHaveCSS('color', dangerColor);

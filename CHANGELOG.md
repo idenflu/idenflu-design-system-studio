@@ -6,6 +6,7 @@
 
 ### 추가
 
+- `DropdownMenu`에 메뉴 항목의 세로 간격을 조절하는 `density`를 추가합니다. `sm`, `md`, `lg`를 지원하며 기본값은 `md`입니다.
 - `Icon`에 숫자 `size`를 추가합니다. 기본 크기는 16px입니다.
 - `Grid`와 `GridItem`에서 `padding`, `width`, `backgroundColor` 등 Box와 같은 스타일 속성을 사용할 수 있습니다.
 - `Chip`에 `closable`, `removeLabel`, `onRemove`를 추가해 X 버튼에 삭제 동작을 연결할 수 있습니다.
@@ -23,6 +24,7 @@
 
 ### 호환성
 
+- DropdownMenu의 루트, 팝업, 항목, 위험 항목, 아이콘, 구분선 선택자를 각각 `.idsDropdownMenu-root`, `.idsDropdownMenu-popup`, `.idsDropdownMenu-item`, `.idsDropdownMenu-danger`, `.idsDropdownMenu-icon`, `.idsDropdownMenu-divider`로 변경합니다.
 - Tooltip의 루트, 열림 상태, 본문 선택자를 각각 `.idsTooltip-root`, `.idsTooltip-open`, `.idsTooltip-content`로 변경합니다.
 - Pagination의 루트 `.pagination`과 버튼 `.page-button` 선택자를 각각 `.idsPagination-root`와 `.idsPagination-button`으로 변경합니다.
 - `Icon`의 루트 선택자를 `.idsIcon-root`로 통일합니다. 기존 `--icon-size`로 지정하던 크기는 `size`로 전달합니다.

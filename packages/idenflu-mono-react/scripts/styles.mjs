@@ -56,7 +56,7 @@ export const componentStyles = [
   "src/components/dialog/dialog.css",
   "src/components/drawer/drawer.css",
   "src/components/tooltip/tooltip.css",
-  "src/components/dropdown-menu/dropdown-menu.css",
+  "src/components/dropdown-menu/dropdownMenu.css",
   "src/components/popover/popover.css",
   "src/components/toast/toast.css",
   "src/components/tree/tree.css",
