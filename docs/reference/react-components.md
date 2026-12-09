@@ -19,6 +19,7 @@
 - [DateTimePicker·DateTimeRangePicker](#datetimepickerdatetimerangepicker)
 - [중첩 팝업](#중첩-팝업)
 - [NovaSpinner](#novaspinner)
+- [Skeleton](#skeleton)
 - [Select·SearchSelect·MultiSelect](#selectsearchselectmultiselect)
 - [Tree](#tree)
 - [FileUpload](#fileupload)
@@ -608,6 +609,21 @@ import { NovaSpinner, Spinner } from '@idenflu/mono-react';
 ```
 
 `Spinner`의 `variant="nova"`도 같은 컴포넌트를 사용하며 `sm`·`md`·`lg` 크기는 각각 16·24·32px입니다. `NovaSpinner`의 `inverse`는 강조색 배경 위에 사용하는 단색입니다.
+
+## Skeleton
+
+`Skeleton`은 로딩 중에 콘텐츠 영역을 미리 표시합니다. `variant`는 `rectangular`(기본값), `circular`, `rounded`를 지원합니다. `width`와 `height`에는 픽셀 단위 숫자나 CSS 문자열을 전달합니다. `style`에 같은 크기 속성이 있으면 `style` 값이 적용됩니다.
+
+`animation`은 `pulse`(기본값), `wave`, `false`를 지원합니다. 움직임 줄이기 설정에서는 정적으로 표시됩니다. 로딩 안내가 필요한 경우 바깥 요소에 `role="status"`와 상태 설명을 지정합니다.
+
+```tsx
+import { Skeleton } from '@idenflu/mono-react';
+import '@idenflu/mono-react/styles.css';
+
+<Skeleton variant="circular" width={44} height={44} />
+<Skeleton variant="rounded" width="100%" height={24} animation="wave" />
+<Skeleton width="72%" height={10} animation={false} />
+```
 
 ## Select·SearchSelect·MultiSelect
 

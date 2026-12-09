@@ -219,11 +219,11 @@ export function SkeletonExample() {
       aria-label="콘텐츠를 불러오는 중"
       style={{ display: 'grid', gridTemplateColumns: '44px 1fr', gap: 16 }}
     >
-      <Skeleton className="skeleton-avatar" />
-      <div>
-        <Skeleton className="skeleton-title" />
-        <Skeleton className="skeleton-line" />
-        <Skeleton className="skeleton-line skeleton-line--short" />
+      <Skeleton variant="circular" width={44} height={44} />
+      <div style={{ display: 'grid', gap: 14 }}>
+        <Skeleton width="42%" height={14} />
+        <Skeleton width="100%" height={10} />
+        <Skeleton width="72%" height={10} />
       </div>
     </div>
   );

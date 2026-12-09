@@ -1,4 +1,47 @@
-import * as React from 'react';
-import { classes } from '../../shared/classes';
+import { cva } from "class-variance-authority";
+import * as React from "react";
 
-export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) { return <span {...props} aria-hidden="true" className={classes('skeleton', className)} />; }
+export interface SkeletonProps extends React.HTMLAttributes<HTMLSpanElement> {
+  variant?: "rectangular" | "circular" | "rounded";
+  width?: number | string;
+  height?: number | string;
+  animation?: "pulse" | "wave" | false;
+}
+
+const skeletonClasses = cva("idsSkeleton-root", {
+  variants: {
+    variant: {
+      rectangular: "idsSkeleton-rectangular",
+      circular: "idsSkeleton-circular",
+      rounded: "idsSkeleton-rounded",
+    },
+    animation: {
+      pulse: "idsSkeleton-pulse",
+      wave: "idsSkeleton-wave",
+      false: null,
+    },
+  },
+  defaultVariants: {
+    variant: "rectangular",
+    animation: "pulse",
+  },
+});
+
+export const Skeleton = ({
+  variant,
+  width,
+  height,
+  animation,
+  className,
+  style,
+  ...props
+}: SkeletonProps) => {
+  return (
+    <span
+      {...props}
+      aria-hidden="true"
+      className={skeletonClasses({ variant, animation, className })}
+      style={{ width, height, ...style }}
+    />
+  );
+};

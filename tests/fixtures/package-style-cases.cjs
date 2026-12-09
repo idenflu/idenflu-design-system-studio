@@ -26,7 +26,7 @@ function createCases() {
     ['segmented-progress', '.idsSegmentedProgress-root', h(C.SegmentedProgress, {value:2,total:4,label:'등록 단계'})],
     ['spinner', '.idsSpinner-root', h(C.Spinner, {label:'로딩'})],
     ['nova-spinner', '.idsNovaSpinner-root', h(C.NovaSpinner, {size:32,label:'처리 중'})],
-    ['skeleton', '.skeleton', h(C.Skeleton, {style:{width:120,height:16}})],
+    ['skeleton', '.idsSkeleton-root', h(C.Skeleton, {style:{width:120,height:16}})],
     ['avatar', '.avatar', h(C.Avatar, null, '김')],
     ['card', '.demo-card', h(C.Card, null, h(C.CardTitle,null,'프로젝트'), h(C.CardDescription,null,'작업 설명'))],
     ['table', '.idsTable-scroll', h(C.TableContainer, {label:'작업 목록'}, h(C.Table,null,h(C.TableHeader,null,h(C.TableRow,null,h(C.TableHeaderCell,null,'이름'))),h(C.TableBody,null,h(C.TableRow,null,h(C.TableCell,null,'디자인 시스템')))))],

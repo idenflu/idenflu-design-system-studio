@@ -415,20 +415,42 @@ export function ProgressDemos() {
 
 export function SkeletonDemos() {
   return (
-    <Section title="스켈레톤 카드">
-      <div
-        className="skeleton-card"
-        role="status"
-        aria-label="콘텐츠를 불러오는 중"
-      >
-        <Skeleton className="skeleton-avatar" />
-        <div>
-          <Skeleton className="skeleton-title" />
-          <Skeleton className="skeleton-line" />
-          <Skeleton className="skeleton-line skeleton-line--short" />
+    <>
+      <Section title="스켈레톤 카드">
+        <div
+          className="skeleton-card"
+          role="status"
+          aria-label="콘텐츠를 불러오는 중"
+        >
+          <Skeleton variant="circular" width={44} height={44} />
+          <div style={{ display: "grid", gap: 14 }}>
+            <Skeleton width="42%" height={14} />
+            <Skeleton width="100%" height={10} />
+            <Skeleton width="72%" height={10} />
+          </div>
         </div>
-      </div>
-    </Section>
+      </Section>
+      <Section title="모양">
+        <Grid columns={{ base: 1, sm: 3 }} gap={6}>
+          {(["rectangular", "circular", "rounded"] as const).map((variant) => (
+            <div className="react-studio-example react-studio-stack" key={variant}>
+              <h3 className="react-studio-example-title">{variant}</h3>
+              <Skeleton variant={variant} width={44} height={44} animation={false} />
+            </div>
+          ))}
+        </Grid>
+      </Section>
+      <Section title="애니메이션">
+        <Grid columns={{ base: 1, sm: 3 }} gap={6}>
+          {(["pulse", "wave", false] as const).map((animation) => (
+            <div className="react-studio-example react-studio-stack" key={String(animation)}>
+              <h3 className="react-studio-example-title">{String(animation)}</h3>
+              <Skeleton variant="rounded" width="100%" height={24} animation={animation} />
+            </div>
+          ))}
+        </Grid>
+      </Section>
+    </>
   );
 }
 

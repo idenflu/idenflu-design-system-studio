@@ -6,6 +6,7 @@
 
 ### 추가
 
+- `Skeleton`에 `variant`, `width`, `height`, `animation`을 추가해 모양, 크기, 로딩 애니메이션을 지정할 수 있습니다.
 - `DropdownMenu`에 메뉴 항목의 세로 간격을 조절하는 `density`를 추가합니다. `sm`, `md`, `lg`를 지원하며 기본값은 `md`입니다.
 - `Icon`에 숫자 `size`를 추가합니다. 기본 크기는 16px입니다.
 - `Grid`와 `GridItem`에서 `padding`, `width`, `backgroundColor` 등 Box와 같은 스타일 속성을 사용할 수 있습니다.
@@ -26,6 +27,7 @@
 
 ### 호환성
 
+- `Skeleton`의 루트 선택자는 `.skeleton`에서 `.idsSkeleton-root`로 바뀝니다. 아바타·제목·본문의 모양과 크기는 `variant`, `width`, `height`로 지정합니다.
 - `NovaSpinner`의 루트는 `.idsNovaSpinner-root`, 외형은 `.idsNovaSpinner-orbit`과 `.idsNovaSpinner-mark`, 색상은 `.idsNovaSpinner-brand`, `.idsNovaSpinner-neutral`, `.idsNovaSpinner-inverse`로 선택합니다. SVG 슬롯은 `.idsNovaSpinner-icon`, `.idsNovaSpinner-track`, `.idsNovaSpinner-arc`, `.idsNovaSpinner-facet`이며, 로고의 각 면은 `.idsNovaSpinner-facetLeft`, `.idsNovaSpinner-facetDiagonal`, `.idsNovaSpinner-facetRight`로 선택합니다.
 - `DrawerHeader`, `DrawerBody`, `DrawerFooter`는 각각 `DrawerTitle`, `DrawerContent`, `DrawerActions`로 바뀝니다. 설명이나 닫기 버튼을 함께 배치할 때는 `DrawerTitle`을 `<header>`로 묶습니다. 루트와 슬롯 선택자는 `.idsDrawer-root`, `.idsDrawer-title`, `.idsDrawer-content`, `.idsDrawer-actions`입니다.
 - `DrawerContent`가 남은 높이를 채우며 본문의 스크롤을 담당합니다. 본문 스크롤을 감지하려면 `onScroll`을 `DrawerContent`에 전달합니다.

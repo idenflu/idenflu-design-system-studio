@@ -1026,6 +1026,95 @@ test('NovaSpinner sizes, colors and motion work with only the public stylesheet'
   await expect(brand.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#forced-color'));
 });
 
+test('Skeleton shapes and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h('div', {
+    role:'status',
+    'aria-label':'콘텐츠를 불러오는 중',
+    style:{display:'grid', gridTemplateColumns:'44px 200px', gap:16},
+  },
+    h(C.Skeleton, {className:'profile-placeholder', variant:'circular', width:44, height:44}),
+    h('div', null,
+      h(C.Skeleton, {'data-part':'title', width:'42%', height:14}),
+      h(C.Skeleton, {'data-part':'line', width:'100%', height:10}),
+      h(C.Skeleton, {'data-part':'line', width:'72%', height:10}),
+    ),
+    h('span', {id:'skeleton-color', style:{backgroundColor:'var(--surface-pressed)'}}),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+
+  const status = page.getByRole('status', {name:'콘텐츠를 불러오는 중', exact:true});
+  const shapes = status.locator('.idsSkeleton-root');
+  const avatar = status.locator('.profile-placeholder');
+  const title = status.locator('[data-part="title"]');
+  const lines = status.locator('[data-part="line"]');
+  const color = await page.locator('#skeleton-color').evaluate(element => getComputedStyle(element).backgroundColor);
+  await expect(shapes).toHaveCount(4);
+  await expect(avatar).toHaveCSS('width', '44px');
+  await expect(avatar).toHaveCSS('height', '44px');
+  await expect(title).toHaveCSS('width', '84px');
+  await expect(title).toHaveCSS('height', '14px');
+  await expect(lines.first()).toHaveCSS('width', '200px');
+  await expect(lines.last()).toHaveCSS('width', '144px');
+  await expect(lines.last()).toHaveCSS('height', '10px');
+  await expect(status).toHaveJSProperty('scrollWidth', await status.evaluate(element => element.clientWidth));
+
+  for (const shape of await shapes.all()) {
+    await expect(shape).toHaveAttribute('aria-hidden', 'true');
+    await expect(shape).toHaveCSS('background-color', color);
+    await expect(shape).toHaveCSS('animation-name', 'skeleton-pulse');
+    await expect(shape).toHaveCSS('animation-duration', '1.6s');
+  }
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const shape of await shapes.all()) {
+    await expect(shape).toHaveCSS('animation-name', 'none');
+    await expect(shape).toHaveCSS('opacity', '1');
+  }
+});
+
+test('Skeleton props configure shape, dimensions and animation', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h('div', {style:{width:200}},
+    h(C.Skeleton, {id:'skeleton-default', width:'50%', height:24}),
+    h(C.Skeleton, {id:'skeleton-circle', variant:'circular', width:44, height:44, animation:false}),
+    h(C.Skeleton, {
+      id:'skeleton-wave',
+      variant:'rounded',
+      width:80,
+      height:'18px',
+      animation:'wave',
+      style:{width:120},
+    }),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+
+  const rectangle = page.locator('#skeleton-default');
+  const circle = page.locator('#skeleton-circle');
+  const wave = page.locator('#skeleton-wave');
+  const waveAnimation = () => wave.evaluate(element => getComputedStyle(element, '::after').animationName);
+
+  await expect(rectangle).toHaveCSS('width', '100px');
+  await expect(rectangle).toHaveCSS('height', '24px');
+  await expect(rectangle).toHaveCSS('border-top-left-radius', '0px');
+  await expect(rectangle).toHaveCSS('animation-name', 'skeleton-pulse');
+  await expect(circle).toHaveCSS('width', '44px');
+  await expect(circle).toHaveCSS('height', '44px');
+  await expect(circle).toHaveCSS('border-top-left-radius', '50%');
+  await expect(circle).toHaveCSS('animation-name', 'none');
+  await expect(wave).toHaveCSS('width', '120px');
+  await expect(wave).toHaveCSS('height', '18px');
+  await expect(wave).toHaveCSS('border-top-left-radius', '4px');
+  await expect(wave).toHaveCSS('animation-name', 'none');
+  await expect.poll(waveAnimation).toBe('skeleton-wave');
+  for (const prop of ['variant', 'width', 'height', 'animation']) {
+    expect(await wave.getAttribute(prop)).toBeNull();
+  }
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(rectangle).toHaveCSS('animation-name', 'none');
+  await expect.poll(waveAnimation).toBe('none');
+});
+
 test('ring and dual spinners rotate with continuous easing', async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,...['ring','dual'].map(kind=>
     h('div',{'data-kind':kind,key:kind},h(C.Spinner,{kind,speed:900}))
