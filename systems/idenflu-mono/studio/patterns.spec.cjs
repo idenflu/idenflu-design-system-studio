@@ -72,7 +72,7 @@ test('inquiry form validates content and resets its count and attachment', async
   await page.getByRole('button',{name:'초기화',exact:true}).click();
   await expect(message).toHaveValue('');
   await expect(page.getByText('0 / 500자',{exact:true})).toBeVisible();
-  await expect(page.locator('.upload-result')).toHaveCount(0);
+  await expect(page.locator('.idsFileUpload-result')).toHaveCount(0);
 });
 
 test('project form validates slug and exact budget and resets selected teams and progress', async ({page}) => {

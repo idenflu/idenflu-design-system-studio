@@ -699,7 +699,7 @@ import { Icon, Select } from '@idenflu/mono-react';
 
 ## FileUpload
 
-`FileUpload`는 파일 선택과 드롭, 선택적 `accept`·`maxSizeBytes` 검증을 처리하며 실제 업로드는 애플리케이션에서 연결합니다. 컴포넌트 내부의 크기·타이포그래피·초기화 규칙은 해당 컴포넌트 범위에만 적용합니다.
+`FileUpload`는 파일 선택과 드롭, 선택적 `accept`·`maxSizeBytes` 검증을 처리하며 실제 업로드는 애플리케이션에서 연결합니다. `label`의 기본값은 ‘첨부 파일’이며 선택 버튼 문구는 `triggerLabel`로 지정합니다. `required`, `hideLabel`, `labelPosition`, `helperText`, `error`, `containerClassName`은 공통 필드 구조에 적용됩니다. 파일 검증 오류가 있으면 해당 메시지를 표시하고, 오류를 해소하면 앱에서 전달한 오류 또는 도움말을 표시합니다.
 
 ## Dialog·Drawer
 

@@ -60,6 +60,163 @@ test('Select uses shared sizes and styles its states with the public stylesheet'
   expect(await tags.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
 });
 
+test('FileUpload styles its controls and states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page, testInfo, '<div id="upload-fixture"></div>', addPublicStyles);
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h, Fragment} from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {FileUpload} from './dist/index.js';
+        createRoot(document.getElementById('upload-fixture')).render(h(Fragment, null,
+          h('form', null, h(FileUpload, {id:'attachment', name:'attachment', className:'attachment-input',
+            containerClassName:'attachment-field', label:'첨부 파일', labelPosition:'left',
+            triggerLabel:'PDF 찾기', required:true, multiple:true, accept:'.pdf',
+            helperText:'PDF 파일을 선택하세요.',
+            onFilesChange: files => document.getElementById('upload-fixture').dataset.fileCount = String(files.length)})),
+          h(FileUpload, {id:'disabled-attachment', label:'비활성 첨부 파일', disabled:true}),
+          h(FileUpload, {id:'rejected-attachment', label:'반려된 첨부 파일', hideLabel:true,
+            helperText:'파일을 선택하세요.', error:'다른 파일을 첨부하세요.'}),
+        ));
+      `,
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+  const label = page.locator('label[for="attachment"]');
+  const input = page.locator('#attachment');
+  const root = page.locator('.attachment-field');
+  const dropzone = root.locator('.idsFileUpload-dropzone');
+  const trigger = root.locator('.idsFileUpload-trigger');
+  await expect(root).toHaveClass(/\bidsField-horizontal\b/);
+  await expect(label).toHaveClass('idsField-label');
+  await expect(label.locator('.idsField-required')).toHaveText('필수');
+  await expect(input).toHaveAccessibleName('첨부 파일');
+  await expect(input).toHaveAccessibleDescription('PDF 파일을 선택하세요.');
+  await expect(input).toHaveAttribute('required', '');
+  expect(await input.evaluate(element => element.validity.valueMissing)).toBe(true);
+  await expect(input).toHaveClass(/\battachment-input\b/);
+  await expect(trigger).toHaveText('PDF 찾기');
+  await expect(trigger).toHaveCSS('min-height', '36px');
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  await expect(trigger).toHaveCSS('outline-style', 'solid');
+  const [keyboardChooser] = await Promise.all([page.waitForEvent('filechooser'), input.press('Enter')]);
+  expect(await keyboardChooser.element().getAttribute('id')).toBe('attachment');
+  const [pointerChooser] = await Promise.all([page.waitForEvent('filechooser'), trigger.click()]);
+  expect(await pointerChooser.element().getAttribute('id')).toBe('attachment');
+  const disabled = page.getByLabel('비활성 첨부 파일', {exact:true});
+  await expect(disabled).toBeDisabled();
+  await expect(disabled.locator('..')).toHaveCSS('cursor', 'not-allowed');
+  const rejected = page.getByLabel('반려된 첨부 파일', {exact:true});
+  await expect(page.locator('label[for="rejected-attachment"]')).toHaveCSS('width', '1px');
+  await expect(rejected).toHaveAttribute('aria-invalid', 'true');
+  await expect(rejected).toHaveAccessibleDescription('다른 파일을 첨부하세요.');
+
+  const idleBackground = await dropzone.evaluate(element => getComputedStyle(element).backgroundColor);
+  const longName = `${'long'.repeat(32)}.pdf`;
+  const dataTransfer = await page.evaluateHandle((fileName) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['guide'], fileName, {type:'application/pdf'}));
+    transfer.items.add(new File(['second'], 'second.pdf', {type:'application/pdf'}));
+    return transfer;
+  }, longName);
+  const dragHint = page.getByText('마우스를 놓으면 파일이 업로드 됩니다.', {exact:true});
+  await expect(dragHint).toHaveCount(0);
+  await page.locator('.idsFileUpload-dropzone').filter({has:disabled}).dispatchEvent('dragover', {dataTransfer});
+  await expect(dragHint).toHaveCount(0);
+  await dropzone.dispatchEvent('dragover', {dataTransfer});
+  await expect(dragHint).toBeVisible();
+  await expect(trigger).toHaveCSS('opacity', '0');
+  const accent = await dropzone.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--text-accent)';
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(dragHint).toHaveCSS('color', accent);
+  const hintBounds = await dragHint.boundingBox();
+  const triggerBounds = await trigger.boundingBox();
+  expect(hintBounds.y + hintBounds.height / 2).toBeCloseTo(triggerBounds.y + triggerBounds.height / 2, 0);
+  await dropzone.dispatchEvent('dragleave', {dataTransfer});
+  await expect(dragHint).toHaveCount(0);
+  await expect(trigger).toHaveCSS('opacity', '1');
+  await dropzone.dispatchEvent('dragover', {dataTransfer});
+  await expect(dropzone).not.toHaveCSS('background-color', idleBackground);
+  await dropzone.dispatchEvent('drop', {dataTransfer});
+  await expect(dragHint).toHaveCount(0);
+  await expect(trigger).toHaveCSS('opacity', '1');
+  await expect(dropzone).toHaveCSS('background-color', idleBackground);
+  const formFileNames = () => input.evaluate(element =>
+    new FormData(element.form).getAll(element.name).map(file => file.name));
+  await expect.poll(formFileNames).toEqual([longName, 'second.pdf']);
+  const list = dropzone.getByRole('list', {name:'선택한 파일'});
+  const divider = dropzone.locator('.idsFileUpload-divider');
+  await expect(list.getByRole('listitem')).toHaveCount(2);
+  await expect(divider).toBeVisible();
+  expect(await divider.evaluate(element => getComputedStyle(element, '::before').borderInlineStartWidth)).toBe('1px');
+  const dropBounds = await dropzone.boundingBox();
+  const pickerBounds = await dropzone.locator('.idsFileUpload-picker').boundingBox();
+  const dividerBounds = await divider.boundingBox();
+  const listBounds = await list.boundingBox();
+  expect(dividerBounds.x).toBeGreaterThanOrEqual(pickerBounds.x + pickerBounds.width);
+  expect(listBounds.x).toBeGreaterThanOrEqual(dividerBounds.x + dividerBounds.width);
+  expect(listBounds.width).toBeLessThan(pickerBounds.width);
+  expect(listBounds.x + listBounds.width).toBeLessThan(dropBounds.x + dropBounds.width);
+  expect(listBounds.y).toBeGreaterThan(dropBounds.y);
+  expect(listBounds.y + listBounds.height).toBeLessThan(dropBounds.y + dropBounds.height);
+  await expect(list).toHaveCSS('border-top-width', '0px');
+  await expect(list).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await list.dispatchEvent('dragover', {dataTransfer});
+  await expect(dragHint).toBeVisible();
+  await list.dispatchEvent('drop', {dataTransfer});
+  await expect(dragHint).toHaveCount(0);
+  expect(await root.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  const removeFirst = list.getByRole('button', {name:`${longName} 제거`});
+  await expect(removeFirst).toHaveClass(/\bidsButton-danger\b/);
+  await expect(removeFirst.locator('svg')).toBeVisible();
+  await removeFirst.click();
+  await expect(input).toBeFocused();
+  await expect.poll(formFileNames).toEqual(['second.pdf']);
+  await expect(page.locator('#upload-fixture')).toHaveAttribute('data-file-count', '1');
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await list.getByRole('button', {name:'second.pdf 제거'}).click();
+  await expect(input).toHaveValue('');
+  await expect(list).toHaveCount(0);
+  await expect(divider).toHaveCount(0);
+
+  await input.setInputFiles({name:'notes.txt', mimeType:'text/plain', buffer:Buffer.from('unsupported')});
+  await expect(input).toHaveAccessibleDescription('지원하지 않는 파일 형식입니다.');
+  await expect(input).toHaveAttribute('aria-invalid', 'true');
+  await expect(root.getByText('PDF 파일을 선택하세요.')).toHaveCount(0);
+  const error = root.locator('.idsField-body > .idsField-error');
+  await expect(error).toHaveAttribute('role', 'alert');
+  await expect(error).toHaveCSS('font-size', '12px');
+  const danger = await error.evaluate(element => {
+    const probe = element.ownerDocument.createElement('span');
+    probe.style.color = 'var(--text-danger)';
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(error).toHaveCSS('color', danger);
+  await input.setInputFiles({name:'guide.pdf', mimeType:'application/pdf', buffer:Buffer.from('guide')});
+  await expect(input).toHaveAccessibleDescription('PDF 파일을 선택하세요.');
+  await expect(error).toHaveCount(0);
+});
+
 test('DropdownMenu styles and navigates items with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   await mount(page, testInfo, '<div id="dropdown-fixture"></div>', addPublicStyles);
   await page.locator('head').evaluate(head => {

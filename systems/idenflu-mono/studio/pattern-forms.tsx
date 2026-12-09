@@ -59,7 +59,7 @@ export function InquiryPattern() {
     <Select label="문의 유형" name="type" defaultValue="general" options={[{value:'general',label:'일반 문의'},{value:'feature',label:'기능 제안'},{value:'issue',label:'문제 신고'}]} onValueChange={form.clearResult} />
     <TextField label={fieldLabel('제목')} name="subject" maxLength={80} placeholder="문의 제목" />
     <GridItem colSpan="full" className="form-pattern-field--wide"><TextArea label="문의 내용" name="message" required rows={5} minLength={10} maxLength={500} placeholder="문의 내용을 입력해주세요" onChange={event => setCount(event.target.value.length)} error={form.errors.message || undefined} helperText={<span className="react-studio-field-meta"><span>10자 이상 입력해주세요.</span><span>{count} / 500자</span></span>} /></GridItem>
-    <GridItem colSpan="full" className="form-pattern-field--wide react-pattern-stack"><span className="field-label">{fieldLabel('첨부 파일')}</span><FileUpload name="attachment" label="파일 선택" onFilesChange={form.clearResult} /><p className="react-studio-caption">예제에서 선택한 파일은 전송되지 않습니다.</p></GridItem>
+    <GridItem colSpan="full" className="form-pattern-field--wide"><FileUpload name="attachment" label={fieldLabel('첨부 파일')} helperText="예제에서 선택한 파일은 전송되지 않습니다." onFilesChange={form.clearResult} /></GridItem>
   </Grid><FormActions submit="내용 확인" /><FormResult values={form.values}>{form.result}</FormResult></form></Section>;
 }
 

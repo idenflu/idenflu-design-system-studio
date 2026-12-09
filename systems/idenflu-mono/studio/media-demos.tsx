@@ -676,21 +676,20 @@ export function FileDemos() {
         title="파일 선택"
         description="파일을 끌어다 놓거나 파일 선택 버튼으로 첨부합니다."
       >
-        <p id="studio-upload-help" className="component-helper">
-          PNG, JPG 또는 PDF 파일을 최대 5MB까지 선택할 수 있습니다.
-        </p>
         <FileUpload
+          label="첨부 파일"
+          required
+          multiple
+          helperText="PNG, JPG 또는 PDF 파일을 최대 5MB까지 선택할 수 있습니다."
           accept="image/png,image/jpeg,application/pdf"
           maxSizeBytes={5 * 1024 * 1024}
-          aria-label="첨부 파일"
-          aria-describedby="studio-upload-help"
           onFilesChange={setFiles}
         />
         <p className="component-helper" role="status">
           {files.length
-            ? `파일을 선택했습니다. 크기: ${formatFileSize(
-                files[0].size
-              )}. 제거 버튼으로 선택을 취소할 수 있습니다.`
+            ? `${files.length}개 파일을 선택했습니다. 크기: ${formatFileSize(
+                files.reduce((total, file) => total + file.size, 0)
+              )}. X 버튼으로 파일을 하나씩 제거할 수 있습니다.`
             : "선택한 파일이 없습니다. 이 예시는 파일을 전송하지 않습니다."}
         </p>
       </Section>
@@ -699,8 +698,7 @@ export function FileDemos() {
         description="첨부할 수 없는 상태에서는 파일 선택과 드롭을 막습니다."
       >
         <FileUpload
-          label="파일 선택 불가"
-          aria-label="비활성 첨부 파일"
+          label="비활성 첨부 파일"
           accept="image/png,image/jpeg,application/pdf"
           disabled
         />

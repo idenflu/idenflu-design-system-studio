@@ -27,10 +27,10 @@ test('FileUpload rejects oversized files, shows selection and supports removal',
     assert.equal(input.getAttribute('aria-invalid'), 'true');
     assert.equal(input.checkValidity(), false);
     await choose(new dom.window.File(['12'], 'ok.png', {type:'image/png'}));
-    assert.equal(f.node.querySelector('.upload-result strong').textContent, 'ok.png');
-    await click([...f.node.querySelectorAll('button')].find(button => button.textContent === '제거'));
+    assert.equal(f.node.querySelector('.idsFileUpload-fileName').textContent, 'ok.png');
+    await click(f.node.querySelector('button[aria-label="ok.png 제거"]'));
     assert.deepEqual(changes.at(-1), []);
-    assert.equal(f.node.querySelector('.upload-result'), null);
+    assert.equal(f.node.querySelector('.idsFileUpload-result'), null);
   } finally { await f.dispose(); }
 });
 

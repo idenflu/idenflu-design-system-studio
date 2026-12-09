@@ -133,7 +133,9 @@ import '@idenflu/mono-react/theme.css';
 export function FileExample() {
   const [files, setFiles] = useState<File[]>([]);
   return <>
-    <FileUpload accept="image/png,image/jpeg,application/pdf"
+    <FileUpload label="첨부 파일" required
+                helperText="PNG, JPG 또는 PDF 파일을 최대 5MB까지 선택할 수 있습니다."
+                accept="image/png,image/jpeg,application/pdf"
                 maxSizeBytes={5 * 1024 * 1024} onFilesChange={setFiles} />
     <p role="status">{files.length ? files.map(file => file.name).join(', ') :
                      '선택한 파일이 없습니다.'}</p>
