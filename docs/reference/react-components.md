@@ -164,11 +164,7 @@ export function NotificationButton({ unread }: { unread: boolean }) {
 ```tsx
 import { useState } from 'react';
 import { Icon, MultiSelect, SearchSelect, Select, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 const teams = [
   { value: 'design', label: '디자인' },
@@ -251,11 +247,7 @@ export function ProjectFilters() {
 ```tsx
 import { useState } from 'react';
 import { Icon, IconButton } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function BookmarkButton() {
   const [bookmarked, setBookmarked] = useState(false);
@@ -279,11 +271,7 @@ export function BookmarkButton() {
 ```tsx
 import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuItem, Popover } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function ToolbarPopups() {
   const [view, setView] = useState('list');
@@ -316,11 +304,7 @@ export function ToolbarPopups() {
 ```tsx
 import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function ProjectMenu() {
   const [selected, setSelected] = useState('');
@@ -359,11 +343,7 @@ export function ProjectMenu() {
 ```tsx
 import { useState } from 'react';
 import { TimePicker, type TimeValue } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function ReminderTime() {
   const [time, setTime] = useState<TimeValue>('09:00');
@@ -398,11 +378,7 @@ import { Tabs } from '@idenflu/mono-react';
 ```tsx
 import { useState } from 'react';
 import { DataGrid, type DataGridColumn, type DataGridSort } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 type Project = { id: string; name: string; hours: number };
 const columns: DataGridColumn<Project>[] = [
@@ -818,10 +794,7 @@ import { Alert, AlertDescription, AlertTitle, Button } from '@idenflu/mono-react
 ```tsx
 import { useRef, useState } from 'react';
 import { Chip } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/theme.css';
 
 export function ChipExample() {
   const [sortOrder, setSortOrder] = useState('최신순');
@@ -924,11 +897,7 @@ import { Divider } from '@idenflu/mono-react';
 
 ```tsx
 import { Grid, GridItem, Select, TextArea, TextField, Button } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function ProjectForm() {
   return <form onSubmit={event => event.preventDefault()}>

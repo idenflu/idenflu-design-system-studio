@@ -7,10 +7,10 @@ const options = [{value:'one',label:'디자인'}, {value:'two',label:'개발'}];
 
 function createCases() {
   return [
-    ['button', '.button', h(C.Button, null, '저장')],
-    ['icon-button', '.button--icon', h(C.IconButton, {label:'추가'}, h(C.Icon, {name:'plus'}))],
-    ['text-field', '.idsTextField-input', h(C.TextField, {label:'이름', defaultValue:'프로젝트'})],
-    ['input-group', '.idsTextField-group', h(C.TextField, {label:'주소', prefix:'https://', defaultValue:'idenflu.io'})],
+    ['button', '.idsButton-root', h(C.Button, null, '저장')],
+    ['icon-button', '.icon-button-control', h(C.IconButton, {label:'추가'}, h(C.Icon, {name:'plus'}))],
+    ['text-field', '.idsField-input', h(C.TextField, {label:'이름', defaultValue:'프로젝트'})],
+    ['input-group', '.idsField-group', h(C.TextField, {label:'주소', prefix:'https://', defaultValue:'idenflu.io'})],
     ['text-area', '.text-area', h(C.TextArea, {label:'설명', defaultValue:'상세 설명'})],
     ['select', '.idsSelect-root', h(C.Select, {label:'팀', options, defaultValue:'one'})],
     ['search-select', '.idsSelect-root', h(C.SearchSelect, {label:'팀 검색', options, defaultValue:'one'})],
@@ -30,7 +30,7 @@ function createCases() {
     ['avatar', '.avatar', h(C.Avatar, null, '김')],
     ['card', '.idsCard-root', h(C.Card, null, h(C.CardTitle,null,'프로젝트'), h(C.CardDescription,null,'작업 설명'))],
     ['table', '.idsTable-scroll', h(C.TableContainer, {label:'작업 목록'}, h(C.Table,null,h(C.TableHeader,null,h(C.TableRow,null,h(C.TableHeaderCell,null,'이름'))),h(C.TableBody,null,h(C.TableRow,null,h(C.TableCell,null,'디자인 시스템')))))],
-    ['accordion', '.accordion', h(C.Accordion,null,h(C.AccordionItem,{title:'공유 범위',open:true},h('p',null,'팀원에게만 공유됩니다.')))],
+    ['accordion', '.idsAccordion-root', h(C.Accordion,null,h(C.AccordionItem,{title:'공유 범위',open:true},h('p',null,'팀원에게만 공유됩니다.')))],
     ['list', '.idsList-root', h(C.List,null,h(C.ListItem,null,'디자인 시스템'))],
     ['selectable-list', '.idsSelectableList-root', h(C.SelectableList,{'aria-label':'프로젝트'},h(C.SelectableListItem,{'aria-current':true},'디자인 시스템'))],
     ['pagination', '.idsPagination-root', h(C.Pagination,{page:1,pageCount:2,onPageChange:noop})],
@@ -45,7 +45,7 @@ function createCases() {
     ['tabs', '.tabs', h(C.Tabs,{label:'상세 탭',items:[{value:'one',label:'기본',content:'기본 정보'},{value:'two',label:'기록',content:'변경 기록'}]})],
     ['segmented', '.segmented-control', h(C.Segmented,{label:'보기',options,defaultValue:'one'})],
     ['tree', '.demo-tree', h(C.Tree,{label:'프로젝트 트리',items:[{value:'root',label:'프로젝트',children:options}],defaultExpanded:['root']})],
-    ['number-field', '.idsNumberField-control', h(C.NumberField,{label:'금액',defaultValue:'1000',grouping:true,helperText:'원 단위로 입력하세요.',error:'금액을 확인해주세요.'})],
+    ['number-field', '.idsField-group', h(C.NumberField,{label:'금액',defaultValue:'1000',grouping:true,helperText:'원 단위로 입력하세요.',error:'금액을 확인해주세요.'})],
     ['date-picker', '.idsDatePicker-body', h(C.DatePicker,{label:'일자',defaultValue:'2026-11-12'})],
     ['date-range-picker', '.idsDatePicker-body', h(C.DateRangePicker,{label:'기간',defaultValue:['2026-11-12','2026-11-14']})],
     ['datetime-picker', '.idsDatePicker-body', h(C.DateTimePicker,{label:'시작 일시'})],

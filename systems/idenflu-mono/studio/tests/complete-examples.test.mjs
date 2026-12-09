@@ -7,7 +7,6 @@ import {pathToFileURL} from 'node:url';
 import {requirePackage,packageRoot,publicAliases} from '../scripts/runtime.mjs';
 import {createCompleteExamples,completeExampleEntries} from '../scripts/complete-examples.mjs';
 import {checkCompleteExamples} from '../scripts/check-complete-examples.mjs';
-import {componentStyleFiles} from '../scripts/styles.mjs';
 
 const {build}=requirePackage('esbuild');
 const {JSDOM}=requirePackage('jsdom');
@@ -55,7 +54,7 @@ test('all complete examples typecheck against public package declarations and ha
     assert.doesNotMatch(code,/from\s+['"]\./);
     assert.deepEqual(
       [...code.matchAll(/^import '@idenflu\/mono-react\/([^']+\.css)';$/gm)].map(match => match[1]),
-      componentStyleFiles,
+      ['styles.css'],
     );
     assert.match(code,/const exampleStyles/);
   }

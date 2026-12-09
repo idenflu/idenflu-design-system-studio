@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { componentStyleFiles, documentStyles } from './styles.mjs';
-import { packageModules, packageRequire, packageRoot, publicAliases, studioRoot as studio } from './runtime.mjs';
+import { browserAliases, packageModules, packageRequire, packageRoot, studioRoot as studio } from './runtime.mjs';
 import { createCompleteExamples } from './complete-examples.mjs';
 import { checkCompleteExamples } from './check-complete-examples.mjs';
 const { build } = packageRequire('esbuild');
@@ -52,7 +52,7 @@ export async function buildStudio(destination = resolve(system, 'docs-dist'), { 
     format: 'esm', target: 'es2020', minify: hashed,
     nodePaths: [packageModules],
     // Documentation consumes the same public build as an installed application.
-    alias: publicAliases,
+    alias: browserAliases,
   });
   const componentSheets = await Promise.all(['normalize.css', ...componentStyleFiles].map(name =>
     readFile(resolve(packageRoot, 'dist', name), 'utf8')));

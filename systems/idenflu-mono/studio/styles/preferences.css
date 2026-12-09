@@ -137,20 +137,20 @@
   --surface-pressed: var(--color-neutral-200);
   --text: var(--color-ink);
   --text-secondary: var(--color-neutral-650);
-  --text-muted: var(--color-neutral-575);
+  --text-muted: var(--color-neutral-550);
   --border: var(--color-neutral-300);
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-250);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
-  --divider: var(--color-divider-light);
+  --divider: var(--color-neutral-150);
   --primary: var(--color-blue-500);
-  --primary-control: var(--color-primary-control-light);
-  --primary-control-hover: var(--color-primary-control-light-hover);
-  --primary-control-pressed: var(--color-primary-control-light-pressed);
+  --primary-control: var(--color-blue-500);
+  --primary-control-hover: var(--color-blue-600);
+  --primary-control-pressed: var(--color-blue-700);
   --text-on-primary: var(--color-white);
   --focus-on-light: var(--color-blue-450);
-  --info-surface: var(--color-blue-50);
+  --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
   --field-background: var(--canvas);
 }
 :root[data-theme="dark"] #studio-settings-dialog {
@@ -162,17 +162,17 @@
   --text-secondary: var(--color-neutral-400);
   --text-muted: var(--color-neutral-450);
   --border: var(--color-neutral-600);
-  --border-hover: var(--color-border-hover-dark);
+  --border-hover: var(--color-neutral-750);
   --border-subtle: var(--color-neutral-700);
   --border-control: var(--border);
   --border-control-hover: var(--border-hover);
   --divider: var(--color-neutral-750);
   --primary: var(--color-blue-300);
-  --primary-control: var(--color-primary-control-dark);
-  --primary-control-hover: var(--color-primary-control-dark-hover);
-  --primary-control-pressed: var(--color-primary-control-dark-pressed);
+  --primary-control: var(--color-blue-300);
+  --primary-control-hover: var(--color-blue-350);
+  --primary-control-pressed: var(--color-blue-400);
   --focus-on-light: var(--color-blue-250);
-  --info-surface: var(--color-blue-850);
+  --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
 }
 .studio-preferences-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
 .studio-preferences-theme-row .studio-preferences-section-title { margin: 0; }

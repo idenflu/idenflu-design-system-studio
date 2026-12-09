@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('divided dialog confirms and returns focus to its opener', {tag:'@mobile'}, async ({ page }) => {
   await page.setViewportSize({width: page.viewportSize().width, height: 900});
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
   const opener = page.getByRole('button', { name: '구분선 타입 열기', exact: true });
   await opener.click();
   const dialog = page.getByRole('dialog', { name: '프로젝트 상세', exact: true });
@@ -26,7 +26,7 @@ test('divided dialog confirms and returns focus to its opener', {tag:'@mobile'},
 });
 
 test('long divided dialog scrolls its body while header and footer stay visible', {tag:'@mobile'}, async ({ page }) => {
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
   const opener = page.getByRole('button', { name: '스크롤 타입 열기', exact: true });
   await opener.click();
   const dialog = page.getByRole('dialog', { name: '프로젝트 운영 안내', exact: true });

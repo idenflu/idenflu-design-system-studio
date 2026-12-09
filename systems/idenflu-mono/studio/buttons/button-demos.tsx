@@ -5,6 +5,13 @@ import { ButtonBasicDemos } from "./button-basic-demos";
 import { ButtonColorDemos } from "./button-color-demos";
 import { ButtonDisabledDemos } from "./button-disabled-demos";
 import { IconButtonDemos } from "./icon-button-demos";
+import {
+  CopyIcon,
+  DownloadIcon,
+  PlusIcon,
+  SettingsIcon,
+  TrashIcon,
+} from "@idenflu/mono-react/icons";
 
 const sizes = ["sm", "md", "lg"] as const;
 
@@ -66,14 +73,14 @@ export function ButtonDemos() {
       >
         <div className="react-studio-row">
           <Button onClick={() => setFeedback("새로 만들기를 선택했습니다.")}>
-            <Icon name="plus" />
+            <PlusIcon />
             새로 만들기
           </Button>
           <Button
             variant="outline"
             onClick={() => setFeedback("다운로드를 선택했습니다.")}
           >
-            <Icon name="download" />
+            <DownloadIcon />
             다운로드
           </Button>
         </div>
@@ -83,7 +90,7 @@ export function ButtonDemos() {
             aria-label="추가"
             onClick={() => setFeedback("추가를 선택했습니다.")}
           >
-            <Icon name="plus" />
+            <PlusIcon />
           </Button>
           <Button
             variant="outline"
@@ -91,7 +98,7 @@ export function ButtonDemos() {
             aria-label="다운로드"
             onClick={() => setFeedback("다운로드를 선택했습니다.")}
           >
-            <Icon name="download" />
+            <DownloadIcon />
           </Button>
           <Button
             color="secondary"
@@ -99,7 +106,7 @@ export function ButtonDemos() {
             aria-label="복사"
             onClick={() => setFeedback("복사를 선택했습니다.")}
           >
-            <Icon name="copy" />
+            <CopyIcon />
           </Button>
           <Button
             variant="ghost"
@@ -107,7 +114,7 @@ export function ButtonDemos() {
             aria-label="설정 열기"
             onClick={() => setFeedback("설정을 선택했습니다.")}
           >
-            <Icon name="settings" />
+            <SettingsIcon />
           </Button>
           <Button
             color="danger"
@@ -115,7 +122,7 @@ export function ButtonDemos() {
             aria-label="삭제"
             onClick={() => setFeedback("삭제를 선택했습니다.")}
           >
-            <Icon name="trash" />
+            <TrashIcon />
           </Button>
         </div>
       </Section>
@@ -132,7 +139,7 @@ export function ButtonDemos() {
                 setFeedback(`${size.toUpperCase()} 버튼을 눌렀습니다.`)
               }
             >
-              <Icon name="plus" />
+              <PlusIcon />
               {size.toUpperCase()} 버튼
             </Button>
           ))}

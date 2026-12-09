@@ -24,7 +24,7 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   await expect(page.getByRole('textbox', {name:'프로젝트 이름'})).toHaveCSS('line-height', '20px');
   const canvas = () => page.locator('html').evaluate(root =>
     getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
-  expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#161616' : '#ffffff');
+  expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#1d1d1d' : '#ffffff');
   await page.emulateMedia({ forcedColors: 'active' });
   expect(await canvas()).toBe('canvas');
 });
@@ -497,7 +497,7 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
   }, name);
   const trackColor = await token('control-border');
   for (const [, variant, height] of bars) {
-    const bar = page.getByRole('progressbar', {name: variant});
+    const bar = page.getByRole('progressbar', {name: variant, exact: true});
     await expect(bar).toHaveCSS('height', height);
     await expect(bar).toHaveJSProperty('position', 0.6);
     const fill = await bar.evaluate(element =>

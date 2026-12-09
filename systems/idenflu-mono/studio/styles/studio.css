@@ -99,7 +99,7 @@
   padding-top: var(--space-7);
   border-top: 1px solid var(--divider);
 }
-.react-studio-section h2:not(.idsDialog-title) {
+.react-studio-section .react-studio-section-title {
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-semibold);
 }
@@ -502,7 +502,10 @@
 .react-studio-popover-options {
   display: grid;
 }
-.react-studio-section .idsPopover-content .react-studio-popover-options .idsSelection {
+.react-studio-section
+  .idsPopover-content
+  .react-studio-popover-options
+  .idsSelection {
   margin: 0;
 }
 .react-studio-popover-body > .button {
@@ -926,7 +929,8 @@
 .react-pattern-form .form-pattern-choices .idsSelection + .idsSelection {
   margin-top: 0;
 }
-.react-pattern-form :is(.field-error, .idsTextField-error, .idsNumberField-error) {
+.react-pattern-form
+  :is(.field-error, .idsTextField-error, .idsNumberField-error) {
   margin-top: var(--space-1);
 }
 .react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error) {

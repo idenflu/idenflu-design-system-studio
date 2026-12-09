@@ -28,9 +28,11 @@ test('unlisted component CSS and missing published assets fail before packaging'
     for (const file of ['base.css', 'fields.css', 'theme.css']) await writeFile(join(styles, file), '');
     await writeFile(join(styles, 'reset.css'), 'body { margin: 0; }');
     await writeFile(join(styles, 'normalize.css'), 'html { line-height: 1.15; }');
-    await writeFile(join(styles, 'colors.css'), ':root { --primary: var(--color-blue-500); }');
     await writeFile(join(styles, 'space.css'), ':root { --space-unit: 0.25rem; }');
     await writeFile(join(component, 'button.css'), '.button { color: var(--primary); }');
+    await writeFile(join(styles, 'colors.css'), ':root { --primary: var(--color-blue-500); }');
+    await assert.rejects(check(), /Undefined token.*--color-blue-500/);
+    await writeFile(join(styles, 'colors.css'), ':root { --primary: blue; }');
     assert.equal((await check()).length, 9);
     await assert.rejects(checkPackageStyles({
       root: folder, assets: folder, inputs: [...inputs, componentStyleAddons['tokens.css']],

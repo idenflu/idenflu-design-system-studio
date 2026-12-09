@@ -3,10 +3,7 @@
 }
 
 .idsDatePicker-group {
-  box-sizing: border-box;
-
   & > .idsField-input {
-    box-sizing: border-box;
     min-width: 0;
     background: transparent;
     font-variant-numeric: tabular-nums;
@@ -56,10 +53,8 @@
   top: calc(100% + 6px);
   left: 0;
   z-index: var(--z-dropdown, 10);
-  box-sizing: border-box;
-  width: min(320px, calc(100vw - 48px));
   max-height: var(--date-popup-available-height, calc(100dvh - 24px));
-  padding: var(--space-04);
+  padding: var(--space-03);
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--border);
@@ -115,7 +110,7 @@
 }
 
 .idsDatePicker-day {
-  width: 100%;
+  width: var(--control-height);
   height: var(--control-height);
   border: 0;
   background: var(--surface-raised);

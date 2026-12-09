@@ -20,7 +20,7 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-02);
   min-width: 0;
-  padding: var(--space-04);
+  padding: var(--space-03);
 
   &[data-show-seconds] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -100,16 +100,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-03);
-  padding: var(--space-03) var(--space-04);
-  border-top: 1px solid var(--border-subtle);
-}
-
-.idsTimePicker-actions {
-  display: flex;
-  flex: 0 0 auto;
   gap: var(--space-02);
-  margin-inline-start: auto;
+  padding-block: var(--space-02);
+  padding-inline: var(--space-03);
+  border-top: 1px solid var(--border-subtle);
 
   & > .idsButton-root {
     flex: 0 0 auto;

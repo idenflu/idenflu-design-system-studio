@@ -33,11 +33,7 @@ const hiddenLabelCode = `import { useState } from 'react';
 import {
   Icon, MultiSelect, SearchSelect, Select, TextField,
 } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 const teams = [
   { value: 'design', label: '디자인' },
@@ -102,11 +98,7 @@ const popupAlignProps: readonly PropertyRow[] = [
 
 const popoverAlignCode = `import { useState } from 'react';
 import { Button, Checkbox, Popover } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function AlignedPopover() {
   const [open, setOpen] = useState(false);
@@ -123,11 +115,7 @@ export function AlignedPopover() {
 
 const menuAlignCode = `import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuItem, Icon } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function AlignedMenu() {
   const [selected, setSelected] = useState('list');

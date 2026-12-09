@@ -9,7 +9,7 @@ import { DateTimeDemos } from './datetime-demos';
 import { TimePickerDemos, timePickerUsage } from './time-picker-demos';
 import { DateTimeUsageExamples } from './datetime-usage-examples';
 import { IconDemos, TypographyDemos, SizeDemos, StateDemos } from './foundation-demos';
-import { TabsDemos, BadgeDemos, AlertDemos, AccordionDemos, OverlayDemos, TooltipDemos, CardDemos } from './content-demos';
+import { TabsDemos, BadgeDemos, AlertDemos, AccordionDemos, DialogDemos, ToastDemos, TooltipDemos, CardDemos } from './content-demos';
 import { ButtonDemos } from './buttons/button-demos';
 import { ButtonGroupDemos, buttonGroupUsage } from './buttons/button-group-demos';
 import { buttonUsage } from './buttons/button-usage';
@@ -34,11 +34,7 @@ const componentIcons = spriteIcons.map(name => {
 });
 const componentIconExample = `import { Button, IconButton } from '@idenflu/mono-react';
 import { SaveIcon, BellIcon, BookmarkIcon } from '@idenflu/mono-react/icons';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function IconExample() {
   return <>
@@ -54,11 +50,7 @@ const snippets: Record<string, string> = {
   'components/time-picker': timePickerUsage,
   'components/data-grid': dataGridUsage,
   'components/divider':`import { Divider } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function DividerExample() {
   return <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
@@ -80,11 +72,7 @@ export function DividerExample() {
   </div>;
 }`,
   'foundations/typography': `import { TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function TypographyExample() {
   return <>
@@ -117,11 +105,7 @@ export function ColorExample() {
 }`,
   'foundations/icons': `import { useState } from 'react';
 import { Badge, Button, Icon, IconButton, TextField } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function IconExample() {
   const [pinned, setPinned] = useState(false);
@@ -229,28 +213,26 @@ export function SkeletonExample() {
   );
 }`,
   'components/accordion':'<Accordion><AccordionItem title="제목">내용</AccordionItem></Accordion>',
-  'components/overlays':`import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, NovaSpinner, Toast } from '@idenflu/mono-react';
+  'components/dialog':`import { useEffect, useId, useRef, useState } from 'react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, NovaSpinner } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
 
-export function OverlayExample() {
+export function DialogExample() {
   const [open, setOpen] = useState(false);
-  const [notice, setNotice] = useState(false);
+  const titleId = useId();
+  const descriptionId = useId();
   return <>
     <Button onClick={() => setOpen(true)}>안내 열기</Button>
     <Dialog open={open} onOpenChange={setOpen} closeOnBackdrop
-            aria-labelledby="notice-title" aria-describedby="notice-description">
-      <DialogTitle id="notice-title">공유 범위 안내</DialogTitle>
+            aria-labelledby={titleId} aria-describedby={descriptionId}>
+      <DialogTitle id={titleId}>공유 범위 안내</DialogTitle>
       <DialogContent>
-        <p id="notice-description">초대한 팀원만 프로젝트를 볼 수 있습니다.</p>
+        <p id={descriptionId}>초대한 팀원만 프로젝트를 볼 수 있습니다.</p>
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => { setOpen(false); setNotice(true); }}>확인</Button>
+        <Button onClick={() => setOpen(false)}>확인</Button>
       </DialogActions>
     </Dialog>
-    {notice && <Toast severity="success" variant="fill" onDismiss={() => setNotice(false)}>
-      공유 범위를 확인했습니다.
-    </Toast>}
   </>;
 }
 
@@ -291,6 +273,23 @@ export function ProcessingDialogExample({ blocking = false }: { blocking?: boole
         </Button>
       </DialogActions>}
     </Dialog>
+  </>;
+}`,
+  'components/toast':`import { useRef, useState } from 'react';
+import { Button, Toast } from '@idenflu/mono-react';
+import '@idenflu/mono-react/styles.css';
+
+export function ToastExample() {
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  return <>
+    <Button ref={trigger} onClick={() => setOpen(true)}>알림 표시</Button>
+    {open && <Toast severity="success" onDismiss={() => {
+      setOpen(false);
+      trigger.current?.focus();
+    }}>
+      변경사항이 저장되었습니다.
+    </Toast>}
   </>;
 }`,
   'components/list':'<List><ListItem>디자인 시스템</ListItem></List>',
@@ -381,7 +380,8 @@ function ComponentPage({ route }: { route:string }) {
     case 'components/badge': return <BadgeDemos />;
     case 'components/alert': return <AlertDemos />;
     case 'components/accordion': return <AccordionDemos />;
-    case 'components/overlays': return <OverlayDemos />;
+    case 'components/dialog': return <DialogDemos />;
+    case 'components/toast': return <ToastDemos />;
     case 'components/table': return <TableDemos />;
     case 'components/data-grid': return <DataGridDemos />;
     case 'components/chips': return <ChipDemos />;

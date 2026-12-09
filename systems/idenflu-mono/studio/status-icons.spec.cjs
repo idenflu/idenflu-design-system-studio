@@ -17,7 +17,7 @@ test('status semantics stay consistent across badge, toast and data grid example
   await expect(work.locator('.icon-pause-circle')).toBeVisible();await expect(work.locator('.icon-minus-circle')).toBeVisible();
   await expect(work.locator('.icon-ban')).toHaveCount(2);
   for (const icon of await work.locator('.icon-ban').all()) await expect(icon).toBeVisible();
-  await page.goto(base+'components/overlays');
+  await page.goto(base+'components/toast');
   await page.getByRole('button',{name:'오류 알림 표시',exact:true}).click();
   await expect(page.locator('.idsToast-root[role="alert"] .icon-x-circle')).toBeVisible();
   await page.getByRole('button',{name:'주의 배경 토스트',exact:true}).click();

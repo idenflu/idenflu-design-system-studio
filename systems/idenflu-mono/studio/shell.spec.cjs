@@ -136,6 +136,39 @@ test('legacy route aliases resolve to a canonical document and history remains u
   await expect(page).toHaveURL(/#\/patterns\/form\/basic$/);
 });
 
+test('Dialog and Toast have separate pages and keep legacy overlay links', {tag:'@mobile'}, async ({page, isMobile}) => {
+  const studio = '/systems/idenflu-mono/index.html#/';
+  await page.goto(studio + 'components/overlays');
+  await expect(page).toHaveURL(/#\/components\/dialog$/);
+  await expect(page.getByRole('heading', {level:1})).toHaveText('Dialog');
+  await expect(page.getByRole('button', {name:'알림 표시', exact:true})).toHaveCount(0);
+  const code = page.getByRole('region', {name:'React 사용 예시 코드'});
+  await expect(code).toContainText('export function DialogExample');
+  await expect(code).toContainText('export function ProcessingDialogExample');
+
+  await page.goto(studio + 'components/overlays?section=doc-components-overlays-section-3');
+  await expect(page).toHaveURL(/#\/components\/dialog\?section=doc-components-dialog-section-3$/);
+  await expect(page.getByRole('heading', {name:'처리 중 인디케이터', exact:true})).toBeFocused();
+
+  await page.goto(studio + 'components/overlays?section=doc-components-overlays-section-5');
+  await expect(page).toHaveURL(/#\/components\/toast\?section=doc-components-toast-section-1$/);
+  await expect(page.getByRole('heading', {level:1})).toHaveText('Toast');
+  await expect(page.getByRole('heading', {level:2, name:'토스트', exact:true})).toBeFocused();
+  await expect(page.getByRole('button', {name:'다이얼로그 열기', exact:true})).toHaveCount(0);
+  await expect(code).toContainText('export function ToastExample');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+
+  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
+  const search = page.getByRole('searchbox', {name:'문서 검색'});
+  await search.fill('다이얼로그');
+  const dialogLink = page.locator('#react-studio-nav').getByRole('link', {name:'Dialog', exact:true});
+  await dialogLink.click();
+  await expect(page).toHaveURL(/#\/components\/dialog$/);
+  await expect(page.getByRole('heading', {level:1})).toBeFocused();
+});
+
 test('an unknown layout query shows the available samples instead of the documentation', async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html?layout=sidebarddd#/patterns');
   await expect(page.getByRole('heading', {level:1, name:'레이아웃을 찾을 수 없습니다', exact:true})).toBeVisible();

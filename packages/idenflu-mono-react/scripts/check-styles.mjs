@@ -81,7 +81,8 @@ export async function checkPackageStyles({
       text: await readFile(resolve(root, path), "utf8"),
     }))
   );
-  // Consumers explicitly load the component add-ons. Reset and normalize remain optional.
+  checkStyleTokens(sheets.slice(0, inputs.length));
+  // Validate the legacy add-ons separately from the standalone contract.
   checkStyleTokens(sheets.slice(0, componentInputs.length));
   await checkStyleAssets(sheets, assets);
   return sheets;

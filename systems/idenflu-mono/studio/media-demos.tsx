@@ -203,7 +203,9 @@ function ProgressMotionExample() {
           <div className="react-studio-progress-example">
             <div className="react-studio-progress-meta">
               <span>분할 진행률</span>
-              <strong>{step} / {total} 단계</strong>
+              <strong>
+                {step} / {total} 단계
+              </strong>
             </div>
             <SegmentedProgress value={step} total={total} label="분할 진행률" />
           </div>
@@ -433,9 +435,17 @@ export function SkeletonDemos() {
       <Section title="모양">
         <Grid columns={{ base: 1, sm: 3 }} gap={6}>
           {(["rectangular", "circular", "rounded"] as const).map((variant) => (
-            <div className="react-studio-example react-studio-stack" key={variant}>
+            <div
+              className="react-studio-example react-studio-stack"
+              key={variant}
+            >
               <h3 className="react-studio-example-title">{variant}</h3>
-              <Skeleton variant={variant} width={44} height={44} animation={false} />
+              <Skeleton
+                variant={variant}
+                width={44}
+                height={44}
+                animation={false}
+              />
             </div>
           ))}
         </Grid>
@@ -443,9 +453,19 @@ export function SkeletonDemos() {
       <Section title="애니메이션">
         <Grid columns={{ base: 1, sm: 3 }} gap={6}>
           {(["pulse", "wave", false] as const).map((animation) => (
-            <div className="react-studio-example react-studio-stack" key={String(animation)}>
-              <h3 className="react-studio-example-title">{String(animation)}</h3>
-              <Skeleton variant="rounded" width="100%" height={24} animation={animation} />
+            <div
+              className="react-studio-example react-studio-stack"
+              key={String(animation)}
+            >
+              <h3 className="react-studio-example-title">
+                {String(animation)}
+              </h3>
+              <Skeleton
+                variant="rounded"
+                width="100%"
+                height={24}
+                animation={animation}
+              />
             </div>
           ))}
         </Grid>

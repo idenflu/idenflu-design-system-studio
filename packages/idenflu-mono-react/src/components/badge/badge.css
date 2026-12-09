@@ -27,32 +27,31 @@
 .idsBadge-neutral {
   --badge-bg: var(--surface-hover);
   --badge-text: var(--text-secondary);
-  --badge-fill-bg: var(--badge-solid-neutral-background);
+  --badge-fill-bg: var(--surface-inverse);
 }
 
 .idsBadge-primary {
-  --badge-bg: var(--badge-primary-background);
-  --badge-text: var(--badge-primary-text);
-  --badge-fill-bg: var(--badge-solid-primary-background);
+  --badge-bg: var(--info-lightest);
+  --badge-text: var(--info);
+  --badge-fill-bg: var(--primary);
 }
 
 .idsBadge-success {
-  --badge-bg: var(--success-surface);
+  --badge-bg: var(--success-lightest);
   --badge-text: var(--success);
-  --badge-fill-bg: var(--badge-solid-success-background);
+  --badge-fill-bg: var(--success);
 }
 
 .idsBadge-warning {
-  --badge-bg: var(--warning-surface);
+  --badge-bg: var(--warning-lightest);
   --badge-text: var(--warning);
-  --badge-fill-bg: var(--badge-solid-warning-background);
-  --badge-fill-text: var(--badge-solid-warning-text);
+  --badge-fill-bg: var(--warning);
 }
 
 .idsBadge-danger {
-  --badge-bg: var(--danger-surface);
-  --badge-text: var(--danger-text);
-  --badge-fill-bg: var(--badge-solid-danger-background);
+  --badge-bg: var(--danger-lightest);
+  --badge-text: var(--danger);
+  --badge-fill-bg: var(--danger);
 }
 
 /* Variant */
@@ -64,7 +63,7 @@
 
 .idsBadge-fill {
   background: var(--badge-fill-bg);
-  color: var(--badge-fill-text);
+  color: var(--text-on-color);
 }
 
 .idsBadge-rounded {

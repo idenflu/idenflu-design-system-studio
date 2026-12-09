@@ -5,11 +5,7 @@
 ```tsx
 import { Icon } from '@idenflu/mono-react';
 import { SearchIcon } from '@idenflu/mono-react/icons';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 <Icon name="search" />
 <Icon name="search" size={24} />

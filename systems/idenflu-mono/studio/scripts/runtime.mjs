@@ -16,6 +16,11 @@ export const publicAliases = {
   '@idenflu/mono-react/icons': resolve(packageRoot, 'dist/icons/index.js'),
   '@idenflu/mono-react/package.json': resolve(packageRoot, 'package.json'),
 };
+export const browserAliases = {
+  ...publicAliases,
+  react: dirname(packageRequire.resolve('react/package.json')),
+  'react-dom': dirname(packageRequire.resolve('react-dom/package.json')),
+};
 export const publicTypePaths = {
   '@idenflu/mono-react': [resolve(packageRoot, 'dist/index.d.ts')],
   '@idenflu/mono-react/icons': [resolve(packageRoot, 'dist/icons/index.d.ts')],

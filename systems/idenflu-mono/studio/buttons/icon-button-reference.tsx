@@ -20,11 +20,7 @@ const iconButtonProps: readonly PropertyRow[] = [
 
 const iconButtonCode = `import { useRef, useState } from 'react';
 import { Button, Icon, IconButton } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function BookmarkActions() {
   const [bookmarked, setBookmarked] = useState(false);

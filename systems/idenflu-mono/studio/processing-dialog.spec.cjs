@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 async function openExamples(page) {
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
   await page.clock.install();
 }
 
@@ -114,8 +114,8 @@ test('leaving the example clears its in-flight processing state', async ({ page 
   await page.evaluate(() => { location.hash = '#/components/buttons'; });
   await expect(page.getByRole('heading', {level:1, name:'Buttons', exact:true})).toBeVisible();
   await page.clock.runFor(5000);
-  await page.evaluate(() => { location.hash = '#/components/overlays'; });
-  await expect(page.getByRole('heading', {level:1, name:'Dialog & toast', exact:true})).toBeVisible();
+  await page.evaluate(() => { location.hash = '#/components/dialog'; });
+  await expect(page.getByRole('heading', {level:1, name:'Dialog', exact:true})).toBeVisible();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await page.getByRole('button', {name:'동기화 시작', exact:true}).click();
   const dialog = page.getByRole('dialog', {name:'데이터 동기화', exact:true});

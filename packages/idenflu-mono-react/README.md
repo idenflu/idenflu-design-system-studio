@@ -25,14 +25,10 @@ npm install @idenflu/mono-react
 
 ## 사용
 
-앱 진입점에서 다음 순서로 CSS를 불러옵니다. 전환 기간에는 `base.css`, `tokens.css`, `fields.css`, `theme.css`를 개별 경로에서 명시적으로 가져옵니다. 이 파일과 `reset.css`는 제거 예정 산출물이며 `styles.css`와 따로 배포합니다. 새 컴포넌트 개발의 참조 대상에서는 제외합니다. `styles.css`에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다.
+앱 진입점에서 `@idenflu/mono-react/styles.css`를 불러옵니다. 이 파일에는 컴포넌트 스타일, 공통 색상·간격 변수, 폰트가 들어 있습니다. 기존 앱의 호환성을 위해 `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 개별 경로에서 계속 제공합니다.
 
 ```tsx
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 import { Button, TextField } from '@idenflu/mono-react';
 
 export function Example() {
@@ -49,25 +45,17 @@ export function Example() {
 
 ```tsx
 import '@idenflu/mono-react/normalize.css'; // 선택 사항: 앱 전체에 적용
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 ```
 
-CSS 변수만 필요한 경우에는 `@idenflu/mono-react/tokens.css`를 사용합니다. 문서 스튜디오의 레이아웃과 예시 CSS, 워크스페이스 로고 등 샘플 에셋은 패키지에 포함하지 않습니다. 패키지 에셋은 `packages/idenflu-mono-react/assets/`의 폰트·아이콘과 해당 라이선스만 복사합니다.
+문서 스튜디오의 레이아웃과 예시 CSS, 워크스페이스 로고 등 샘플 에셋은 패키지에 포함하지 않습니다. 패키지 에셋은 `packages/idenflu-mono-react/assets/`의 폰트·아이콘과 해당 라이선스만 복사합니다.
 
 스타일의 색상·크기는 `--font-size-base`, `--line-height-base`, `--space-unit`, `--control-base-height`, `--radius-control` CSS 변수로 조정할 수 있습니다. 다크 테마는 문서 루트에 `data-theme="dark"`를 설정합니다.
 
 앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다.
 
 ```tsx
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 import './theme.css';
 ```
 

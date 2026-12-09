@@ -23,8 +23,10 @@
   width: max-content;
   max-width: min(260px, calc(100vw - 48px));
   border: 0;
-  padding: var(--space-02) calc(var(--space-unit) * 2.5);
-  background: var(--inverse-canvas, var(--canvas-inverse));
+  border-radius: 2px;
+  padding-block: var(--space-01);
+  padding-inline: calc(var(--space-unit) * 2.5);
+  background: var(--color-neutral-800);
   color: var(--text-inverse);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);

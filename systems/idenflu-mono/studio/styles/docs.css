@@ -1,5 +1,33 @@
 /* Documentation shell. Component colors, type and controls live in styles.css. */
-:root { --sidebar-width: 248px; }
+:root {
+  --sidebar-width: 248px;
+  --z-backdrop: 45;
+  --z-sidebar: 50;
+  --z-skip-link: 60;
+  --icon-filter: none;
+  --font-family-body: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-size-base: 14px;
+  --line-height-base: 22px;
+  --font-size-body: var(--font-size-base);
+  --font-size-caption: max(10px, calc(var(--font-size-base) - 2px));
+  --line-height-body: var(--line-height-base);
+  --line-height-control: calc(var(--line-height-base) - 2px);
+  --line-height-caption: max(14px, calc(var(--line-height-base) - 4px));
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] { color-scheme: dark; }
+
+.docs-app {
+  background: var(--canvas);
+  color: var(--text);
+  font: var(--font-size-body) / var(--line-height-body) var(--font-family-body);
+}
+
+.docs-app :where(.sidebar a, .docs-topbar a, .page-pagination a) {
+  text-decoration: none;
+}
+
 .docs-layout { min-height: 100vh; }
 .sidebar { position: fixed; inset: 0 auto 0 0; z-index: var(--z-sidebar); display: flex; flex-direction: column; width: var(--sidebar-width); height: 100dvh; border-right: 1px solid var(--border-subtle); background: var(--canvas); }
 .sidebar-brand { position: relative; flex-shrink: 0; padding: calc(var(--space-unit) * 6.5) var(--space-6) calc(var(--space-unit) * 5.5); border-bottom: 1px solid var(--divider); }

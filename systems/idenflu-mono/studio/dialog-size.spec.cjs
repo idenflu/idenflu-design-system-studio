@@ -166,7 +166,7 @@ for (const label of ['Default form', 'Divided form']) {
 }
 
 test('studio preview changes the open dialog width with each selection', {tag:'@mobile'}, async ({page}) => {
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
   const opener = page.getByRole('button', {name: '너비 미리보기 열기'});
   await opener.click();
   const dialog = page.getByRole('dialog', {name: '다이얼로그 너비 비교'});

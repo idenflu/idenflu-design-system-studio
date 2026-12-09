@@ -46,13 +46,13 @@
   }
 
   & .idsTimePicker-panel {
-    padding: var(--space-04) var(--space-02);
+    padding: var(--space-03);
     border-inline-start: 1px solid var(--border-subtle);
   }
 
   @media (max-width: 480px) {
     & .idsTimePicker-panel {
-      padding: var(--space-03) var(--space-04);
+      padding: var(--space-03) var(--space-03);
       border-block-start: 1px solid var(--border-subtle);
       border-inline-start: 0;
     }
@@ -79,7 +79,7 @@
 
 .idsDateTimePicker-calendar {
   min-width: 0;
-  padding: var(--space-04);
+  padding: var(--space-03);
 }
 
 .idsDateTimePicker-rangeTabs {
@@ -160,4 +160,11 @@
   color: var(--text-danger);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
+}
+
+.idsDateTimePicker-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-02);
 }

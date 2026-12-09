@@ -131,7 +131,7 @@
   &[readonly]:not(:disabled) {
     &,
     &::placeholder {
-      color: var(--disabled-text);
+      color: var(--text-disabled);
     }
   }
 

@@ -1,7 +1,7 @@
 import { mkdir } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { packageRoot, publicAliases, requirePackage, studioRoot } from './runtime.mjs';
+import { browserAliases, packageRoot, requirePackage, studioRoot } from './runtime.mjs';
 import { componentStyleFiles } from './styles.mjs';
 
 const { build } = requirePackage('esbuild');
@@ -16,10 +16,7 @@ export async function buildExamples(destination = resolve(studioRoot, 'examples/
     platform: 'browser',
     target: 'es2020',
     alias: {
-      ...publicAliases,
-      // Share the package's React instance between the example and its components.
-      react: dirname(requirePackage.resolve('react/package.json')),
-      'react-dom': dirname(requirePackage.resolve('react-dom/package.json')),
+      ...browserAliases,
       ...Object.fromEntries(['normalize.css', ...componentStyleFiles].map(name =>
         [`@idenflu/mono-react/${name}`, resolve(packageRoot, 'dist', name)])),
     },

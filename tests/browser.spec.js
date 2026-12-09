@@ -7,7 +7,13 @@ const iconNames = [...sprite.matchAll(/<symbol\b[^>]*\bid="([^"]+)"/g)].map(matc
 
 test('every route has one heading and no page overflow', {tag:'@mobile'}, async ({ page }, testInfo) => {
   const errors = [];
+  const deprecatedStyles = /\/(?:tokens|base|fields|theme)\.css$/;
+  const deprecatedImports = /@idenflu\/mono-react\/(?:tokens|base|fields|theme)\.css/;
+  const deprecatedRequests = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  page.on('request', request => {
+    if (deprecatedStyles.test(new URL(request.url()).pathname)) deprecatedRequests.push(request.url());
+  });
   await page.goto('/systems/idenflu-mono/index.html#/overview');
   for (const {route, title} of documents) {
     await page.evaluate((value) => { location.hash = `#/${value}`; }, route);
@@ -16,8 +22,11 @@ test('every route has one heading and no page overflow', {tag:'@mobile'}, async 
     await expect(page.getByRole('heading', {level:1})).toHaveText(route === 'overview' ? /Form follows\s*function\./ : title);
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     expect(dimensions.scroll, route).toBeLessThanOrEqual(dimensions.width);
+    const snippets = await page.locator('.react-studio-code pre').allTextContents();
+    expect(snippets.join('\n'), route).not.toMatch(deprecatedImports);
   }
   expect(errors).toEqual([]);
+  expect(deprecatedRequests).toEqual([]);
   for (const route of ['components/select', 'patterns/data-states']) {
     await page.evaluate((value) => { location.hash = `#/${value}`; }, route);
     await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();

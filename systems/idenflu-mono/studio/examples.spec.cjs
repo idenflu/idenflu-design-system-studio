@@ -5,7 +5,7 @@ test('text fields mark required and optional labels and validate only the requir
   const form = page.locator('form').filter({has:page.getByRole('button', {name:'입력 확인', exact:true})});
   const name = form.getByRole('textbox', {name:'이름', exact:true});
   const company = form.getByRole('textbox', {name:'회사명 선택', exact:true});
-  const mark = form.locator('.idsTextField-label .field-required');
+  const mark = form.locator('.idsField-label .idsField-required');
   await expect(mark).toHaveCount(1);
   await expect(mark).toBeVisible();
   await expect(mark).toHaveText('필수');
@@ -31,7 +31,7 @@ test('text fields mark required and optional labels and validate only the requir
 test('an invalid grouped TextField uses the danger color for its border and focus ring', { tag: ['@mobile', '@theme'] }, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
   const email = page.getByRole('textbox', { name: '이메일', exact: true });
-  const group = page.locator('.idsTextField-group').filter({ has: email });
+  const group = page.locator('.idsField-group').filter({ has: email });
   await email.fill('invalid-email');
   await email.press('Tab');
   await expect(email).toHaveAttribute('aria-invalid', 'true');
@@ -67,7 +67,7 @@ test('an invalid grouped TextField uses the danger color for its border and focu
 test('NumberField examples support prefix focus, steppers and suffix descriptions', {tag:['@mobile','@theme']}, async ({ page, isMobile }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/number-fields');
   const people = page.getByRole('spinbutton', {name:'참여 인원', exact:true});
-  const prefix = people.locator('..').locator('.idsNumberField-prefix');
+  const prefix = people.locator('..').locator('.idsField-prefix');
   await expect(prefix).toHaveAttribute('aria-hidden', 'true');
   if (isMobile) await prefix.tap();
   else await prefix.click();
@@ -165,7 +165,7 @@ test('select examples show option descriptions and decorative icons while choosi
 });
 
 test('project dialog rejects whitespace and creates a named project with dismissible feedback', {tag:'@mobile'}, async ({ page }) => {
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
   await page.getByRole('button', {name:'다이얼로그 열기', exact:true}).click();
   const dialog = page.getByRole('dialog', {name:'새 프로젝트', exact:true});
   const name = dialog.getByRole('textbox', {name:'프로젝트 이름', exact:true});
@@ -186,7 +186,7 @@ test('project dialog rejects whitespace and creates a named project with dismiss
 });
 
 test('informational and destructive dialogs cancel safely and restore sample data', async ({ page }) => {
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
   const infoTrigger = page.getByRole('button', {name:'안내 열기', exact:true});
   await infoTrigger.click();
   const info = page.getByRole('dialog', {name:'공유 범위 안내', exact:true});
@@ -215,7 +215,7 @@ test('informational and destructive dialogs cancel safely and restore sample dat
 });
 
 test('toast retry, replacement and undo actions update the examples', {tag:'@mobile'}, async ({ page }) => {
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/toast');
   const errorTrigger = page.getByRole('button', {name:'오류 알림 표시', exact:true});
   await errorTrigger.click();
   const toast = page.locator('.idsToast-root');
@@ -359,8 +359,8 @@ test('document contents omit titles belonging to closed dialogs', async ({ page 
   const contents = page.getByRole('navigation', {name:'이 페이지 목차', exact:true});
   await expect(contents.getByRole('link', {name:'설정 편집', exact:true})).toBeVisible();
   await expect(contents.getByRole('link', {name:'프로젝트 설정', exact:true})).toHaveCount(0);
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
-  await expect(page.getByRole('heading', {level:1})).toHaveText('Dialog & toast');
+  await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
+  await expect(page.getByRole('heading', {level:1})).toHaveText('Dialog');
   await expect(contents.getByRole('link', {name:'다이얼로그', exact:true})).toBeVisible();
   await expect(contents.getByRole('link', {name:'새 프로젝트', exact:true})).toHaveCount(0);
 });

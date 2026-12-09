@@ -3,38 +3,34 @@ import {
   Button,
   ButtonColor,
   ButtonVariant,
-  Icon,
   IconButton,
   type IconName,
 } from "@idenflu/mono-react";
 import { Section } from "../demo-layout";
+import { SaveIcon } from "@idenflu/mono-react/icons";
 
 const variants = [
   {
     value: "default",
     label: "Default",
-    icon: "save",
     description: "중립 회색 채움",
     color: "primary",
   },
   {
     value: "outline",
     label: "Outline",
-    icon: "download",
     description: "투명 배경과 옅은 테두리",
     color: "danger",
   },
   {
     value: "ghost",
     label: "Ghost",
-    icon: "settings",
     description: "배경·테두리 없는 텍스트",
     color: "secondary",
   },
 ] as const satisfies readonly {
   value: ButtonVariant;
   label: string;
-  icon: IconName;
   description: string;
   color: ButtonColor;
 }[];
@@ -53,7 +49,7 @@ export function ButtonDisabledDemos() {
         {message}
       </p>
       <div className="react-studio-sample-grid">
-        {variants.map(({ value, label, icon, description, color }) => (
+        {variants.map(({ value, label, description, color }) => (
           <div
             key={value}
             className="react-studio-example"
@@ -86,7 +82,7 @@ export function ButtonDisabledDemos() {
                 tooltip={false}
                 onClick={() => setMessage("비활성 버튼은 실행되지 않습니다.")}
               >
-                <Icon name={icon} />
+                <SaveIcon />
               </IconButton>
             </div>
             <p className="react-studio-caption">{description}</p>

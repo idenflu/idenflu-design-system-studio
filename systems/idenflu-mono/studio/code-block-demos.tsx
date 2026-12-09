@@ -6,11 +6,7 @@ const longPath = '{"path":"platform.audit.history.cleanup.scheduled.retentionPol
 const settings = '<settings><audit><retentionDays>1</retentionDays></audit></settings>';
 
 export const codeBlockUsage = `import { CodeBlock } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
 export function CodeBlockExample() {
   return <CodeBlock

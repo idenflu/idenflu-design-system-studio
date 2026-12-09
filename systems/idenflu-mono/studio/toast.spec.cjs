@@ -18,7 +18,7 @@ async function colors(toast) {
 }
 
 test('fill toasts color the whole background and provide matching status icons', {tag:['@theme','@mobile']}, async ({page})=>{
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/toast');
   const backgrounds=new Set();
   for(const [name,severity,icon] of [['성공','success','check-circle'],['안내','info','info'],['주의','warning','warning'],['오류','danger','x-circle']]) {
     const trigger=page.getByRole('button',{name:`${name} 배경 토스트`,exact:true});
@@ -46,7 +46,7 @@ test('fill toasts color the whole background and provide matching status icons',
 });
 
 test('retry retains the fill variant and undo restores the archived example', {tag:['@theme','@mobile']},async({page,isMobile})=>{
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/toast');
   const error=page.getByRole('button',{name:'오류 배경 토스트',exact:true});
   await error.click();
   const toast=page.locator('.idsToast-root');
@@ -79,7 +79,7 @@ test('retry retains the fill variant and undo restores the archived example', {t
 });
 
 test('fill toast text and controls remain readable with custom status colors and forced colors', {tag:'@theme'},async({page})=>{
-  await page.goto('/systems/idenflu-mono/index.html#/components/overlays');
+  await page.goto('/systems/idenflu-mono/index.html#/components/toast');
   await page.evaluate(()=>{
     const theme=document.documentElement.dataset.theme;
     window.IdenfluPreferences.set({colors:{[theme]:{'--success':'#000000','--info':'#ffffff','--warning':'#777777','--danger':'#ffeb3b'}}});

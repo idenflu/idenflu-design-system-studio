@@ -28,7 +28,7 @@
 
 위 deprecated 파일에서 셀렉터나 수치를 복사하지 않습니다. 새 변수와 크기 규칙은 컴포넌트 CSS 또는 현재 `styles.css` 입력에 둡니다. 소비 앱이 이미 쓰는 공개 경로는 제거 전까지 유지하며, `styles.css`로 합치거나 경로를 바꾸지 않습니다.
 
-기존 설치 문서는 전환 기간의 import 순서를 그대로 안내합니다. 그 순서는 새 컴포넌트를 설계할 때의 참조 목록이 아닙니다.
+설치 문서와 Studio 예제는 `@idenflu/mono-react/styles.css`를 사용합니다.
 
 - [프로젝트 적용](../guides/consumer-guide.md)
 - [패키지 README](../../packages/idenflu-mono-react/README.md)

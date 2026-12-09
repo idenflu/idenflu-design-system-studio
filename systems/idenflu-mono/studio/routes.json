@@ -161,11 +161,18 @@
     "searchTerms": "진행률 진행바 원형 progress"
   },
   {
-    "route": "components/overlays",
-    "title": "Dialog & toast",
+    "route": "components/dialog",
+    "title": "Dialog",
     "group": "Components",
-    "description": "집중이 필요한 작업과 짧은 피드백에 사용합니다.",
-    "searchTerms": "다이얼로그 토스트 모달 dialog toast"
+    "description": "안내, 확인, 입력처럼 사용자의 집중이 필요한 작업을 표시합니다.",
+    "searchTerms": "다이얼로그 모달 확인 dialog modal"
+  },
+  {
+    "route": "components/toast",
+    "title": "Toast",
+    "group": "Components",
+    "description": "작업 결과를 짧게 알리고 재시도나 실행 취소를 제공합니다.",
+    "searchTerms": "토스트 알림 재시도 실행 취소 toast"
   },
   {
     "route": "components/list",
