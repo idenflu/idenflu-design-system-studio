@@ -1247,6 +1247,49 @@ test('virtualized DataGrid fills a tall flex parent and can scroll to the final 
   }).toBe(1);
 });
 
+test('Popover styles and restores focus with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page, testInfo, '<div id="popover-fixture"></div>', addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h} from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {Button, Popover} from './dist/index.js';
+        createRoot(document.getElementById('popover-fixture')).render(
+          h(Popover, {trigger:h(Button, null, '표시 설정'), label:'설정 패널'},
+            h('strong', null, '보기 방식'),
+            h(Button, {disabled:true}, '저장'),
+          ),
+        );
+      `,
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+  const trigger = page.getByRole('button', {name:'표시 설정'});
+  const panel = page.locator('.idsPopover-root > .idsPopover-content');
+  await expect(panel).toBeHidden();
+  await trigger.press('Enter');
+  await expect(page.getByRole('region', {name:'설정 패널'})).toBeVisible();
+  await expect(panel).toHaveCSS('background-color', testInfo.project.use.colorScheme === 'dark' ? 'rgb(41, 41, 41)' : 'rgb(255, 255, 255)');
+  await expect(panel).toHaveCSS('border-top-width', '1px');
+  await expect(panel).not.toHaveCSS('box-shadow', 'none');
+  await expect(panel).toHaveCSS('width', testInfo.project.name === 'mobile' ? '272px' : '288px');
+  await expect(panel.getByRole('button', {name:'저장'})).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test('standalone calendar disabled days and controls inside Popover retain their styles', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   await mount(page,testInfo,'<div id="interactive"></div>');
   const bundle=buildSync({

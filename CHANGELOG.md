@@ -24,6 +24,7 @@
 
 ### 호환성
 
+- Popover의 루트 `.popover-wrap`과 패널 `.popover-content` 선택자를 각각 `.idsPopover-root`와 `.idsPopover-content`로 변경합니다. 기존 `.popover-choice` 스타일과 패널 직계 자식 `.button`의 여백 규칙을 제거합니다.
 - DropdownMenu의 루트, 팝업, 항목, 위험 항목, 아이콘, 구분선 선택자를 각각 `.idsDropdownMenu-root`, `.idsDropdownMenu-popup`, `.idsDropdownMenu-item`, `.idsDropdownMenu-danger`, `.idsDropdownMenu-icon`, `.idsDropdownMenu-divider`로 변경합니다.
 - Tooltip의 루트, 열림 상태, 본문 선택자를 각각 `.idsTooltip-root`, `.idsTooltip-open`, `.idsTooltip-content`로 변경합니다.
 - Pagination의 루트 `.pagination`과 버튼 `.page-button` 선택자를 각각 `.idsPagination-root`와 `.idsPagination-button`으로 변경합니다.

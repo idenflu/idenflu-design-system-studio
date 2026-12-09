@@ -120,7 +120,7 @@
     .icon-button,
     .segmented-control,
     .button-group,
-    .popover-wrap,
+    .idsPopover-root,
     .idsDropdownMenu-root,
     .idsTooltip-root
   ) {
@@ -503,7 +503,7 @@
 .react-studio-popover-options {
   display: grid;
 }
-.react-studio-section .popover-content .react-studio-popover-options .idsSelection {
+.react-studio-section .idsPopover-content .react-studio-popover-options .idsSelection {
   margin: 0;
 }
 .react-studio-popover-body > .button {

@@ -20,7 +20,7 @@ dom.window.ResizeObserver = class {
   disconnect() { observers.delete(this); }
 };
 Object.defineProperty(document.documentElement, 'clientWidth', { configurable:true, get:() => layout.viewportWidth });
-const isPopup = element => element.matches('.popover-content,.idsDropdownMenu-popup');
+const isPopup = element => element.matches('.idsPopover-content,.idsDropdownMenu-popup');
 Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable:true, get() { return isPopup(this) ? layout.popupWidth : layout.triggerWidth; } });
 const rect = (left, width) => ({ x:left, y:100, top:100, bottom:138, left, right:left + width, width, height:38, toJSON() {} });
 HTMLElement.prototype.getBoundingClientRect = function () {
@@ -46,7 +46,7 @@ const menuItems = [{ label:'편집', value:'edit' }, { label:'사용 안 함', v
 const view = (Component, props = {}) => h(Component, { trigger:h('button', {type:'button'}, '열기'), ...(Component === Popover ? { defaultOpen:true } : { onSelect() {} }), ...props }, Component === Popover ? '내용' : menuItems.map(item => h(DropdownMenuItem, { key:item.value, value:item.value, disabled:item.disabled }, item.label)));
 const click = element => act(async () => element.click());
 const key = (element, value) => act(async () => element.dispatchEvent(new KeyboardEvent('keydown', { key:value, bubbles:true, cancelable:true })));
-const popup = node => node.querySelector('.popover-content,.idsDropdownMenu-popup');
+const popup = node => node.querySelector('.idsPopover-content,.idsDropdownMenu-popup');
 const left = node => popup(node).getBoundingClientRect().left;
 async function openMenu(Component, node) { if (Component === DropdownMenu) await click(node.querySelector('[aria-expanded]')); }
 

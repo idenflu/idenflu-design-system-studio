@@ -61,7 +61,7 @@ test('popover preserves trigger ref and click handler, including prevented click
     await f.render(h(Popover, { trigger, label:'설정' }, h('button', null, '적용')));
     const button = f.node.querySelector('.custom-trigger');
     assert.equal(ref.current, button);
-    assert.equal(f.node.querySelectorAll('.popover-wrap > button').length, 1);
+    assert.equal(f.node.querySelectorAll('.idsPopover-root > button').length, 1);
     await click(button);
     assert.equal(clicks, 1);
     assert.equal(button.getAttribute('aria-expanded'), 'true');
@@ -158,7 +158,7 @@ test('nested initially open popovers dismiss one layer per Escape and restore th
   try {
     await f.render(h(Popover, {trigger:h('button', {type:'button'}, '외부'), defaultOpen:true}, h(Popover, {trigger:h('button', {type:'button'}, '내부'), defaultOpen:true}, h('button', null, '내부 동작'))));
     const [outer, inner] = f.node.querySelectorAll('[aria-expanded]');
-    f.node.querySelector('.popover-content .popover-content button').focus();
+    f.node.querySelector('.idsPopover-content .idsPopover-content button').focus();
     await escape(document.activeElement);
     assert.equal(inner.getAttribute('aria-expanded'), 'false');
     assert.equal(outer.getAttribute('aria-expanded'), 'true');

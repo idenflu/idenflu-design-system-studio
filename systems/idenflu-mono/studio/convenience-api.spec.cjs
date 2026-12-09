@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const route = name => `/systems/idenflu-mono/index.html#/components/${name}`;
 const alignments = ['start', 'center', 'end'];
-const legacyPopupStyles = '.studio-convenience-align-example .popover-content,.studio-convenience-align-example .idsDropdownMenu-popup { left:auto; right:0; }';
+const legacyPopupStyles = '.studio-convenience-align-example .idsPopover-content,.studio-convenience-align-example .idsDropdownMenu-popup { left:auto; right:0; }';
 
 async function expectVisuallyHiddenLabel(control) {
   const label = await control.evaluate(element => {
