@@ -92,7 +92,7 @@ test('footer context tracks all matching rows, page rows and valid selection acr
     assert.deepEqual(context.pageRows.map(row=>row.id),['a']);
     assert.deepEqual(context.selectedRows.map(row=>row.id),['a']);
     assert.equal(context.selectedCount,1);assert.equal(context.page,2);assert.equal(context.pageCount,2);
-    assert.equal(f.node.querySelector('.data-grid-footer .pagination'),null);
+    assert.equal(f.node.querySelector('.data-grid-footer .idsPagination-root'),null);
     await input(control(f.node,'검색'),'Gamma');
     assert.equal(context.filteredCount,1);assert.equal(context.page,1);
     assert.deepEqual(context.filteredRows.map(row=>row.id),['c']);

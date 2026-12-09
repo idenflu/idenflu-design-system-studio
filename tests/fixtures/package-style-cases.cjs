@@ -33,7 +33,7 @@ function createCases() {
     ['accordion', '.accordion', h(C.Accordion,null,h(C.AccordionItem,{title:'공유 범위',open:true},h('p',null,'팀원에게만 공유됩니다.')))],
     ['list', '.idsList-root', h(C.List,null,h(C.ListItem,null,'디자인 시스템'))],
     ['selectable-list', '.idsSelectableList-root', h(C.SelectableList,{'aria-label':'프로젝트'},h(C.SelectableListItem,{'aria-current':true},'디자인 시스템'))],
-    ['pagination', '.pagination', h(C.Pagination,{page:1,pageCount:2,onPageChange:noop})],
+    ['pagination', '.idsPagination-root', h(C.Pagination,{page:1,pageCount:2,onPageChange:noop})],
     ['stepper', '.stepper', h(C.Stepper,{steps:['기본 정보','검토'],currentStep:0})],
     ['tooltip', '.tooltip-wrap', h(C.Tooltip,{content:'안내'},h(C.Button,null,'안내'))],
     ['popover', '.popover-wrap', h(C.Popover,{trigger:h('button', {type:'button'}, '상세'),label:'상세 정보',defaultOpen:true},h('p',null,'프로젝트 정보'))],

@@ -111,6 +111,49 @@ test('public component families own their typography and geometry without docume
   await expect(page.locator('#host')).toHaveCSS('font-size','18px');
 });
 
+test('Pagination styles page controls with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    ...[1, 50, 100].map(current => h(C.Pagination, {
+      key:current, page:current, pageCount:100, onPageChange:() => {},
+      'aria-label':`목록 ${current}`, className:'custom-pagination',
+    })),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+
+  const first = page.getByRole('navigation', {name:'목록 1', exact:true});
+  if (testInfo.project.use.isMobile) {
+    await page.evaluate(() => {
+      const viewport = document.createElement('meta');
+      viewport.name = 'viewport';
+      viewport.content = 'width=device-width, initial-scale=1';
+      document.head.append(viewport);
+    });
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
+  }
+  await expect(first).toHaveClass('idsPagination-root custom-pagination');
+  await expect(first.getByRole('button', {name:'이전'})).toBeDisabled();
+  const current = first.getByRole('button', {name:'1페이지'});
+  await expect(current).toHaveAttribute('aria-current', 'page');
+  await expect(current).toHaveCSS('height', '36px');
+  await expect(current).toHaveCSS('font-weight', '600');
+  await expect(current).not.toHaveCSS('border-top-color', 'rgba(0, 0, 0, 0)');
+  await page.keyboard.press('Tab');
+  await expect(current).toBeFocused();
+  await expect(current).not.toHaveCSS('box-shadow', 'none');
+  if (!testInfo.project.use.isMobile) {
+    const next = first.getByRole('button', {name:'다음'});
+    const background = await next.evaluate(element => getComputedStyle(element).backgroundColor);
+    await next.hover();
+    await expect(next).not.toHaveCSS('background-color', background);
+  }
+
+  const middle = page.getByRole('navigation', {name:'목록 50', exact:true});
+  const fits = await middle.evaluate(element => element.scrollWidth <= element.clientWidth);
+  expect(fits).toBe(true);
+  const last = page.getByRole('navigation', {name:'목록 100', exact:true});
+  await expect(last.getByRole('button', {name:'다음'})).toBeDisabled();
+});
+
 test('Divider draws its lines with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.Divider, {'aria-label':'기본 구분선'}),

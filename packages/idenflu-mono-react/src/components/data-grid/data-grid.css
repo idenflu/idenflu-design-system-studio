@@ -58,7 +58,6 @@
 .data-grid-page-tools { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--space-4); margin-inline-start:auto; max-width:100%; }
 .data-grid-page-size { display:flex; align-items:center; gap:var(--space-2); color:var(--text-secondary); font-size:var(--font-size-caption); }
 .data-grid-page-size > span { white-space:nowrap; }
-.data-grid-footer .pagination { flex-wrap:wrap; gap:var(--space-1); }
 .data-grid { --data-grid-header-height:48px; }
 .data-grid[data-density="compact"] { --data-grid-header-height:40px; }
 .data-grid .data-grid-table thead th { height:var(--data-grid-header-height); padding-block:0; }
@@ -116,7 +115,7 @@
 .data-grid-search { flex:1 1 100%; width:100%; min-width:0; }
 .data-grid-tools .popover-wrap { flex:none; }
 .data-grid-footer { align-items:flex-start; }
-.data-grid-footer .page-button { min-width:32px; padding-inline:var(--space-1); }
+.data-grid-footer .idsPagination-button { min-width:32px; padding-inline:var(--space-01); }
 .data-grid-page-tools { width:100%; justify-content:space-between; gap:var(--space-3); margin:0; }
 .data-grid .data-grid-table tbody .data-grid-pinned, .data-grid .data-grid-table tbody .data-grid-select-cell { position:static; }
 .data-grid .data-grid-table thead :is(.data-grid-pinned,.data-grid-select-cell) { inset-inline-start:auto !important; }

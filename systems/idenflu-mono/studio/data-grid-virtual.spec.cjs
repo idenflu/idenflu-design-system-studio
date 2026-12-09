@@ -56,7 +56,7 @@ test('10,000 virtual rows stay bounded while middle and final records remain rea
   const grid=await openGrid(page);
   await expectBounded(grid);
   await expect(rowFor(grid,'ROW-00001')).toHaveCount(1);
-  await expect(grid.locator('.pagination')).toHaveCount(0);
+  await expect(grid.locator('.idsPagination-root')).toHaveCount(0);
   await jump(grid,0.5);
   await expect.poll(async()=>Number((await records(grid).first().getAttribute('data-grid-row-id')).slice(4))).toBeGreaterThan(3000);
   expect(Number((await records(grid).first().getAttribute('data-grid-row-id')).slice(4))).toBeLessThan(7000);

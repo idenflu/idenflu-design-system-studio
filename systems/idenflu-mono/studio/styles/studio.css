@@ -262,7 +262,7 @@
   min-width: 0;
 }
 .react-studio-table-toolbar .segmented-control,
-.react-studio-table-footer .pagination {
+.react-studio-table-footer .idsPagination-root {
   flex: 0 0 auto;
   margin-inline-start: auto;
 }
@@ -1041,9 +1041,8 @@
   .react-studio-table-footer > p {
     flex-basis: 100%;
   }
-  .react-studio-table-footer .pagination {
+  .react-studio-table-footer .idsPagination-root {
     max-width: 100%;
-    flex-wrap: wrap;
   }
 }
 

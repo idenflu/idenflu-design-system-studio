@@ -32,7 +32,7 @@ test('custom footer follows search, filters and selection including hidden selec
   await expect(footer.locator('time')).toHaveAttribute('datetime',queriedAt);
   await expect(grid.getByRole('status')).toContainText('검색 결과가 없습니다.');
   await expect(grid.getByRole('status')).toContainText('1개 선택됨');
-  await expect(footer.locator('.pagination,.data-grid-page-size')).toHaveCount(0);
+  await expect(footer.locator('.idsPagination-root,.data-grid-page-size')).toHaveCount(0);
 });
 
 test('last query timestamp changes on successful refresh and stays fixed during loading or local interaction',async({page})=>{

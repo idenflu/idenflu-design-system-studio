@@ -70,7 +70,7 @@ test('virtual DataGrid renders a bounded initial window and complete row metadat
   assert.ok(actual.length>0,'SSR should include its initial viewport');
   assert.ok(actual.length<80,'SSR must not emit the entire data set');
   assert.ok(html.length<150000);
-  assert.equal(node.querySelector('.pagination'),null,'virtualization defaults to the full result set');
+  assert.equal(node.querySelector('.idsPagination-root'),null,'virtualization defaults to the full result set');
   assert.deepEqual([...node.querySelectorAll('thead tr')].map(row=>row.getAttribute('aria-rowindex')),['1','2']);
   for (const row of actual) assert.equal(Number(row.getAttribute('aria-rowindex')),Number(row.dataset.gridRowId)+3);
   for (const spacer of node.querySelectorAll('tbody tr[aria-hidden="true"]')) assert.equal(spacer.hasAttribute('aria-rowindex'),false);
@@ -78,7 +78,7 @@ test('virtual DataGrid renders a bounded initial window and complete row metadat
 
 test('virtualization keeps explicit page slicing and global accessible row positions',()=>{
   const node=parsed(h(DataGrid,{...props,virtualized:true,pagination:true,selectable:true,defaultPage:2,defaultPageSize:5}));
-  assert.ok(node.querySelector('.pagination'));
+  assert.ok(node.querySelector('.idsPagination-root'));
   assert.equal(node.querySelector('table').getAttribute('aria-rowcount'),'32');
   const actual=[...node.querySelectorAll('tbody tr[data-grid-row-id]')];
   assert.deepEqual(actual.map(row=>row.dataset.gridRowId),['id-6','id-7','id-8','id-9','id-10']);
@@ -90,10 +90,10 @@ test('virtualization keeps explicit page slicing and global accessible row posit
 test('pagination can be disabled without turning on virtualization, while ordinary grids retain paging',()=>{
   const all=parsed(h(DataGrid,{...props,pagination:false,defaultPageSize:5}));
   assert.equal(all.querySelectorAll('tbody tr').length,30);
-  assert.equal(all.querySelector('.pagination'),null);
+  assert.equal(all.querySelector('.idsPagination-root'),null);
   const paged=parsed(h(DataGrid,{...props,virtualized:false,defaultPageSize:5}));
   assert.equal(paged.querySelectorAll('tbody tr').length,5);
-  assert.ok(paged.querySelector('.pagination'));
+  assert.ok(paged.querySelector('.idsPagination-root'));
 });
 
 test('virtual result selection covers filtered records beyond rendered rows and preserves prior selection',async()=>{
@@ -131,11 +131,11 @@ test('switching virtualization on and off preserves selection and restores each 
     await click(checkbox(f.node,'현재 페이지 전체 선택'));
     await f.render(h(DataGrid,{...base,virtualized:true}));
     assert.ok(checkbox(f.node,'검색 결과 전체 선택'));
-    assert.equal(f.node.querySelector('.pagination'),null);
+    assert.equal(f.node.querySelector('.idsPagination-root'),null);
     assert.match(f.node.querySelector('.data-grid-selection-count').textContent,/5개 선택됨/);
     await f.render(h(DataGrid,{...base,virtualized:false}));
     assert.ok(checkbox(f.node,'현재 페이지 전체 선택'));
-    assert.ok(f.node.querySelector('.pagination'));
+    assert.ok(f.node.querySelector('.idsPagination-root'));
     assert.equal(f.node.querySelectorAll('tbody tr').length,5);
     assert.match(f.node.querySelector('.data-grid-selection-count').textContent,/5개 선택됨/);
   } finally {await f.dispose();}
