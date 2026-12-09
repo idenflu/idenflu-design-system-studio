@@ -43,9 +43,9 @@ test('hover tooltip accepts pointer movement and Escape without trigger focus', 
   test.skip(testInfo.project.name === 'mobile', 'Touch devices have no persistent hover');
   await page.goto('/systems/idenflu-mono/index.html#/components/tooltip');
   await page.locator('#doc-title').focus();
-  const wrap = page.locator('.route-tooltip .tooltip-wrap').first();
+  const wrap = page.locator('.route-tooltip .idsTooltip-root').first();
   await wrap.locator('button').hover();
-  const content = wrap.locator('.tooltip-content');
+  const content = wrap.locator('.idsTooltip-content');
   await expect(content).toBeVisible();
   await content.hover();
   await expect(content).toBeVisible();

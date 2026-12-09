@@ -17,11 +17,13 @@
 
 ### 수정
 
+- Tooltip을 네 방향 모두 트리거 중앙에 정렬하고, 화면 가장자리에서 배치 방향과 위치를 보정합니다.
 - `Dialog`의 기본 너비를 콘텐츠에 맞춥니다. 기존 기본 너비인 640px을 지정하려면 `size="md"`를 사용합니다.
 - 태그형 `MultiSelect`는 태그의 X 버튼으로 선택값을 제거합니다. 라벨을 눌러도 태그를 제거하거나 목록을 열지 않으며, 읽기 전용 태그와 축약 개수는 Badge로 표시합니다.
 
 ### 호환성
 
+- Tooltip의 루트, 열림 상태, 본문 선택자를 각각 `.idsTooltip-root`, `.idsTooltip-open`, `.idsTooltip-content`로 변경합니다.
 - Pagination의 루트 `.pagination`과 버튼 `.page-button` 선택자를 각각 `.idsPagination-root`와 `.idsPagination-button`으로 변경합니다.
 - `Icon`의 루트 선택자를 `.idsIcon-root`로 통일합니다. 기존 `--icon-size`로 지정하던 크기는 `size`로 전달합니다.
 - Grid 선택자 `.mono-grid`와 `.mono-grid-item`을 각각 `.idsGrid-root`와 `.idsGridItem-root`로 변경합니다. Grid와 GridItem의 CSS 사용자 정의 속성 접두사는 `--mono-grid-`에서 `--grid-`로 변경합니다.

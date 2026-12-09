@@ -50,7 +50,7 @@ test('IconButton supplies its name and button semantics without a default toolti
     assert.ok(button.querySelector('[data-icon]').closest('[aria-hidden="true"]'));
     assert.equal(button.getAttribute('aria-describedby'), null);
     assert.equal(f.container.querySelector('[role=tooltip]'), null);
-    assert.equal(f.container.querySelector('.tooltip-wrap'), null);
+    assert.equal(f.container.querySelector('.idsTooltip-root'), null);
     assert.equal(button.hasAttribute('label'), false);
     assert.equal(button.hasAttribute('tooltip'), false);
     assert.equal(button.hasAttribute('tooltipposition'), false);
@@ -129,7 +129,7 @@ test('IconButton merges custom tooltip descriptions, updates its label and can o
     assert.equal(button.getAttribute('aria-label'), '닫기');
     assert.equal(button.getAttribute('aria-describedby'), 'action-help');
     assert.equal(f.container.querySelector('[role=tooltip]'), null);
-    assert.equal(f.container.querySelector('.tooltip-wrap'), null);
+    assert.equal(f.container.querySelector('.idsTooltip-root'), null);
   } finally { await f.dispose(); }
 });
 

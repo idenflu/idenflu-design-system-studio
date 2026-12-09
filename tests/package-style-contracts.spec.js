@@ -241,6 +241,131 @@ test('Progress variants and segments render with the public stylesheet', {tag:['
   )).toEqual([primary, primary, trackColor, trackColor]);
 });
 
+test('Tooltip uses the public stylesheet for focus, spacing and inverse colors', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
+  await mount(page, testInfo, '<div id="tooltip-fixture"></div>', addPublicStyles);
+  await page.evaluate(() => {
+    const viewport = document.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    document.head.append(viewport);
+  });
+  if (testInfo.project.use.isMobile) {
+    await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
+  }
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h} from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {Button, Tooltip} from './dist/index.js';
+        createRoot(document.getElementById('tooltip-fixture')).render(
+          h(Tooltip, {content:'프로젝트 이름을 화면에 표시합니다.', position:'bottom'}, h(Button, null, '도움말'))
+        );
+      `,
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+  const button = page.getByRole('button', {name:'도움말'});
+  const tooltip = page.getByRole('tooltip', {includeHidden:true});
+  await expect(button).toHaveAccessibleDescription('프로젝트 이름을 화면에 표시합니다.');
+  await expect(tooltip).toBeHidden();
+  await page.keyboard.press('Tab');
+  await expect(button).toBeFocused();
+  await expect(tooltip).toBeVisible();
+  await expect(tooltip).toHaveCSS('padding-top', '8px');
+  const dark = testInfo.project.use.colorScheme === 'dark';
+  await expect(tooltip).toHaveCSS('background-color', dark ? 'rgb(232, 232, 232)' : 'rgb(28, 28, 28)');
+  await expect(tooltip).toHaveCSS('color', dark ? 'rgb(29, 29, 29)' : 'rgb(255, 255, 255)');
+  const { gap, fits } = await tooltip.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    return {
+      gap: bounds.top - element.previousElementSibling.getBoundingClientRect().bottom,
+      fits: bounds.left >= 0 && bounds.right <= window.innerWidth && bounds.bottom <= window.innerHeight,
+    };
+  });
+  expect(gap).toBeCloseTo(8);
+  expect(fits).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toBeHidden();
+  await expect(button).toBeFocused();
+});
+
+for (const nativePopover of [true, false]) {
+  test(`Tooltip centers and avoids viewport edges (${nativePopover ? 'native' : 'fallback'})`, {tag:'@mobile'}, async ({page}, testInfo) => {
+    await mount(page, testInfo, '<div id="tooltip-fixture"></div>', addPublicStyles);
+    await page.evaluate(useNativePopover => {
+      const viewport = document.createElement('meta');
+      viewport.name = 'viewport';
+      viewport.content = 'width=device-width, initial-scale=1';
+      document.head.append(viewport);
+      if (!useNativePopover) delete HTMLElement.prototype.showPopover;
+    }, nativePopover);
+    if (testInfo.project.use.isMobile) {
+      await expect.poll(() => page.evaluate(() => window.innerWidth)).toBe(320);
+    }
+    const bundle = buildSync({
+      stdin: {
+        contents: `
+          import {createElement as h} from 'react';
+          import {createRoot} from 'react-dom/client';
+          import {Button, Tooltip} from './dist/index.js';
+          createRoot(document.getElementById('tooltip-fixture')).render(
+            ['top', 'bottom', 'left', 'right'].map(position =>
+              h('div', {key:position, style:{position:'fixed', left:'calc(50% - 30px)', top:'calc(50% - 18px)'}},
+                h(Tooltip, {content:'위치 도움말 안내', position}, h(Button, {iconOnly:position === 'top', style:{width:60}}, position))
+              )
+            )
+          );
+        `,
+        resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      },
+      bundle: true,
+      write: false,
+    });
+    await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+    for (const [position, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
+      const button = page.getByRole('button', {name:position, exact:true});
+      const tooltip = button.locator('..').getByRole('tooltip', {includeHidden:true});
+      await button.focus();
+      await expect(tooltip).toHaveAttribute('data-side', position);
+
+      const measure = () => tooltip.evaluate(element => {
+        const popup = element.getBoundingClientRect();
+        const trigger = element.previousElementSibling.getBoundingClientRect();
+        return {
+          fits: popup.left >= 11 && popup.right <= window.innerWidth - 11 && popup.top >= 11 && popup.bottom <= window.innerHeight - 11,
+          gaps: {top:trigger.top - popup.bottom, bottom:popup.top - trigger.bottom, left:trigger.left - popup.right, right:popup.left - trigger.right},
+          horizontalCenter: popup.left + popup.width / 2 - (trigger.left + trigger.width / 2),
+          verticalCenter: popup.top + popup.height / 2 - (trigger.top + trigger.height / 2),
+        };
+      });
+      const centered = await measure();
+      const edge = position === 'top' || position === 'bottom';
+      expect(centered.gaps[position]).toBeCloseTo(8, 0);
+      expect(edge ? centered.horizontalCenter : centered.verticalCenter).toBeCloseTo(0, 0);
+
+      await button.evaluate((element, side) => {
+        const fixture = element.parentElement.parentElement;
+        fixture.style.inset = 'auto';
+        fixture.style[side] = '0';
+        fixture.style[side === 'top' || side === 'bottom' ? 'left' : 'top'] = '0';
+        window.dispatchEvent(new Event('resize'));
+      }, position);
+      await expect(tooltip).toHaveAttribute('data-side', opposite);
+      const flipped = await measure();
+      expect(flipped.fits).toBe(true);
+      expect(flipped.gaps[opposite]).toBeCloseTo(8, 0);
+      await page.keyboard.press('Escape');
+      await expect(tooltip).toBeHidden();
+    }
+  });
+}
+
 test('Progress transitions follow value changes and respect reduced motion', async ({page}) => {
   await page.goto('/');
   await page.setContent('<div id="progress-fixture"></div>');

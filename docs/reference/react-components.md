@@ -222,7 +222,9 @@ export function ProjectFilters() {
 
 클릭이나 Escape로 숨긴 뒤에도 트리거에 다시 호버하면 지정한 `enterDelay` 후 열립니다. 트리거에 키보드 포커스가 남아 있어도 재호버 동작을 사용할 수 있습니다.
 
-`position`으로 `top`, `bottom`, `left`, `right` 위치를 지정합니다. `enterDelay`와 `leaveDelay`는 포인터가 진입하거나 이탈한 뒤 표시·숨김까지 기다리는 밀리초이며 기본값은 각각 `0`입니다. 키보드 포커스 시에는 즉시 표시되고 포커스가 벗어나면 `leaveDelay`가 적용됩니다. Escape 또는 클릭으로 닫을 때는 즉시 숨겨집니다.
+`position`으로 `top`, `bottom`, `left`, `right` 중 우선 배치 방향을 지정합니다. 기본값은 `top`입니다. 위·아래에서는 트리거의 가로 중앙, 좌·우에서는 세로 중앙에 맞춥니다. 지정한 방향의 공간이 부족하면 반대 방향을 시도하고, 화면 가장자리에서는 위치를 보정합니다.
+
+`enterDelay`와 `leaveDelay`는 포인터가 진입하거나 이탈한 뒤 표시·숨김까지 기다리는 밀리초이며 기본값은 각각 `0`입니다. 키보드 포커스 시에는 즉시 표시되고 포커스가 벗어나면 `leaveDelay`가 적용됩니다. Escape 또는 클릭으로 닫을 때는 즉시 숨겨집니다.
 
 ```tsx
 <Tooltip content="도움말" position="bottom" enterDelay={500} leaveDelay={200}>

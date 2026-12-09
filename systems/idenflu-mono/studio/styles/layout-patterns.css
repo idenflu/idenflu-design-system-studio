@@ -64,9 +64,9 @@
 .layout-topbar-tools > .layout-quick-search { height:var(--control-height); min-height:var(--control-height); padding-block:0; }
 .layout-topbar-tools .theme-toggle, .layout-topbar-tools .popover-wrap > button, .layout-topbar-tools .action-menu > button { min-height:max(40px,var(--control-height)); }
 .layout-topbar-tools .theme-toggle { flex-basis:max(40px,var(--control-height)); width:max(40px,var(--control-height)); height:max(40px,var(--control-height)); }
-.layout-topbar-tools .popover-wrap > button, .layout-topbar-tools .popover-wrap > .tooltip-wrap > button, .layout-topbar-tools .action-menu > button { --button-bg:transparent; --button-hover:var(--surface-hover); --button-active:var(--surface-pressed); }
-.layout-topbar-tools :is(.popover-wrap,.action-menu) > button:not(:focus-visible), .layout-topbar-tools .popover-wrap > .tooltip-wrap > button:not(:focus-visible) { box-shadow:none; }
-.layout-topbar-tools :is(.popover-wrap,.action-menu) > button[aria-expanded="true"], .layout-topbar-tools .popover-wrap > .tooltip-wrap > button[aria-expanded="true"] { background:var(--surface-hover); }
+.layout-topbar-tools .popover-wrap > button, .layout-topbar-tools .popover-wrap > .idsTooltip-root > button, .layout-topbar-tools .action-menu > button { --button-bg:transparent; --button-hover:var(--surface-hover); --button-active:var(--surface-pressed); }
+.layout-topbar-tools :is(.popover-wrap,.action-menu) > button:not(:focus-visible), .layout-topbar-tools .popover-wrap > .idsTooltip-root > button:not(:focus-visible) { box-shadow:none; }
+.layout-topbar-tools :is(.popover-wrap,.action-menu) > button[aria-expanded="true"], .layout-topbar-tools .popover-wrap > .idsTooltip-root > button[aria-expanded="true"] { background:var(--surface-hover); }
 .layout-quick-search { gap:var(--space-2); color:var(--text-secondary); font-size:max(10px,calc(var(--font-size-base) - 2px)); }
 .layout-quick-search kbd { font-family:inherit; font-size:max(10px,calc(var(--font-size-base) - 4px)); border:1px solid var(--border); padding:0 4px; margin-left:var(--space-3); }
 .layout-account-menu .action-menu > button { padding:4px 8px; gap:var(--space-1); }

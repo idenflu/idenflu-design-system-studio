@@ -122,7 +122,7 @@
     .button-group,
     .popover-wrap,
     .action-menu,
-    .tooltip-wrap
+    .idsTooltip-root
   ) {
   justify-self: start;
 }
