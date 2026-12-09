@@ -599,7 +599,7 @@ test('canceled form reset preserves selection and tree expansion', async () => {
     await click([...f.container.querySelectorAll('[role=option]')][1]);
     await click(f.container.querySelectorAll('.segmented-control button')[1]);
     await click(f.container.querySelector('summary'));
-    await click(f.container.querySelector('.tree-item'));
+    await click(f.container.querySelector('.idsTree-item'));
     const form = f.container.querySelector('form');
     await act(async () => form.reset());
     assert.deepEqual([...new dom.window.FormData(form).entries()], [['select', 'b'], ['segment', 'b'], ['tree', 'leaf']]);
@@ -649,7 +649,7 @@ test('Tree expands branches, selects a leaf and resets the initial state', async
     const items = [{ value: 'design', label: '디자인', children: [{ value: 'system', label: '시스템' }, { value: 'brand', label: '브랜드' }] }];
     await f.render(h('form', null, h(Tree, { label: '프로젝트', items, name: 'item', onValueChange: value => changes.push(value) })));
     const form = f.container.querySelector('form'), branch = f.container.querySelector('details');
-    assert.equal(f.container.querySelector('.demo-tree').dataset.variant, 'tree');
+    assert.equal(f.container.querySelector('.idsTree-root').dataset.variant, 'tree');
     assert.equal(branch.open, false);
     await click(branch.querySelector('summary'));
     assert.equal(branch.open, true);
@@ -672,11 +672,11 @@ test('Tree category roots share selection and expansion with the default tree st
   const render = variant => h('form', null, h(Tree, { items, variant, label: '업무 메뉴', name: 'page', defaultValue: 'first', defaultExpanded: ['root', 'branch'], onValueChange: value => changes.push(value), onExpandedChange: values => expansion.push(values) }));
   try {
     await f.render(render('category'));
-    const group = f.container.querySelector('.demo-tree');
+    const group = f.container.querySelector('.idsTree-root');
     assert.equal(group.dataset.variant, 'category');
-    assert.equal(f.container.querySelectorAll('.demo-tree').length, 1);
+    assert.equal(f.container.querySelectorAll('.idsTree-root').length, 1);
     assert.equal(group.querySelectorAll('details').length, 1);
-    const category = group.querySelector('.tree-category'), heading = category.querySelector('h3');
+    const category = group.querySelector('.idsTree-categoryGroup'), heading = category.querySelector('h3');
     assert.equal(heading.textContent, '업무 공간');
     assert.equal(category.getAttribute('aria-labelledby'), heading.id);
     assert.equal(group.querySelector('button:disabled').textContent, '준비 중');
@@ -687,7 +687,7 @@ test('Tree category roots share selection and expansion with the default tree st
     await f.render(render('tree'));
     assert.equal(group.dataset.variant, 'tree');
     const rootBranch = group.querySelector('details');
-    assert.equal(group.querySelector('.tree-category'), null);
+    assert.equal(group.querySelector('.idsTree-categoryGroup'), null);
     assert.equal(rootBranch.open, true);
     assert.equal(rootBranch.querySelector('details').open, false);
     assert.equal(group.querySelector('[aria-current=true]').textContent, '진행 중 프로젝트');

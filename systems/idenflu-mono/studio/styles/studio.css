@@ -410,7 +410,7 @@
   padding: var(--space-3);
   border: 1px solid var(--divider);
 }
-.react-studio .react-studio-tree-sample .demo-tree {
+.react-studio .react-studio-tree-sample .idsTree-root {
   max-width: none;
 }
 .react-studio-card-sample {

@@ -50,7 +50,7 @@
 .docs-content { flex: 1; min-width: 0; width: 100%; padding: var(--space-12) calc(var(--space-unit) * 14) 0; }
 .docs-content:focus, #doc-title:focus, #page-title:focus { outline: none; }
 .doc-heading, .route-view, .page-pagination { max-width: 1040px; }
-.route-tree .demo-tree { max-width: 224px; }
+.route-tree .idsTree-root { max-width: 224px; }
 .doc-heading { margin-bottom: var(--space-10); }
 .doc-kicker { margin-bottom: var(--space-3); color: var(--text-secondary); font-size:var(--font-size-caption); line-height:var(--line-height-caption); font-weight: 500; letter-spacing: 1px; text-transform: uppercase; }
 .doc-heading h1 { margin: 0; font-size:calc(var(--font-size-base) + 30px); line-height:calc(var(--line-height-base) + 30px); font-weight: 600; letter-spacing: -1.7px; }

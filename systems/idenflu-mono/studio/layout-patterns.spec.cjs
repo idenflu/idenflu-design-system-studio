@@ -20,7 +20,7 @@ test('floating screen settings update the workspace and persist after reload',as
   const dialog=page.getByRole('dialog',{name:'화면 조정',exact:true});
   await dialog.getByRole('slider',{name:'글자 크기'}).fill('18');
   await dialog.getByRole('slider',{name:'컨트롤 높이'}).fill('48');
-  await expect(page.locator('.layout-workspace-sidebar .tree-item').first()).toHaveCSS('font-size','18px');
+  await expect(page.locator('.layout-workspace-sidebar .idsTree-item').first()).toHaveCSS('font-size','18px');
   await expect(panel(page).locator('.layout-page-heading h1')).toHaveCSS('font-size','30px');
   await expect(panel(page).locator('.layout-filter-panel .idsSelect-trigger').first()).toHaveCSS('height','48px');
   await page.reload();

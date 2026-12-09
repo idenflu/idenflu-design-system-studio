@@ -48,7 +48,7 @@ test('deep links open the screen, reload restores the open tabs and invalid rout
   expect(await hash(page)).toBe('#/projects/PRJ-999');
   await expect(panel(page).getByRole('heading',{level:1,name:'프로젝트를 찾을 수 없습니다',exact:true})).toBeVisible();
   await expect(panel(page)).toContainText('#/projects/PRJ-999');
-  await expect(page.locator('.layout-workspace-sidebar .tree-item.is-selected')).toHaveCount(0);
+  await expect(page.locator('.layout-workspace-sidebar .idsTree-item[aria-current="true"]')).toHaveCount(0);
   await panel(page).getByRole('button',{name:'전체 프로젝트',exact:true}).click();
   await expect(activeTab(page)).toHaveText(/전체 프로젝트/);
   expect(await hash(page)).toBe('#/projects');

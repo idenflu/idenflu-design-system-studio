@@ -29,6 +29,62 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   expect(await canvas()).toBe('canvas');
 });
 
+test('Tree styles its branches and item states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(C.Tree, {
+    label: '프로젝트 탐색',
+    variant: 'category',
+    className: 'project-tree',
+    defaultExpanded: ['branch'],
+    defaultValue: 'selected',
+    items: [{value:'category', label:'업무 공간', children:[
+      {value:'branch', label:'프로젝트', children:[
+        {value:'selected', label:'ProjectDocumentationArchiveForDesignSystemsAndComponents'},
+        {value:'disabled', label:'보관된 프로젝트', disabled:true},
+      ]},
+      {value:'disabled-branch', label:'준비 중', disabled:true, children:[
+        {value:'child', label:'하위 항목'},
+      ]},
+    ]}],
+  }));
+  await mount(page, testInfo, markup, addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+
+  const tree = page.getByRole('group', {name:'프로젝트 탐색'});
+  const branch = tree.locator('.idsTree-summary').first();
+  const selected = tree.locator('.idsTree-item[aria-current="true"]');
+  const disabled = tree.getByRole('button', {name:'보관된 프로젝트'});
+  await expect(tree).toHaveClass(/\bidsTree-root\b.*\bidsTree-category\b.*\bproject-tree\b/);
+  await expect(tree.getByRole('heading', {name:'업무 공간'})).toHaveCSS('font-size', '12px');
+  await expect(branch).toHaveCSS('min-height', '36px');
+  await expect(branch.locator('.idsTree-indicator')).toHaveCSS('transform', 'matrix(-1, 0, 0, -1, 0, 0)');
+  await expect(selected).toHaveCSS('border-inline-start-color', await selected.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--primary)';
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }));
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveCSS('cursor', 'not-allowed');
+  await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toHaveCSS('cursor', 'not-allowed');
+  expect(await tree.evaluate(element => element.scrollWidth)).toBeLessThanOrEqual(
+    await tree.evaluate(element => element.clientWidth),
+  );
+  await page.keyboard.press('Tab');
+  await expect(branch).toBeFocused();
+  await expect(branch).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Tab');
+  await expect(selected).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toBeFocused();
+});
+
 test('Select uses shared sizes and styles its states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const options = [{value:'one', label:'디자인'}];
   const markup = renderToStaticMarkup(h(React.Fragment, null,

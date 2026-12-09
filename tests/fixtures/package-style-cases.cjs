@@ -44,7 +44,7 @@ function createCases() {
     ['slides', '.idsSlides-root', h(C.Slides,{slides:[h('p',null,'첫 번째 내용'),h('p',null,'두 번째 내용')]})],
     ['tabs', '.tabs', h(C.Tabs,{label:'상세 탭',items:[{value:'one',label:'기본',content:'기본 정보'},{value:'two',label:'기록',content:'변경 기록'}]})],
     ['segmented', '.segmented-control', h(C.Segmented,{label:'보기',options,defaultValue:'one'})],
-    ['tree', '.demo-tree', h(C.Tree,{label:'프로젝트 트리',items:[{value:'root',label:'프로젝트',children:options}],defaultExpanded:['root']})],
+    ['tree', '.idsTree-root', h(C.Tree,{label:'프로젝트 트리',items:[{value:'root',label:'프로젝트',children:options}],defaultExpanded:['root']})],
     ['number-field', '.idsField-group', h(C.NumberField,{label:'금액',defaultValue:'1000',grouping:true,helperText:'원 단위로 입력하세요.',error:'금액을 확인해주세요.'})],
     ['date-picker', '.idsDatePicker-body', h(C.DatePicker,{label:'일자',defaultValue:'2026-11-12'})],
     ['date-range-picker', '.idsDatePicker-body', h(C.DateRangePicker,{label:'기간',defaultValue:['2026-11-12','2026-11-14']})],
