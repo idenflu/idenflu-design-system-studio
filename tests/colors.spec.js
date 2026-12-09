@@ -271,7 +271,7 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
         <span data-kind="ring" class="spinner spinner--inverse"></span>
         <span data-kind="dots" class="spinner-dots spinner--inverse"><span></span><span></span><span></span></span>
         <span data-kind="bars" class="spinner-bars spinner--inverse"><span></span><span></span><span></span></span>
-        <svg data-kind="nova" class="nova-spinner nova-spinner--inverse" viewBox="0 0 24 24"><path class="nova-spinner__facet" d="M2 2H22V22Z" /></svg>`;
+        <svg data-kind="nova" class="idsNovaSpinner-root idsNovaSpinner-inverse" viewBox="0 0 24 24"><path class="idsNovaSpinner-facet" d="M2 2H22V22Z" /></svg>`;
       frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
         <div id="canvas" style="background:var(--canvas)"><span id="badge" class="idsBadge-root idsBadge-danger idsBadge-default">오류</span><p id="helper" class="component-helper is-error">입력 오류</p><p id="field" class="field-error">필수 항목</p></div>
         <div id="inverse" style="background:var(--inverse-canvas)">${spinners}</div>

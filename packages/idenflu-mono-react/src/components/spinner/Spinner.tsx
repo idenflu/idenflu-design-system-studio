@@ -58,7 +58,7 @@ export const Spinner = ({
   const duration =
     speed !== undefined && Number.isFinite(speed) && speed > 0
       ? `${speed}ms`
-      : undefined;
+      : "1200ms";
   return (
     <span
       {...props}

@@ -252,8 +252,8 @@ test('NovaSpinner provides a single accessible status and supports the existing 
     assert.equal(status.querySelector('svg').getAttribute('aria-hidden'),'true');
     assert.equal(status.querySelector('svg').getAttribute('focusable'),'false');
     assert.equal(status.style.getPropertyValue('--nova-spinner-size'),'64px');
-    await f.render(h(Spinner,{kind:'nova',size:'small',variant:'inverse','aria-hidden':true}));
-    const compact = f.container.querySelector('.nova-spinner');
+    await f.render(h(Spinner,{variant:'nova',size:'sm','aria-hidden':true}));
+    const compact = f.container.querySelector('.idsNovaSpinner-root');
     assert.equal(compact.style.getPropertyValue('--nova-spinner-size'),'16px');
     assert.equal(compact.getAttribute('aria-hidden'),'true');
   } finally { await f.dispose(); }

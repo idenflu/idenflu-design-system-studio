@@ -13,7 +13,7 @@ test('spinner dialog completes without closing and returns focus after confirmat
   const cancel = dialog.getByRole('button', {name:'작업 취소', exact:true});
   await expect(dialog).toBeVisible();
   await expect(cancel).toBeFocused();
-  await expect(dialog.locator('.nova-spinner')).toBeVisible();
+  await expect(dialog.locator('.idsNovaSpinner-root')).toBeVisible();
   await expect(dialog.getByRole('status')).toHaveCount(1);
   await expect(dialog.getByRole('status')).toContainText('데이터를 동기화하고 있습니다');
   await page.mouse.click(4, 4);
@@ -24,7 +24,7 @@ test('spinner dialog completes without closing and returns focus after confirmat
   await page.clock.runFor(4600);
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('status')).toContainText('처리를 완료했습니다');
-  await expect(dialog.locator('.nova-spinner')).toHaveCount(0);
+  await expect(dialog.locator('.idsNovaSpinner-root')).toHaveCount(0);
   const confirm = dialog.getByRole('button', {name:'확인', exact:true});
   await expect(confirm).toBeFocused();
   await confirm.click();
@@ -74,7 +74,7 @@ test('buttonless processing ignores dismissal, traps focus and closes automatica
   const dialog = page.getByRole('dialog', {name:'변경사항 적용', exact:true});
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button')).toHaveCount(0);
-  await expect(dialog.locator('.nova-spinner')).toBeVisible();
+  await expect(dialog.locator('.idsNovaSpinner-root')).toBeVisible();
   await expect(dialog.getByRole('status')).toHaveCount(1);
   await expect(dialog.getByRole('status')).toContainText('변경사항을 적용하고 있습니다');
   await expect(dialog).toBeFocused();

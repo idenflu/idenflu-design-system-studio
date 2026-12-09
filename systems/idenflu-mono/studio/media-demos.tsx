@@ -413,27 +413,29 @@ export function ProgressDemos() {
   );
 }
 
-export function LoadingDemos() {
+export function SkeletonDemos() {
+  return (
+    <Section title="스켈레톤 카드">
+      <div
+        className="skeleton-card"
+        role="status"
+        aria-label="콘텐츠를 불러오는 중"
+      >
+        <Skeleton className="skeleton-avatar" />
+        <div>
+          <Skeleton className="skeleton-title" />
+          <Skeleton className="skeleton-line" />
+          <Skeleton className="skeleton-line skeleton-line--short" />
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+export function SpinnerDemos() {
   return (
     <>
       <NovaSpinnerDemos />
-      <Section
-        title="스켈레톤"
-        description="콘텐츠가 표시될 영역의 구조를 먼저 보여줍니다."
-      >
-        <div
-          className="skeleton-card"
-          role="status"
-          aria-label="콘텐츠를 불러오는 중"
-        >
-          <Skeleton className="skeleton-avatar" />
-          <div>
-            <Skeleton className="skeleton-title" />
-            <Skeleton className="skeleton-line" />
-            <Skeleton className="skeleton-line skeleton-line--short" />
-          </div>
-        </div>
-      </Section>
       <Section
         title="스피너"
         description="완료까지 걸리는 시간을 알 수 없는 작업에 사용합니다."

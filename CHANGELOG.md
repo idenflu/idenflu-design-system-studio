@@ -26,6 +26,7 @@
 
 ### 호환성
 
+- `NovaSpinner`의 루트는 `.idsNovaSpinner-root`, 외형은 `.idsNovaSpinner-orbit`과 `.idsNovaSpinner-mark`, 색상은 `.idsNovaSpinner-brand`, `.idsNovaSpinner-neutral`, `.idsNovaSpinner-inverse`로 선택합니다. SVG 슬롯은 `.idsNovaSpinner-icon`, `.idsNovaSpinner-track`, `.idsNovaSpinner-arc`, `.idsNovaSpinner-facet`이며, 로고의 각 면은 `.idsNovaSpinner-facetLeft`, `.idsNovaSpinner-facetDiagonal`, `.idsNovaSpinner-facetRight`로 선택합니다.
 - `DrawerHeader`, `DrawerBody`, `DrawerFooter`는 각각 `DrawerTitle`, `DrawerContent`, `DrawerActions`로 바뀝니다. 설명이나 닫기 버튼을 함께 배치할 때는 `DrawerTitle`을 `<header>`로 묶습니다. 루트와 슬롯 선택자는 `.idsDrawer-root`, `.idsDrawer-title`, `.idsDrawer-content`, `.idsDrawer-actions`입니다.
 - `DrawerContent`가 남은 높이를 채우며 본문의 스크롤을 담당합니다. 본문 스크롤을 감지하려면 `onScroll`을 `DrawerContent`에 전달합니다.
 - Popover의 루트 `.popover-wrap`과 패널 `.popover-content` 선택자를 각각 `.idsPopover-root`와 `.idsPopover-content`로 변경합니다. 기존 `.popover-choice` 스타일과 패널 직계 자식 `.button`의 여백 규칙을 제거합니다.

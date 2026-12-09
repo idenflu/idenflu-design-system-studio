@@ -142,5 +142,5 @@
 }
 
 .idsButton-spinner {
-  --motion-spinner: 1200ms;
+  --spinner-duration: 1200ms;
 }

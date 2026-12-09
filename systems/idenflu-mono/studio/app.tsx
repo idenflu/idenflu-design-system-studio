@@ -14,7 +14,7 @@ import { ButtonDemos } from './buttons/button-demos';
 import { ButtonGroupDemos, buttonGroupUsage } from './buttons/button-group-demos';
 import { buttonUsage } from './buttons/button-usage';
 import { SelectionDemos, TreeDemos, ChipDemos, TableDemos, ListDemos, StepperDemos, MenuDemos, PopoverDemos, DrawerDemos } from './structure-demos';
-import { SliderDemos, ProgressDemos, LoadingDemos, AvatarDemos, FileDemos } from './media-demos';
+import { SliderDemos, ProgressDemos, SpinnerDemos, SkeletonDemos, AvatarDemos, FileDemos } from './media-demos';
 import { DocumentShell, Overview, notFoundRouteId, useDocumentRoute } from './shell';
 import { DocumentNotFound, LayoutNotFound } from './not-found';
 import { DividerDemos } from './divider-demos';
@@ -199,19 +199,34 @@ export function IconExample() {
 <Progress value={60} max={100} thickness="thin" aria-label="얇은 진행률" />
 <SegmentedProgress value={3} total={5} label="프로젝트 설정 진행률" />
 <CircleProgress value={60} label="진행률" />`,
-  'components/loading':`import { NovaSpinner, Spinner } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
+  'components/spinner':`import { NovaSpinner, Spinner } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
 
-export function LoadingExample() {
+export function SpinnerExample() {
   return <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+    <Spinner size="sm" variant="ring" label="목록을 불러오는 중" />
     <NovaSpinner size={64} label="프로젝트를 준비하는 중" />
     <NovaSpinner size={40} appearance="mark" variant="neutral" />
-    <Spinner kind="nova" size="small" />
   </div>;
+}`,
+  'components/skeleton':`import { Skeleton } from '@idenflu/mono-react';
+import '@idenflu/mono-react/styles.css';
+
+export function SkeletonExample() {
+  return (
+    <div
+      role="status"
+      aria-label="콘텐츠를 불러오는 중"
+      style={{ display: 'grid', gridTemplateColumns: '44px 1fr', gap: 16 }}
+    >
+      <Skeleton className="skeleton-avatar" />
+      <div>
+        <Skeleton className="skeleton-title" />
+        <Skeleton className="skeleton-line" />
+        <Skeleton className="skeleton-line skeleton-line--short" />
+      </div>
+    </div>
+  );
 }`,
   'components/accordion':'<Accordion><AccordionItem title="제목">내용</AccordionItem></Accordion>',
   'components/overlays':`import { useEffect, useId, useRef, useState } from 'react';
@@ -360,7 +375,8 @@ function ComponentPage({ route }: { route:string }) {
     case 'components/tree': return <TreeDemos />;
     case 'components/tabs': return <TabsDemos />;
     case 'components/progress': return <ProgressDemos />;
-    case 'components/loading': return <LoadingDemos />;
+    case 'components/spinner': return <SpinnerDemos />;
+    case 'components/skeleton': return <SkeletonDemos />;
     case 'components/file-upload': return <FileDemos />;
     case 'components/badge': return <BadgeDemos />;
     case 'components/alert': return <AlertDemos />;

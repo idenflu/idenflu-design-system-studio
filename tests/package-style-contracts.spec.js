@@ -948,8 +948,8 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
 
 test('all Spinner kinds respect small, medium and large sizes', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const kinds=['ring','dual','dots','bars','nova'];
-  const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['small','medium','large'].map(size=>
-    h('div',{'data-kind':kind,'data-spinner-size':size,key:`${kind}-${size}`},h(C.Spinner,{kind,size}))
+  const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>['sm','md','lg'].map(size=>
+    h('div',{'data-kind':kind,'data-spinner-size':size,key:`${kind}-${size}`},h(C.Spinner,{variant:kind,size}))
   ))));
   await mount(page,testInfo,markup);
   for(const kind of kinds) {
@@ -961,17 +961,17 @@ test('all Spinner kinds respect small, medium and large sizes', {tag:['@theme','
 });
 
 test('spinner durations and staggered animations follow speed in milliseconds', async ({page},testInfo) => {
-  const kinds=['ring','dual','dots','bars','nova','nova-mark'];
+  const kinds=['ring','dual','dots','bars'];
   const values=[undefined,900,0];
   const markup=renderToStaticMarkup(h(React.Fragment,null,...kinds.flatMap(kind=>values.map((speed,index)=>
     h('div',{'data-kind':kind,'data-speed':index,key:`${kind}-${index}`},
-      kind==='nova-mark' ? h(C.NovaSpinner,{appearance:'mark',speed}) : h(C.Spinner,{kind,speed}))
+      h(C.Spinner,{variant:kind,speed}))
   ))));
   await mount(page,testInfo,markup);
   for (const kind of kinds) {
     for (const [index,duration] of [[0,'1.2s'],[1,'0.9s'],[2,'1.2s']]) {
       const root=page.locator(`[data-kind="${kind}"][data-speed="${index}"] > span`);
-      const animated=kind==='nova' ? root.locator('.nova-spinner__orbit, .nova-spinner__facet') : kind==='nova-mark' ? root.locator('.nova-spinner__facet') : ['dots','bars'].includes(kind) ? root.locator('span') : root;
+      const animated=['dots','bars'].includes(kind) ? root.locator('span') : root;
       for (const element of await animated.all()) await expect(element).toHaveCSS('animation-duration',duration);
       await expect(root).not.toHaveAttribute('speed',/./);
     }
@@ -980,9 +980,50 @@ test('spinner durations and staggered animations follow speed in milliseconds', 
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const kind of kinds) {
     const root=page.locator(`[data-kind="${kind}"][data-speed="1"] > span`);
-    const animated=kind==='nova' ? root.locator('.nova-spinner__orbit, .nova-spinner__facet') : kind==='nova-mark' ? root.locator('.nova-spinner__facet') : ['dots','bars'].includes(kind) ? root.locator('span') : root;
+    const animated=['dots','bars'].includes(kind) ? root.locator('span') : root;
     for (const element of await animated.all()) await expect(element).toHaveCSS('animation-name','none');
   }
+});
+
+test('NovaSpinner sizes, colors and motion work with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.NovaSpinner, {label:'브랜드', className:'loading-example'}),
+    h(C.NovaSpinner, {label:'중립', appearance:'mark', variant:'neutral', size:24, speed:900}),
+    h(C.NovaSpinner, {label:'반전', variant:'inverse', size:0, speed:0}),
+    h('span', {id:'neutral-color', style:{color:'var(--text-secondary)'}}),
+    h('span', {id:'inverse-color', style:{color:'var(--text-on-color)'}}),
+    h('span', {id:'forced-color', style:{color:'CanvasText'}}),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+
+  const brand = page.getByRole('status', {name:'브랜드', exact:true});
+  const neutral = page.getByRole('status', {name:'중립', exact:true});
+  const inverse = page.getByRole('status', {name:'반전', exact:true});
+  const colorOf = selector => page.locator(selector).evaluate(element => getComputedStyle(element).color);
+  await expect(brand).toHaveClass(/\bloading-example\b/);
+  await expect(brand).toHaveCSS('width', '48px');
+  await expect(neutral).toHaveCSS('width', '24px');
+  await expect(inverse).toHaveCSS('height', '48px');
+  await expect(neutral.locator('.idsNovaSpinner-arc')).toHaveCount(0);
+  await expect(brand.locator('.idsNovaSpinner-arc')).toHaveCSS('animation-name', 'nova-orbit-turn');
+  await expect(brand.locator('.idsNovaSpinner-arc')).toHaveCSS('animation-duration', '1.2s');
+  for (const [spinner, duration] of [[brand, '1.2s'], [neutral, '0.9s'], [inverse, '1.2s']]) {
+    const facets = spinner.locator('.idsNovaSpinner-facet');
+    await expect(facets).toHaveCount(3);
+    for (const facet of await facets.all()) await expect(facet).toHaveCSS('animation-duration', duration);
+  }
+  await expect(neutral.locator('.idsNovaSpinner-facetDiagonal')).toHaveCSS('animation-delay', '-0.5s');
+  await expect(brand.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', 'rgb(99, 147, 225)');
+  await expect(neutral.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#neutral-color'));
+  await expect(inverse.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#inverse-color'));
+
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const element of await page.locator('.idsNovaSpinner-arc, .idsNovaSpinner-facet').all()) {
+    await expect(element).toHaveCSS('animation-name', 'none');
+  }
+  await page.emulateMedia({forcedColors:'active'});
+  await expect(brand.locator('.idsNovaSpinner-facetLeft')).toHaveCSS('fill', await colorOf('#forced-color'));
 });
 
 test('ring and dual spinners rotate with continuous easing', async ({page},testInfo) => {

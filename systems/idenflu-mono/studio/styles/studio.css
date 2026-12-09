@@ -447,10 +447,9 @@
   background: var(--surface);
 }
 .react-studio-nova-inverse {
-  --spinner-inverse-color: var(--text-on-primary);
-  background: var(--primary-control);
-  border-color: var(--primary-control);
-  color: var(--text-on-primary);
+  background: var(--primary-control, var(--primary));
+  border-color: var(--primary-control, var(--primary));
+  color: var(--text-on-color);
 }
 .react-studio-section .type-specimen {
   font-size: calc(var(--font-size-base) + 82px);

@@ -28,7 +28,7 @@
   border: 2px solid var(--spinner-track);
   border-top-color: var(--spinner-color);
   border-radius: 50%;
-  animation: spinner-turn var(--spinner-duration, var(--motion-spinner))
+  animation: spinner-turn var(--spinner-duration, 1200ms)
     cubic-bezier(0.25, 0.1, 0.75, 0.9) infinite;
 }
 
@@ -39,7 +39,7 @@
   border-top-color: var(--spinner-color);
   border-bottom-color: var(--spinner-color);
   border-radius: 50%;
-  animation: spinner-turn var(--spinner-duration, var(--motion-spinner))
+  animation: spinner-turn var(--spinner-duration, 1200ms)
     cubic-bezier(0.25, 0.1, 0.75, 0.9) infinite;
 }
 
@@ -52,19 +52,14 @@
   & > .idsSpinner-mark {
     border-radius: 50%;
     background: var(--spinner-color);
-    animation: spinner-dot var(--spinner-duration, var(--motion-spinner))
-      ease-in-out infinite;
+    animation: spinner-dot var(--spinner-duration, 1200ms) ease-in-out infinite;
 
     &:nth-child(2) {
-      animation-delay: calc(
-        var(--spinner-duration, var(--motion-spinner)) * 0.125
-      );
+      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.125);
     }
 
     &:nth-child(3) {
-      animation-delay: calc(
-        var(--spinner-duration, var(--motion-spinner)) * 0.25
-      );
+      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.25);
     }
   }
 }
@@ -77,19 +72,14 @@
 
   & > .idsSpinner-mark {
     background: var(--spinner-color);
-    animation: spinner-bar var(--spinner-duration, var(--motion-spinner))
-      ease-in-out infinite;
+    animation: spinner-bar var(--spinner-duration, 1200ms) ease-in-out infinite;
 
     &:nth-child(2) {
-      animation-delay: calc(
-        var(--spinner-duration, var(--motion-spinner)) * 0.125
-      );
+      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.125);
     }
 
     &:nth-child(3) {
-      animation-delay: calc(
-        var(--spinner-duration, var(--motion-spinner)) * 0.25
-      );
+      animation-delay: calc(var(--spinner-duration, 1200ms) * 0.25);
     }
   }
 }
