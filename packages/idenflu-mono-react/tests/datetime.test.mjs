@@ -154,7 +154,7 @@ test('DatePicker validates leap days and normalizes eight-digit input', async ()
 
 test('DatePicker clamps keyboard focus to boundaries and Escape restores trigger', async () => {
   const f = fixture();
-  try { await f.render(h(DatePicker, { label: '날짜', min: '2020-01-10', max: '2020-01-20' })); const trigger = f.container.querySelector('.date-trigger'); await click(trigger);
+  try { await f.render(h(DatePicker, { label: '날짜', min: '2020-01-10', max: '2020-01-20' })); const trigger = f.container.querySelector('.idsField-action'); await click(trigger);
     assert.equal(document.activeElement.getAttribute('aria-label'), '2020년 1월 20일'); await key(document.activeElement, 'ArrowRight'); assert.equal(document.activeElement.getAttribute('aria-label'), '2020년 1월 20일');
     await key(document.activeElement, 'Escape'); assert.equal(trigger.getAttribute('aria-expanded'), 'false'); assert.equal(document.activeElement, trigger);
   } finally { await f.dispose(); }
@@ -163,7 +163,7 @@ test('DatePicker clamps keyboard focus to boundaries and Escape restores trigger
 test('DateRangePicker sorts calendar selection and restores the initial value on reset', async () => {
   const f = fixture(), changes = [];
   try { await f.render(h('form', null, h(DateRangePicker, { label: '기간', name: 'period', defaultValue: ['2020-01-20', null], onValueChange: value => changes.push(value) })));
-    const form = f.container.querySelector('form'); await click(form.querySelector('.date-trigger')); await click(form.querySelector('[aria-label="2020년 1월 12일"]'));
+    const form = f.container.querySelector('form'); await click(form.querySelector('.idsField-action')); await click(form.querySelector('[aria-label="2020년 1월 12일"]'));
     assert.deepEqual(changes.at(-1), ['2020-01-12', '2020-01-20']); assert.deepEqual([...form.querySelectorAll('input')].map(input => input.value), ['2020-01-12', '2020-01-20']);
     await act(async () => form.reset()); assert.deepEqual([...form.querySelectorAll('input')].map(input => input.value), ['2020-01-20', '']);
   } finally { await f.dispose(); }
@@ -172,14 +172,14 @@ test('DateRangePicker sorts calendar selection and restores the initial value on
 test('controlled DatePicker reports calendar selection and reflects parent updates', async () => {
   const f = fixture(), changes = [];
   function Controlled() { const [value, setValue] = React.useState('2020-01-10'); return h(DatePicker, { label: '날짜', value, onValueChange: next => { changes.push(next); setValue(next); } }); }
-  try { await f.render(h(Controlled)); await click(f.container.querySelector('.date-trigger')); await click(f.container.querySelector('[aria-label="2020년 1월 12일"]'));
+  try { await f.render(h(Controlled)); await click(f.container.querySelector('.idsField-action')); await click(f.container.querySelector('[aria-label="2020년 1월 12일"]'));
     assert.equal(changes.at(-1), '2020-01-12'); assert.equal(f.container.querySelector('input').value, '2020-01-12');
   } finally { await f.dispose(); }
 });
 
 test('editing a date before opening the calendar focuses the normalized date', async () => {
   const f = fixture();
-  try { await f.render(h(DatePicker, { label: '날짜', defaultValue: '2020-01-10' })); const input = f.container.querySelector('input'); input.focus(); await edit(input, '20200113'); await blur(input); await click(f.container.querySelector('.date-trigger'));
+  try { await f.render(h(DatePicker, { label: '날짜', defaultValue: '2020-01-10' })); const input = f.container.querySelector('input'); input.focus(); await edit(input, '20200113'); await blur(input); await click(f.container.querySelector('.idsField-action'));
     assert.equal(input.value, '2020-01-13'); assert.equal(document.activeElement.getAttribute('aria-label'), '2020년 1월 13일');
   } finally { await f.dispose(); }
 });
@@ -196,15 +196,15 @@ test('DateRangePicker previews a prospective range on hover without committing i
   const f = fixture(), changes = [];
   try {
     await f.render(h(DateRangePicker, { label: '기간', defaultValue: ['2020-01-20', null], onValueChange: value => changes.push(value) }));
-    await click(f.container.querySelector('.date-trigger'));
+    await click(f.container.querySelector('.idsField-action'));
     const target = f.container.querySelector('[aria-label="2020년 1월 12일"]');
     await act(async () => target.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
-    assert.ok(target.classList.contains('is-preview-end'));
-    assert.ok(f.container.querySelector('[aria-label="2020년 1월 15일"]').classList.contains('is-preview-range'));
-    assert.match(f.container.querySelector('.calendar-range-summary').textContent, /2020-01-12 – 2020-01-20 \(미리보기\)/);
+    assert.ok(target.hasAttribute('data-preview-end'));
+    assert.ok(f.container.querySelector('[aria-label="2020년 1월 15일"]').hasAttribute('data-preview-range'));
+    assert.match(f.container.querySelector('.idsDatePicker-rangeSummary').textContent, /2020-01-12 – 2020-01-20 \(미리보기\)/);
     assert.deepEqual(changes, []);
     await act(async () => target.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body })));
-    assert.equal(f.container.querySelector('.is-preview-range'), null);
+    assert.equal(f.container.querySelector('[data-preview-range]'), null);
   } finally { await f.dispose(); }
 });
 

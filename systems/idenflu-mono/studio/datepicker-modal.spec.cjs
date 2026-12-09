@@ -12,6 +12,8 @@ for (const transformed of [false, true]) {
     await trigger.click();
     const popup = dialog.getByRole('dialog', { name: '날짜 선택 달력', exact: true });
     await expect(popup).toBeVisible();
+    await expect(popup.getByRole('button', { name: '지우기', exact: true })).toHaveClass(/\bidsButton-ghost\b/);
+    await expect(popup.getByRole('button', { name: '오늘', exact: true })).toHaveClass(/\bidsButton-ghost\b/);
     const expectReachable = () => expect.poll(() => popup.evaluate(element => {
       const rect = element.getBoundingClientRect();
       return [rect.top + 5, rect.bottom - 5].every(y => {

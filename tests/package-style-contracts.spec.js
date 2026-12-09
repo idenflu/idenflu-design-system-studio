@@ -1027,11 +1027,10 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   expect(scroll.drawer).toBe(0);
 });
 
-test('text areas and date fields keep disabled and error appearances outside form patterns', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('text areas keep disabled and error appearances outside form patterns', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,
     h(C.TextArea,{label:'오류 설명',error:'설명을 확인해주세요.'}),
     h(C.TextArea,{label:'비활성 설명',disabled:true,defaultValue:'입력 불가'}),
-    h(C.DatePicker,{label:'비활성 일자',disabled:true,defaultValue:'2026-11-12'}),
   ));
   await mount(page,testInfo,markup);
   const tokens=await page.evaluate(()=>{
@@ -1048,13 +1047,94 @@ test('text areas and date fields keep disabled and error appearances outside for
     expect(shadow).not.toBe('none');
     await input.blur();
   }
-  for(const name of ['비활성 설명','비활성 일자']) {
-    const input=page.getByLabel(name,{exact:true});
-    await expect(input).toBeDisabled();
-    await expect(input).toHaveCSS('color',tokens.disabled);
+  const disabled = page.getByLabel('비활성 설명',{exact:true});
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveCSS('color',tokens.disabled);
+  await expect(disabled).toHaveCSS('background-color',tokens.surface);
+});
+
+test('temporal pickers use public Field styles for sizes, feedback and focus', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const pickers = [
+    ['date', C.DatePicker, '2026-11-12'],
+    ['time', C.TimePicker, '09:00'],
+    ['datetime', C.DateTimePicker, '2026-11-12T09:00'],
+    ['date-range', C.DateRangePicker, ['2026-11-12','2026-11-13']],
+    ['datetime-range', C.DateTimeRangePicker, ['2026-11-12T09:00','2026-11-13T09:00']],
+  ];
+  const cases = [
+    ['small', {size:'sm', helperText:'입력 형식을 확인하세요.'}],
+    ['invalid', {error:'값을 확인하세요.'}],
+    ['large', {size:'lg', readOnly:true}],
+    ['disabled', {disabled:true}],
+  ];
+  const markup = pickers.map(([name, Picker, defaultValue]) => renderToStaticMarkup(h('section', {id:name},
+    cases.map(([key, props]) => h(Picker, {key, className:key, label:`${name} ${key}`, defaultValue, ...props})),
+  ))).join('');
+  await page.route(url => url.pathname === '/', route => route.fulfill({
+    contentType:'text/html',
+    body:'<!doctype html>',
+  }));
+  await mount(page, testInfo, markup, addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = document.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+
+  const tokens = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const color = token => {
+      probe.style.color = `var(--${token})`;
+      return getComputedStyle(probe).color;
+    };
+    const values = {
+      border: color('control-border'),
+      danger: color('border-danger'),
+      disabled: color('text-disabled'),
+      surface: color('surface-raised'),
+      disabledSurface: color('surface-disabled'),
+    };
+    probe.remove();
+    return values;
+  });
+  for (const [name] of pickers) {
+    const picker = page.locator(`#${name}`);
+    const stacked = name === 'datetime-range' && page.viewportSize().width <= 600;
+    const group = state => picker.locator(`.${state} .idsField-group`);
+    const input = state => group(state).getByRole('textbox').last();
+    const action = state => group(state).getByRole('button');
+
+    await expect(group('small')).toHaveCSS('height', stacked ? '64px' : '32px');
+    await expect(group('large')).toHaveCSS('height', stacked ? '80px' : '40px');
+    await expect(action('small')).toHaveCSS('width', '30px');
+    await expect(input('small')).toHaveAccessibleDescription('입력 형식을 확인하세요.');
+    await expect(group('small')).toHaveCSS('border-top-color', tokens.border);
+    await expect(group('large')).toHaveCSS('background-color', tokens.surface);
+    await expect(input('large')).toHaveAttribute('readonly', '');
+    await expect(input('large')).toHaveCSS('color', tokens.disabled);
+    await expect(action('large')).toBeDisabled();
+    await expect(group('disabled')).toHaveCSS('background-color', tokens.disabledSurface);
+    await expect(input('disabled')).toBeDisabled();
+    await expect(action('disabled')).toBeDisabled();
+
+    await expect(group('invalid')).toHaveCSS('border-top-color', tokens.danger);
+    await expect(input('invalid')).toHaveAccessibleDescription('값을 확인하세요.');
+    await input('invalid').focus();
+    expect(await group('invalid').evaluate(element => getComputedStyle(element, '::after').boxShadow)).toContain(tokens.danger);
+    await input('invalid').press('Tab');
+    await expect(action('invalid')).toBeFocused();
+    await expect(action('invalid')).not.toHaveCSS('box-shadow', 'none');
   }
-  for(const selector of ['.text-area:disabled','.date-field']) {
-    await expect(page.locator(selector)).toHaveCSS('background-color',tokens.surface);
+  const start = await page.locator('#datetime-range .small').getByLabel('시작 일시', {exact:true}).boundingBox();
+  const end = await page.locator('#datetime-range .small').getByLabel('종료 일시', {exact:true}).boundingBox();
+  if (page.viewportSize().width <= 600) {
+    expect(end.x).toBe(start.x);
+    expect(end.y).toBeGreaterThan(start.y);
+  } else {
+    expect(end.x).toBeGreaterThan(start.x);
+    expect(end.y).toBe(start.y);
   }
 });
 

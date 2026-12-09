@@ -1,42 +1,123 @@
-.time-input {
-  font-variant-numeric: tabular-nums;
-}
-.time-field:has(input:disabled) {
-  background: var(--disabled);
-}
-.time-field input:disabled {
-  color: var(--disabled-text);
-  cursor: not-allowed;
-}
-.time-picker .time-popup {
+.idsTimePicker-popup {
   width: 280px;
   padding: 0;
-}
-.time-popup .datetime-time-panel {
-  padding: var(--space-4) var(--space-4);
-  border: 0;
-}
-.time-popup .time-panel-seconds {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.time-popup .datetime-time-label {
-  min-height: 32px;
-}
-.time-popup .datetime-time-list {
-  height: calc(var(--control-height) * 5);
-}
-.time-popup .datetime-footer {
-  flex-wrap: wrap;
-}
-.time-popup .datetime-actions {
-  margin-inline-start: auto;
-}
-.time-empty {
-  padding: 0 var(--space-4) var(--space-3);
-  color: var(--text-secondary);
-}
-@media (max-width: 480px), (max-height: 600px) {
-  .time-popup .datetime-time-list {
-    height: calc(var(--control-height) * 3);
+
+  & .idsTimePicker-columnLabel {
+    min-height: 32px;
   }
+
+  & .idsTimePicker-list {
+    height: calc(var(--control-height) * 5);
+
+    @media (max-width: 480px), (max-height: 600px) {
+      height: calc(var(--control-height) * 3);
+    }
+  }
+}
+
+.idsTimePicker-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-02);
+  min-width: 0;
+  padding: var(--space-04);
+
+  &[data-show-seconds] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.idsTimePicker-column {
+  min-width: 0;
+}
+
+.idsTimePicker-columnLabel {
+  display: grid;
+  place-items: center;
+  min-height: var(--control-height);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+.idsTimePicker-list {
+  height: calc(var(--control-height) * 6);
+  min-height: 0;
+  margin-top: var(--space-02);
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+}
+
+.idsTimePicker-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--control-height);
+  margin: 0;
+  padding: var(--space-02);
+  border: 0;
+  background: var(--surface-raised);
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line-height-control);
+
+  &:hover:not(:disabled) {
+    background: var(--surface);
+  }
+
+  &[aria-selected="true"] {
+    background: var(--surface-selected);
+    font-weight: var(--font-weight-medium);
+
+    @media (forced-colors: active) {
+      outline: 1px solid Highlight;
+      outline-offset: -1px;
+      background: Highlight;
+      color: HighlightText;
+    }
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+  }
+}
+
+.idsTimePicker-list,
+.idsTimePicker-option {
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+}
+
+.idsTimePicker-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-03);
+  padding: var(--space-03) var(--space-04);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.idsTimePicker-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-02);
+  margin-inline-start: auto;
+
+  & > .idsButton-root {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+.idsTimePicker-empty {
+  padding: 0 var(--space-04) var(--space-03);
+  color: var(--text-secondary);
 }

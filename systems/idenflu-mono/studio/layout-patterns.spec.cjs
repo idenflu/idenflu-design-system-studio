@@ -268,7 +268,7 @@ test('project creation validates input and opens the newly created detail tab',{
   await dialog.getByRole('combobox',{name:'담당 팀: 프로덕트 디자인'}).click();
   await dialog.getByRole('option',{name:'플랫폼 개발',exact:true}).click();
   await dialog.getByRole('button',{name:'달력 열기'}).click();
-  const popup=await dialog.locator('.date-popup').boundingBox(),body=await dialog.locator('.idsDialog-content').boundingBox();
+  const popup=await dialog.locator('.idsDatePicker-popup').boundingBox(),body=await dialog.locator('.idsDialog-content').boundingBox();
   expect(popup).not.toBeNull();expect(body).not.toBeNull();
   expect(popup.x).toBeGreaterThanOrEqual(body.x);expect(popup.x+popup.width).toBeLessThanOrEqual(body.x+body.width);
   await dialog.getByRole('button',{name:'2026년 11월 21일',exact:true}).click();

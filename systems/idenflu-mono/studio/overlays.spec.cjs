@@ -119,7 +119,7 @@ test('native dialog, select, calendar and nested popovers dismiss one Escape lay
   await calendarTrigger.click();
   const calendar = page.getByRole('dialog', { name:'날짜 선택 달력', exact:true });
   await expect(calendar).toBeVisible();
-  await expect(calendar.locator('.calendar-day[tabindex="0"]')).toBeFocused();
+  await expect(calendar.locator('.idsDatePicker-day[tabindex="0"]')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(calendar).toBeHidden();
   await expect(calendarTrigger).toBeFocused();

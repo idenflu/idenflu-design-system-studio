@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Icon } from '../icon/Icon';
+import { Button } from '../button/Button';
 import { RequiredMark } from '../../shared/RequiredMark';
 import { useClientLayoutEffect } from '../../shared/use-client-layout-effect';
 import { type BaseField } from '../../shared/field-types';
@@ -126,7 +127,7 @@ function DateWidget({ label, id, name, disabled, readOnly, required, size, helpe
     return () => { window.removeEventListener('resize', update); window.removeEventListener('scroll', update, true); document.removeEventListener('mousedown', outside); observer?.disconnect(); if (shownAsPopover && layer?.isConnected && layer.matches(':popover-open')) layer.hidePopover(); };
   }, [open, cursor.getFullYear(), cursor.getMonth()]);
   const positioned = position !== null;
-  useClientLayoutEffect(() => { if (open && positioned) popupRef.current?.querySelector<HTMLButtonElement>('.calendar-day[tabindex="0"]')?.focus(); }, [open, cursor, positioned]);
+  useClientLayoutEffect(() => { if (open && positioned) popupRef.current?.querySelector<HTMLButtonElement>('.idsDatePicker-day[tabindex="0"]')?.focus(); }, [open, cursor, positioned]);
   const choose = (date: Date) => {
     const key = dateKey(date); if ((min && key < min) || (max && key > max)) return;
     if (!range) { publish([key, '']); close(true); return; }
@@ -152,18 +153,18 @@ function DateWidget({ label, id, name, disabled, readOnly, required, size, helpe
   const previewFirst = previewStart && preview ? [previewStart, preview].sort()[0] : null;
   const previewLast = previewStart && preview ? [previewStart, preview].sort()[1] : null;
   const described = [describedBy, helperText != null && `${base}-help`, error && `${base}-error`].filter(Boolean).join(' ') || undefined;
-  const input = (index: 0 | 1) => <input ref={index ? endRef : startRef} id={range ? `${base}-${index ? 'end' : 'start'}` : base} className={`date-text${range ? ' date-range-input' : ''}`} type="text" inputMode="numeric" placeholder="YYYY-MM-DD" name={name ? range ? `${name}-${index ? 'end' : 'start'}` : name : undefined} value={draft[index]} disabled={disabled} readOnly={readOnly} required={required} aria-invalid={invalid || ariaInvalid} aria-describedby={described} onChange={event => { const next: [string, string] = [...draft]; next[index] = event.target.value; setDraft(next); if (error) setError(''); }} onBlur={() => publish(draft)} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); publish(draft); } }} />;
-  const trigger = <button ref={triggerRef} className="date-trigger" type="button" disabled={disabled || readOnly} aria-label="달력 열기" aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-calendar`} onClick={() => { if (open) close(true); else { setCursor(clampCursor(parsed[0] || parsed[1] || new Date())); setOpen(true); } }}><Icon name="calendar" /></button>;
-  return <div className={className} data-size={size}>
-    {range ? <span className="field-label" id={`${base}-label`}>{label}{required && <RequiredMark />}</span> : <label className="field-label" htmlFor={base}>{label}{required && <RequiredMark />}</label>}
-    <div className="date-picker" ref={pickerRef}>
-      {range ? <div className={`date-range-fields${invalid ? ' has-error' : ''}`} role="group" aria-labelledby={`${base}-label`}><label className="sr-only" htmlFor={`${base}-start`}>{startLabel}</label>{input(0)}<span className="date-range-separator" aria-hidden="true">–</span><label className="sr-only" htmlFor={`${base}-end`}>{endLabel}</label>{input(1)}{trigger}</div> : <div className={`date-field${invalid ? ' has-error' : ''}`}>{input(0)}{trigger}</div>}
-      {open && <div className="date-popup" ref={popupRef} id={`${base}-calendar`} role="dialog" popover="manual" aria-label={range ? '기간 선택 달력' : '날짜 선택 달력'} style={{ position: 'fixed', margin: 0, top: position?.top ?? 0, bottom: 'auto', left: position?.left ?? 0, right: 'auto', maxWidth: position?.maxWidth, maxHeight: position?.maxHeight, visibility: position ? 'visible' : 'hidden' }}>
-        {range && <p className="calendar-instruction">{parsed[0] && !parsed[1] ? '종료일을 선택하세요.' : '시작일을 선택하세요.'}</p>}
-        <div className="calendar-header"><button type="button" className="calendar-nav" aria-label="이전 달" onClick={() => setCursor(clampCursor(moveMonth(cursor, -1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(90deg)' }} /></button><strong id={`${base}-month`} aria-live="polite">{year}년 {month + 1}월</strong><button type="button" className="calendar-nav" aria-label="다음 달" onClick={() => setCursor(clampCursor(moveMonth(cursor, 1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(-90deg)' }} /></button></div>
-        <div className="calendar-weekdays" aria-hidden="true">{'일월화수목금토'.split('').map(day => <span key={day}>{day}</span>)}</div>
-        <div className="calendar-grid" role="grid" aria-labelledby={`${base}-month`} aria-multiselectable={range || undefined} onPointerLeave={() => setPreview(null)}>
-          {Array.from({ length: cells / 7 }, (_, row) => <div className="calendar-row" role="row" key={row}>
+  const input = (index: 0 | 1) => <input ref={index ? endRef : startRef} id={range ? `${base}-${index ? 'end' : 'start'}` : base} className="idsField-input" type="text" inputMode="numeric" placeholder="YYYY-MM-DD" name={name ? range ? `${name}-${index ? 'end' : 'start'}` : name : undefined} value={draft[index]} disabled={disabled} readOnly={readOnly} required={required} aria-invalid={invalid || ariaInvalid} aria-describedby={described} onChange={event => { const next: [string, string] = [...draft]; next[index] = event.target.value; setDraft(next); if (error) setError(''); }} onBlur={() => publish(draft)} onKeyDown={event => { if (event.key === 'Enter' && !event.nativeEvent.isComposing) { event.preventDefault(); publish(draft); } }} />;
+  const trigger = <button ref={triggerRef} className="idsField-action" type="button" disabled={disabled || readOnly} aria-label="달력 열기" aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-calendar`} onClick={() => { if (open) close(true); else { setCursor(clampCursor(parsed[0] || parsed[1] || new Date())); setOpen(true); } }}><Icon name="calendar" /></button>;
+  return <div className={className ? `idsField-root idsDatePicker-root ${className}` : 'idsField-root idsDatePicker-root'} data-size={size}>
+    {range ? <span className="idsField-label" id={`${base}-label`}>{label}{required && <RequiredMark />}</span> : <label className="idsField-label" htmlFor={base}>{label}{required && <RequiredMark />}</label>}
+    <div className="idsControl idsField-body idsDatePicker-body" data-size={size ?? 'md'} ref={pickerRef}>
+      {range ? <div className="idsField-group idsDatePicker-group idsDatePicker-rangeGroup" role="group" aria-labelledby={`${base}-label`}><label className="idsDatePicker-rangeLabel" htmlFor={`${base}-start`}>{startLabel}</label>{input(0)}<span className="idsDatePicker-rangeSeparator" aria-hidden="true">–</span><label className="idsDatePicker-rangeLabel" htmlFor={`${base}-end`}>{endLabel}</label>{input(1)}{trigger}</div> : <div className="idsField-group idsDatePicker-group">{input(0)}{trigger}</div>}
+      {open && <div className="idsDatePicker-popup" ref={popupRef} id={`${base}-calendar`} role="dialog" popover="manual" aria-label={range ? '기간 선택 달력' : '날짜 선택 달력'} style={{ position: 'fixed', margin: 0, top: position?.top ?? 0, bottom: 'auto', left: position?.left ?? 0, right: 'auto', maxWidth: position?.maxWidth, maxHeight: position?.maxHeight, visibility: position ? 'visible' : 'hidden' }}>
+        {range && <p className="idsDatePicker-instruction">{parsed[0] && !parsed[1] ? '종료일을 선택하세요.' : '시작일을 선택하세요.'}</p>}
+        <div className="idsDatePicker-header"><button type="button" className="idsDatePicker-navigation" aria-label="이전 달" onClick={() => setCursor(clampCursor(moveMonth(cursor, -1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(90deg)' }} /></button><strong id={`${base}-month`} aria-live="polite">{year}년 {month + 1}월</strong><button type="button" className="idsDatePicker-navigation" aria-label="다음 달" onClick={() => setCursor(clampCursor(moveMonth(cursor, 1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(-90deg)' }} /></button></div>
+        <div className="idsDatePicker-weekdays" aria-hidden="true">{'일월화수목금토'.split('').map(day => <span key={day}>{day}</span>)}</div>
+        <div className="idsDatePicker-grid" role="grid" aria-labelledby={`${base}-month`} aria-multiselectable={range || undefined} onPointerLeave={() => setPreview(null)}>
+          {Array.from({ length: cells / 7 }, (_, row) => <div className="idsDatePicker-row" role="row" key={row}>
             {Array.from({ length: 7 }, (_, col) => {
               const n = row * 7 + col - offset + 1;
               if (n < 1 || n > days) return <div role="gridcell" aria-hidden="true" key={col} />;
@@ -174,7 +175,10 @@ function DateWidget({ label, id, name, disabled, readOnly, required, size, helpe
               const previewEnd = !!previewStart && key === preview;
               const today = key === dateKey(new Date());
               return <div role="gridcell" aria-selected={selected || within} key={col}><button type="button"
-                className={`calendar-day${within ? ' is-in-range' : ''}${previewWithin ? ' is-preview-range' : ''}${previewEnd ? ' is-preview-end' : ''}${today ? ' is-today' : ''}`}
+                className="idsDatePicker-day"
+                data-in-range={within || undefined}
+                data-preview-range={previewWithin || undefined}
+                data-preview-end={previewEnd || undefined}
                 aria-label={`${year}년 ${month + 1}월 ${n}일`} aria-current={today ? 'date' : undefined} aria-pressed={selected}
                 tabIndex={key === dateKey(cursor) ? 0 : -1} disabled={!!((min && key < min) || (max && key > max))}
                 onPointerEnter={() => setPreview(key)} onFocus={event => { if (event.currentTarget.matches(':focus-visible')) setPreview(key); }}
@@ -182,11 +186,15 @@ function DateWidget({ label, id, name, disabled, readOnly, required, size, helpe
             })}
           </div>)}
         </div>
-        <div className="calendar-footer">{range && <span className="calendar-range-summary">{previewFirst && previewLast ? `${previewFirst} – ${previewLast} (미리보기)` : draft[0] && draft[1] ? `${draft[0]} – ${draft[1]}` : draft[0] ? `${draft[0]}부터` : '기간을 선택해주세요.'}</span>}<button type="button" className="button button--ghost button-inline" onClick={() => { publish(['', ''], true); close(true); }}>지우기</button>{!range && <button type="button" className="button button--ghost button-inline" onClick={() => choose(new Date())}>오늘</button>}</div>
+        <div className="idsDatePicker-footer">
+          {range && <span className="idsDatePicker-rangeSummary">{previewFirst && previewLast ? `${previewFirst} – ${previewLast} (미리보기)` : draft[0] && draft[1] ? `${draft[0]} – ${draft[1]}` : draft[0] ? `${draft[0]}부터` : '기간을 선택해주세요.'}</span>}
+          <Button variant="ghost" onClick={() => { publish(['', ''], true); close(true); }}>지우기</Button>
+          {!range && <Button variant="ghost" onClick={() => choose(new Date())}>오늘</Button>}
+        </div>
       </div>}
     </div>
-    {helperText != null && <p className="component-helper date-help" id={`${base}-help`}>{helperText}</p>}
-    <p className="field-error date-field-error" id={`${base}-error`} role="status" hidden={!error}>{error}</p>
+    {helperText != null && <p className="idsField-helper" id={`${base}-help`}>{helperText}</p>}
+    <p className="idsField-helper idsField-error idsDatePicker-error" id={`${base}-error`} role="status" hidden={!error}>{error}</p>
   </div>;
 }
 

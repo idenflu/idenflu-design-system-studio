@@ -89,13 +89,13 @@ export function TimePickerDemos() {
     </Section>
     <Section title="스타일" description="size와 className으로 크기와 배치를 정하고, 기존 입력·팝업·목록의 디자인 토큰을 공유합니다.">
       <ReferenceTable label="Time picker 스타일" rows={[
-        ['.time-picker / .time-field / .time-popup','className 아래에서 지정','입력 래퍼·필드·시간 패널을 조정합니다. 팝업의 기본 너비는 280px이며 화면 안으로 제한합니다.'],
-        ['--control-height / --control-px','공유 크기 토큰','입력 높이와 좌우 여백입니다. SM·MD·LG를 먼저 적용하세요.'],
-        ['--field-background / --surface / --info-surface','공유 색상 토큰','기본 배경·보조 배경·선택된 시간의 배경입니다. 라이트·다크 테마를 함께 따릅니다.'],
-        ['--border / --radius-control / --focus-on-light','공유 테두리·포커스 토큰','필드·팝업의 테두리, 모서리, 키보드 포커스 표시입니다.'],
+        ['.idsTimePicker-root / .idsField-group / .idsTimePicker-popup','CSS 선택자','루트, 필드 그룹, 팝업을 조정합니다. 팝업의 기본 너비는 280px이며 화면 안으로 제한합니다.'],
+        ['--control-height / --control-padding-inline','공유 크기 토큰','입력 높이와 좌우 여백입니다. SM·MD·LG를 먼저 적용하세요.'],
+        ['--surface-raised / --surface / --surface-selected','공유 색상 토큰','기본 배경, 보조 배경, 선택된 시간의 배경입니다.'],
+        ['--border / --control-radius / --focus','공유 테두리·포커스 토큰','테두리, 모서리, 키보드 포커스 표시에 사용합니다.'],
       ]} />
       <div className="react-studio-code" role="region" aria-label="Time picker 스타일 코드" tabIndex={0}><pre><code>{`.schedule-time { max-width: 320px; }
-.schedule-time .time-popup { --radius-control: 8px; }`}</code></pre></div>
+.schedule-time .idsTimePicker-popup { border-radius: 8px; }`}</code></pre></div>
     </Section>
   </>;
 }

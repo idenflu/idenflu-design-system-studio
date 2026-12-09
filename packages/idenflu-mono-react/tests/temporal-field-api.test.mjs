@@ -69,7 +69,7 @@ for (const {name,Component,initial,edited,props={},range=false} of variants) {
       for (const control of controls) {
         assert.equal(control.getAttribute('aria-invalid'),'true');
         assert.equal(control.validity.valid,true,'external ARIA invalid does not create a native error');
-        if (Component !== NumberField) assert.ok(control.closest('.is-invalid,.has-error'));
+        if (Component !== NumberField) assert.ok(control.matches('.idsField-group > .idsField-input[aria-invalid="true"]'));
       }
       await render({error:undefined,helperText:undefined,disabled:true});
       for (const control of controls) assert.equal(control.disabled,true);

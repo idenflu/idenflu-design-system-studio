@@ -156,8 +156,10 @@ export function DatePickerAPIReference() {return <>
     ['Escape / Tab','달력','닫기·기본 탐색','Escape는 달력을 닫고 달력 열기 버튼으로 포커스를 복원합니다. Tab은 입력·달력 컨트롤의 기본 순서를 따릅니다.'],
   ]} /></Section>
   <Section id="date-styles" title="스타일" description="단일 선택과 범위 선택은 동일한 테마·크기 토큰을 공유합니다."><ReferenceTable label="Date picker 스타일" rows={[
-    ...sharedStyles,
-    ['.date-picker / .date-field / .date-range-fields','CSS 선택자','컴포넌트 내부','래퍼·단일 필드·통합 범위 필드입니다. className 아래에서 지정하세요.'],
-    ['.date-popup / .calendar-day / .is-in-range / .is-preview-range','CSS 선택자','컴포넌트 내부','달력·날짜·확정 범위·마우스 또는 키보드 이동 중인 범위 미리보기입니다. 선택 상태와 포커스는 함께 구분되도록 유지하세요.'],
+    ['size / className','지원 속성','md / undefined','크기는 size로, 배치와 스타일 조정은 className으로 지정합니다.'],
+    ['--control-height / --control-padding-inline','공유 크기 토큰','현재 크기','입력 높이와 좌우 여백입니다.'],
+    ['--surface-raised / --surface-selected / --focus','공유 색상 토큰','현재 테마','입력과 달력의 배경, 범위 배경, 포커스 표시에 사용합니다.'],
+    ['.idsDatePicker-body / .idsField-group / .idsDatePicker-rangeGroup','CSS 선택자','컴포넌트 내부','입력 래퍼, 필드 그룹, 범위 필드 그룹입니다.'],
+    ['.idsDatePicker-popup / .idsDatePicker-day','CSS 선택자','컴포넌트 내부','달력과 날짜 버튼입니다. 날짜 버튼의 data-in-range와 data-preview-range는 확정 범위와 미리보기 범위를 표시합니다.'],
   ]} /></Section>
 </>;}

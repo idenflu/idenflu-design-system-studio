@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Icon } from '../icon/Icon';
+import { Button } from '../button/Button';
 import { RequiredMark } from '../../shared/RequiredMark';
 import { useEscapeLayer } from '../../shared/escape-layer';
 const useClientLayoutEffect = typeof window === 'undefined' ? React.useEffect : React.useLayoutEffect;
@@ -218,13 +219,13 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(fu
   };
   const described = [describedBy, helperText != null && `${base}-help`, error && `${base}-error`].filter(Boolean).join(' ') || undefined;
 
-  return <div className={className} data-size={size}>
-    <label className="field-label" htmlFor={base}>{label}{required && <RequiredMark />}</label>
-    <div className="date-picker time-picker" ref={root} onBlur={event => {
+  return <div className={className ? `idsField-root idsTimePicker-root ${className}` : 'idsField-root idsTimePicker-root'} data-size={size}>
+    <label className="idsField-label" htmlFor={base}>{label}{required && <RequiredMark />}</label>
+    <div className="idsControl idsField-body idsDatePicker-body" data-size={size ?? 'md'} ref={root} onBlur={event => {
       if (open && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget as Node)) close();
     }}>
-      <div className={`date-field time-field${invalid ? ' has-error' : ''}`}>
-        <input ref={input} id={base} className="date-text time-input" type="text" inputMode="numeric" autoComplete="off" placeholder={showSeconds ? "HH:mm:ss" : "HH:mm"}
+      <div className="idsField-group idsDatePicker-group">
+        <input ref={input} id={base} className="idsField-input" type="text" inputMode="numeric" autoComplete="off" placeholder={showSeconds ? "HH:mm:ss" : "HH:mm"}
           value={draft} disabled={disabled} readOnly={readOnly} required={required} aria-invalid={invalid || ariaInvalid} aria-describedby={described}
           onChange={event => { setDraft(event.target.value); setError(''); }}
           onBlur={event => { if (!open && event.relatedTarget !== trigger.current) publish(draft); }}
@@ -235,38 +236,40 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(fu
             if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); openPanel(); }
             else if (event.key === 'Enter') { event.preventDefault(); publish(draft); }
           }} />
-        <button ref={trigger} className="date-trigger" type="button" disabled={disabled || readOnly} aria-label={`${title} 열기`}
+        <button ref={trigger} className="idsField-action" type="button" disabled={disabled || readOnly} aria-label={`${title} 열기`}
           aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-popup`} onMouseDown={event => event.preventDefault()}
           onBlur={event => { if (!open && !root.current?.contains(event.relatedTarget as Node | null)) publish(draft); }}
           onClick={() => open ? close(true) : openPanel()}><Icon name="clock" /></button>
       </div>
       {name && <input type="hidden" name={name} value={current ?? ''} disabled={disabled} />}
-      {open && <div ref={popup} className="date-popup time-popup" id={`${base}-popup`} role="dialog" aria-label={title} tabIndex={-1} popover="manual"
+      {open && <div ref={popup} className="idsDatePicker-popup idsTimePicker-popup" id={`${base}-popup`} role="dialog" aria-label={title} tabIndex={-1} popover="manual"
         style={{position:'fixed',margin:0,top:position?.top??0,bottom:'auto',left:position?.left??0,right:'auto',maxWidth:position?.maxWidth,maxHeight:position?.maxHeight,visibility:position?'visible':'hidden'}}
         onMouseDownCapture={event => { if (!(event.target as Element).closest('button')) popup.current?.focus({preventScroll:true}); }}>
-        <div className={`datetime-time-panel${showSeconds ? ' time-panel-seconds' : ''}`}>
+        <div className="idsTimePicker-panel" data-show-seconds={showSeconds || undefined}>
           {(showSeconds ? ['hour','minute','second'] as const : ['hour','minute'] as const).map(kind => {
             const label = kind === 'hour' ? '시' : kind === 'minute' ? '분' : '초';
             const choices = kind === 'hour' ? Array.from({length:24}, (_, index) => index) : kind === 'minute' ? minutes : seconds;
             const enabled = kind === 'hour' ? hours : kind === 'minute' ? availableMinutes : availableSeconds;
             const current = kind === 'hour' ? selected?.hour : kind === 'minute' ? selected?.minute : selected?.second;
             const focusValue = current !== undefined && enabled.includes(current) ? current : enabled[0];
-            return <div className="datetime-time-column" key={kind}><span className="datetime-time-label">{label}</span>
-              <div className="datetime-time-list" role="listbox" aria-label={label}>{choices.map(number =>
-                <button type="button" role="option" className="datetime-time-option" key={number} data-time-value={number}
+            return <div className="idsTimePicker-column" key={kind}><span className="idsTimePicker-columnLabel">{label}</span>
+              <div className="idsTimePicker-list" role="listbox" aria-label={label}>{choices.map(number =>
+                <button type="button" role="option" className="idsTimePicker-option" key={number} data-time-value={number}
                   aria-selected={number === current} disabled={!enabled.includes(number)} tabIndex={number === focusValue ? 0 : -1}
                   onClick={() => choose(kind, number)} onKeyDown={event => timeKeyDown(event, kind, number)}>{pad(number)}</button>)}</div>
             </div>;
           })}
         </div>
-        {!candidates.length && <p className="time-empty" role="status">선택 가능한 시간이 없습니다.</p>}
-        <div className="datetime-footer"><div className="datetime-actions">
-          <button type="button" className="button button--outline button-inline" onClick={() => close(true)}>취소</button>
-          <button type="button" className="button button-inline" disabled={!panel || !!validate(panel)} onClick={() => { if (panel && publish(panel)) close(true); }}>확인</button>
-        </div></div>
+        {!candidates.length && <p className="idsTimePicker-empty" role="status">선택 가능한 시간이 없습니다.</p>}
+        <div className="idsTimePicker-footer">
+          <div className="idsTimePicker-actions">
+            <Button variant="outline" onClick={() => close(true)}>취소</Button>
+            <Button disabled={!panel || !!validate(panel)} onClick={() => { if (panel && publish(panel)) close(true); }}>확인</Button>
+          </div>
+        </div>
       </div>}
     </div>
-    {helperText != null && <p className="component-helper" id={`${base}-help`}>{helperText}</p>}
-    {error && <p className="field-error" id={`${base}-error`} role="status">{error}</p>}
+    {helperText != null && <p className="idsField-helper" id={`${base}-help`}>{helperText}</p>}
+    {error && <p className="idsField-helper idsField-error" id={`${base}-error`} role="status">{error}</p>}
   </div>;
 });

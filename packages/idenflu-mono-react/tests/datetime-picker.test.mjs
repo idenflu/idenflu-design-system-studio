@@ -35,12 +35,12 @@ async function edit(input, value) {
 }
 async function blur(input) { await act(async () => input.dispatchEvent(new dom.window.FocusEvent('focusout', { bubbles: true }))); }
 async function validity(control) { let valid; await act(async () => { valid = control.checkValidity(); }); return valid; }
-const inputs = container => [...container.querySelectorAll('.datetime-input')];
-const trigger = container => container.querySelector('.date-trigger');
-const popup = container => container.querySelector('.datetime-popup');
+const inputs = container => [...container.querySelectorAll('.idsDateTimePicker-root .idsField-input')];
+const trigger = container => container.querySelector('.idsField-action');
+const popup = container => container.querySelector('.idsDateTimePicker-popup');
 const button = (container, text) => [...container.querySelectorAll('button')].find(element => element.textContent.trim() === text);
-const timeOption = (container, column, time) => [...container.querySelectorAll(`.datetime-time-list[aria-label="${column}"] [role="option"]`)].find(option => option.textContent.trim() === time);
-const day = (container, value) => container.querySelector(`.calendar-day[aria-label="${value}"]`);
+const timeOption = (container, column, time) => [...container.querySelectorAll(`.idsTimePicker-list[aria-label="${column}"] [role="option"]`)].find(option => option.textContent.trim() === time);
+const day = (container, value) => container.querySelector(`.idsDatePicker-day[aria-label="${value}"]`);
 const values = form => new dom.window.FormData(form);
 after(() => dom.window.close());
 
@@ -146,7 +146,7 @@ test('range popup edits the active endpoint and confirms both timestamps togethe
   try {
     await f.render(h(DateTimeRangePicker, { label: '예약 기간', defaultValue: ['2026-11-12T09:00', '2026-11-12T17:30'], minuteStep: 30, onValueChange: value => changes.push(value) }));
     await click(trigger(f.container));
-    const endToggle = popup(f.container).querySelector('.datetime-range-tab[aria-label="종료 일시"]');
+    const endToggle = popup(f.container).querySelector('.idsDateTimePicker-rangeTab[aria-label="종료 일시"]');
     await click(endToggle);
     await click(timeOption(f.container, '시', '12'));
     assert.equal(changes.length, 0);
@@ -161,11 +161,11 @@ test('empty range selects the start date and time before the end and publishes o
   try {
     await f.render(h('form', null, h(DateTimeRangePicker, { label: '예약 기간', name: 'booking', required: true, min: '2026-11-01T00:00', max: '2026-11-30T23:45', minuteStep: 15, onValueChange: value => changes.push(value) })));
     const form = f.container.querySelector('form');
-    const currentStep = () => popup(f.container).querySelector('.datetime-range-tab[aria-current="step"]')?.getAttribute('aria-label');
+    const currentStep = () => popup(f.container).querySelector('.idsDateTimePicker-rangeTab[aria-current="step"]')?.getAttribute('aria-label');
     await click(trigger(f.container));
     assert.equal(currentStep(), '시작 일시');
     assert.equal(button(popup(f.container), '확인'), undefined);
-    await click(popup(f.container).querySelector('.datetime-range-tab[aria-label="종료 일시"]'));
+    await click(popup(f.container).querySelector('.idsDateTimePicker-rangeTab[aria-label="종료 일시"]'));
     assert.equal(currentStep(), '시작 일시');
     assert.match(popup(f.container).querySelector('[role="alert"]').textContent, /입력/);
     await click(day(f.container, '2026년 11월 12일'));
@@ -221,7 +221,7 @@ test('range steps validate the start timestamp and end-input keyboard opening re
     await click(trigger(f.container));
     assert.equal(popup(f.container).querySelector('[aria-current="step"]').getAttribute('aria-label'), '시작 일시');
     await act(async () => day(f.container, '2026년 11월 14일').dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
-    assert.equal(popup(f.container).querySelectorAll('.is-preview-range, .is-preview-end').length, 0);
+    assert.equal(popup(f.container).querySelectorAll('[data-preview-range], [data-preview-end]').length, 0);
   } finally { await f.dispose(); }
 });
 

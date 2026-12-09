@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Icon } from '../icon/Icon';
+import { Button } from '../button/Button';
 import { RequiredMark } from '../../shared/RequiredMark';
 import { useEscapeLayer } from '../../shared/escape-layer';
 
@@ -188,7 +189,7 @@ function DateTimeWidget({ label, id, name, size, disabled, readOnly, required, h
     return () => { observer?.disconnect(); window.removeEventListener('resize', update); window.removeEventListener('scroll', update, true); document.removeEventListener('mousedown', outside); };
   }, [open, cursor.getFullYear(), cursor.getMonth(), range]);
   const cursorKey = dayKey(cursor);
-  React.useEffect(() => { if (open) popupRef.current?.querySelector<HTMLButtonElement>('.calendar-day[tabindex="0"]:not(:disabled)')?.focus(); }, [open, cursorKey, active]);
+  React.useEffect(() => { if (open) popupRef.current?.querySelector<HTMLButtonElement>('.idsDatePicker-day[tabindex="0"]:not(:disabled)')?.focus(); }, [open, cursorKey, active]);
 
   const minutes = Array.from({ length: 60 / minuteStep }, (_, index) => index * minuteStep);
   const seconds = Array.from({ length: 60 / secondStep }, (_, index) => index * secondStep);
@@ -245,7 +246,7 @@ function DateTimeWidget({ label, id, name, size, disabled, readOnly, required, h
   };
   React.useEffect(() => {
     if (!open) return;
-    popupRef.current?.querySelectorAll<HTMLButtonElement>('.datetime-time-option[aria-selected="true"]').forEach(option => {
+    popupRef.current?.querySelectorAll<HTMLButtonElement>('.idsTimePicker-option[aria-selected="true"]').forEach(option => {
       const list = option.parentElement;
       if (!list) return;
       const rowHeight = option.offsetHeight;
@@ -293,68 +294,80 @@ function DateTimeWidget({ label, id, name, size, disabled, readOnly, required, h
 
   const described = [describedBy, helperText != null && `${base}-help`, error && `${base}-error`].filter(Boolean).join(' ') || undefined;
   const input = (endpoint: Endpoint) => <input ref={endpoint ? endRef : startRef} id={range ? `${base}-${endpoint ? 'end' : 'start'}` : base}
-    className={`date-text datetime-input${range ? ' date-range-input datetime-range-input' : ''}`} type="text" inputMode="numeric" autoComplete="off" placeholder={showSeconds ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm'}
+    className="idsField-input" type="text" inputMode="numeric" autoComplete="off" placeholder={showSeconds ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD HH:mm'}
     value={draft[endpoint]} disabled={disabled} readOnly={readOnly} required={required} aria-invalid={invalid || ariaInvalid} aria-describedby={described}
     onChange={event => { const next: Pair = [...draft]; next[endpoint] = event.target.value; setDraft(next); if (internalError) setError(''); }}
     onFocus={() => { if (open) close(); setActive(endpoint); }} onBlur={event => { const target = event.relatedTarget; if (!open && !(target && (target === startRef.current || target === endRef.current))) publish(draft); }}
     onCompositionStart={() => { composing.current = true; }} onCompositionEnd={() => { composing.current = false; }}
     onInvalid={() => setError(externalError || validate(draft))}
     onKeyDown={event => { if (event.nativeEvent.isComposing) return; if (event.altKey && event.key === 'ArrowDown') { event.preventDefault(); openPanel(endpoint); } else if (event.key === 'Enter') { event.preventDefault(); if (!open) publish(draft); } }} />;
-  const trigger = <button ref={triggerRef} className="date-trigger" type="button" disabled={disabled || readOnly} aria-label={range ? '기간 및 시간 선택 열기' : '날짜 및 시간 선택 열기'} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-popup`} onClick={() => open ? close(true) : openPanel()}><Icon name="calendar" /></button>;
+  const trigger = <button ref={triggerRef} className="idsField-action" type="button" disabled={disabled || readOnly} aria-label={range ? '기간 및 시간 선택 열기' : '날짜 및 시간 선택 열기'} aria-haspopup="dialog" aria-expanded={open} aria-controls={`${base}-popup`} onClick={() => open ? close(true) : openPanel()}><Icon name="calendar" /></button>;
   const year = cursor.getFullYear(), month = cursor.getMonth(), offset = makeDay(year, month, 1).getDay(), count = makeDay(year, month + 1, 0).getDate();
   const rows = Math.ceil((offset + count) / 7);
   const first = parse(panel[0])?.day, last = range ? parse(panel[1])?.day : undefined;
   const previewAnchor = range && active === 1 ? first : undefined;
   const previewBounds = preview && previewAnchor ? [previewAnchor, preview].sort() : null;
 
-  return <div className={className} data-size={size}>
-    {range ? <span className="field-label" id={`${base}-label`}>{label}{required && <RequiredMark />}</span> : <label className="field-label" htmlFor={base}>{label}{required && <RequiredMark />}</label>}
-    <div className="date-picker datetime-picker" ref={pickerRef} onBlur={event => { if (open && !event.currentTarget.contains(event.relatedTarget as Node | null)) queueMicrotask(() => { const picker = pickerRef.current; if (picker && !picker.contains(picker.ownerDocument.activeElement)) close(); }); }}>
-      {range ? <div className={`date-range-fields datetime-range-fields${invalid ? ' has-error' : ''}`} role="group" aria-labelledby={`${base}-label`}>
-        <label className="sr-only" htmlFor={`${base}-start`}>{startLabel}</label>{input(0)}<span className="date-range-separator" aria-hidden="true">–</span><label className="sr-only" htmlFor={`${base}-end`}>{endLabel}</label>{input(1)}{trigger}
-      </div> : <div className={`date-field datetime-field${invalid ? ' has-error' : ''}`}>{input(0)}{trigger}</div>}
+  return <div className={className ? `idsField-root idsDateTimePicker-root ${className}` : 'idsField-root idsDateTimePicker-root'} data-size={size}>
+    {range ? <span className="idsField-label" id={`${base}-label`}>{label}{required && <RequiredMark />}</span> : <label className="idsField-label" htmlFor={base}>{label}{required && <RequiredMark />}</label>}
+    <div className="idsControl idsField-body idsDatePicker-body" data-size={size ?? 'md'} ref={pickerRef} onBlur={event => { if (open && !event.currentTarget.contains(event.relatedTarget as Node | null)) queueMicrotask(() => { const picker = pickerRef.current; if (picker && !picker.contains(picker.ownerDocument.activeElement)) close(); }); }}>
+      {range ? <div className="idsField-group idsDatePicker-group idsDatePicker-rangeGroup idsDateTimePicker-rangeGroup" role="group" aria-labelledby={`${base}-label`}>
+        <label className="idsDatePicker-rangeLabel" htmlFor={`${base}-start`}>{startLabel}</label>{input(0)}<span className="idsDatePicker-rangeSeparator" aria-hidden="true">–</span><label className="idsDatePicker-rangeLabel" htmlFor={`${base}-end`}>{endLabel}</label>{input(1)}{trigger}
+      </div> : <div className="idsField-group idsDatePicker-group">{input(0)}{trigger}</div>}
       {name && <input type="hidden" name={range ? `${name}-start` : name} value={submitted[0] ?? ''} disabled={disabled} />}
       {name && range && <input type="hidden" name={`${name}-end`} value={submitted[1] ?? ''} disabled={disabled} />}
       {/* Keep native scrollbar and panel-background clicks focused inside the popup. */}
-      {open && <div className="date-popup datetime-popup" ref={popupRef} id={`${base}-popup`} role="dialog" tabIndex={-1} aria-label={range ? '기간 및 시간 선택' : '날짜 및 시간 선택'} style={position}>
-        {range && <div className="datetime-range-tabs" role="group" aria-label="수정할 일시">
-          {([0, 1] as const).map(endpoint => <button key={endpoint} type="button" className="datetime-range-tab" aria-label={endpoint ? endLabel : startLabel} aria-current={active === endpoint ? 'step' : undefined} aria-pressed={active === endpoint} onClick={() => switchEndpoint(endpoint)}><span><span aria-hidden="true">{endpoint + 1}. </span>{endpoint ? endLabel : startLabel}</span><strong>{panel[endpoint] ? display(panel[endpoint]) : '날짜와 시간 선택'}</strong></button>)}
+      {open && <div className="idsDatePicker-popup idsDateTimePicker-popup" ref={popupRef} id={`${base}-popup`} role="dialog" tabIndex={-1} aria-label={range ? '기간 및 시간 선택' : '날짜 및 시간 선택'} style={position}>
+        {range && <div className="idsDateTimePicker-rangeTabs" role="group" aria-label="수정할 일시">
+          {([0, 1] as const).map(endpoint => <button key={endpoint} type="button" className="idsDateTimePicker-rangeTab" aria-label={endpoint ? endLabel : startLabel} aria-current={active === endpoint ? 'step' : undefined} aria-pressed={active === endpoint} onClick={() => switchEndpoint(endpoint)}><span><span aria-hidden="true">{endpoint + 1}. </span>{endpoint ? endLabel : startLabel}</span><strong>{panel[endpoint] ? display(panel[endpoint]) : '날짜와 시간 선택'}</strong></button>)}
         </div>}
-        <div className="datetime-panel">
-          <div className="datetime-calendar">
-            <div className="calendar-header"><button type="button" className="calendar-nav" aria-label="이전 달" onClick={() => setCursor(clampDay(moveMonth(cursor, -1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(90deg)' }} /></button><strong id={`${base}-month`} aria-live="polite">{year}년 {month + 1}월</strong><button type="button" className="calendar-nav" aria-label="다음 달" onClick={() => setCursor(clampDay(moveMonth(cursor, 1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(-90deg)' }} /></button></div>
-            <div className="calendar-weekdays" aria-hidden="true">{'일월화수목금토'.split('').map(day => <span key={day}>{day}</span>)}</div>
-            <div className="calendar-grid" role="grid" aria-labelledby={`${base}-month`} aria-multiselectable={range || undefined} onPointerLeave={() => setPreview(null)}>
-              {Array.from({ length: rows }, (_, row) => <div className="calendar-row" role="row" key={row}>{Array.from({ length: 7 }, (_, column) => {
+        <div className="idsDateTimePicker-panel">
+          <div className="idsDateTimePicker-calendar">
+            <div className="idsDatePicker-header"><button type="button" className="idsDatePicker-navigation" aria-label="이전 달" onClick={() => setCursor(clampDay(moveMonth(cursor, -1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(90deg)' }} /></button><strong id={`${base}-month`} aria-live="polite">{year}년 {month + 1}월</strong><button type="button" className="idsDatePicker-navigation" aria-label="다음 달" onClick={() => setCursor(clampDay(moveMonth(cursor, 1)))}><Icon name="keyboard-arrow-down" style={{ transform: 'rotate(-90deg)' }} /></button></div>
+            <div className="idsDatePicker-weekdays" aria-hidden="true">{'일월화수목금토'.split('').map(day => <span key={day}>{day}</span>)}</div>
+            <div className="idsDatePicker-grid" role="grid" aria-labelledby={`${base}-month`} aria-multiselectable={range || undefined} onPointerLeave={() => setPreview(null)}>
+              {Array.from({ length: rows }, (_, row) => <div className="idsDatePicker-row" role="row" key={row}>{Array.from({ length: 7 }, (_, column) => {
                 const number = row * 7 + column - offset + 1;
                 if (number < 1 || number > count) return <div role="gridcell" aria-hidden="true" key={column} />;
                 const date = makeDay(year, month, number), key = dayKey(date), isSelected = key === first || key === last;
                 const within = !!first && !!last && first < key && key < last;
                 const previewWithin = !!previewBounds && previewBounds[0] < key && key < previewBounds[1];
                 const today = key === dayKey(new Date());
-                return <div role="gridcell" key={column} aria-selected={isSelected || within}><button type="button" className={`calendar-day${isSelected && range ? key === first ? ' is-range-start' : ' is-range-end' : ''}${within ? ' is-in-range' : ''}${previewWithin ? ' is-preview-range' : ''}${preview && previewAnchor && key === preview ? ' is-preview-end' : ''}${today ? ' is-today' : ''}`}
+                return <div role="gridcell" key={column} aria-selected={isSelected || within}><button type="button" className="idsDatePicker-day"
+                  data-in-range={within || undefined}
+                  data-preview-range={previewWithin || undefined}
+                  data-preview-end={previewAnchor && key === preview ? true : undefined}
                   aria-label={`${year}년 ${month + 1}월 ${number}일`} aria-current={today ? 'date' : undefined} aria-pressed={isSelected} tabIndex={key === cursorKey ? 0 : -1} disabled={!dayTimes(date).length}
                   onPointerEnter={() => { if (range && active === 1) setPreview(key); }} onClick={() => chooseDay(date)} onKeyDown={event => dayKeyboard(event, date)}>{number}</button></div>;
               })}</div>)}
             </div>
           </div>
-          <div className={`datetime-time-panel${showSeconds ? ' datetime-time-panel-seconds' : ''}`}>
+          <div className="idsTimePicker-panel" data-show-seconds={showSeconds || undefined}>
             {(showSeconds ? ['hour', 'minute', 'second'] as const : ['hour', 'minute'] as const).map(kind => {
               const label = kind === 'hour' ? '시' : kind === 'minute' ? '분' : '초', choices = kind === 'hour' ? Array.from({ length: 24 }, (_, hour) => hour) : kind === 'minute' ? minutes : seconds;
               const enabled = kind === 'hour' ? availableHours : kind === 'minute' ? availableMinutes : availableSeconds, current = kind === 'hour' ? preferredHour : kind === 'minute' ? preferredMinute : preferredSecond;
               const focusValue = enabled.includes(current) ? current : enabled[0];
-              return <div className="datetime-time-column" key={kind}><span className="datetime-time-label" id={`${base}-${kind}-label`}>{label}</span><div className="datetime-time-list" role="listbox" aria-label={label}>
-                {choices.map(number => <button type="button" role="option" className="datetime-time-option" key={number} data-time-value={number} aria-selected={number === current} disabled={!enabled.includes(number)} tabIndex={number === focusValue ? 0 : -1} onClick={() => chooseTime(kind, number)} onKeyDown={event => timeKeyboard(event, kind, number)}>{pad(number)}</button>)}
+              return <div className="idsTimePicker-column" key={kind}><span className="idsTimePicker-columnLabel" id={`${base}-${kind}-label`}>{label}</span><div className="idsTimePicker-list" role="listbox" aria-label={label}>
+                {choices.map(number => <button type="button" role="option" className="idsTimePicker-option" key={number} data-time-value={number} aria-selected={number === current} disabled={!enabled.includes(number)} tabIndex={number === focusValue ? 0 : -1} onClick={() => chooseTime(kind, number)} onKeyDown={event => timeKeyboard(event, kind, number)}>{pad(number)}</button>)}
               </div></div>;
             })}
           </div>
         </div>
-        {selectionError && <p className="datetime-selection-error" role="alert">{selectionError}</p>}
-        <div className="datetime-footer"><div className="datetime-summary" aria-live="polite">{range ? <><span>{summary(panel[0], '시작 일시 선택')}</span><span> – {summary(panel[1], '종료 일시 선택')}</span></> : summary(panel[0], '날짜와 시간을 선택하세요.')}</div><div className="datetime-actions">{range && active === 1 && <button className="button button--ghost button-inline" type="button" onClick={() => switchEndpoint(0)}>이전</button>}<button className="button button--outline button-inline" type="button" onClick={() => close(true)}>취소</button><button className="button button-inline" type="button" onClick={() => range && active === 0 ? switchEndpoint(1) : confirm()}>{range && active === 0 ? '다음' : '확인'}</button></div></div>
+        {selectionError && <p className="idsDateTimePicker-selectionError" role="alert">{selectionError}</p>}
+        <div className="idsTimePicker-footer">
+          <div className="idsDateTimePicker-summary" aria-live="polite">{range ? <><span>{summary(panel[0], '시작 일시 선택')}</span><span> – {summary(panel[1], '종료 일시 선택')}</span></> : summary(panel[0], '날짜와 시간을 선택하세요.')}</div>
+          <div className="idsTimePicker-actions">
+            {range && active === 1 && <Button variant="ghost" onClick={() => switchEndpoint(0)}>이전</Button>}
+            <Button variant="outline" onClick={() => close(true)}>취소</Button>
+            <Button onClick={() => range && active === 0 ? switchEndpoint(1) : confirm()}>
+              {range && active === 0 ? '다음' : '확인'}
+            </Button>
+          </div>
+        </div>
       </div>}
     </div>
-    {helperText != null && <p className="component-helper date-help" id={`${base}-help`}>{helperText}</p>}
-    <p className="field-error date-field-error" role="status" id={`${base}-error`} hidden={!error}>{error}</p>
+    {helperText != null && <p className="idsField-helper" id={`${base}-help`}>{helperText}</p>}
+    <p className="idsField-helper idsField-error idsDatePicker-error" role="status" id={`${base}-error`} hidden={!error}>{error}</p>
   </div>;
 }
 

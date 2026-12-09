@@ -10,18 +10,18 @@ for (const scrollbar of ['platform', 'with-buttons']) {
     test.skip(isMobile, 'Touch scrolling has no mouse scrollbar gutter.');
     await page.goto('/systems/idenflu-mono/index.html#/components/datetime-picker');
     if (scrollbar === 'with-buttons') await page.addStyleTag({ content: `
-      .datetime-time-list { scrollbar-width:auto; }
-      .datetime-time-list::-webkit-scrollbar { width:14px; }
-      .datetime-time-list::-webkit-scrollbar-button { display:none; }
-      .datetime-time-list::-webkit-scrollbar-button:vertical:decrement:start,
-      .datetime-time-list::-webkit-scrollbar-button:vertical:increment:end { display:block; height:14px; }
-      .datetime-time-list::-webkit-scrollbar-thumb { min-height:24px; background:#888; }
+      .idsTimePicker-list { scrollbar-width:auto; }
+      .idsTimePicker-list::-webkit-scrollbar { width:14px; }
+      .idsTimePicker-list::-webkit-scrollbar-button { display:none; }
+      .idsTimePicker-list::-webkit-scrollbar-button:vertical:decrement:start,
+      .idsTimePicker-list::-webkit-scrollbar-button:vertical:increment:end { display:block; height:14px; }
+      .idsTimePicker-list::-webkit-scrollbar-thumb { min-height:24px; background:#888; }
     ` });
     const input = page.locator('#datetime-entry');
-    const field = page.locator('.datetime-picker').filter({ has: input });
+    const field = page.locator('.idsDateTimePicker-root').filter({ has: input });
     await field.getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
     const dialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
-    const day = dialog.locator('.calendar-day:not(:disabled)').first();
+    const day = dialog.locator('.idsDatePicker-day:not(:disabled)').first();
     const [, year, month, date] = (await day.getAttribute('aria-label')).match(/^(\d+)년 (\d+)월 (\d+)일$/);
     const selectedDate = `${year}-${month.padStart(2, '0')}-${date.padStart(2, '0')}`;
     await day.click();
