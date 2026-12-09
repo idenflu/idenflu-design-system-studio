@@ -7,14 +7,13 @@ for (const height of [1000, 520]) {
     await page.goto('/systems/idenflu-mono/index.html?layout=sidebar');
     await page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])').getByRole('button',{name:'새 프로젝트',exact:true}).click();
     const project=page.getByRole('dialog',{name:'새 프로젝트',exact:true});
+    const body=project.locator('.idsDialog-content');
+    if (height === 520) await body.evaluate(element=>{element.style.maxHeight='160px';});
     const team=project.getByRole('combobox',{name:/담당 팀:/});
     await team.click();
     if (height === 520) {
-      await project.evaluate(element=>{element.scrollTop=element.scrollHeight;});
-      await expect.poll(()=>project.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
-      const previous=await project.evaluate(element=>element.scrollTop);
-      await project.evaluate(element=>{element.scrollTop=Math.max(0,element.scrollTop-30);});
-      await expect.poll(()=>project.evaluate(element=>element.scrollTop)).toBeLessThan(previous);
+      await body.evaluate(element=>{element.scrollTop+=12;});
+      await expect.poll(()=>body.evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
       await expect.poll(async()=>{
         const trigger=await team.boundingBox(), popup=await project.locator('.idsSelect-popup:not([hidden])').boundingBox();
         return Math.min(Math.abs(popup.y-(trigger.y+trigger.height)-6),Math.abs(trigger.y-(popup.y+popup.height)-6));

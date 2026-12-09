@@ -3,6 +3,7 @@ import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { PopupLayer } from "../../shared/PopupLayer";
 
 export type DateTimeValue = string | null;
 export type DateTimeRangeValue = readonly [DateTimeValue, DateTimeValue];
@@ -239,13 +240,6 @@ function DateTimeWidget({
   const [cursor, setCursor] = React.useState(() =>
     clampDay(parse((values ?? initial)[0] ?? "")?.date ?? new Date())
   );
-  const [position, setPosition] = React.useState({
-    top: "calc(100% + 6px)",
-    bottom: "auto",
-    left: 0,
-    maxHeight: 600,
-    maxWidth: 560,
-  });
   const pickerRef = React.useRef<HTMLDivElement>(null),
     popupRef = React.useRef<HTMLDivElement>(null),
     triggerRef = React.useRef<HTMLButtonElement>(null);
@@ -420,55 +414,13 @@ function DateTimeWidget({
   };
   React.useEffect(() => {
     if (!open) return;
-    const update = () => {
-      const anchor = pickerRef.current?.getBoundingClientRect(),
-        popup = popupRef.current;
-      if (!anchor || !popup) return;
-      const edge = 12,
-        gap = 6,
-        width = document.documentElement.clientWidth,
-        height = window.innerHeight;
-      if (
-        anchor.bottom <= edge ||
-        anchor.top >= height - edge ||
-        anchor.right <= edge ||
-        anchor.left >= width - edge
-      ) {
-        close();
-        return;
-      }
-      const below = Math.max(0, height - anchor.bottom - gap - edge),
-        above = Math.max(0, anchor.top - gap - edge);
-      const up = popup.scrollHeight > below && above > below;
-      setPosition({
-        top: up ? "auto" : "calc(100% + 6px)",
-        bottom: up ? "calc(100% + 6px)" : "auto",
-        left:
-          Math.max(
-            edge,
-            Math.min(anchor.left, width - popup.offsetWidth - edge)
-          ) - anchor.left,
-        maxHeight: up ? above : below,
-        maxWidth: Math.max(0, width - edge * 2),
-      });
-    };
+    const document = pickerRef.current?.ownerDocument;
     const outside = (event: MouseEvent) => {
       if (!pickerRef.current?.contains(event.target as Node)) close();
     };
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    document.addEventListener("mousedown", outside);
-    const observer =
-      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    if (popupRef.current) observer?.observe(popupRef.current);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
-      document.removeEventListener("mousedown", outside);
-    };
-  }, [open, cursor.getFullYear(), cursor.getMonth(), range]);
+    document?.addEventListener("mousedown", outside);
+    return () => document?.removeEventListener("mousedown", outside);
+  }, [open]);
   const cursorKey = dayKey(cursor);
   React.useEffect(() => {
     if (open)
@@ -886,14 +838,16 @@ function DateTimeWidget({
         )}
         {/* Keep native scrollbar and panel-background clicks focused inside the popup. */}
         {open && (
-          <div
+          <PopupLayer
             className="idsDatePicker-popup idsDateTimePicker-popup"
-            ref={popupRef}
+            open={open}
+            anchorRef={pickerRef}
+            popupRef={popupRef}
+            onAnchorHidden={close}
             id={`${base}-popup`}
             role="dialog"
             tabIndex={-1}
             aria-label={range ? "기간 및 시간 선택" : "날짜 및 시간 선택"}
-            style={position}
           >
             {range && (
               <div
@@ -1133,7 +1087,7 @@ function DateTimeWidget({
                 </Button>
               </div>
             </div>
-          </div>
+          </PopupLayer>
         )}
       </div>
       {helperText != null && (

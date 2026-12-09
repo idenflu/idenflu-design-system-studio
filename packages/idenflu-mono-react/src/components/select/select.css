@@ -216,13 +216,13 @@
   z-index: var(--z-dropdown, 10);
   min-width: 100%;
   width: max-content;
-  max-width: min(320px, calc(100vw - 24px));
+  max-width: min(320px, var(--popup-available-width, calc(100vw - 24px)));
   padding: var(--space-01);
   border: 1px solid var(--border);
   border-radius: var(--select-radius);
   background: var(--select-background);
 
-  &[data-popup-strategy="fixed"]:not([hidden]) {
+  &[data-popup-layer]:not([hidden]) {
     display: flex;
     flex-direction: column;
     overflow: hidden;

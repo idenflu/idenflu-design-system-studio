@@ -17,17 +17,25 @@ export function useAnchoredPopup(
     if (!anchor || !element || !view) return;
     const supportsPopover = typeof element.showPopover === 'function';
     const rendered = open && (!supportsPopover || anchor.getClientRects().length > 0);
+    let shown = false;
     if (supportsPopover) {
-      const shown = element.matches(':popover-open');
+      shown = element.matches(':popover-open');
       // Wait for a containing dialog or popup to render its trigger before raising this layer.
       if (rendered && !shown) {
         element.setAttribute('popover', 'manual');
-        element.showPopover();
+        try {
+          element.showPopover();
+          shown = element.matches(':popover-open');
+        } catch {
+          // Use normal positioning if the browser cannot raise this element.
+        }
+        if (!shown) element.removeAttribute('popover');
       } else if (!rendered && shown) {
         element.hidePopover();
+        element.removeAttribute('popover');
       }
     }
-    if (rendered) position(anchor, element, view, supportsPopover);
+    if (rendered) position(anchor, element, view, shown);
   }, [open, position, trigger, popup]);
 
   // A render can move the trigger without changing its size.

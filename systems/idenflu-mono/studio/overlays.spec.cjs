@@ -1,12 +1,17 @@
 const { test, expect } = require('@playwright/test');
+const { readFile } = require('node:fs/promises');
 const { createRequire } = require('node:module');
 const { resolve } = require('node:path');
+const { pathToFileURL } = require('node:url');
 const packageRoot = resolve(__dirname, '../../../packages/idenflu-mono-react');
 const requireReact = createRequire(resolve(packageRoot, 'package.json'));
 const { build } = requireReact('esbuild');
 
-let fixtureScript;
+let fixtureScript, fixtureStyles;
 test.beforeAll(async () => {
+  const { componentStyles } = await import(pathToFileURL(resolve(packageRoot, 'scripts/styles.mjs')));
+  fixtureStyles = (await Promise.all(componentStyles.map(file => readFile(resolve(packageRoot, file), 'utf8'))))
+    .join('\n').replaceAll('./assets/', '/packages/idenflu-mono-react/assets/');
   const fixture = await build({
     stdin: {
       resolveDir: packageRoot,
@@ -14,7 +19,7 @@ test.beforeAll(async () => {
       contents: `
         import * as React from 'react';
         import { createRoot } from 'react-dom/client';
-        import { Button, Dialog, DropdownMenu, DropdownMenuItem, Popover, Select, DatePicker, TimePicker, Tooltip } from './src';
+        import { Button, Dialog, DialogContent, DropdownMenu, DropdownMenuItem, Popover, Select, MultiSelect, DatePicker, DateTimePicker, DateTimeRangePicker, TimePicker, Tooltip } from './src';
         function ClippedLayers() {
           const [selection, setSelection] = React.useState('');
           return <div style={{position:'relative', paddingBlock:40}}>
@@ -32,9 +37,26 @@ test.beforeAll(async () => {
             <output>{selection}</output>
           </div>;
         }
-        function Fixture({ clipped }) {
+        function Fixture({ clipped, shortDialog }) {
           const [open, setOpen] = React.useState(false);
           const [draft, setDraft] = React.useState('');
+          if (shortDialog) {
+            const options = Array.from({length:10}, (_, index) => ({label:'옵션 '+(index+1), value:String(index+1)}));
+            const fields = {
+              dateTime: <DateTimePicker label="일시" defaultValue="2026-11-02T09:00" />,
+              dateTimeRange: <DateTimeRangePicker label="기간" defaultValue={['2026-11-02T09:00','2026-11-22T09:00']} />,
+              select: <Select label="단일 선택" options={options} />,
+              multiSelect: <MultiSelect label="복수 선택" options={options} />,
+            };
+            return <main>
+              <Button onClick={() => setOpen(true)}>모달 열기</Button>
+              <Dialog open={open} onOpenChange={setOpen} style={{height:140, width:330}} aria-label="낮은 모달">
+                <DialogContent style={{padding:8, transform:'translateZ(0)'}}>
+                  {fields[shortDialog]}
+                </DialogContent>
+              </Dialog>
+            </main>;
+          }
           if (clipped) return <main style={{padding:12}}>
             <Button onClick={() => setOpen(true)}>모달 열기</Button>
             <ClippedLayers />
@@ -64,7 +86,7 @@ test.beforeAll(async () => {
           </main>;
         }
         const root = document.getElementById('fixture');
-        createRoot(root).render(<Fixture clipped={root.hasAttribute('data-clipped')} />);
+        createRoot(root).render(<Fixture clipped={root.hasAttribute('data-clipped')} shortDialog={root.dataset.shortDialog} />);
       `,
     },
     bundle: true,
@@ -76,15 +98,73 @@ test.beforeAll(async () => {
   fixtureScript = fixture.outputFiles[0].text;
 });
 
-async function renderFixture(page, clipped = false) {
-  // Keep the fixture on the test server's origin so local fonts and CSS load normally.
+async function renderFixture(page, {clipped = false, shortDialog = ''} = {}) {
   await page.goto('/');
   await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="/systems/idenflu-mono/docs-dist/components.css">
-    <link rel="stylesheet" href="/systems/idenflu-mono/docs-dist/docs.css">
-    </head><body><div id="fixture"${clipped ? ' data-clipped' : ''}></div></body></html>`);
+    </head><body><div id="fixture" data-short-dialog="${shortDialog}"${clipped ? ' data-clipped' : ''}></div></body></html>`);
+  await page.addStyleTag({content:fixtureStyles});
   await page.addScriptTag({ content: fixtureScript });
 }
+
+for (const [field, triggerRole, triggerName, popupRole, popupName, itemRole, itemName] of [
+  ['dateTime', 'button', '날짜 및 시간 선택 열기', 'dialog', '날짜 및 시간 선택', 'button', '2026년 11월 21일'],
+  ['dateTimeRange', 'button', '기간 및 시간 선택 열기', 'dialog', '기간 및 시간 선택', 'button', '2026년 11월 21일'],
+  ['select', 'combobox', /^단일 선택:/, 'listbox', '단일 선택', 'option', '옵션 5'],
+  ['multiSelect', 'combobox', /^복수 선택:/, 'listbox', '복수 선택', 'option', '옵션 5'],
+]) {
+  test(`${field} opens outside a short modal without adding scroll`, {tag:'@mobile'}, async ({page}) => {
+    await renderFixture(page, {shortDialog:field});
+    await page.getByRole('button', {name:'모달 열기'}).click();
+    const dialog = page.getByRole('dialog', {name:'낮은 모달'});
+    const body = dialog.locator('.idsDialog-content');
+    const readScroll = () => body.evaluate(element => ({
+      clientHeight:element.clientHeight, scrollHeight:element.scrollHeight, scrollTop:element.scrollTop,
+    }));
+    const trigger = dialog.getByRole(triggerRole, {name:triggerName});
+    const before = await readScroll();
+    expect(before.scrollHeight).toBe(before.clientHeight);
+    await trigger.click();
+    const popup = dialog.getByRole(popupRole, {name:popupName, exact:true});
+    const item = popup.getByRole(itemRole, {name:itemName, exact:true});
+    await expect.poll(() => item.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      const body = element.closest('.idsDialog-content').getBoundingClientRect();
+      const y = box.top + box.height / 2;
+      return element.closest(':popover-open') !== null &&
+        (y < body.top || y > body.bottom) &&
+        element.contains(document.elementFromPoint(box.left + box.width / 2, y));
+    })).toBe(true);
+    expect(await readScroll()).toEqual(before);
+    await item.click();
+    if (field === 'select') await trigger.click();
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(dialog).toBeVisible();
+    expect(await readScroll()).toEqual(before);
+  });
+}
+
+test('keyboard navigation in a short viewport scrolls Select options inside the popup', {tag:'@mobile'}, async ({page}) => {
+  await page.setViewportSize({width:320, height:360});
+  await renderFixture(page, {shortDialog:'select'});
+  await page.getByRole('button', {name:'모달 열기'}).click();
+  const dialog = page.getByRole('dialog', {name:'낮은 모달'});
+  const trigger = dialog.getByRole('combobox', {name:/^단일 선택:/});
+  await trigger.press('ArrowDown');
+  const list = dialog.getByRole('listbox', {name:'단일 선택'});
+  await expect(list).toBeVisible();
+  await trigger.press('End');
+  await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(() => list.evaluate(element => {
+    const popup = element.closest('[popover]').getBoundingClientRect();
+    const body = element.closest('.idsDialog-content');
+    return popup.top >= 0 && popup.bottom <= innerHeight &&
+      body.scrollHeight === body.clientHeight && body.scrollTop === 0;
+  })).toBe(true);
+  await trigger.press('Enter');
+  await expect(trigger).toHaveAccessibleName('단일 선택: 옵션 10');
+});
 
 async function mountFixture(page) {
   await renderFixture(page);
@@ -177,7 +257,7 @@ test('an input can consume Escape before the containing popup and native dialog 
 });
 
 test('anchored layers receive pointer events outside the scroll frame and above overlapping siblings', {tag:'@mobile'}, async ({ page }) => {
-  await renderFixture(page, true);
+  await renderFixture(page, {clipped:true});
   const opener = page.getByRole('button', {name:'모달 열기', exact:true});
   const dialog = page.getByRole('dialog', {name:'잘림 방지 모달'});
 
