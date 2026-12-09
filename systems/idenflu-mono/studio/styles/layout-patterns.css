@@ -121,7 +121,7 @@
 .layout-page-content > .data-grid { display:flex; flex-direction:column; flex:1; min-height:0; }
 .layout-page-content > .data-grid > :is(.data-grid-toolbar,.data-grid-footer) { flex:none; }
 .layout-page-content > .data-grid > .data-grid-viewport { flex:1; min-height:0; }
-.layout-floating-settings { position:fixed; right:var(--space-6); bottom:var(--space-6); z-index:20; }
+.layout-floating-settings { position:fixed; right:calc(var(--space-06) + var(--ids-scroll-lock-right, 0px)); bottom:var(--space-06); z-index:20; }
 /* Not-found tab: shows the requested address so the reader can correct it. */
 .layout-not-found { max-width:640px; }
 .layout-not-found > p { color:var(--text-secondary); font-size:var(--font-size-caption); }

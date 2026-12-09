@@ -8,15 +8,31 @@ const choose = async (page, field, option) => {
 const settle = dialog => dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
 
 test('drawer edges and preset or pixel sizes fit the viewport', {tag:'@mobile'}, async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto(url);
   const opener = page.getByRole('button', {name:'패널 미리보기', exact:true});
   const viewport = page.viewportSize();
-  for (const [side, label] of [['right','오른쪽'],['left','왼쪽'],['top','위쪽'],['bottom','아래쪽']]) {
+  const pauseEntry = await page.addStyleTag({content: '.idsDrawer-root { animation-play-state: paused; }'});
+  for (const [side, label, x, y] of [
+    ['right','오른쪽',36,0],
+    ['left','왼쪽',-36,0],
+    ['top','위쪽',0,-36],
+    ['bottom','아래쪽',0,36],
+  ]) {
     await choose(page, '패널 위치', label);
     await opener.click();
     const drawer = page.getByRole('dialog', {name:`${label} 패널`, exact:true});
     await expect(drawer).toBeVisible();
-    await settle(drawer);
+    const entrance = await drawer.evaluate(element => {
+      const entry = element.getAnimations().find(animation => animation.animationName === 'drawer-enter');
+      if (!entry) return null;
+      entry.currentTime = 0;
+      const start = element.getBoundingClientRect();
+      entry.finish();
+      const end = element.getBoundingClientRect();
+      return {x:start.x-end.x, y:start.y-end.y};
+    });
+    expect(entrance).toEqual({x,y});
     const bounds = await drawer.boundingBox();
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.y).toBeGreaterThanOrEqual(0);
@@ -31,6 +47,7 @@ test('drawer edges and preset or pixel sizes fit the viewport', {tag:'@mobile'},
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
   }
+  await pauseEntry.evaluate(element => element.remove());
   await choose(page, '패널 위치', '오른쪽');
   for (const [label, pixels] of [['SM · 320px',320],['LG · 640px',640],['사용자 지정 · 560px',560],['전체 화면',viewport.width]]) {
     await choose(page, '패널 크기', label);
@@ -57,7 +74,8 @@ test('drawer keeps its header and actions fixed and closes nested layers one at 
   await opener.click();
   const drawer = page.getByRole('dialog', {name:'알림 설정', exact:true});
   await settle(drawer);
-  const header = drawer.locator('.drawer-header'), footer = drawer.locator('.drawer-footer');
+  const header = drawer.locator(':scope > header'), footer = drawer.locator('.idsDrawer-actions');
+  const content = drawer.locator('.idsDrawer-content');
   const headerBefore = await header.boundingBox(), footerBefore = await footer.boundingBox();
   await drawer.getByRole('button', {name:'달력 열기', exact:true}).click();
   await expect(page.getByRole('dialog', {name:'날짜 선택 달력', exact:true})).toBeVisible();
@@ -66,22 +84,22 @@ test('drawer keeps its header and actions fixed and closes nested layers one at 
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole('button', {name:'달력 열기', exact:true})).toBeFocused();
   const apply = footer.getByRole('button', {name:'설정 적용', exact:true});
-  await apply.focus();
-  await page.keyboard.press('End');
-  await expect.poll(() => drawer.evaluate(element => {
+  await content.getByRole('switch').first().press('End');
+  await expect.poll(() => content.evaluate(element => {
     const maxScrollTop = element.scrollHeight - element.clientHeight;
     return {overflowing: maxScrollTop > 1, atEnd: Math.abs(maxScrollTop - element.scrollTop) <= 1};
   })).toEqual({overflowing: true, atEnd: true});
+  expect(await drawer.evaluate(element => element.scrollTop)).toBe(0);
   expect((await header.boundingBox()).y).toBeCloseTo(headerBefore.y, 0);
   expect((await footer.boundingBox()).y).toBeCloseTo(footerBefore.y, 0);
-  const scrollTop = await drawer.evaluate(element => element.scrollTop);
+  const scrollTop = await content.evaluate(element => element.scrollTop);
   await apply.click();
   const confirm = page.getByRole('dialog', {name:'알림 설정 적용', exact:true});
   await expect(confirm).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(confirm).toBeHidden();
   await expect(apply).toBeFocused();
-  expect(await drawer.evaluate(element => element.scrollTop)).toBe(scrollTop);
+  expect(await content.evaluate(element => element.scrollTop)).toBe(scrollTop);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY)).toBe('hidden');
   await apply.click();
   await confirm.getByRole('button', {name:'적용', exact:true}).click();

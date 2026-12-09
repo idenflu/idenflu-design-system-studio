@@ -76,7 +76,7 @@ export function MenuExample() {
   </>;
 }`,
   'components/drawer': `import { useId, useRef, useState } from 'react';
-import { Button, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon, TextField } from '@idenflu/mono-react';
+import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, TextField } from '@idenflu/mono-react';
 import '@idenflu/mono-react/tokens.css';
 import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
@@ -99,12 +99,12 @@ export function DrawerExample() {
     <Drawer side="right" size="md" variant="divided"
             open={open} onOpenChange={setOpen}
             initialFocusRef={nameRef} aria-labelledby={titleId}>
-      <DrawerHeader>
-        <h2 id={titleId}>프로젝트 설정</h2>
+      <header>
+        <DrawerTitle id={titleId}>프로젝트 설정</DrawerTitle>
         <Button variant="ghost" iconOnly aria-label="패널 닫기"
                 onClick={() => setOpen(false)}><Icon name="x" /></Button>
-      </DrawerHeader>
-      <DrawerBody>
+      </header>
+      <DrawerContent>
         <form id={formId} onSubmit={event => {
           event.preventDefault();
           if (!draft.trim()) return;
@@ -114,11 +114,11 @@ export function DrawerExample() {
           <TextField ref={nameRef} label="프로젝트 이름" required value={draft}
                      onChange={event => setDraft(event.target.value)} />
         </form>
-      </DrawerBody>
-      <DrawerFooter>
+      </DrawerContent>
+      <DrawerActions>
         <Button variant="outline" onClick={() => setOpen(false)}>취소</Button>
         <Button type="submit" form={formId} disabled={!draft.trim()}>저장</Button>
-      </DrawerFooter>
+      </DrawerActions>
     </Drawer>
   </>;
 }`,

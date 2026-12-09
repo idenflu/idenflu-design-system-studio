@@ -570,14 +570,14 @@
   grid-template-columns: repeat(2, minmax(0, 200px)) auto;
   align-items: end;
   justify-content: start;
-  gap: var(--space-4);
+  gap: var(--space-04);
 }
 .studio-drawer-form {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-06);
 }
 .studio-drawer-options > div {
-  padding-block: var(--space-4);
+  padding-block: var(--space-04);
   border-bottom: 1px solid var(--divider);
 }
 .studio-drawer-options > div:first-child {
@@ -587,7 +587,7 @@
   margin: 0;
 }
 .studio-drawer-options p {
-  margin-top: var(--space-2);
+  margin-top: var(--space-02);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
 }
@@ -595,7 +595,7 @@
   .studio-drawer-controls {
     grid-template-columns: minmax(0, 1fr);
   }
-  .studio-drawer-controls > .button {
+  .studio-drawer-controls > .idsButton-root {
     justify-self: start;
   }
 }

@@ -773,26 +773,55 @@ test('TextField and NumberField share responsive labels and keep messages under 
   }
 });
 
-test('default Drawer sections have their own spacing and aligned actions', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const markup=renderToStaticMarkup(h(C.Drawer,{open:false,onOpenChange(){},'aria-label':'상세'},
-    h(C.DrawerHeader,null,h('h2',null,'프로젝트 상세')),
-    h(C.DrawerBody,null,h('p',null,'프로젝트의 공유 범위를 확인합니다.')),
-    h(C.DrawerFooter,null,h(C.Button,{variant:'outline'},'취소'),h(C.Button,null,'확인')),
+test('default Drawer fills the remaining height and scrolls only its content', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup=renderToStaticMarkup(h(C.Drawer,{open:false,onOpenChange(){},'aria-labelledby':'drawer-title',className:'details'},
+    h(C.DrawerTitle,{id:'drawer-title',as:'h3',className:'details-title'},'프로젝트 상세'),
+    h(C.DrawerContent,null,h('p',null,'프로젝트의 공유 범위를 확인합니다.')),
+    h(C.DrawerActions,null,h(C.Button,{variant:'outline'},'취소'),h(C.Button,null,'확인')),
   ));
-  await mount(page,testInfo,markup);
-  await page.locator('dialog').evaluate(element=>element.showModal());
-  await expect(page.locator('.drawer-footer')).toHaveCSS('display','flex');
-  await expect(page.locator('.drawer-footer')).toHaveCSS('justify-content','flex-end');
-  const spacing=await page.locator('dialog').evaluate(element=>{
-    const header=element.querySelector('.drawer-header').getBoundingClientRect();
-    const body=element.querySelector('.drawer-body').getBoundingClientRect();
-    const footer=element.querySelector('.drawer-footer').getBoundingClientRect();
-    const bounds=element.getBoundingClientRect();
-    return {body:body.top-header.bottom,footer:footer.top-body.bottom,overflow:element.scrollWidth>element.clientWidth || bounds.left<0 || bounds.right>innerWidth};
+  await mount(page,testInfo,markup,addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
   });
-  expect(spacing.body).toBeGreaterThanOrEqual(8);
-  expect(spacing.footer).toBeGreaterThanOrEqual(24);
-  expect(spacing.overflow).toBe(false);
+  await page.locator('dialog.idsDrawer-root.details').evaluate(element=>element.showModal());
+  const drawer = page.getByRole('dialog', {name:'프로젝트 상세'});
+  const title = drawer.getByRole('heading', {name:'프로젝트 상세',level:3});
+  await expect(title).toHaveClass(/\bidsDrawer-title details-title\b/);
+  await expect(drawer.locator('.idsDrawer-actions')).toHaveCSS('display','flex');
+  await expect(drawer.locator('.idsDrawer-actions')).toHaveCSS('justify-content','flex-end');
+  const layout=await drawer.evaluate((element, viewport)=>{
+    const header=element.querySelector('.idsDrawer-title').getBoundingClientRect();
+    const content=element.querySelector('.idsDrawer-content');
+    const body=content.getBoundingClientRect();
+    const footer=element.querySelector('.idsDrawer-actions').getBoundingClientRect();
+    const bounds=element.getBoundingClientRect();
+    const paddingBottom=parseFloat(getComputedStyle(element).paddingBottom);
+    return {
+      headerGap:body.top-header.bottom,
+      footerGap:footer.top-body.bottom,
+      bottomGap:bounds.top+element.clientTop+element.clientHeight-paddingBottom-footer.bottom,
+      contentOverflows:content.scrollHeight>content.clientHeight,
+      drawerOverflows:element.scrollWidth>element.clientWidth || bounds.left<0 || bounds.right>viewport.width || bounds.top<0 || bounds.bottom>viewport.height,
+    };
+  }, page.viewportSize());
+  expect(layout.headerGap).toBeGreaterThanOrEqual(0);
+  expect(layout.footerGap).toBeCloseTo(0, 0);
+  expect(layout.bottomGap).toBeCloseTo(0, 0);
+  expect(layout.contentOverflows).toBe(false);
+  expect(layout.drawerOverflows).toBe(false);
+
+  const scroll = await drawer.evaluate(element => {
+    const content = element.querySelector('.idsDrawer-content');
+    content.firstElementChild.style.minHeight = '200dvh';
+    content.scrollTop = content.scrollHeight;
+    element.scrollTop = element.scrollHeight;
+    return {content:content.scrollTop, drawer:element.scrollTop};
+  });
+  expect(scroll.content).toBeGreaterThan(0);
+  expect(scroll.drawer).toBe(0);
 });
 
 test('text areas and date fields keep disabled and error appearances outside form patterns', {tag:['@theme','@mobile']}, async ({page},testInfo) => {

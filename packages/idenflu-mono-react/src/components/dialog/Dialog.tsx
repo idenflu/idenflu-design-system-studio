@@ -29,11 +29,8 @@ const dialogClasses = cva("idsDialog-root", {
 
 const revealDialogFocus = (
   dialog: HTMLDialogElement,
-  target: HTMLElement,
-  variant: DialogProps["variant"]
+  target: HTMLElement
 ) => {
-  const isDrawer = dialog.classList.contains("drawer");
-  if (isDrawer && variant !== "divided") return;
   const content = target.closest<HTMLElement>(".idsDialog-content");
   if (
     content?.parentElement !== dialog ||
@@ -41,21 +38,11 @@ const revealDialogFocus = (
     target.closest("dialog, [popover]") !== dialog
   )
     return;
-  const scroller = isDrawer ? dialog : content;
-  const bounds = scroller.getBoundingClientRect();
-  let top = bounds.top + scroller.clientTop;
-  let bottom = top + scroller.clientHeight;
-  if (isDrawer) {
-    const titleRegion = dialog.querySelector(
-      ":scope > :is(.idsDialog-title, .drawer-header, header:has(.idsDialog-title))"
-    );
-    const actions = dialog.querySelector(":scope > .idsDialog-actions");
-    top = titleRegion?.getBoundingClientRect().bottom ?? bounds.top;
-    bottom = actions?.getBoundingClientRect().top ?? bounds.bottom;
-  }
+  const top = content.getBoundingClientRect().top + content.clientTop;
+  const bottom = top + content.clientHeight;
   const field = target.getBoundingClientRect();
-  if (field.top < top) scroller.scrollTop -= top - field.top;
-  else if (field.bottom > bottom) scroller.scrollTop += field.bottom - bottom;
+  if (field.top < top) content.scrollTop -= top - field.top;
+  else if (field.bottom > bottom) content.scrollTop += field.bottom - bottom;
 };
 
 /** Native dialog with modal focus wrapping and shared Escape-layer ordering. */
@@ -135,7 +122,7 @@ export const Dialog = ({
       data-size={size}
       style={customSize ? { ...customSize, ...style } : style}
       onFocus={(event) => {
-        revealDialogFocus(event.currentTarget, event.target, variant);
+        revealDialogFocus(event.currentTarget, event.target);
         onFocus?.(event);
       }}
       onPointerDownCapture={(event) => {

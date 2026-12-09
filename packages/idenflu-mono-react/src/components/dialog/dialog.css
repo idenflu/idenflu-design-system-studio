@@ -30,7 +30,7 @@
     background: var(--overlay-backdrop);
   }
 
-  &[open]:where(:not(.drawer):has(> .idsDialog-content)) {
+  &[open]:where(:has(> .idsDialog-content)) {
     display: flex;
     flex-direction: column;
     overflow: hidden;

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/mono-react';
+import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, Alert, Button, DatePicker, Dialog, DialogTitle, DialogContent, DialogActions, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon, Select, Switch, TextArea, TextField, type DrawerSide, type DrawerSize } from '@idenflu/mono-react';
 import { Section } from './demo-layout';
 
 const sides = [{value:'right', label:'오른쪽'}, {value:'left', label:'왼쪽'}, {value:'top', label:'위쪽'}, {value:'bottom', label:'아래쪽'}] as const;
@@ -19,8 +19,8 @@ function SettingsDrawer() {
     <Button variant="outline" onClick={() => { setDraft(saved); setError(''); setOpen(true); }}><Icon name="settings" />상세 정보 열기</Button>
     <p role="status" className="component-helper">{feedback}</p>
     <Drawer variant="divided" open={open} onOpenChange={setOpen} initialFocusRef={nameRef} aria-labelledby={titleId} aria-describedby={descriptionId}>
-      <DrawerHeader><div><h2 id={titleId}>프로젝트 설정</h2><p id={descriptionId}>프로젝트의 기본 정보를 확인하고 수정하세요.</p></div><CloseButton onClick={() => setOpen(false)} /></DrawerHeader>
-      <DrawerBody>
+      <header><div><DrawerTitle id={titleId}>프로젝트 설정</DrawerTitle><p id={descriptionId}>프로젝트의 기본 정보를 확인하고 수정하세요.</p></div><CloseButton onClick={() => setOpen(false)} /></header>
+      <DrawerContent>
         <form id={formId} className="studio-drawer-form" noValidate onSubmit={event => {
           event.preventDefault(); const name = draft.name.trim();
           if (!name) { setError('프로젝트 이름을 입력해주세요.'); nameRef.current?.focus(); return; }
@@ -30,8 +30,8 @@ function SettingsDrawer() {
           <Select label="담당 팀" value={draft.team} onValueChange={team => setDraft({...draft, team})} options={[{value:'design',label:'프로덕트 디자인'},{value:'development',label:'플랫폼 개발'},{value:'planning',label:'서비스 기획'}]} />
           <TextArea label="설명" rows={5} value={draft.note} onChange={event => setDraft({...draft,note:event.target.value})} helperText="팀원들이 프로젝트의 목적을 이해할 수 있도록 작성합니다." />
         </form>
-      </DrawerBody>
-      <DrawerFooter><Button variant="outline" onClick={() => setOpen(false)}>취소</Button><Button type="submit" form={formId}>저장</Button></DrawerFooter>
+      </DrawerContent>
+      <DrawerActions><Button variant="outline" onClick={() => setOpen(false)}>취소</Button><Button type="submit" form={formId}>저장</Button></DrawerActions>
     </Drawer>
   </Section>;
 }
@@ -48,9 +48,9 @@ function PlacementDrawer() {
     </div>
     <p className="react-studio-caption"><code>{'size={560}'}</code>처럼 픽셀 값을 직접 지정할 수도 있습니다.</p>
     <Drawer side={side} size={size} variant="divided" open={open} onOpenChange={setOpen} aria-labelledby={titleId} aria-describedby={descriptionId}>
-      <DrawerHeader><div><h2 id={titleId}>{sideLabel} 패널</h2><p id={descriptionId}>{sizes.find(item => item.value === size)!.label} 크기의 패널입니다.</p></div><CloseButton onClick={() => setOpen(false)} /></DrawerHeader>
-      <DrawerBody><div className="studio-drawer-form"><Alert>목록의 맥락을 유지하면서 상세 정보나 보조 작업을 제공합니다.</Alert><p>간단한 필터는 작은 패널에, 상세 편집은 넓은 패널에 배치하세요. 전체 화면에서도 닫기 버튼과 하단 동작은 계속 사용할 수 있습니다.</p></div></DrawerBody>
-      <DrawerFooter><Button onClick={() => setOpen(false)}>확인</Button></DrawerFooter>
+      <header><div><DrawerTitle id={titleId}>{sideLabel} 패널</DrawerTitle><p id={descriptionId}>{sizes.find(item => item.value === size)!.label} 크기의 패널입니다.</p></div><CloseButton onClick={() => setOpen(false)} /></header>
+      <DrawerContent><div className="studio-drawer-form"><Alert>목록의 맥락을 유지하면서 상세 정보나 보조 작업을 제공합니다.</Alert><p>간단한 필터는 작은 패널에, 상세 편집은 넓은 패널에 배치하세요. 전체 화면에서도 닫기 버튼과 하단 동작은 계속 사용할 수 있습니다.</p></div></DrawerContent>
+      <DrawerActions><Button onClick={() => setOpen(false)}>확인</Button></DrawerActions>
     </Drawer>
   </Section>;
 }
@@ -64,13 +64,13 @@ function LongContentDrawer() {
     <Button variant="outline" onClick={() => setOpen(true)}>알림 설정 열기</Button>
     <p role="status" className="component-helper">{message}</p>
     <Drawer size="lg" variant="divided" closeOnBackdrop={false} open={open} onOpenChange={setOpen} aria-labelledby={titleId} aria-describedby={descriptionId}>
-      <DrawerHeader><div><h2 id={titleId}>알림 설정</h2><p id={descriptionId}>프로젝트에서 받을 알림을 선택하세요.</p></div><CloseButton onClick={() => setOpen(false)} /></DrawerHeader>
-      <DrawerBody><div className="studio-drawer-form">
+      <header><div><DrawerTitle id={titleId}>알림 설정</DrawerTitle><p id={descriptionId}>프로젝트에서 받을 알림을 선택하세요.</p></div><CloseButton onClick={() => setOpen(false)} /></header>
+      <DrawerContent><div className="studio-drawer-form">
         <DatePicker label="적용 시작일" value={date} onValueChange={setDate} />
         <div className="studio-drawer-options">{options.map((label, index) => <div key={label}><Switch label={label} defaultChecked={index < 4} /><p>참여한 프로젝트의 {label.replace(' 알림','')} 정보를 받습니다.</p></div>)}</div>
         <Alert>이 패널은 배경을 눌러도 닫히지 않습니다. 닫기 버튼이나 Escape 키를 사용하세요.</Alert>
-      </div></DrawerBody>
-      <DrawerFooter><Button variant="outline" onClick={() => setOpen(false)}>닫기</Button><Button onClick={() => setConfirmOpen(true)}>설정 적용</Button></DrawerFooter>
+      </div></DrawerContent>
+      <DrawerActions><Button variant="outline" onClick={() => setOpen(false)}>닫기</Button><Button onClick={() => setConfirmOpen(true)}>설정 적용</Button></DrawerActions>
       <Dialog variant="divided" open={confirmOpen} onOpenChange={setConfirmOpen} aria-labelledby={confirmId}>
         <DialogTitle id={confirmId}>알림 설정 적용</DialogTitle>
         <DialogContent><p>{date ? `${date}부터 선택한` : '선택한'} 알림 설정을 적용할까요?</p></DialogContent>
@@ -86,7 +86,7 @@ export function DrawerDemos() {
       <Table scrollLabel="Drawer 사용 기준"><TableHeader><TableRow><TableHeaderCell scope="col">속성</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader><TableBody>
         <TableRow><TableHeaderCell scope="row"><code>side</code></TableHeaderCell><TableCell>right</TableCell><TableCell>right · left · top · bottom</TableCell></TableRow>
         <TableRow><TableHeaderCell scope="row"><code>size</code></TableHeaderCell><TableCell>md · 480px</TableCell><TableCell>sm · md · lg · full 또는 픽셀 숫자</TableCell></TableRow>
-        <TableRow><TableHeaderCell scope="row"><code>variant</code></TableHeaderCell><TableCell>default</TableCell><TableCell>divided: DrawerHeader · DrawerBody · DrawerFooter를 직접 자식으로 배치합니다.</TableCell></TableRow>
+        <TableRow><TableHeaderCell scope="row"><code>variant</code></TableHeaderCell><TableCell>default</TableCell><TableCell>divided는 제목과 하단 동작 영역에 구분선을 표시합니다.</TableCell></TableRow>
         <TableRow><TableHeaderCell scope="row"><code>closeOnBackdrop</code></TableHeaderCell><TableCell>true</TableCell><TableCell>배경 클릭으로 닫기. false여도 Escape와 닫기 버튼은 사용할 수 있습니다.</TableCell></TableRow>
         <TableRow><TableHeaderCell scope="row"><code>initialFocusRef</code></TableHeaderCell><TableCell>자동</TableCell><TableCell>열린 직후 포커스를 받을 패널 내부 요소의 ref입니다.</TableCell></TableRow>
       </TableBody></Table>

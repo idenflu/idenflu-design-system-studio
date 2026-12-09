@@ -2,7 +2,7 @@
 :root { --studio-settings-width:440px; }
 @media (min-width:1200px) {
   :root[data-studio-settings-open] body { padding-inline-end:var(--studio-settings-width); }
-  :root[data-studio-settings-open] .layout-floating-settings { right:calc(var(--studio-settings-width) + var(--space-6)); }
+  :root[data-studio-settings-open] .layout-floating-settings { right:calc(var(--studio-settings-width) + var(--space-06) + var(--ids-scroll-lock-right, 0px)); }
 }
 #studio-settings-dialog {
   --font-size-base: 14px;

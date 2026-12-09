@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Avatar, Badge, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Drawer, DrawerBody, DrawerFooter, DrawerHeader, Grid, Icon, IconButton, Select, TextArea, TextField, TimePicker } from '@idenflu/mono-react';
+import { Avatar, Badge, Button, DatePicker, Dialog, DialogContent, DialogActions, DialogTitle, Drawer, DrawerContent, DrawerActions, DrawerTitle, Grid, Icon, IconButton, Select, TextArea, TextField, TimePicker } from '@idenflu/mono-react';
 import { conveyorOwnerOptions, type Conveyor } from './layout-conveyor-data';
 import { inspectionDurationOptions, inspectionEndTime, inspectionKindLabels, inspectionStatusLabels, inspectionStatusVariant, validateInspection, type Inspection, type InspectionDraft, type InspectionErrors } from './layout-inspection-data';
 
@@ -96,8 +96,8 @@ export function InspectionDetail({inspection,conveyors,onClose,onEdit,onViewConv
   const closeButton=React.useRef<HTMLButtonElement>(null);
   const conveyor=conveyors.find(item=>item.id===inspection?.conveyorId);
   return <Drawer open={inspection!==null} onOpenChange={open=>{if(!open)onClose();}} variant="divided" size="lg" className="inspection-detail" aria-label="점검 일정 상세" initialFocusRef={closeButton}>
-    <DrawerHeader><div><span className="inspection-detail-eyebrow">INSPECTION SCHEDULE</span><h2>{inspection?.title??'점검 일정 상세'}</h2></div><IconButton ref={closeButton} label="점검 일정 상세 닫기" tooltip={false} onClick={onClose}><Icon name="x"/></IconButton></DrawerHeader>
-    <DrawerBody>{inspection&&<div className="inspection-detail-content">
+    <header><div><span className="inspection-detail-eyebrow">INSPECTION SCHEDULE</span><DrawerTitle>{inspection?.title??'점검 일정 상세'}</DrawerTitle></div><IconButton ref={closeButton} label="점검 일정 상세 닫기" tooltip={false} onClick={onClose}><Icon name="x"/></IconButton></header>
+    <DrawerContent>{inspection&&<div className="inspection-detail-content">
       <div className="inspection-detail-status"><Badge color={inspectionStatusVariant(inspection.status)}>{inspectionStatusLabels[inspection.status]}</Badge><span>{inspectionKindLabels[inspection.kind]}</span></div>
       <section className="inspection-detail-time" aria-label="점검 시간"><Icon name="calendar"/><div><strong>{dateText(inspection.date)}</strong><p>{inspection.startTime} – {inspectionEndTime(inspection)} <span>· {inspection.durationMinutes}분</span></p></div></section>
       <section><div className="inspection-detail-section-title"><h3>대상 설비</h3>{conveyor&&<Button variant="ghost" size="sm" onClick={()=>onViewConveyor(conveyor.id)}>설비 상세 보기<Icon name="arrow-right"/></Button>}</div>
@@ -105,7 +105,7 @@ export function InspectionDetail({inspection,conveyors,onClose,onEdit,onViewConv
       </section>
       <section><h3>점검 메모</h3><p className={inspection.notes?'inspection-detail-notes':'inspection-detail-empty'}>{inspection.notes||'등록된 점검 메모가 없습니다.'}</p></section>
       <section><div className="inspection-detail-section-title"><h3>점검 결과</h3>{inspection.status==='completed'&&<Badge color="success"><Icon name="check"/>점검 완료</Badge>}</div><p className={inspection.result?'inspection-detail-notes':'inspection-detail-empty'}>{inspection.result||(inspection.status==='cancelled'?'취소된 점검 일정입니다.':'점검을 완료한 뒤 일정 수정에서 결과를 기록해주세요.')}</p></section>
-    </div>}</DrawerBody>
-    <DrawerFooter><Button variant="outline" onClick={onClose}>닫기</Button><Button onClick={onEdit}><Icon name="edit"/>일정 수정</Button></DrawerFooter>
+    </div>}</DrawerContent>
+    <DrawerActions><Button variant="outline" onClick={onClose}>닫기</Button><Button onClick={onEdit}><Icon name="edit"/>일정 수정</Button></DrawerActions>
   </Drawer>;
 }

@@ -20,10 +20,14 @@
 
 - Tooltip을 네 방향 모두 트리거 중앙에 정렬하고, 화면 가장자리에서 배치 방향과 위치를 보정합니다.
 - `Dialog`의 기본 너비를 콘텐츠에 맞춥니다. 기존 기본 너비인 640px을 지정하려면 `size="md"`를 사용합니다.
+- `Dialog`와 `Drawer`가 열린 동안 스크롤바 너비를 문서 패딩으로 보정합니다. 배경 배치를 유지하면서 `Drawer`를 화면 가장자리에 맞춥니다.
+- `Drawer`가 열릴 때 지정한 화면 가장자리에서 안쪽으로 짧게 이동하며 나타납니다. 동작 줄이기 설정에서는 즉시 표시합니다.
 - 태그형 `MultiSelect`는 태그의 X 버튼으로 선택값을 제거합니다. 라벨을 눌러도 태그를 제거하거나 목록을 열지 않으며, 읽기 전용 태그와 축약 개수는 Badge로 표시합니다.
 
 ### 호환성
 
+- `DrawerHeader`, `DrawerBody`, `DrawerFooter`는 각각 `DrawerTitle`, `DrawerContent`, `DrawerActions`로 바뀝니다. 설명이나 닫기 버튼을 함께 배치할 때는 `DrawerTitle`을 `<header>`로 묶습니다. 루트와 슬롯 선택자는 `.idsDrawer-root`, `.idsDrawer-title`, `.idsDrawer-content`, `.idsDrawer-actions`입니다.
+- `DrawerContent`가 남은 높이를 채우며 본문의 스크롤을 담당합니다. 본문 스크롤을 감지하려면 `onScroll`을 `DrawerContent`에 전달합니다.
 - Popover의 루트 `.popover-wrap`과 패널 `.popover-content` 선택자를 각각 `.idsPopover-root`와 `.idsPopover-content`로 변경합니다. 기존 `.popover-choice` 스타일과 패널 직계 자식 `.button`의 여백 규칙을 제거합니다.
 - DropdownMenu의 루트, 팝업, 항목, 위험 항목, 아이콘, 구분선 선택자를 각각 `.idsDropdownMenu-root`, `.idsDropdownMenu-popup`, `.idsDropdownMenu-item`, `.idsDropdownMenu-danger`, `.idsDropdownMenu-icon`, `.idsDropdownMenu-divider`로 변경합니다.
 - Tooltip의 루트, 열림 상태, 본문 선택자를 각각 `.idsTooltip-root`, `.idsTooltip-open`, `.idsTooltip-content`로 변경합니다.

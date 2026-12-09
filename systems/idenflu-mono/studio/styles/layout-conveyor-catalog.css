@@ -45,9 +45,9 @@
 .cv-catalog-empty > .idsIcon-root { color:var(--text-muted); width:24px; height:24px; }
 .cv-catalog-empty h2 { font-size:var(--font-size-title); }
 .cv-catalog-empty p { margin-bottom:var(--space-2); color:var(--text-secondary); }
-.cv-detail-drawer .drawer-header { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-4); }
-.cv-detail-drawer .drawer-header > div { min-width:0; }
-.cv-detail-drawer .drawer-header h2 { margin:var(--space-1) 0 0; font-size:var(--font-size-title); line-height:var(--line-height-title); overflow-wrap:anywhere; }
+.cv-detail-drawer > header { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-4); }
+.cv-detail-drawer > header > div { min-width:0; }
+.cv-detail-drawer .idsDrawer-title { margin:var(--space-1) 0 0; font-size:var(--font-size-title); line-height:var(--line-height-title); overflow-wrap:anywhere; }
 .cv-detail-code { color:var(--text-secondary); font-size:var(--font-size-caption); }
 .cv-detail-content { display:flex; flex-direction:column; gap:var(--space-6); }
 .cv-detail-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); }
@@ -76,7 +76,7 @@
 .cv-detail-unit-title { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-1); }
 .cv-detail-unit-title h4 { font-size:var(--font-size-body); font-weight:var(--font-weight-medium); overflow-wrap:anywhere; }
 .cv-detail-units p,.cv-detail-units small { font-size:var(--font-size-caption); color:var(--text-secondary); }
-.cv-detail-drawer .drawer-footer { justify-content:flex-end; }
+.cv-detail-drawer .idsDrawer-actions { justify-content:flex-end; }
 @media (max-width:600px) {
   .cv-catalog-summary { column-gap:var(--space-4); row-gap:var(--space-3); }
   .cv-catalog-summary > span:first-child { padding-inline-end:var(--space-4); }
@@ -84,5 +84,5 @@
   .cv-catalog-toolbar > div:nth-child(2) { width:180px; }
   .cv-catalog-card-body > h2 { min-height:0; }
   .cv-detail-properties { gap:var(--space-4); }
-  .cv-detail-drawer .drawer-body { padding:var(--space-4); }
+  .cv-detail-drawer .idsDrawer-content { padding:var(--space-4); }
 }

@@ -693,7 +693,7 @@ import { Icon, Select } from '@idenflu/mono-react';
 
 `modal`의 기본값은 `true`이며 배경 스크롤을 잠그고 키보드 포커스를 창 안에서 순환합니다. 모드는 창이 열릴 때 결정되며, 열려 있는 동안 바꾼 `modal` 값은 닫았다가 다시 열 때 적용합니다. `modal={false}`는 배경 조작·스크롤·Tab 이동을 허용하는 비모달 창으로 열고 `aria-modal="false"`를 제공합니다. 비모달 창도 Escape로 닫으며, 내부 선택 목록·팝업을 먼저 닫는 순서를 유지합니다. 닫힌 뒤 원하는 위치로 포커스를 돌리는 동작은 `onOpenChange`에서 연결할 수 있습니다.
 
-모달이 열려 있는 동안 문서 루트와 본문의 배경 스크롤을 잠그고, 기존 스크롤바의 공간을 유지해 가로 밀림을 방지합니다. 중첩 모달은 마지막 창이 닫힐 때 해제하며 닫기·언마운트 시 기존 인라인 스크롤 스타일과 원래 스크롤 위치를 복원합니다. `Drawer`와 처리 중 다이얼로그에도 동일하게 적용하고 모달 내부 스크롤은 유지합니다.
+모달이 열리면 문서 루트와 본문의 배경 스크롤을 잠급니다. 스크롤바가 사라지며 늘어난 폭은 문서 루트의 좌우 패딩으로 보정해 배경 배치를 유지합니다. 배경의 고정 요소도 기존 위치를 유지해야 한다면 `left`나 `right`에 각각 `var(--ids-scroll-lock-left, 0px)` 또는 `var(--ids-scroll-lock-right, 0px)`를 더할 수 있습니다. 마지막 모달이 닫히거나 제거되면 인라인 스타일과 스크롤 위치를 복원합니다. 이 동작은 `Drawer`와 처리 중 다이얼로그에도 적용됩니다.
 
 처리 중인 작업은 `Dialog` 안에 `NovaSpinner` 또는 `Progress`를 조합합니다. 진행률을 모르면 스피너와 상태 메시지를, 알면 `value`·`max`가 있는 진행률과 처리 건수를 표시합니다. 메시지를 `role="status"`로 알릴 때 장식용 스피너는 `aria-hidden="true"`로 중복 안내를 피합니다. 문서의 처리 예시는 완료·취소·재시작을 지원하며, 취소하거나 화면을 벗어나면 타이머를 정리합니다. 실제 비동기 작업의 취소는 앱에서 연결해야 합니다.
 
@@ -721,30 +721,30 @@ import '@idenflu/mono-react/styles.css';
 </Dialog>
 ```
 
-`Drawer`는 `Dialog`의 모달 동작과 속성을 공유하며 배경 클릭 닫기의 기본값은 `true`입니다. 기본형도 `DrawerHeader`·`DrawerBody`·`DrawerFooter`를 직접 자식으로 사용하며 창 전체를 스크롤합니다. 고정된 헤더·하단이 필요하면 같은 구조에 `variant="divided"`를 추가합니다. 스크롤 이벤트는 `Drawer`의 `onScroll`에서 처리합니다. `DrawerBody`에는 기본 `tabIndex`가 없으며 각 구성 요소는 HTML 속성과 ref를 전달합니다. `DialogTitle`·`DialogContent`·`DialogActions`도 함께 사용할 수 있습니다.
+`Drawer`는 `Dialog`의 모달 동작과 속성을 공유하며 배경 클릭 닫기의 기본값은 `true`입니다. `DrawerTitle`은 기본적으로 `h2`를 렌더링하며 `as`로 제목 수준을 바꿀 수 있습니다. 제목에 설명이나 닫기 버튼을 함께 배치할 때는 `<header>`로 묶습니다. `DrawerContent`와 `DrawerActions`는 `div`로 렌더링하며 각 슬롯은 HTML 속성과 ref를 전달합니다. `DrawerContent`를 직접 자식으로 배치하면 남은 높이를 채우고 내용이 넘칠 때 본문만 스크롤합니다. 스크롤 이벤트는 `DrawerContent`의 `onScroll`에서 처리합니다. `DialogTitle`·`DialogContent`·`DialogActions`도 함께 사용할 수 있습니다.
 
 | Drawer 속성 | 타입 | 기본값 | 설명 |
 | --- | --- | --- | --- |
 | `side` | `'right' \| 'left' \| 'top' \| 'bottom'` | `'right'` | 패널이 열리는 물리적 화면 가장자리 |
 | `size` | `'sm' \| 'md' \| 'lg' \| 'full' \| number` | `'md'` | 좌우는 너비, 위아래는 높이. SM 320px·MD 480px·LG 640px·full 전체 화면. 숫자는 px |
-| `variant` | `'default' \| 'divided'` | `'default'` | 기본 본문 또는 고정 헤더·하단과 스크롤 본문 |
+| `variant` | `'default' \| 'divided'` | `'default'` | `divided`는 제목과 하단 동작 영역에 구분선 표시 |
 | `closeOnBackdrop` | `boolean` | `true` | 배경 클릭 닫기. `false`여도 Escape로 닫을 수 있음 |
 | `initialFocusRef` | `React.RefObject<HTMLElement \| null>` | — | 열린 직후 포커스를 받을 내부 요소의 ref |
 
-크기는 화면 안으로 제한하며 `className`·`style`로 조정할 수 있습니다. `--drawer-size`는 패널 크기를 지정하는 CSS 변수입니다. 등장 효과는 움직임 줄이기 설정에서 생략합니다. 배경 닫기를 막아야 하는 편집·확인 흐름에는 `closeOnBackdrop={false}`를 사용하고, 명시적인 닫기 버튼을 제공합니다. 닫기 요청을 보류하려면 앱의 `onOpenChange`에서 미저장 변경이나 처리 상태를 확인합니다.
+크기는 화면 안으로 제한하며 `className`·`style`로 조정할 수 있습니다. `--drawer-size`는 패널 크기를 지정하는 CSS 변수입니다. Drawer가 열리면 `side`로 지정한 화면 가장자리에서 안쪽으로 짧게 미끄러지며 나타납니다. 시스템의 동작 줄이기 설정을 켜면 즉시 표시합니다. 배경 닫기를 막아야 하는 편집·확인 흐름에는 `closeOnBackdrop={false}`를 사용하고, 명시적인 닫기 버튼을 제공합니다. 닫기 요청을 보류하려면 앱의 `onOpenChange`에서 미저장 변경이나 처리 상태를 확인합니다.
 
 ```tsx
-import { Button, Drawer, DrawerHeader, DrawerBody, DrawerFooter, Icon } from '@idenflu/mono-react';
+import { Button, Drawer, DrawerTitle, DrawerContent, DrawerActions, Icon } from '@idenflu/mono-react';
 
 <Drawer side="right" size="lg" variant="divided"
         open={open} onOpenChange={setOpen} aria-labelledby="settings-title">
-  <DrawerHeader>
-    <h2 id="settings-title">프로젝트 설정</h2>
+  <header>
+    <DrawerTitle id="settings-title">프로젝트 설정</DrawerTitle>
     <Button variant="ghost" iconOnly aria-label="설정 닫기"
             onClick={() => setOpen(false)}><Icon name="x" /></Button>
-  </DrawerHeader>
-  <DrawerBody><p>스크롤할 상세 내용을 배치합니다.</p></DrawerBody>
-  <DrawerFooter><Button onClick={() => setOpen(false)}>완료</Button></DrawerFooter>
+  </header>
+  <DrawerContent><p>스크롤할 상세 내용을 배치합니다.</p></DrawerContent>
+  <DrawerActions><Button onClick={() => setOpen(false)}>완료</Button></DrawerActions>
 </Drawer>
 ```
 

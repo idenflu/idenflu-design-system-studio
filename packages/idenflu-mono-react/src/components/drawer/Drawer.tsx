@@ -1,5 +1,13 @@
 import * as React from "react";
-import { type DialogProps, Dialog, DialogContent } from "../dialog/Dialog";
+import { cva } from "class-variance-authority";
+import {
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  type DialogProps,
+  type DialogTitleProps,
+} from "../dialog/Dialog";
 import { Size } from "../../shared/types";
 
 export type DrawerSide = "right" | "left" | "top" | "bottom";
@@ -13,15 +21,33 @@ export type DrawerProps = Omit<DialogProps, "size"> & {
   size?: DrawerSize | number;
 };
 
-/** Edge-aligned modal. Use divided sections to keep actions outside the scroll area. */
+const drawerClasses = cva("idsDrawer-root", {
+  variants: {
+    side: {
+      right: "idsDrawer-right",
+      left: "idsDrawer-left",
+      top: "idsDrawer-top",
+      bottom: "idsDrawer-bottom",
+    },
+    size: {
+      sm: "idsDrawer-sm",
+      md: "idsDrawer-md",
+      lg: "idsDrawer-lg",
+      full: "idsDrawer-full",
+    },
+  },
+});
+
+/** Edge-aligned modal with a dedicated scroll area in DrawerContent. */
 export const Drawer = ({
-  className = "",
+  className,
   closeOnBackdrop = true,
   side = "right",
   size = "md",
   style,
   ...props
 }: DrawerProps) => {
+  const preset = typeof size === "number" ? undefined : size;
   const customSize =
     typeof size === "number" ? { "--drawer-size": `${size}px` } : undefined;
   return (
@@ -29,50 +55,46 @@ export const Drawer = ({
       {...props}
       closeOnBackdrop={closeOnBackdrop}
       data-side={side}
-      data-drawer-size={typeof size === "number" ? undefined : size}
+      data-drawer-size={preset}
       style={{ ...customSize, ...style }}
-      className={`demo-drawer drawer${className ? ` ${className}` : ""}`}
+      className={drawerClasses({ side, size: preset, className })}
     />
   );
 };
 
-export const DrawerHeader = React.forwardRef<
-  HTMLElement,
-  React.HTMLAttributes<HTMLElement>
->(({ className = "", ...props }, ref) => {
-  return (
-    <header
-      {...props}
-      ref={ref}
-      className={`drawer-header${className ? ` ${className}` : ""}`}
-    />
-  );
-});
+export const DrawerTitle = React.forwardRef<
+  HTMLHeadingElement,
+  DialogTitleProps
+>(({ className, ...props }, ref) => (
+  <DialogTitle
+    {...props}
+    ref={ref}
+    className={cva("idsDrawer-title")({ className })}
+  />
+));
 
-export const DrawerBody = React.forwardRef<
+export const DrawerContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
->(({ className = "", ...props }, ref) => {
+>(({ className, ...props }, ref) => {
   return (
     <DialogContent
       {...props}
       ref={ref}
-      className={`drawer-body${className ? ` ${className}` : ""}`}
+      className={cva("idsDrawer-content")({ className })}
     />
   );
 });
 
-export const DrawerFooter = React.forwardRef<
-  HTMLElement,
-  React.HTMLAttributes<HTMLElement>
->(({ className = "", ...props }, ref) => {
+export const DrawerActions = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement>
+>(({ className, ...props }, ref) => {
   return (
-    <footer
+    <DialogActions
       {...props}
       ref={ref}
-      className={`idsDialog-actions drawer-footer${
-        className ? ` ${className}` : ""
-      }`}
+      className={cva("idsDrawer-actions")({ className })}
     />
   );
 });

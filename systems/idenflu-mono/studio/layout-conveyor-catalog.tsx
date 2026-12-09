@@ -1,6 +1,6 @@
 import { PageHeader } from './page-heading';
 import * as React from 'react';
-import { Avatar, Badge, Button, Card, Drawer, DrawerBody, DrawerFooter, DrawerHeader, Grid, Icon, IconButton, Select, TextField } from '@idenflu/mono-react';
+import { Avatar, Badge, Button, Card, Drawer, DrawerContent, DrawerActions, DrawerTitle, Grid, Icon, IconButton, Select, TextField } from '@idenflu/mono-react';
 import { conveyorStatusLabels as statusLabels, conveyorTypeLabels as typeLabels, conveyorUnitKindLabels as kindLabels, conveyorDriveLabels as driveLabels, conveyorStatusVariant as statusVariant, type Conveyor, type ConveyorStatus, type ConveyorType, type ConveyorUnit } from './layout-conveyor-data';
 const totalLength = (conveyor:Conveyor) => conveyor.units.reduce((sum,unit)=>sum+unit.length,0);
 const meters = (length:number) => (length/1000).toLocaleString('ko-KR',{maximumFractionDigits:1});
@@ -81,15 +81,15 @@ export function ConveyorCatalogPage({conveyors,onCreate,selectedId,onSelect,rese
       </Card>)}
     </Grid> : <div className="cv-catalog-empty"><Icon name="search" /><h2>{hasFilters?'검색 결과가 없습니다':'등록된 컨베이어가 없습니다'}</h2><p>{hasFilters?'다른 검색어나 가동 상태로 다시 찾아보세요.':'컨베이어를 등록하고 하위 유닛을 구성해보세요.'}</p><Button variant="outline" onClick={hasFilters?()=>{setQuery('');setStatus('all');}:onCreate}>{hasFilters?'검색 초기화':'새 컨베이어'}</Button></div>}
     <Drawer open={selected!==null} onOpenChange={open=>{if(!open)onSelect(null);}} variant="divided" size="lg" aria-label="컨베이어 상세" className="cv-detail-drawer" initialFocusRef={closeButton}>
-      <DrawerHeader><div><span className="cv-detail-code">{selected?.code}</span><h2>{selected?.name??'컨베이어 상세'}</h2></div><IconButton ref={closeButton} variant="ghost" label="컨베이어 상세 닫기" tooltip={false} onClick={()=>onSelect(null)}><Icon name="x" /></IconButton></DrawerHeader>
-      <DrawerBody>{selected&&<div className="cv-detail-content">
+      <header><div><span className="cv-detail-code">{selected?.code}</span><DrawerTitle>{selected?.name??'컨베이어 상세'}</DrawerTitle></div><IconButton ref={closeButton} variant="ghost" label="컨베이어 상세 닫기" tooltip={false} onClick={()=>onSelect(null)}><Icon name="x" /></IconButton></header>
+      <DrawerContent>{selected&&<div className="cv-detail-content">
         <div className="cv-detail-status"><Badge color={statusVariant(selected.status)}>{statusLabels[selected.status]}</Badge><span>{typeLabels[selected.type]}</span></div>
         <div className="cv-detail-art"><ConveyorDrawing type={selected.type} status={selected.status} /></div>
         <section><h3>기본 정보</h3><dl className="cv-detail-properties"><div><dt>설비 코드</dt><dd>{selected.code}</dd></div><div><dt>설치 위치</dt><dd>{selected.location}</dd></div><div><dt>관리 담당</dt><dd>{selected.owner}</dd></div><div><dt>설치일</dt><dd>{displayDate(selected.installedAt)}</dd></div><div><dt>전체 길이</dt><dd>{meters(totalLength(selected))} m</dd></div><div><dt>구성 유닛</dt><dd>{selected.units.length}개</dd></div></dl>{selected.description&&<p className="cv-detail-description">{selected.description}</p>}</section>
         <section><div className="cv-detail-section-title"><h3>하위 유닛</h3><span>{selected.units.length}개</span></div><p className="cv-detail-help">컨베이어를 구성하는 순서대로 표시합니다.</p><div className="cv-detail-flow" aria-hidden="true">{selected.units.map((unit,index)=><React.Fragment key={unit.id}>{index>0&&<Icon name="arrow-right" />}<span>{String(index+1).padStart(2,'0')}<small>{kindLabels[unit.kind]}</small></span></React.Fragment>)}</div><ConveyorUnits units={selected.units} /></section>
         <section><div className="cv-detail-section-title"><h3>점검 일정</h3>{onInspections&&<Button variant="ghost" size="sm" onClick={()=>onInspections(selected.id)}>점검 일정 보기<Icon name="arrow-right"/></Button>}</div><dl className="cv-detail-properties"><div><dt>최근 점검</dt><dd>{displayDate(selected.lastInspectedAt)}</dd></div><div><dt>다음 점검</dt><dd>{displayDate(selected.nextInspectionAt)}</dd></div></dl></section>
-      </div>}</DrawerBody>
-      <DrawerFooter><Button variant="outline" onClick={()=>onSelect(null)}>닫기</Button></DrawerFooter>
+      </div>}</DrawerContent>
+      <DrawerActions><Button variant="outline" onClick={()=>onSelect(null)}>닫기</Button></DrawerActions>
     </Drawer>
   </>;
 }
