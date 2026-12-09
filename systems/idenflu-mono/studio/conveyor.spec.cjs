@@ -21,7 +21,7 @@ async function fillBasicInformation(page,{code='CV-TEST-101',name='회귀 검증
   await installed.press('Tab');
 }
 
-const currentStep=page=>panel(page).locator('.stepper [aria-current="step"]');
+const currentStep=page=>panel(page).getByRole('list',{name:'컨베이어 등록 단계'}).locator('[aria-current="step"]');
 
 test('equipment menu and direct addresses open the conveyor catalog and registration',{tag:'@mobile'},async({page,isMobile})=>{
   await page.goto(sample);

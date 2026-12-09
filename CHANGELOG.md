@@ -36,6 +36,7 @@
 - DropdownMenu의 루트, 팝업, 항목, 위험 항목, 아이콘, 구분선 선택자를 각각 `.idsDropdownMenu-root`, `.idsDropdownMenu-popup`, `.idsDropdownMenu-item`, `.idsDropdownMenu-danger`, `.idsDropdownMenu-icon`, `.idsDropdownMenu-divider`로 변경합니다.
 - Tooltip의 루트, 열림 상태, 본문 선택자를 각각 `.idsTooltip-root`, `.idsTooltip-open`, `.idsTooltip-content`로 변경합니다.
 - Pagination의 루트 `.pagination`과 버튼 `.page-button` 선택자를 각각 `.idsPagination-root`와 `.idsPagination-button`으로 변경합니다.
+- Stepper의 루트, 단계, 번호·완료 아이콘, 라벨은 각각 `.idsStepper-root`, `.idsStepper-item`, `.idsStepper-counter`, `.idsStepper-label`로 선택합니다. 기존 `.is-current`와 `.is-complete`는 각각 `.idsStepper-item[aria-current="step"]`과 `.idsStepper-item[data-complete]`로 변경합니다. 완료 단계는 번호 대신 체크 아이콘을 표시합니다.
 - `Icon`의 루트 선택자를 `.idsIcon-root`로 통일합니다. 기존 `--icon-size`로 지정하던 크기는 `size`로 전달합니다.
 - Grid 선택자 `.mono-grid`와 `.mono-grid-item`을 각각 `.idsGrid-root`와 `.idsGridItem-root`로 변경합니다. Grid와 GridItem의 CSS 사용자 정의 속성 접두사는 `--mono-grid-`에서 `--grid-`로 변경합니다.
 - CodeBlock의 루트·헤더·언어명·복사 버튼·본문 선택자를 각각 `.idsCodeBlock-root`, `.idsCodeBlock-header`, `.idsCodeBlock-language`, `.idsCodeBlock-copy`, `.idsCodeBlock-body`로 변경합니다. `wrap`을 켜면 루트에 `.idsCodeBlock-wrap`이 추가됩니다.

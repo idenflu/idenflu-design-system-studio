@@ -390,6 +390,52 @@ test('Pagination styles page controls with only the public stylesheet', {tag:['@
   await expect(last.getByRole('button', {name:'다음'})).toBeDisabled();
 });
 
+test('Stepper styles its stages and connectors with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page, isMobile},testInfo) => {
+  const markup = renderToStaticMarkup(h(C.Stepper, {
+    'aria-label':'프로젝트 생성 단계',
+    className:'project-steps',
+    steps:['기본 정보','팀원 초대','검토'],
+    currentStep:1,
+  }));
+  await mount(page, testInfo, markup, addPublicStyles);
+
+  const stepper = page.getByRole('list', {name:'프로젝트 생성 단계'});
+  await expect(stepper).toHaveClass(/\bproject-steps\b/);
+  await expect(stepper).toHaveCSS('flex-direction', isMobile ? 'column' : 'row');
+  await expect(stepper).toHaveCSS('margin-top', '0px');
+  const items = stepper.getByRole('listitem');
+  const current = items.filter({hasText:'팀원 초대'});
+  const completeCounter = items.nth(0).locator('.idsStepper-counter');
+  const currentCounter = current.locator('.idsStepper-counter');
+  const pendingCounter = items.nth(2).locator('.idsStepper-counter');
+  await expect(current).toHaveAttribute('aria-current', 'step');
+  await expect(stepper.locator('[aria-current="step"]')).toHaveCount(1);
+  await expect(currentCounter).toHaveAttribute('aria-hidden', 'true');
+  await expect(currentCounter).toHaveText('2');
+  await expect(currentCounter).toHaveCSS('width', '32px');
+  await expect(completeCounter).toHaveAttribute('aria-hidden', 'true');
+  await expect(completeCounter.locator('svg')).toBeVisible();
+  await expect(pendingCounter).toHaveText('3');
+  await expect(current).toHaveCSS('gap', '8px');
+
+  const accent = await current.evaluate(element => getComputedStyle(element).color);
+  await expect(currentCounter).toHaveCSS('background-color', accent);
+  await expect(currentCounter).not.toHaveCSS('color', accent);
+  await expect(completeCounter).toHaveCSS('background-color', accent);
+  await expect(pendingCounter).not.toHaveCSS('border-color', accent);
+
+  const connector = await items.first().evaluate(element => {
+    const style = getComputedStyle(element, '::after');
+    return {display:style.display, background:style.backgroundColor};
+  });
+  if (isMobile) {
+    expect(connector.display).toBe('none');
+  } else {
+    expect(connector.display).not.toBe('none');
+    expect(connector.background).not.toBe('rgba(0, 0, 0, 0)');
+  }
+});
+
 test('Divider draws its lines with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.Divider, {'aria-label':'기본 구분선'}),
