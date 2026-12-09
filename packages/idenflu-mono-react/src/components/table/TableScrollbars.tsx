@@ -111,11 +111,38 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
   useClientLayoutEffect(() => {
     if (!enabled || headerRef) return;
     const element = scrollRef.current;
-    if (!element) return;
+    const win = element?.ownerDocument.defaultView;
+    if (!element || !win) return;
     // Keep focused cells clear of both pinned sections during browser focus scrolling.
     element.style.scrollPaddingTop = `${metrics.header}px`;
     element.style.scrollPaddingBottom = `${metrics.footer}px`;
+    let focusFrame = 0;
+    const revealBodyFocus = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof win.HTMLElement) ||
+          target.closest('tbody')?.parentElement !== element.firstElementChild) return;
+      // Some browsers consider controls behind a sticky section visible.
+      win.cancelAnimationFrame(focusFrame);
+      focusFrame = win.requestAnimationFrame(() => {
+        if (element.ownerDocument.activeElement !== target) return;
+        const viewport = element.getBoundingClientRect();
+        const viewportTop = viewport.top + element.clientTop;
+        const bodyTop = viewportTop + metrics.header;
+        const bodyBottom = viewportTop + element.clientHeight - metrics.footer;
+        if (bodyBottom <= bodyTop) return;
+
+        const focused = target.getBoundingClientRect();
+        if (focused.top < bodyTop) {
+          element.scrollTop -= Math.ceil(bodyTop - focused.top);
+        } else if (focused.bottom > bodyBottom) {
+          element.scrollTop += Math.ceil(focused.bottom - bodyBottom);
+        }
+      });
+    };
+    element.addEventListener('focusin', revealBodyFocus);
     return () => {
+      win.cancelAnimationFrame(focusFrame);
+      element.removeEventListener('focusin', revealBodyFocus);
       element.style.removeProperty('scroll-padding-top');
       element.style.removeProperty('scroll-padding-bottom');
     };
@@ -194,19 +221,19 @@ export function TableScrollbars({enabled, scrollRef, headerRef, prepareScrollRef
   const scrollbarTop = metrics.header + metrics.borderTop;
   return <>
     {showVertical && <>
-      {scrollbarTop > 0 && <div className="table-scrollbar-header" aria-hidden="true" style={{width:metrics.size,height:scrollbarTop}}>
-        {metrics.split > 0 && <span className="table-scrollbar-header-divider" style={{top:metrics.split-1}} />}
+      {scrollbarTop > 0 && <div className="idsTable-scrollbarHeader" aria-hidden="true" style={{width:metrics.size,height:scrollbarTop}}>
+        {metrics.split > 0 && <span className="idsTable-scrollbarHeaderDivider" style={{top:metrics.split-1}} />}
       </div>}
-      {metrics.footer > 0 && <div className="table-scrollbar-footer" aria-hidden="true" style={{width:metrics.size,height:metrics.footer}} />}
-      <div ref={vertical} className="table-scrollbar-vertical" role="scrollbar" tabIndex={0} aria-label={`${label} 세로 스크롤`} aria-controls={controls} aria-orientation="vertical" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.extent-metrics.height)} aria-valuenow={Math.max(0,metrics.top)}
+      {metrics.footer > 0 && <div className="idsTable-scrollbarFooter" aria-hidden="true" style={{width:metrics.size,height:metrics.footer}} />}
+      <div ref={vertical} className="idsTable-scrollbarVertical" role="scrollbar" tabIndex={0} aria-label={`${label} 세로 스크롤`} aria-controls={controls} aria-orientation="vertical" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.extent-metrics.height)} aria-valuenow={Math.max(0,metrics.top)}
         style={{width:metrics.size,height:metrics.height-pinnedHeight,marginTop:scrollbarTop}}
         onPointerDownCapture={event=>start('top',event)} onScroll={event=>onScroll('top',event)} onKeyDown={event=>key('top',event)}>
         <div aria-hidden="true" style={{width:1,height:Math.max(0,extent.height-pinnedHeight)}} />
       </div></>}
-    {showHorizontal && <div ref={horizontal} className="table-scrollbar-horizontal" role="scrollbar" tabIndex={0} aria-label={`${label} 가로 스크롤`} aria-controls={controls} aria-orientation="horizontal" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.breadth-metrics.width)} aria-valuenow={Math.abs(metrics.left)}
+    {showHorizontal && <div ref={horizontal} className="idsTable-scrollbarHorizontal" role="scrollbar" tabIndex={0} aria-label={`${label} 가로 스크롤`} aria-controls={controls} aria-orientation="horizontal" aria-valuemin={0} aria-valuemax={Math.max(0,metrics.breadth-metrics.width)} aria-valuenow={Math.abs(metrics.left)}
       style={{height:metrics.size}} onPointerDownCapture={event=>start('left',event)} onScroll={event=>onScroll('left',event)} onKeyDown={event=>key('left',event)}>
       <div aria-hidden="true" style={{height:1,width:extent.width}} />
     </div>}
-    {showVertical && showHorizontal && <div aria-hidden="true" className="table-scrollbar-corner" style={{width:metrics.size,height:metrics.size}} />}
+    {showVertical && showHorizontal && <div aria-hidden="true" className="idsTable-scrollbarCorner" style={{width:metrics.size,height:metrics.size}} />}
   </>;
 }

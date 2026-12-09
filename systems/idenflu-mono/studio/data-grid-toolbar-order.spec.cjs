@@ -63,7 +63,7 @@ test('toolbar sizes apply to built-in controls independently of row density',{ta
   const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.data-grid-tools');
   const row = grid.locator('tbody tr[data-grid-row-id]').first();
   await expect(grid).toHaveAttribute('data-density','compact');
-  await expect(grid.locator('table')).toHaveAttribute('data-density','compact');
+  await expect(grid.locator('table')).toHaveAttribute('data-density','sm');
   const rowHeight = await row.evaluate(element => element.getBoundingClientRect().height);
   const small = await expectControlSize(tools,'sm');
   await row.getByRole('checkbox').check();
@@ -74,7 +74,7 @@ test('toolbar sizes apply to built-in controls independently of row density',{ta
     await choose(example,'상단 도구 크기',label);
     heights.push(await expectControlSize(tools,size));
     await expect(grid).toHaveAttribute('data-density','compact');
-    await expect(grid.locator('table')).toHaveAttribute('data-density','compact');
+    await expect(grid.locator('table')).toHaveAttribute('data-density','sm');
     expect(await row.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(rowHeight,0);
     await expect(row.getByRole('checkbox')).toBeChecked();
   }
@@ -82,7 +82,7 @@ test('toolbar sizes apply to built-in controls independently of row density',{ta
   expect(heights[1]).toBeLessThan(heights[2]);
   await grid.getByRole('button', {name:'촘촘한 행 간격',exact:true}).click();
   await expect(grid).toHaveAttribute('data-density','default');
-  await expect(grid.locator('table')).toHaveAttribute('data-density','default');
+  await expect(grid.locator('table')).toHaveAttribute('data-density','md');
   expect(await row.evaluate(element => element.getBoundingClientRect().height)).toBeGreaterThan(rowHeight);
   await expectControlSize(tools,'lg');
   await choose(example,'상단 도구 크기','SM (기본)');

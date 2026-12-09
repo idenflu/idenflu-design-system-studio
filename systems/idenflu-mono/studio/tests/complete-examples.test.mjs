@@ -75,6 +75,10 @@ test('every copied example mounts using only the package and its included local 
 
 test('copied Table supports selection, all selection and pagination without missing handlers',async()=>{
   const f=await mount('components/table');try {
+    const fileTable=f.container.querySelector('[aria-label="공유 파일 목록"]');
+    const sizeCell=fileTable.querySelector('tbody tr td:nth-child(4)');
+    assert.equal(sizeCell.style.textAlign,'end');
+    assert.equal(sizeCell.style.whiteSpace,'nowrap');
     const checkbox=f.container.querySelector('[aria-label="모든 파일 선택"]') || [...f.container.querySelectorAll('input[type="checkbox"]')].find(node=>node.closest('label')?.textContent==='모든 파일 선택');
     assert.ok(checkbox);
     await click(checkbox);

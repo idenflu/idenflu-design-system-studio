@@ -87,7 +87,7 @@
 | `children` | `ReactNode` | — | 짧은 문구, 숫자 또는 문구와 함께 쓰는 장식 아이콘입니다. |
 | `className` | `string` | — | 배지에 추가할 CSS 클래스입니다. |
 
-`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. Compact 표에서 작은 배지를 표시하려면 `size="sm"`을 지정합니다.
+`dot`을 사용하면 `color`와 `size`로 점을 설정합니다. 문구와 숫자는 `children`으로 전달합니다. `max={99}`처럼 상한을 주면 `100`은 `99+`로 표시되고, 문구·아이콘과 `0` 숨김은 그대로 화면에서 결정합니다. `id`, `title`, `aria-*`, `data-*` 같은 표시용 속성을 전달할 수 있습니다. 크기를 생략하면 상위 `data-size`를 따르고 상위 설정이 없으면 `md`가 됩니다. SM 밀도 표에서 작은 배지를 표시하려면 `size="sm"`을 지정합니다.
 
 문서와 설치한 패키지는 같은 크기 규칙을 사용합니다. 다음 수치는 기본 설정 기준이며 사용자 글자 크기·행간 설정에 따라 글자와 높이가 커질 수 있습니다. 높이는 내용이 잘리지 않도록 필요한 여유를 유지합니다.
 
@@ -462,7 +462,7 @@ export function ProjectGrid() {
 | 저장 위치 | 내보내기를 누르면 지원 브라우저에서 파일명과 저장 위치를 지정하는 시스템 저장 창을 엽니다. 취소하면 저장하지 않습니다. 미지원 브라우저에서는 파일명을 확인한 뒤 브라우저 다운로드 설정에 따라 저장합니다. |
 | CSV 형식 | 한글 BOM, 쉼표·따옴표·개행 이스케이프와 문자열 수식 보호를 적용합니다. `createDataGridCsv`·`downloadDataGridCsv`로 동일한 규칙을 직접 사용할 수 있습니다. `downloadDataGridCsv`는 사용자 클릭에서 호출하고 반환하는 Promise의 저장 오류를 처리하세요. |
 | Excel 형식 | `createDataGridXlsx`는 실제 XLSX 바이트를 만들고 `downloadDataGridXlsx`는 저장 창 또는 다운로드로 저장합니다. 숫자는 숫자 셀, 문자열은 텍스트 셀로 내보내며 수식으로 실행하지 않습니다. `sheetName`으로 시트명을 지정합니다. |
-| 밀도 | `density="default | compact"`로 기존 테이블과 동일한 행 간격을 사용합니다. |
+| 밀도 | `default`는 Table의 `md`, `compact`는 `sm` 행 간격을 사용합니다. |
 | 가상 스크롤 | `virtualized` 또는 `virtualized={{estimateRowHeight:56,overscan:6}}`으로 켭니다. 화면 근처 행과 편집·포커스 유지에 필요한 행만 렌더링합니다. `estimateRowHeight`는 초기 추정 높이(px)이며 실제 높이는 자동 측정합니다. 실제 콘텐츠에 가까운 값이면 위치 보정이 줄어듭니다. `overscan`은 앞뒤 버퍼를 만들 행 수이며, 화면이 버퍼 경계에 가까워지면 렌더링 범위를 갱신합니다. 스크롤 중에는 행 hover 강조를 잠시 멈춥니다. 세로 스크롤바는 헤더 아래 본문 영역에 배치하며 브라우저 기본 형태를 사용합니다. 드래그할 때 목적지 행을 먼저 렌더링한 뒤 이동합니다. 방향키·PageUp·PageDown·Home·End로도 조작할 수 있습니다. |
 | 페이지와 가상화 | `pagination` 기본값은 일반 모드에서 `true`, 가상 모드에서 `false`입니다. `virtualized pagination defaultPageSize={100}`은 현재 페이지 내부를 가상화합니다. `pagination={false}`에서는 검색 결과 전체가 선택·스크롤 대상입니다. |
 | 하단 슬롯 | `footer`에 ReactNode 또는 `(context: DataGridFooterContext<T>) => ReactNode`를 전달하면 기본 하단 전체(페이지 이동 포함)를 교체합니다. 생략하면 기존 하단, `null`·`false` 또는 이를 반환하는 콜백이면 하단을 숨깁니다. 하단을 바꿔도 조회·선택 상태의 스크린 리더 안내는 유지합니다. |
@@ -935,9 +935,9 @@ export function ProjectForm() {
 
 `TableHeader`, `TableBody`, `TableFooter`는 각각 `thead`, `tbody`, `tfoot`으로 렌더링합니다. 각 섹션 안에 `TableRow`를 배치하고, 열·행 제목에는 `TableHeaderCell`, 데이터에는 `TableCell`을 사용합니다. 표 제목과 열 너비는 기본 HTML 요소인 `caption`과 `colgroup`으로 지정합니다.
 
-기존 HTML 마크업에 패키지의 표 스타일을 적용하려면 각 요소에 `table-header`, `table-body`, `table-footer`, `table-row`, `table-cell`을 지정하세요. `th`에는 `table-cell table-header-cell`을 함께 지정합니다.
+기존 HTML 마크업에 패키지의 표 스타일을 적용하려면 `table`에 `idsTable-root`를, 섹션·행·셀에 각각 `idsTable-header`, `idsTable-body`, `idsTable-footer`, `idsTable-row`, `idsTable-cell`을 지정하세요. `th`에는 `idsTable-cell idsTable-headerCell`을 함께 지정합니다. 밀도는 `idsTable-sm`, `idsTable-md`, `idsTable-lg`로 지정하고, 행 hover를 켜려면 `idsTable-interactive`를 추가합니다.
 
-`Table`은 기본 밀도인 `density="default"`와 행 간격을 줄인 `density="compact"`를 지원합니다. 글자 크기는 두 밀도 모두 본문 기준을 유지하며 첫·마지막 셀까지 같은 좌우 패딩을 적용합니다. 헤더는 배경 없이 위·아래 진한 구분선으로 표시하고, 행 사이는 연한 구분선, 마지막 행과 합계 행(`tfoot`)은 진한 구분선으로 마감합니다. 열 너비는 데이터에 맞게 `colgroup`으로 정의합니다.
+`Table`의 `density`는 `sm`, `md`, `lg`이며 기본값은 `md`입니다. 헤더·본문·푸터의 셀 위아래 패딩은 각각 `--space-01`(4px), `--space-02`(8px), `--space-03`(12px)입니다. 모든 밀도에 같은 글자 크기와 좌우 패딩을 적용합니다. 헤더와 푸터에는 진한 구분선을, 본문 행 사이에는 연한 구분선을 사용합니다. 본문의 마지막 행은 진한 구분선으로 마감하며, 세로 스크롤이 생기면 이 선을 숨깁니다. 열 너비는 데이터에 맞게 `colgroup`으로 정의합니다.
 
 `Table`은 좁은 화면에서 가로로 스크롤할 수 있는 영역을 기본으로 제공합니다. 영역에 접근성 이름을 붙이려면 `scrollLabel`을 지정하세요. 기존 `TableContainer`를 사용하면 해당 컨테이너가 가로 스크롤을 담당합니다.
 
@@ -954,18 +954,16 @@ export function ProjectForm() {
 </div>
 ```
 
-표 전체에 고정폭 숫자를 적용합니다. 숫자 열은 `table-numeric`(끝 정렬), 날짜는 `table-date`, 두 줄 셀은 `table-primary`·`table-secondary`, 빈 값 안내는 `table-muted` 클래스를 사용합니다. compact 표에서 20px 높이의 배지를 쓰려면 `size="sm"`을 지정합니다. 표 안의 체크박스는 행 높이를 늘리지 않습니다.
+표 전체에 고정폭 숫자를 적용합니다. 셀 내용에 필요한 정렬, 줄바꿈, 보조 문구 스타일은 사용하는 곳에서 지정하세요. 아래 예시는 파일 크기 열을 끝에 정렬하고 한 줄로 표시합니다. 20px 높이의 배지를 쓰려면 `size="sm"`을 지정합니다. 표 안의 체크박스는 행 높이를 늘리지 않습니다.
 
-행 hover 배경은 `interactive`를 지정한 표에만 표시합니다. 행 클릭으로 선택하거나 상세를 여는 표에 사용하며, 포인터 커서와 행 안의 키보드 포커스 표시도 함께 적용합니다. 선택한 행에는 `data-selected="true"`를 지정해 배경과 시작선으로 강조합니다. 선택 상태는 체크박스처럼 키보드로 조작할 수 있는 컨트롤로도 제공합니다.
+`interactive`를 지정한 표는 일반 행과 선택 행의 hover 배경을 구분합니다. 행 클릭으로 선택하거나 상세를 여는 표에 사용하며, 포인터 커서와 행 안의 키보드 포커스 표시도 함께 적용합니다. 선택한 행에는 `data-selected="true"`를 지정해 배경과 시작선으로 강조합니다. 선택 상태는 체크박스처럼 키보드로 조작할 수 있는 컨트롤로도 제공합니다.
 
 ```tsx
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Checkbox, Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/mono-react';
-import '@idenflu/mono-react/tokens.css';
-import '@idenflu/mono-react/base.css';
 import '@idenflu/mono-react/styles.css';
-import '@idenflu/mono-react/fields.css';
-import '@idenflu/mono-react/theme.css';
+
+const numericStyle: CSSProperties = { textAlign: 'end', whiteSpace: 'nowrap' };
 
 const files = [
   { id: 'tokens', name: 'design-tokens.json', size: 0.2 },
@@ -981,20 +979,20 @@ export function FileTableExample() {
     if (next.has(id)) next.delete(id); else next.add(id);
     return next;
   });
-  return <Table scrollLabel="공유 파일 목록" interactive density="compact">
+  return <Table scrollLabel="공유 파일 목록" interactive density="sm">
     <caption className="sr-only">공유 파일과 선택 상태</caption>
     <TableHeader><TableRow>
       <TableHeaderCell scope="col"><Checkbox label={<span className="sr-only">모든 파일 선택</span>}
         checked={allSelected} indeterminate={selected.size > 0 && !allSelected}
         onChange={() => setSelected(allSelected ? new Set() : new Set(files.map(file => file.id)))} /></TableHeaderCell>
-      <TableHeaderCell scope="col">파일</TableHeaderCell><TableHeaderCell scope="col" className="table-numeric">크기</TableHeaderCell>
+      <TableHeaderCell scope="col">파일</TableHeaderCell><TableHeaderCell scope="col" style={numericStyle}>크기</TableHeaderCell>
     </TableRow></TableHeader>
     <TableBody>{files.map(file => <TableRow key={file.id}
       data-selected={selected.has(file.id) || undefined}
       onClick={event => { if (!(event.target as Element).closest('label, input, button, a')) toggle(file.id); }}>
       <TableCell><Checkbox label={<span className="sr-only">{file.name} 선택</span>}
         checked={selected.has(file.id)} onChange={() => toggle(file.id)} /></TableCell>
-      <TableCell>{file.name}</TableCell><TableCell className="table-numeric">{file.size}MB</TableCell>
+      <TableCell>{file.name}</TableCell><TableCell style={numericStyle}>{file.size}MB</TableCell>
     </TableRow>)}</TableBody>
   </Table>;
 }

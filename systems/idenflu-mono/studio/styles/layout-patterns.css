@@ -327,7 +327,7 @@
 .layout-member-filters > div:last-child { width:200px; }
 .layout-inline-select { width:320px; max-width:100%; }
 .layout-members-table { overflow:visible; }
-.layout-members-table .data-table { min-width:650px; }
+.layout-members-table .idsTable-root { min-width:650px; }
 .layout-settings { display:grid; gap:var(--space-6); max-width:760px; }
 .layout-settings-tabs.tabs[data-orientation="vertical"] { max-width:1060px; column-gap:var(--space-6); }
 .layout-settings-tabs :is(.layout-settings,.layout-notification-settings) { max-width:none; }

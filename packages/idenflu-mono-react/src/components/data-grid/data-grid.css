@@ -23,7 +23,7 @@
 .data-grid-scroll { max-width:100%; overflow:auto; border-block:1px solid var(--border); }
 .data-grid-viewport { flex:1 1 auto; }
 .data-grid-viewport > .data-grid-scroll { min-height:0; }
-.data-grid-viewport > .table-scrollbar-header { background:var(--surface); }
+.data-grid-viewport > .idsTable-scrollbarHeader { background:var(--surface); }
 .data-grid-scroll:focus-visible { outline:none; box-shadow:inset 0 0 0 2px var(--focus-on-light); }
 .data-grid .data-grid-table { min-width:0; table-layout:fixed; border-collapse:separate; border-spacing:0; }
 .data-grid-table th, .data-grid-table td { overflow-wrap:anywhere; }
@@ -90,6 +90,7 @@
 .data-grid-scroll[data-scrolling] .data-grid-table tbody tr:hover:not([data-selected="true"]) { background:transparent; }
 .data-grid-cell-content { display:flex; align-items:center; justify-content:inherit; gap:var(--space-2); min-width:0; }
 .data-grid-cell-content > span:first-child { min-width:0; flex:1; }
+.idsDataGrid-emptyValue { color:var(--text-secondary); }
 .data-grid-cell-content > .data-grid-edit-button { flex:0 0 28px; width:28px; height:28px; min-height:0; padding:6px; color:var(--text-secondary); }
 .data-grid-selection-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:var(--space-2); }
 .data-grid-editor { display:flex; flex-wrap:wrap; align-items:start; gap:var(--space-1); min-width:0; }

@@ -550,10 +550,12 @@ test('density is an internal toolbar toggle and supports controlled and read-onl
     await f.render(h(DataGrid,{...props,defaultDensity:'compact'}));
     const toggle=button(f.node,'촘촘한 행 간격');
     assert.equal(f.node.querySelector('.data-grid').dataset.density,'compact');
+    assert.equal(f.node.querySelector('table').dataset.density,'sm');
     assert.equal(toggle.getAttribute('aria-pressed'),'true');
     assert.ok(f.node.querySelector('.data-grid-toolbar').contains(toggle));
     await click(toggle);
     assert.equal(f.node.querySelector('.data-grid').dataset.density,'default');
+    assert.equal(f.node.querySelector('table').dataset.density,'md');
     await f.render(h(DataGrid,{...props,density:'default',onDensityChange:value=>changes.push(value)}));
     await click(button(f.node,'촘촘한 행 간격'));
     assert.deepEqual(changes,['compact']);

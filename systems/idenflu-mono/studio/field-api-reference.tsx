@@ -11,7 +11,7 @@ type ReferenceTableProps = {label:string} & (
 function ReferenceTable(props:ReferenceTableProps) {
   const {label}=props;
   const rows:readonly Row[]=props.contracts === undefined ? props.rows : props.rows.map(([name,initial,description])=>[name,publicAPIType(props.contracts!,name),initial,description]);
-  return <TableContainer label={label} className="studio-convenience-api-table"><Table density="compact">
+  return <TableContainer label={label} className="studio-convenience-api-table"><Table density="sm">
     <caption className="sr-only">{label}: 항목, 타입, 기본값과 사용 방법</caption>
     <TableHeader><TableRow><TableHeaderCell scope="col">항목</TableHeaderCell><TableHeaderCell scope="col">타입</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader>
     <TableBody>{rows.map(([name,type,initial,description])=><TableRow key={name}><TableHeaderCell scope="row"><code>{name}</code></TableHeaderCell><TableCell><code>{type}</code></TableCell><TableCell><code>{initial}</code></TableCell><TableCell>{description}</TableCell></TableRow>)}</TableBody>

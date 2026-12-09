@@ -173,16 +173,19 @@ test('table density preserves data while pagination changes rows and stepper mov
   const firstRow = projects.locator('tbody tr').first();
   await expect(firstRow).toContainText('디자인 시스템');
   const defaultHeight = (await firstRow.boundingBox()).height;
-  await projectSection.getByRole('button', { name: 'Compact', exact: true }).click();
+  await projectSection.getByRole('button', { name: 'SM', exact: true }).click();
   await expect(firstRow).toContainText('디자인 시스템');
   expect((await firstRow.boundingBox()).height).toBeLessThan(defaultHeight);
+  await projectSection.getByRole('button', { name: 'LG', exact: true }).click();
+  await expect(firstRow).toContainText('디자인 시스템');
+  expect((await firstRow.boundingBox()).height).toBeGreaterThan(defaultHeight);
   await projectSection.getByRole('button', { name: '2페이지' }).click();
   await expect(firstRow).toContainText('고객 지원 워크스페이스');
   await expect(projectSection.getByRole('status')).toContainText('5–8 / 16');
   await projectSection.getByRole('button', { name: '4페이지' }).click();
   await expect(projectSection.getByRole('status')).toContainText('13–16 / 16');
   await expect(projectSection.getByRole('button', { name: '다음', exact: true })).toBeDisabled();
-  await projectSection.getByRole('button', { name: 'Default', exact: true }).click();
+  await projectSection.getByRole('button', { name: 'MD', exact: true }).click();
   await expect(projectSection.getByRole('status')).toContainText('13–16 / 16');
   await page.goto('/systems/idenflu-mono/index.html#/components/stepper');
   await page.getByRole('button', { name: '다음', exact: true }).click();
@@ -192,20 +195,20 @@ test('table density preserves data while pagination changes rows and stepper mov
 test('table sections retain their rules and the scroll region is keyboard focusable', {tag:['@theme','@mobile']}, async ({ page, isMobile }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/table');
   const billing = page.getByRole('region', { name: '11월 청구 내역' });
-  const header = billing.locator('.table-header .table-header-cell').first();
-  const bodyRows = billing.locator('.table-body .table-row');
-  const footer = billing.locator('.table-footer .table-header-cell');
+  const header = billing.locator('.idsTable-header .idsTable-headerCell').first();
+  const bodyRows = billing.locator('.idsTable-body .idsTable-row');
+  const footer = billing.locator('.idsTable-footer .idsTable-headerCell');
   await expect(header).toHaveCSS('border-top-width', '1px');
   await expect(footer).toHaveText('합계');
   await expect(footer).toHaveCSS('border-top-width', '1px');
   const sectionRule = await header.evaluate(cell => getComputedStyle(cell).borderBottomColor);
-  await expect(bodyRows.last().locator('.table-cell').first()).toHaveCSS('border-bottom-color', sectionRule);
-  await expect(bodyRows.first().locator('.table-cell').first()).not.toHaveCSS('border-bottom-color', sectionRule);
+  await expect(bodyRows.last().locator('.idsTable-cell').first()).toHaveCSS('border-bottom-color', sectionRule);
+  await expect(bodyRows.first().locator('.idsTable-cell').first()).not.toHaveCSS('border-bottom-color', sectionRule);
   await expect(footer).toHaveCSS('border-top-color', sectionRule);
-  const bodyText = await bodyRows.first().locator('.table-cell').first().evaluate(cell => ({
+  const bodyText = await bodyRows.first().locator('.idsTable-cell').first().evaluate(cell => ({
     color: getComputedStyle(cell).color, weight: getComputedStyle(cell).fontWeight,
   }));
-  for (const cell of await billing.locator('.table-footer .table-cell').all()) {
+  for (const cell of await billing.locator('.idsTable-footer .idsTable-cell').all()) {
     await expect(cell).toHaveCSS('color', bodyText.color);
     await expect(cell).toHaveCSS('font-weight', bodyText.weight);
   }
@@ -259,13 +262,13 @@ test('fill-height table keeps its header and footer at the viewport edges as row
   await page.goto('/systems/idenflu-mono/index.html#/components/table');
   const region = page.getByRole('region', { name: '프로젝트 표 스크롤', exact: true });
   const addRow = page.getByRole('button', { name: '행 추가', exact: true });
-  const rows = region.locator('.table-body .table-row');
+  const rows = region.locator('.idsTable-body .idsTable-row');
   const layout = () => region.evaluate(viewport => {
     const top = viewport.getBoundingClientRect().top;
-    const header = viewport.querySelector('.table-header').getBoundingClientRect();
-    const footer = viewport.querySelector('.table-footer').getBoundingClientRect();
-    const firstRow = viewport.querySelector('.table-body .table-row').getBoundingClientRect();
-    const lastRow = viewport.querySelector('.table-body .table-row:last-child').getBoundingClientRect();
+    const header = viewport.querySelector('.idsTable-header').getBoundingClientRect();
+    const footer = viewport.querySelector('.idsTable-footer').getBoundingClientRect();
+    const firstRow = viewport.querySelector('.idsTable-body .idsTable-row').getBoundingClientRect();
+    const lastRow = viewport.querySelector('.idsTable-body .idsTable-row:last-child').getBoundingClientRect();
     return {
       headerOffset: header.top - top, footerGap: top + viewport.clientHeight - footer.bottom,
       gapAfterRows: footer.top - lastRow.bottom, firstRowHeight: firstRow.height,
@@ -282,7 +285,7 @@ test('fill-height table keeps its header and footer at the viewport edges as row
 
   for (let index = 0; index < 8; index++) await addRow.click();
   await expect(rows).toHaveCount(10);
-  await expect(region.locator('.table-footer')).toContainText('10개');
+  await expect(region.locator('.idsTable-footer')).toContainText('10개');
   const filled = await layout();
   expect(filled.height).toBe(initial.height);
   expect(filled.scrollHeight).toBeGreaterThan(filled.height);
@@ -301,8 +304,8 @@ test('fill-height table keeps its header and footer at the viewport edges as row
   if (isMobile) {
     const alignment = await region.evaluate(viewport => {
       viewport.scrollLeft = 100;
-      const columnRight = section => viewport.querySelector(`${section} .table-cell:last-child`).getBoundingClientRect().right;
-      return { scrollLeft: viewport.scrollLeft, header: columnRight('.table-header'), body: columnRight('.table-body'), footer: columnRight('.table-footer') };
+      const columnRight = section => viewport.querySelector(`${section} .idsTable-cell:last-child`).getBoundingClientRect().right;
+      return { scrollLeft: viewport.scrollLeft, header: columnRight('.idsTable-header'), body: columnRight('.idsTable-body'), footer: columnRight('.idsTable-footer') };
     });
     expect(alignment.scrollLeft).toBeGreaterThan(0);
     expect(alignment.header).toBeCloseTo(alignment.body, 0);
@@ -313,7 +316,7 @@ test('fill-height table keeps its header and footer at the viewport edges as row
   await expect.poll(async () => (await layout()).height).toBeLessThan(initial.height);
   expect((await layout()).footerGap).toBeCloseTo(0, 0);
 
-  const firstCell = rows.first().locator('.table-cell').first();
+  const firstCell = rows.first().locator('.idsTable-cell').first();
   await firstCell.evaluate(cell => {
     const button = document.createElement('button');
     button.textContent = '프로젝트 열기';
@@ -343,8 +346,31 @@ test('table rows highlight only in interactive tables and selection marks the ch
     const staticRow = projects.locator('tbody tr').first();
     await staticRow.hover();
     await expect(staticRow).toHaveCSS('background-color', transparent);
-    await rows.nth(0).hover();
-    await expect(rows.nth(0)).not.toHaveCSS('background-color', transparent);
+    const colors = await files.evaluate(region => {
+      const probe = document.createElement('span');
+      region.append(probe);
+      const colors = ['hover', 'selected-hover'].map(state => {
+        probe.style.backgroundColor = `var(--surface-${state})`;
+        return getComputedStyle(probe).backgroundColor;
+      });
+      probe.remove();
+      return colors;
+    });
+    expect(new Set(colors).size).toBe(2);
+    expect(colors).not.toContain(transparent);
+
+    for (const [index, hover] of colors.entries()) {
+      const row = rows.nth(index);
+      await row.hover();
+      await expect(row).toHaveCSS('background-color', hover);
+      await page.mouse.down();
+      try {
+        await expect(row).toHaveCSS('background-color', hover);
+      } finally {
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+      }
+    }
   }
   await rows.nth(0).getByText('브랜드 가이드 v3.pdf', { exact: true }).click();
   await expect(rows.nth(0)).toHaveAttribute('data-selected', 'true');

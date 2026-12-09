@@ -96,7 +96,7 @@ test('column filters follow toolbar size while retaining their conditions, sorti
     await expect(grid.getByRole('combobox', {name:'상태 필터: 진행 중',exact:true})).toBeVisible();
     await expect(heading).toHaveAttribute('aria-sort','descending');
     await expect(grid).toHaveAttribute('data-density','compact');
-    await expect(grid.locator('table')).toHaveAttribute('data-density','compact');
+    await expect(grid.locator('table')).toHaveAttribute('data-density','sm');
     await expect(rows).toHaveAttribute('data-grid-row-id','toolbar-1');
     expect(await rows.evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(rowHeight,0);
     const menu = await openFilter(page,grid,'담당자 필터');

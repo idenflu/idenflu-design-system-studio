@@ -38,7 +38,7 @@
 .route-accordion .idsAccordion-root { max-width: 800px; }
 .route-buttons .variant-grid { max-width: 880px; }
 .route-buttons .component-subsection { max-width: 880px; }
-.route-table .data-table { min-width: 480px; }
+.route-table .idsTable-root { min-width: 480px; }
 .route-profile .profile-form { max-width: 640px; padding-top: 0; }
 .route-profile .form-field:first-child { margin-top: 0; }
 .route-profile .preference-row { margin-top: var(--space-8); }

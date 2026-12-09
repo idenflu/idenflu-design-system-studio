@@ -840,14 +840,14 @@ test('lists and tables size to their rows, cap overflow, or fill their flex pare
     expect(await short.evaluate(height)).toBeLessThan(160);
     expect(Math.abs(await short.evaluate(height) - await natural.evaluate(height))).toBeLessThanOrEqual(1);
     await expect(long).toHaveCSS('height', '160px');
-    const longViewport = name === 'table' ? long.locator('.table-scroll') : long;
-    const fillViewport = name === 'table' ? fill.locator('.table-scroll') : fill;
+    const longViewport = name === 'table' ? long.locator('.idsTable-scroll') : long;
+    const fillViewport = name === 'table' ? fill.locator('.idsTable-scroll') : fill;
     expect(await longViewport.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
     expect(await fill.evaluate(height)).toBeGreaterThan(210);
     expect(await fillViewport.evaluate(element => element.scrollHeight)).toBe(await fillViewport.evaluate(element => element.clientHeight));
   }
 
-  const cappedTable = page.locator('#table .long .table-scroll');
+  const cappedTable = page.locator('#table .long .idsTable-scroll');
   const pinned = await cappedTable.evaluate(element => {
     const header = element.querySelector('thead');
     const footer = element.querySelector('tfoot');
@@ -867,8 +867,41 @@ test('lists and tables size to their rows, cap overflow, or fill their flex pare
   await expect.poll(() => list.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
 });
 
-test('bounded tables keep the vertical scrollbar between the header and footer', {tag:'@mobile'}, async ({page},testInfo) => {
-  await mount(page,testInfo,'<div id="table-example" style="width:280px"></div>');
+test('Table uses shared spacing and row colors with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const renderTable = density => h(C.Table, {density, interactive: true, scrollLabel: density},
+    h(C.TableHeader, null, h(C.TableRow, null, h(C.TableHeaderCell, null, '프로젝트'))),
+    h(C.TableBody, null,
+      h(C.TableRow, {'data-selected':true}, h(C.TableCell, null, '디자인')),
+      h(C.TableRow, null, h(C.TableCell, null, '개발'))),
+    h(C.TableFooter, null, h(C.TableRow, null, h(C.TableCell, null, '합계'))),
+  );
+  await mount(page, testInfo,
+    renderToStaticMarkup(h(React.Fragment, null, renderTable('md'), renderTable('sm'), renderTable('lg'))),
+    addPublicStyles);
+
+  for (const [density, padding] of [['sm', '4px'], ['md', '8px'], ['lg', '12px']]) {
+    const table = page.getByRole('region', {name:density});
+    for (const cell of [table.getByRole('columnheader'), table.getByRole('cell', {name:'디자인'}), table.getByRole('cell', {name:'합계'})]) {
+      await expect(cell).toHaveCSS('padding-block-start', padding);
+      await expect(cell).toHaveCSS('padding-block-end', padding);
+      await expect(cell).toHaveCSS('padding-inline-start', '16px');
+    }
+  }
+
+  const normal = page.getByRole('region', {name:'md'});
+  const normalHeader = normal.getByRole('columnheader');
+  const normalCell = normal.getByRole('cell', {name:'디자인'});
+  await expect(normalCell).toHaveCSS('border-bottom-width', '1px');
+  const sectionColor = await normalHeader.evaluate(cell => getComputedStyle(cell).borderBottomColor);
+  await expect(normalCell).not.toHaveCSS('border-bottom-color', sectionColor);
+  await expect(normal.getByRole('row', {name:'디자인'})).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.keyboard.press('Tab');
+  await expect(normal).toBeFocused();
+  await expect(normal).not.toHaveCSS('box-shadow', 'none');
+});
+
+test('bounded tables keep the vertical scrollbar between the header and footer', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page,testInfo,'<div id="table-example" style="width:280px"></div>',addPublicStyles);
   const bundle = buildSync({
     stdin:{contents:`import {createElement as h, useState} from 'react';
       import {createRoot} from 'react-dom/client';
@@ -885,7 +918,11 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
       }
       createRoot(document.getElementById('table-example')).render(h(Example));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
-    alias:{'@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js')},
+    alias:{
+      '@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js'),
+      react:resolve(__dirname,'../node_modules/react'),
+      'react-dom':resolve(__dirname,'../node_modules/react-dom'),
+    },
     nodePaths:[resolve(__dirname,'../packages/idenflu-mono-react/node_modules')],
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
@@ -893,13 +930,23 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
   const vertical = page.getByRole('scrollbar').and(page.locator('[aria-orientation="vertical"]'));
   const horizontal = page.getByRole('scrollbar').and(page.locator('[aria-orientation="horizontal"]'));
   const toggle = page.getByRole('button', {name:'행 수 변경'});
-  await expect(viewport.getByRole('cell', {name:'프로젝트 1',exact:true})).toBeVisible();
+  const firstCell = viewport.getByRole('cell', {name:'프로젝트 1',exact:true});
+  const lastCell = viewport.getByRole('cell', {name:'프로젝트 20',exact:true});
+  const footer = viewport.locator('tfoot');
+  const footerCell = footer.getByRole('cell', {name:'합계'});
+  await expect(firstCell).toBeVisible();
   await expect(vertical).toHaveCount(0);
+  await expect(horizontal).toBeVisible();
+  const sectionColor = await footerCell.evaluate(cell => getComputedStyle(cell).borderTopColor);
+  await expect(firstCell).toHaveCSS('border-bottom-color', sectionColor);
   await toggle.click();
   await expect(vertical).toBeVisible();
   await expect(horizontal).toBeVisible();
+  await expect(lastCell).toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+  await expect(lastCell).toHaveCSS('border-bottom-width', '1px');
+  await expect(firstCell).not.toHaveCSS('border-bottom-color', 'rgba(0, 0, 0, 0)');
+  await expect(footerCell).toHaveCSS('border-top-color', sectionColor);
   const header = viewport.locator('thead');
-  const footer = viewport.locator('tfoot');
   const initial = await vertical.boundingBox();
   const headerBounds = await header.boundingBox();
   const footerBounds = await footer.boundingBox();
@@ -920,6 +967,7 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
   expect((await header.boundingBox()).x).toBeCloseTo((await viewport.locator('tbody').boundingBox()).x, 0);
   await toggle.click();
   await expect(vertical).toHaveCount(0);
+  await expect(firstCell).toHaveCSS('border-bottom-color', sectionColor);
 });
 
 test('virtualized DataGrid fills a tall flex parent and can scroll to the final row', {tag:'@mobile'}, async ({page},testInfo) => {
@@ -934,7 +982,11 @@ test('virtualized DataGrid fills a tall flex parent and can scroll to the final 
         getRowId:row=>row.id, virtualized:true, fillHeight:true, searchable:false, showColumnVisibility:false
       }));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
-    alias:{'@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js')},
+    alias:{
+      '@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js'),
+      react:resolve(__dirname,'../node_modules/react'),
+      'react-dom':resolve(__dirname,'../node_modules/react-dom'),
+    },
     nodePaths:[resolve(__dirname,'../packages/idenflu-mono-react/node_modules')],
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});

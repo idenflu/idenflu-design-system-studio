@@ -68,7 +68,7 @@ test('Badge inherits size from a parent and uses explicit sizes in a compact tab
   const section = page.locator('#badge-size-inheritance');
   const scope = section.getByRole('group', { name: 'SM 상위 크기와 명시한 배지 크기', exact: true });
   const scopedBadges = scope.locator('.idsBadge-root');
-  const compactBadges = section.locator('table[data-density="compact"] .idsBadge-root');
+  const compactBadges = section.locator('table[data-density="sm"] .idsBadge-root');
   await expect(scopedBadges).toHaveCount(3);
   await expect(compactBadges).toHaveCount(3);
   expect(await scopedBadges.first().getAttribute('data-size')).toBeNull();
@@ -86,7 +86,7 @@ test('Badge inherits size from a parent and uses explicit sizes in a compact tab
   }
   await section.evaluate(element => element.setAttribute('data-size', 'lg'));
   await expectSize(compactBadges.first(), 'sm');
-  await section.locator('table[data-density="compact"]').evaluate(element => {
+  await section.locator('table[data-density="sm"]').evaluate(element => {
     element.setAttribute('data-size', 'md');
   });
   await expectSize(compactBadges.first(), 'sm');
@@ -103,7 +103,7 @@ function standaloneMarkup() {
     h('div', { 'data-fixture-default': '' }, badge(undefined)),
     h('div', { 'data-fixture-explicit-icon': '' }, h(Badge, { size: 'lg' }, h(CheckCircleIcon, { size: 10 }), '완료')),
     h('div', { 'data-fixture-scope': '', 'data-size': 'sm' }, badge(undefined), badge('md'), badge('lg')),
-    h(Table, { density: 'compact', style: { minWidth: 0 } }, h('tbody', null,
+    h(Table, { density: 'sm', style: { minWidth: 0 } }, h('tbody', null,
       ...sizes.map(size => h('tr', { key: size }, h('td', null, badge(size)))),
       h('tr', { 'data-fixture-compact-default': '' }, h('td', null, badge(undefined))))),
   ));
@@ -133,7 +133,7 @@ test('published Badge styles match Studio and expand safely with larger public f
   const explicitIcon = page.locator('[data-fixture-explicit-icon] svg');
   await expect(explicitIcon).toHaveCSS('width', '10px');
   await expect(explicitIcon).toHaveCSS('height', '10px');
-  for (const selector of ['[data-fixture-scope] .idsBadge-root', 'table[data-density="compact"] .idsBadge-root']) {
+  for (const selector of ['[data-fixture-scope] .idsBadge-root', 'table[data-density="sm"] .idsBadge-root']) {
     const badges = page.locator(selector);
     for (let index = 0; index < sizes.length; index++) await expectSize(badges.nth(index), sizes[index]);
   }

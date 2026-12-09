@@ -11,7 +11,7 @@ function PropertyTable({ title, rows, contracts }: { title: string; rows: readon
   return <div className="studio-grid-reference-group">
     <h3>{title}</h3>
     <TableContainer label={title} className="studio-grid-reference-table">
-      <Table density="compact" className="studio-grid-property-table">
+      <Table density="sm" className="studio-grid-property-table">
         <colgroup><col style={{width:'23%'}} /><col style={{width:'27%'}} /><col style={{width:'15%'}} /><col style={{width:'35%'}} /></colgroup>
         <caption className="sr-only">{title}의 타입, 기본값과 사용 방법</caption>
         <TableHeader><TableRow><TableHeaderCell scope="col">속성</TableHeaderCell><TableHeaderCell scope="col">타입</TableHeaderCell><TableHeaderCell scope="col">기본값</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader>
@@ -25,7 +25,7 @@ function PropertyTable({ title, rows, contracts }: { title: string; rows: readon
 
 function DetailTable({ title, rows }: { title: string; rows: readonly DetailRow[] }) {
   return <TableContainer label={title} className="studio-grid-reference-table">
-    <Table density="compact">
+    <Table density="sm">
       <caption className="sr-only">{title}</caption>
       <TableHeader><TableRow><TableHeaderCell scope="col">항목</TableHeaderCell><TableHeaderCell scope="col">설명</TableHeaderCell></TableRow></TableHeader>
       <TableBody>{rows.map(([name, description]) => <TableRow key={name}><TableHeaderCell scope="row"><code>{name}</code></TableHeaderCell><TableCell>{description}</TableCell></TableRow>)}</TableBody>
@@ -35,7 +35,7 @@ function DetailTable({ title, rows }: { title: string; rows: readonly DetailRow[
 
 function EventTable({contracts,rows}:{contracts:APIContracts;rows:readonly EventRow[]}) {
   return <TableContainer label="데이터그리드 이벤트 콜백" className="studio-grid-reference-table">
-    <Table density="compact">
+    <Table density="sm">
       <caption className="sr-only">콜백 타입, 발생 시점과 부모 상태 연결 방법</caption>
       <TableHeader><TableRow><TableHeaderCell scope="col">콜백 · 타입</TableHeaderCell><TableHeaderCell scope="col">발생 시점</TableHeaderCell><TableHeaderCell scope="col">부모에서 연결할 동작</TableHeaderCell></TableRow></TableHeader>
       <TableBody>{rows.map(([name,timing,connection])=><TableRow key={name}><TableHeaderCell scope="row"><code>{name}: {publicAPIType(contracts,name)}</code></TableHeaderCell><TableCell>{timing}</TableCell><TableCell>{connection}</TableCell></TableRow>)}</TableBody>

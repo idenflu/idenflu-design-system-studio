@@ -54,11 +54,6 @@ const exampleStyles = `
 .mono-copy-example .react-studio-field-meta { display:flex; justify-content:space-between; gap:12px; }
 .mono-copy-example .react-studio-table { min-width:640px; }
 .mono-copy-example .react-studio-table-person { display:flex; align-items:center; gap:12px; }
-.mono-copy-example .table-primary, .mono-copy-example .table-secondary { display:block; }
-.mono-copy-example .table-secondary { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.mono-copy-example .table-numeric { text-align:right; font-variant-numeric:tabular-nums; }
-.mono-copy-example .table-date { white-space:nowrap; }
-.mono-copy-example .table-muted { color:var(--text-muted); }
 .mono-copy-example pre { max-width:100%; overflow:auto; padding:16px; background:var(--surface); font-size:13px; }
 `;
 

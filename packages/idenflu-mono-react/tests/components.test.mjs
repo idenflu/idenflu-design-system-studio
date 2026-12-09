@@ -711,17 +711,17 @@ test('Table sections, rows, and cells preserve native semantics and compose clas
     const table = f.container.querySelector('table');
     assert.equal(headerRef.current, table.tHead);
     assert.equal(footerRef.current, table.tFoot);
-    assert.equal(table.tHead.className, 'table-header custom-header');
-    assert.equal(table.tBodies[0].className, 'table-body');
-    assert.equal(table.tFoot.className, 'table-footer');
-    assert.equal(table.rows[0].className, 'table-row');
+    assert.equal(table.tHead.className, 'idsTable-header custom-header');
+    assert.equal(table.tBodies[0].className, 'idsTable-body');
+    assert.equal(table.tFoot.className, 'idsTable-footer');
+    assert.equal(table.rows[0].className, 'idsTable-row');
     const headerCell = table.rows[0].cells[0];
     assert.equal(headerCell.tagName, 'TH');
-    assert.equal(headerCell.className, 'table-cell table-header-cell');
+    assert.equal(headerCell.className, 'idsTable-cell idsTable-headerCell');
     assert.equal(headerCell.scope, 'col');
     assert.equal(headerCell.colSpan, 2);
     assert.equal(table.rows[1].cells[0].tagName, 'TD');
-    assert.equal(table.rows[1].cells[0].className, 'table-cell custom-cell');
+    assert.equal(table.rows[1].cells[0].className, 'idsTable-cell custom-cell');
   } finally { await f.dispose(); }
 });
 
@@ -730,7 +730,7 @@ test('Table provides a scroll region and shares the existing TableContainer when
   const tableRef = React.createRef(), containerRef = React.createRef();
   try {
     await f.render(h(Table, { ref: tableRef, 'aria-label': '프로젝트', fillHeight: true, scrollLabel: '프로젝트 표 스크롤' }));
-    const region = f.container.querySelector('.table-scroll');
+    const region = f.container.querySelector('.idsTable-scroll');
     assert.equal(region.firstElementChild, tableRef.current);
     assert.equal(region.getAttribute('role'), 'region');
     assert.equal(region.getAttribute('aria-label'), '프로젝트 표 스크롤');
@@ -740,7 +740,7 @@ test('Table provides a scroll region and shares the existing TableContainer when
     assert.equal(tableRef.current.hasAttribute('data-fill-height'), false);
 
     await f.render(h(TableContainer, { ref: containerRef, label: '기존 컨테이너' }, h(Table, { ref: tableRef })));
-    assert.equal(f.container.querySelectorAll('.table-scroll').length, 1);
+    assert.equal(f.container.querySelectorAll('.idsTable-scroll').length, 1);
     assert.equal(containerRef.current.firstElementChild, tableRef.current);
   } finally { await f.dispose(); }
 });
@@ -752,14 +752,17 @@ test('Table enables row hover only when interactive and keeps selected rows mark
     await f.render(h(Table, { ref, className: 'project-table' }, body));
     const table = f.container.querySelector('table');
     assert.equal(ref.current, table);
-    assert.equal(table.className, 'data-table project-table');
-    assert.equal(table.dataset.density, 'default');
+    assert.equal(table.className, 'idsTable-root idsTable-md project-table');
+    assert.equal(table.dataset.density, 'md');
     assert.equal(table.hasAttribute('data-interactive'), false);
-    await f.render(h(Table, { ref, density: 'compact', interactive: true }, body));
-    assert.equal(table.dataset.density, 'compact');
+    await f.render(h(Table, { ref, density: 'sm', interactive: true }, body));
+    assert.equal(table.className, 'idsTable-root idsTable-sm idsTable-interactive');
+    assert.equal(table.dataset.density, 'sm');
     assert.equal(table.getAttribute('data-interactive'), 'true');
     assert.equal(table.querySelector('tr').getAttribute('data-selected'), 'true');
-    await f.render(h(Table, { ref, interactive: false }, body));
+    await f.render(h(Table, { ref, density: 'lg', interactive: false }, body));
+    assert.equal(table.className, 'idsTable-root idsTable-lg');
+    assert.equal(table.dataset.density, 'lg');
     assert.equal(table.hasAttribute('data-interactive'), false);
   } finally { await f.dispose(); }
 });

@@ -652,7 +652,7 @@
   font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
   overflow-wrap: anywhere;
 }
-.studio-status-table .data-table {
+.studio-status-table .idsTable-root {
   min-width: 840px;
 }
 .studio-status-icon-sample {

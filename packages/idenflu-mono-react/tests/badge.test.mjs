@@ -59,14 +59,14 @@ test('Badge leaves its size unset for surrounding size inheritance and retains a
   try {
     const render = size => h('div', { 'data-size': 'lg' },
       h(Badge, { id: 'scoped-badge' }, '기본'),
-      h(Table, { density: 'compact' }, h('tbody', null, h('tr', null,
+      h(Table, { density: 'sm' }, h('tbody', null, h('tr', null,
         h('td', null, h(Badge, { id: 'table-badge', size }, '완료')),
       ))),
     );
     await f.render(render('md'));
     assert.equal(f.container.querySelector('#scoped-badge').hasAttribute('data-size'), false);
     const badge = f.container.querySelector('#table-badge');
-    assert.equal(badge.closest('table').getAttribute('data-density'), 'compact');
+    assert.equal(badge.closest('table').getAttribute('data-density'), 'sm');
     assert.equal(badge.getAttribute('data-size'), 'md');
     assert.equal(badge.hasAttribute('size'), false);
     await f.render(render(undefined));

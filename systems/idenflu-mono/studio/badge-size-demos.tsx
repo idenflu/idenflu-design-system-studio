@@ -161,10 +161,10 @@ export function BadgeSizeDemos() {
             LG 지정
           </StatusBadge>
         </div>
-        <TableContainer label="Compact 표의 배지 크기">
-          <Table density="compact">
+        <TableContainer label="SM 밀도 표의 배지 크기">
+          <Table density="sm">
             <caption className="sr-only">
-              Compact 표에서 명시한 SM·MD·LG 배지 비교
+              SM 밀도 표에서 명시한 SM·MD·LG 배지 비교
             </caption>
             <TableHeader>
               <TableRow>
