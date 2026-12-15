@@ -113,6 +113,35 @@ export function TabsDemos() {
         />
       </Section>
       <Section
+        title="가로 스크롤 탭"
+        description="탭 목록의 너비를 초과하면 가로로 스크롤할 수 있습니다. 트랙패드나 터치로 이동하거나 방향키 및 Home·End 키로 탭을 선택해 보세요. 스크롤바는 표시하지 않으며 선택된 탭은 자동으로 보이는 위치로 이동합니다."
+      >
+        <Tabs
+          className="react-studio-tabs-overflow"
+          label="가로 스크롤 탭 예제"
+          items={[
+            "전체 프로젝트",
+            "진행 중 프로젝트",
+            "검토 요청",
+            "완료된 프로젝트",
+            "멤버 관리",
+            "워크스페이스 설정",
+            "알림 설정",
+            "프로젝트 검색",
+            "사용자 관리",
+            "역할 및 권한",
+            "설비 모니터링",
+            "시스템 환경 설정",
+            "작업 이력 조회",
+            "활동 기록",
+          ].map((label, index) => ({
+            value: String(index),
+            label,
+            content: <p>{label} 화면입니다.</p>,
+          }))}
+        />
+      </Section>
+      <Section
         title="세로 탭"
         description="탭 목록을 왼쪽에, 선택한 내용을 오른쪽에 배치합니다. 위·아래 방향키로 이동하며 Home·End 키를 지원합니다. 비활성 탭은 건너뛰고 입력값은 탭을 전환해도 유지합니다."
       >

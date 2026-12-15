@@ -39,6 +39,20 @@ export function TabsExample() {
 
 export function VerticalTabsExample() {
   return <Tabs label="세로 설정 분류" orientation="vertical" items={items} />;
+}
+
+export function ScrollableTabsExample() {
+  const scrollItems: TabOption[] = [
+    '전체 프로젝트', '진행 중 프로젝트', '검토 요청', '완료된 프로젝트',
+    '멤버 관리', '워크스페이스 설정', '알림 설정', '프로젝트 검색',
+    '사용자 관리', '역할 및 권한', '설비 모니터링', '시스템 환경 설정',
+    '작업 이력 조회', '활동 기록',
+  ].map((label, index) => ({
+    value: String(index), label, content: <p>{label} 화면입니다.</p>,
+  }));
+  return <div style={{ width: '100%', minWidth: 0 }}>
+    <Tabs label="가로 스크롤 탭 예제" items={scrollItems} />
+  </div>;
 }`,
   'components/dropdown-menu': `import { useState } from 'react';
 import { Button, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, Icon } from '@idenflu/mono-react';

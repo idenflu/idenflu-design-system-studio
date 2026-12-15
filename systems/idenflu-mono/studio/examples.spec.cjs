@@ -294,6 +294,39 @@ test('horizontal tab overflow keeps the list height and the last tab reachable',
   })).toBe(true);
 });
 
+test('scrollable tabs example fills its parent and overflows without resizing the list', {tag:'@mobile'}, async ({ page, isMobile }) => {
+  if (!isMobile) await page.setViewportSize({width:2200, height:1000});
+  await page.goto('/systems/idenflu-mono/index.html#/components/tabs');
+  const list = page.getByRole('tablist', {name:'가로 스크롤 탭 예제', exact:true});
+  const first = list.getByRole('tab', {name:'전체 프로젝트', exact:true});
+  const last = list.getByRole('tab', {name:'활동 기록', exact:true});
+  await expect(list.getByRole('tab')).toHaveCount(14);
+  await expect.poll(() => list.evaluate(element => {
+    const root = element.closest('.idsTabs-root');
+    const parentWidth = root.parentElement.getBoundingClientRect().width;
+    return Math.abs(element.getBoundingClientRect().width - parentWidth);
+  })).toBeLessThan(1);
+  await expect.poll(() => list.evaluate(element => element.scrollWidth - element.clientWidth)).toBeGreaterThan(0);
+  await expect(list).toHaveCSS('scrollbar-width', 'none');
+  await list.evaluate(async element => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    element.scrollBy({left:40});
+  });
+  await expect.poll(() => list.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
+  await expect(first).toHaveAttribute('aria-selected', 'true');
+  await first.focus();
+  await first.press('End');
+  await expect(last).toBeFocused();
+  await expect(last).toHaveAttribute('aria-selected', 'true');
+  await expect.poll(() => list.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    const selected = element.querySelector('[aria-selected="true"]').getBoundingClientRect();
+    return selected.left >= bounds.left - 1 && selected.right <= bounds.right + 1;
+  })).toBe(true);
+  await expect(page.getByRole('tabpanel', {name:'활동 기록', exact:true})).toContainText('활동 기록 화면입니다.');
+});
+
 test('vertical tabs keep their side by side layout and support keyboard navigation', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/tabs');
   const list = page.getByRole('tablist', {name:'워크스페이스 세로 설정', exact:true});
