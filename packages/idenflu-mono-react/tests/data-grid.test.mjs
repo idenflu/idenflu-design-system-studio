@@ -92,7 +92,7 @@ test('footer context tracks all matching rows, page rows and valid selection acr
     assert.deepEqual(context.pageRows.map(row=>row.id),['a']);
     assert.deepEqual(context.selectedRows.map(row=>row.id),['a']);
     assert.equal(context.selectedCount,1);assert.equal(context.page,2);assert.equal(context.pageCount,2);
-    assert.equal(f.node.querySelector('.data-grid-footer .idsPagination-root'),null);
+    assert.equal(f.node.querySelector('.idsDataGrid-footer .idsPagination-root'),null);
     await input(control(f.node,'검색'),'Gamma');
     assert.equal(context.filteredCount,1);assert.equal(context.page,1);
     assert.deepEqual(context.filteredRows.map(row=>row.id),['c']);
@@ -130,21 +130,21 @@ test('footer accepts static content or hides the whole footer without losing liv
   const f=fixture();let calls=0;
   try {
     await f.render(h(DataGrid,props));
-    assert.ok(f.node.querySelector('.data-grid-footer .data-grid-page-tools'));
-    const liveId=f.node.querySelector('.data-grid-footer [role="status"]').id;
+    assert.ok(f.node.querySelector('.idsDataGrid-footer .idsDataGrid-pageTools'));
+    const liveId=f.node.querySelector('.idsDataGrid-footer [role="status"]').id;
     await f.render(h(DataGrid,{...props,footer:h('button',{onClick:()=>calls++},'다시 조회')}));
     await click(button(f.node,'다시 조회'));assert.equal(calls,1);
-    assert.ok(f.node.querySelector(`#${liveId}`).classList.contains('sr-only'));
+    assert.ok(f.node.querySelector(`#${liveId}`).classList.contains('idsDataGrid-visuallyHidden'));
     for(const footer of [null,false,()=>null,()=>false]) {
       await f.render(h(DataGrid,{...props,footer}));
-      assert.equal(f.node.querySelector('.data-grid-footer'),null);
+      assert.equal(f.node.querySelector('.idsDataGrid-footer'),null);
       assert.match(f.node.querySelector(`#${liveId}`).textContent,/4개 항목/);
       assert.equal(f.node.querySelectorAll('[role="status"]').length,1);
     }
     await f.render(h(DataGrid,{...props,footer:0}));
-    assert.equal(f.node.querySelector('.data-grid-footer').textContent,'0');
+    assert.equal(f.node.querySelector('.idsDataGrid-footer').textContent,'0');
     await f.render(h(DataGrid,props));
-    assert.ok(f.node.querySelector('.data-grid-footer .data-grid-page-tools'));
+    assert.ok(f.node.querySelector('.idsDataGrid-footer .idsDataGrid-pageTools'));
   } finally {await f.dispose();}
 });
 
@@ -222,7 +222,7 @@ test('Shift-click sorts tied values by ordered conditions and renumbers prioriti
     await shiftClick(button(f.node,'이름'));
     assert.deepEqual(names(f.node),['Beta','Delta','Alpha','Gamma']);
     assert.deepEqual(models.at(-1),[{columnId:'amount',direction:'asc'},{columnId:'name',direction:'asc'}]);
-    assert.deepEqual([...f.node.querySelectorAll('.data-grid-sort-priority')].map(item=>item.textContent),['2','1']);
+    assert.deepEqual([...f.node.querySelectorAll('.idsDataGrid-sortPriority')].map(item=>item.textContent),['2','1']);
     assert.equal(f.node.querySelectorAll('th[aria-sort="ascending"]').length,1);
     await shiftClick(button(f.node,'이름'));
     assert.deepEqual(names(f.node),['Delta','Beta','Alpha','Gamma']);
@@ -235,7 +235,7 @@ test('Shift-click sorts tied values by ordered conditions and renumbers prioriti
     assert.match(f.node.textContent,/2순위 오름차순/);
     await click(button(f.node,'팀'));
     assert.deepEqual(models.at(-1),[{columnId:'team',direction:'desc'}]);
-    assert.equal(f.node.querySelectorAll('.data-grid-sort-priority').length,0);
+    assert.equal(f.node.querySelectorAll('.idsDataGrid-sortPriority').length,0);
   } finally {await f.dispose();}
 });
 
@@ -290,7 +290,7 @@ test('sort models ignore unavailable, duplicate and non-sortable columns', async
       defaultSortModel:[{columnId:'missing',direction:'asc'},{columnId:'team',direction:'asc'},{columnId:'amount',direction:'asc'},{columnId:'amount',direction:'desc'},{columnId:'name',direction:'desc'}]}));
     assert.deepEqual(names(f.node),['Delta','Beta','Alpha','Gamma']);
     assert.equal(button(f.node,'팀'),undefined);
-    assert.equal(f.node.querySelectorAll('.data-grid-sort-priority').length,2);
+    assert.equal(f.node.querySelectorAll('.idsDataGrid-sortPriority').length,2);
   } finally {await f.dispose();}
 });
 
@@ -520,7 +520,7 @@ test('row selection ignores interactive descendants, editing and text selection'
     await click(control(f.node,'이름'));
     await key(control(f.node,'이름'),'Escape');
     assert.equal(changes.length,0,'cell controls and editor actions must leave selection alone');
-    const text=row.querySelector('.data-grid-cell-content > span').firstChild;
+    const text=row.querySelector('.idsDataGrid-cellContent > span').firstChild;
     const selection=window.getSelection(),range=document.createRange();
     range.selectNodeContents(text);selection.removeAllRanges();selection.addRange(range);
     await click(row.querySelectorAll('td')[1]);
@@ -549,17 +549,17 @@ test('density is an internal toolbar toggle and supports controlled and read-onl
   try {
     await f.render(h(DataGrid,{...props,defaultDensity:'compact'}));
     const toggle=button(f.node,'촘촘한 행 간격');
-    assert.equal(f.node.querySelector('.data-grid').dataset.density,'compact');
+    assert.equal(f.node.querySelector('.idsDataGrid-root').dataset.density,'compact');
     assert.equal(f.node.querySelector('table').dataset.density,'sm');
     assert.equal(toggle.getAttribute('aria-pressed'),'true');
-    assert.ok(f.node.querySelector('.data-grid-toolbar').contains(toggle));
+    assert.ok(f.node.querySelector('.idsDataGrid-toolbar').contains(toggle));
     await click(toggle);
-    assert.equal(f.node.querySelector('.data-grid').dataset.density,'default');
+    assert.equal(f.node.querySelector('.idsDataGrid-root').dataset.density,'default');
     assert.equal(f.node.querySelector('table').dataset.density,'md');
     await f.render(h(DataGrid,{...props,density:'default',onDensityChange:value=>changes.push(value)}));
     await click(button(f.node,'촘촘한 행 간격'));
     assert.deepEqual(changes,['compact']);
-    assert.equal(f.node.querySelector('.data-grid').dataset.density,'default');
+    assert.equal(f.node.querySelector('.idsDataGrid-root').dataset.density,'default');
     await f.render(h(DataGrid,{...props,density:'compact',onDensityChange:value=>changes.push(value)}));
     assert.equal(button(f.node,'촘촘한 행 간격').getAttribute('aria-pressed'),'true');
     await f.render(h(DataGrid,{...props,density:'compact'}));
@@ -575,15 +575,15 @@ test('scroll reset requests preserve density, sorting, selection and the mounted
   try {
     await f.render(h(DataGrid,{...base,scrollResetKey:0}));
     await click(button(f.node,'촘촘한 행 간격'));
-    const viewport=f.node.querySelector('.data-grid-scroll');
+    const viewport=f.node.querySelector('.idsDataGrid-scroll');
     viewport.scrollTop=240;viewport.scrollLeft=160;
     await f.render(h(DataGrid,{...base,scrollResetKey:0}));
     assert.equal(viewport.scrollTop,240);assert.equal(viewport.scrollLeft,160);
     for(const scrollResetKey of [1,2]){
       await f.render(h(DataGrid,{...base,scrollResetKey}));
-      assert.equal(f.node.querySelector('.data-grid-scroll'),viewport);
+      assert.equal(f.node.querySelector('.idsDataGrid-scroll'),viewport);
       assert.equal(viewport.scrollTop,0);assert.equal(viewport.scrollLeft,0);
-      assert.equal(f.node.querySelector('.data-grid').dataset.density,'default');
+      assert.equal(f.node.querySelector('.idsDataGrid-root').dataset.density,'default');
       assert.equal(control(f.node,'Alpha 선택').checked,true);
       assert.equal(f.node.querySelector('th[aria-sort="descending"]').textContent.includes('이름'),true);
       viewport.scrollTop=240;viewport.scrollLeft=160;
@@ -596,13 +596,13 @@ test('selection summary and actions stay in the header and clearing restores che
   try {
     await f.render(h(DataGrid,{...props,selectable:true,exportable:true}));
     await click(control(f.node,'Alpha 선택'));
-    const toolbar=f.node.querySelector('.data-grid-toolbar');
-    assert.match(toolbar.querySelector('.data-grid-selection-count').textContent,/1개 선택됨/);
+    const toolbar=f.node.querySelector('.idsDataGrid-toolbar');
+    assert.match(toolbar.querySelector('.idsDataGrid-selectionCount').textContent,/1개 선택됨/);
     assert.ok(toolbar.contains(button(f.node,'선택한 행 내보내기')));
     assert.ok(toolbar.contains(button(f.node,'선택 해제')));
-    assert.equal(f.node.querySelector('.data-grid > .data-grid-selection'),null);
+    assert.equal(f.node.querySelector('.idsDataGrid-root > .idsDataGrid-selection'),null);
     await click(button(f.node,'선택 해제'));
-    assert.equal(toolbar.querySelector('.data-grid-selection-count'),null);
+    assert.equal(toolbar.querySelector('.idsDataGrid-selectionCount'),null);
     assert.equal(document.activeElement,control(f.node,'현재 페이지 전체 선택'));
   } finally {await f.dispose();}
 });
@@ -613,7 +613,7 @@ test('custom selection actions appear with selected rows and remain usable', asy
     await f.render(h(DataGrid,{...props,selectable:true,selectionActions:h('button',{type:'button',onClick:()=>calls++},'선택 처리')}));
     assert.equal(button(f.node,'선택 처리'),undefined);
     await click(control(f.node,'Alpha 선택'));
-    assert.ok(f.node.querySelector('.data-grid-selection').contains(button(f.node,'선택 처리')));
+    assert.ok(f.node.querySelector('.idsDataGrid-selection').contains(button(f.node,'선택 처리')));
     await click(button(f.node,'선택 처리'));
     assert.equal(calls,1);
     await click(button(f.node,'선택 해제'));
@@ -777,7 +777,7 @@ test('column filter toggles are opt-in, require filter columns, and follow block
     assert.ok(control(f.node,'이름 필터'),'existing filter rows remain visible without the toggle option');
     await f.render(h(DataGrid,{...base,showColumnFilterToggle:true}));
     assert.equal(button(f.node,'컬럼 필터').getAttribute('aria-pressed'),'false','opt-in filter toggles start off');
-    assert.equal(f.node.querySelector('.data-grid-filter-row'),null);
+    assert.equal(f.node.querySelector('.idsDataGrid-filterRow'),null);
     assert.equal(button(f.node,'컬럼 필터').disabled,false);
     await click(button(f.node,'컬럼 필터'));
     assert.equal(button(f.node,'컬럼 필터').getAttribute('aria-pressed'),'true');
@@ -802,7 +802,7 @@ test('turning column filters off clears uncontrolled criteria and restores the r
     assert.deepEqual(names(f.node),['Alpha']);
     await click(button(f.node,'컬럼 필터'));
     assert.equal(button(f.node,'컬럼 필터').getAttribute('aria-pressed'),'false');
-    assert.equal(f.node.querySelector('.data-grid-filter-row'),null);
+    assert.equal(f.node.querySelector('.idsDataGrid-filterRow'),null);
     assert.equal(control(f.node,'이름 필터'),null);
     assert.deepEqual(changes.at(-1),{});
     assert.deepEqual(names(f.node),rows.map(row=>row.name));
@@ -840,7 +840,7 @@ test('toggling filter rows updates virtual table header counts and accessible ro
   const dimensions=['clientWidth','clientHeight'].map(property=>[property,Object.getOwnPropertyDescriptor(prototype,property)]);
   // JSDOM has no layout; give the virtualizer a real-sized scrolling viewport.
   // Row measurements still use the production estimate rather than a mocked row list.
-  for(const [property] of dimensions)Object.defineProperty(prototype,property,{configurable:true,get(){return this.classList.contains('data-grid-scroll')?(property==='clientWidth'?640:480):0;}});
+  for(const [property] of dimensions)Object.defineProperty(prototype,property,{configurable:true,get(){return this.classList.contains('idsDataGrid-scroll')?(property==='clientWidth'?640:480):0;}});
   prototype.scrollTo=function(options){if(typeof options==='object'&&options.top!==undefined)this.scrollTop=options.top;};
   try {
     await f.render(h(DataGrid,{...props,columns:[{...columns[0],filter:'text'},...columns.slice(1)],showColumnFilterToggle:true,virtualized:true}));

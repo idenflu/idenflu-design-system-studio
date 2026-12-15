@@ -44,9 +44,16 @@ test('IconButton supplies its name and button semantics without a default toolti
     assert.equal(button.value, 'settings');
     assert.equal(button.getAttribute('data-action'), 'settings');
     assert.equal(button.getAttribute('aria-label'), '설정');
-    assert.equal(button.classList.contains('button--ghost'), true);
-    assert.equal(button.classList.contains('button--icon'), true);
+    assert.equal(button.classList.contains('idsButton-ghost'), true);
+    assert.equal(button.classList.contains('idsButton-icon'), true);
+    assert.equal(button.classList.contains('idsButton-root'), true);
+    assert.equal(button.classList.contains('idsButton-secondary'), true);
+    assert.equal(button.classList.contains('idsControl'), true);
+    assert.equal(button.classList.contains('idsIconButton-root'), true);
     assert.equal(button.classList.contains('custom-action'), true);
+    const content = button.querySelector('.idsIconButton-content');
+    assert.equal(content.getAttribute('aria-hidden'), 'true');
+    assert.ok(content.querySelector('[data-icon]'));
     assert.ok(button.querySelector('[data-icon]').closest('[aria-hidden="true"]'));
     assert.equal(button.getAttribute('aria-describedby'), null);
     assert.equal(f.container.querySelector('[role=tooltip]'), null);
@@ -96,12 +103,14 @@ test('IconButton shares Button variants, sizes and explicit native button types'
       const button = f.container.querySelector('button');
       assert.equal(button.type, 'submit');
       assert.equal(button.getAttribute('data-size'), size);
-      assert.equal(button.classList.contains('button--icon'), true);
-      assert.equal(button.classList.contains('button--ghost'), false);
+      assert.equal(button.classList.contains('idsButton-icon'), true);
+      assert.equal(button.classList.contains('idsButton-ghost'), false);
+      assert.equal(button.classList.contains('idsButton-default'), true);
+      assert.equal(button.classList.contains('idsButton-primary'), true);
     }
     await f.render(h(IconButton, { label: '초기화', variant: 'outline', type: 'reset', tooltip: false }, icon()));
     assert.equal(f.container.querySelector('button').type, 'reset');
-    assert.ok(f.container.querySelector('.button--outline'));
+    assert.ok(f.container.querySelector('.idsButton-outline'));
   } finally { await f.dispose(); }
 });
 

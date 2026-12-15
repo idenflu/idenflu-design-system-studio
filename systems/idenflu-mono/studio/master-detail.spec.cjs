@@ -56,7 +56,7 @@ test('editing the detail updates the shared project list', async ({ page, isMobi
   await detail.getByRole('option', { name: '완료', exact: true }).click();
   await expect(detail.getByRole('combobox', { name: '프로젝트 상태: 완료', exact: true })).toBeVisible();
   await menu.getByRole('button', { name: '전체 프로젝트', exact: true }).click();
-  await expect(panel(page).locator('.data-grid-table tbody tr').filter({ hasText: '디자인 시스템 v2' })).toContainText('완료');
+  await expect(panel(page).locator('.idsDataGrid-table tbody tr').filter({ hasText: '디자인 시스템 v2' })).toContainText('완료');
 });
 
 test('detail fields adapt to their panel width without truncating current values', async ({ page, isMobile }) => {

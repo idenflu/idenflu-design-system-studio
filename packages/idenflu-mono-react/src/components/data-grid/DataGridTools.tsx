@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { Icon } from '../icon/Icon';
+import { IconButton } from '../icon-button/IconButton';
 import { saveDataGridFile } from './data-grid-file';
 
 export interface DataGridCsvColumn<T> {
@@ -60,18 +61,18 @@ export function DataGridCellEditor({ value, label, type = 'text', validate, onCo
     setError('');
     onCommit(draft);
   };
-  return <div className="data-grid-editor" role="group" aria-label={`${label} 편집`} onKeyDown={event => {
+  return <div className="idsControl idsDataGrid-editor" data-size="md" role="group" aria-label={`${label} 편집`} onKeyDown={event => {
     if (event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); onCancel(); }
     else if (event.key === 'Enter' && event.target === input.current) { event.preventDefault(); event.stopPropagation(); commit(); }
   }}>
-    <input ref={input} className="idsTextField-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
+    <input ref={input} className="idsField-input" aria-label={label} type={type} step={type === 'number' ? 'any' : undefined}
       value={draft} aria-invalid={error ? true : undefined} aria-describedby={error ? errorId : undefined}
       onChange={event => { setDraft(event.target.value); setError(''); }} />
-    <div className="data-grid-editor-controls">
-      <button type="button" className="icon-button" aria-label={`${label} 저장`} onClick={commit}><Icon name="check" /></button>
-      <button type="button" className="icon-button" aria-label={`${label} 취소`} onClick={onCancel}><Icon name="x" /></button>
+    <div className="idsDataGrid-editorControls">
+      <IconButton type="button" size="md" label={`${label} 저장`} onClick={commit}><Icon name="check" /></IconButton>
+      <IconButton type="button" size="md" label={`${label} 취소`} onClick={onCancel}><Icon name="x" /></IconButton>
     </div>
-    {error && <p className="data-grid-editor-error" id={errorId} role="alert">{error}</p>}
+    {error && <p className="idsDataGrid-editorError" id={errorId} role="alert">{error}</p>}
   </div>;
 }

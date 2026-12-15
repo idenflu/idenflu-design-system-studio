@@ -19,7 +19,7 @@ async function openGrid(page) {
   return grid;
 }
 async function jump(grid,fraction) {
-  await grid.locator('.data-grid-scroll').evaluate((element,value)=>{element.scrollTop=(element.scrollHeight-element.clientHeight)*value;},fraction);
+  await grid.locator('.idsDataGrid-scroll').evaluate((element,value)=>{element.scrollTop=(element.scrollHeight-element.clientHeight)*value;},fraction);
 }
 async function expectBounded(grid) {
   await expect.poll(()=>records(grid).count()).toBeGreaterThan(0);
@@ -28,7 +28,7 @@ async function expectBounded(grid) {
 
 async function startCoverage(grid) {
   await grid.evaluate(element=>{
-    const sc=element.querySelector('.data-grid-scroll');
+    const sc=element.querySelector('.idsDataGrid-scroll');
     window.__gridScrollCoverage={frames:0,maxGap:0,running:true};
     const sample=()=>{
       const state=window.__gridScrollCoverage;
@@ -61,7 +61,7 @@ test('10,000 virtual rows stay bounded while middle and final records remain rea
   await expect.poll(async()=>Number((await records(grid).first().getAttribute('data-grid-row-id')).slice(4))).toBeGreaterThan(3000);
   expect(Number((await records(grid).first().getAttribute('data-grid-row-id')).slice(4))).toBeLessThan(7000);
   await expectBounded(grid);
-  const spacer=grid.locator('.data-grid-virtual-spacer td').first();
+  const spacer=grid.locator('.idsDataGrid-virtualSpacer td').first();
   await expect(spacer).toHaveCSS('border-bottom-width','0px');
   await jump(grid,1);
   const last=rowFor(grid,'ROW-10000');
@@ -69,7 +69,7 @@ test('10,000 virtual rows stay bounded while middle and final records remain rea
   await expect(last.locator('td').first()).toHaveCSS('border-bottom-width','1px');
   await expect.poll(async()=>{
     const end=await last.boundingBox();
-    const viewport=await grid.locator('.data-grid-scroll').boundingBox();
+    const viewport=await grid.locator('.idsDataGrid-scroll').boundingBox();
     return end&&viewport ? Math.abs(viewport.y+viewport.height-end.y-end.height) : 1000;
   }).toBeLessThan(18);
   await expectBounded(grid);
@@ -77,7 +77,7 @@ test('10,000 virtual rows stay bounded while middle and final records remain rea
 });
 
 test('search, sorting and data shrink reset the virtual scroll without losing the result model',{tag:'@mobile'},async({page})=>{
-  const grid=await openGrid(page),scroller=grid.locator('.data-grid-scroll');
+  const grid=await openGrid(page),scroller=grid.locator('.idsDataGrid-scroll');
   await jump(grid,0.8);
   const search=grid.getByRole('searchbox',{name:'대용량 데이터 검색',exact:true});
   await search.fill(nameFor(42));
@@ -103,7 +103,7 @@ test('search, sorting and data shrink reset the virtual scroll without losing th
 });
 
 test('buffered virtual rows keep their DOM across small scrolls and cover rapid wheel scrolling in both directions',{tag:'@mobile'},async({page})=>{
-  const grid=await openGrid(page),scroller=grid.locator('.data-grid-scroll');
+  const grid=await openGrid(page),scroller=grid.locator('.idsDataGrid-scroll');
   await scroller.scrollIntoViewIfNeeded();
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const initial=await records(grid).evaluateAll(elements=>elements.map(element=>element.dataset.gridRowId));
@@ -146,7 +146,7 @@ test('virtual rows remeasure after density and viewport changes without overlapp
 test.describe('vertical scrollbar dragging',()=>{
   test('the scrollbar supports track clicks, wheel and keys and disappears for short results',async({page,isMobile},testInfo)=>{
     test.skip(isMobile,'This test exercises desktop mouse scrollbars.');
-    const grid=await openGrid(page),scroller=grid.locator('.data-grid-scroll');
+    const grid=await openGrid(page),scroller=grid.locator('.idsDataGrid-scroll');
     const scrollbar=grid.getByRole('scrollbar',{name:'대용량 데이터그리드 세로 스크롤',exact:true});
     await scrollbar.scrollIntoViewIfNeeded();
     const bounds=await scrollbar.boundingBox();
@@ -187,7 +187,7 @@ test.describe('vertical scrollbar dragging',()=>{
   });
   test('10,000 and 50,000 records remain covered while the mouse drags the thumb rapidly',async({page,isMobile})=>{
     test.skip(isMobile,'This regression exercises a desktop mouse scrollbar.');
-    const grid=await openGrid(page),scroller=grid.locator('.data-grid-scroll');
+    const grid=await openGrid(page),scroller=grid.locator('.idsDataGrid-scroll');
     for(const count of [10000,50000]){
       if(count===50000){
         await page.getByRole('combobox',{name:/^가상 스크롤 데이터 수:/}).click();
@@ -252,7 +252,7 @@ test('selection survives virtual unmounting and CSV exports offscreen selected r
   await expect(rowFor(grid,'ROW-10000')).toHaveCount(1);
   await rowFor(grid,'ROW-10000').getByRole('checkbox',{name:`${nameFor(10000)} 선택`,exact:true}).check();
   await grid.getByRole('searchbox',{name:'대용량 데이터 검색',exact:true}).fill(nameFor(42));
-  await expect(grid.locator('.data-grid-selection-count')).toContainText('2개 선택됨');
+  await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('2개 선택됨');
   const downloading=page.waitForEvent('download');
   page.once('dialog',dialog => dialog.accept());
   await grid.getByRole('button',{name:'선택한 행 내보내기',exact:true}).click();
@@ -262,7 +262,7 @@ test('selection survives virtual unmounting and CSV exports offscreen selected r
   expect(csv.trimEnd().split('\r\n').length-1).toBe(2);
   await grid.getByRole('button',{name:'검색 초기화',exact:true}).click();
   await grid.getByRole('checkbox',{name:'검색 결과 전체 선택',exact:true}).check();
-  await expect(grid.locator('.data-grid-selection-count')).toContainText('10000개 선택됨');
+  await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('10000개 선택됨');
   await expectBounded(grid);
   const allDownloading=page.waitForEvent('download');
   page.once('dialog',dialog => dialog.accept());
@@ -276,7 +276,7 @@ test('an offscreen editor remains mounted without rendering the intervening thou
   const grid=await openGrid(page);
   const original=`${nameFor(1)} 프로젝트 편집`;
   await grid.getByRole('button',{name:original,exact:true}).click();
-  await expect(grid.locator('.data-grid-selection')).toHaveCount(0);
+  await expect(grid.locator('.idsDataGrid-selection')).toHaveCount(0);
   const editor=grid.getByRole('textbox',{name:'프로젝트',exact:true});
   await editor.fill('스크롤 중인 초안');
   await jump(grid,1);

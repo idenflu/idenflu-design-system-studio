@@ -92,7 +92,7 @@ const displayProps: readonly PropertyRow[] = [
   ['showColumnFilterToggle','false','true이고 filter가 설정된 열이 있으면 툴바에 컬럼 필터 토글을 표시합니다. 토글은 초기에는 꺼져 있으며, 켜면 필터 행과 현재 필터 값을 적용합니다. 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다. 비제어 필터는 비워지고, 제어 필터는 부모가 유지한 값이 있다면 다시 켤 때 적용됩니다. false이면 토글 없이 기존처럼 필터 행과 필터 조건을 항상 적용합니다.'],
   ['showColumnVisibility','true','열이 둘 이상이면 표시 열 메뉴를 제공합니다. 마지막으로 보이는 열은 숨길 수 없습니다.'],
   ['defaultHiddenColumnIds','[]','최초에 숨길 열 ID입니다. 모든 열을 숨기도록 설정해도 첫 열 하나는 표시합니다. 이후 표시 상태는 내부에서 관리합니다.'],
-  ['toolbarSize',"'sm'",'상단 검색·내장 도구·추가 도구와 컬럼 필터(text·number·select·multi-select)의 공통 크기입니다. 기본 토큰에서 sm은 30px이며 화면 조정의 컨트롤 높이에 따라 변합니다. 자식의 명시적인 size가 우선하고 본문 행 밀도·푸터와 열 선택 팝업의 크기는 바꾸지 않습니다.'],
+  ['toolbarSize',"'sm'",'상단 검색·내장 도구·추가 도구와 컬럼 필터(text·number·select·multi-select)의 공통 크기입니다. 기본 토큰에서 sm은 32px이며 화면 조정의 컨트롤 높이에 따라 변합니다. 자식의 명시적인 size가 우선하고 본문 행 밀도·푸터와 열 선택 팝업의 크기는 바꾸지 않습니다.'],
   ['toolbarOrder','기본 순서','지정한 도구를 먼저 배치하고 누락한 도구는 기본 순서로 뒤에 붙입니다. 중복·알 수 없는 키는 무시합니다. 표시 조건은 각 도구의 속성을 따르며 DOM과 Tab 순서도 함께 바뀝니다.'],
   ['toolbarActions','undefined','호출 측에서 직접 구현한 상시 작업의 UI입니다. 기본 위치는 내장 도구 뒤이며 toolbarOrder의 actions로 묶음을 이동합니다. loading·error에서도 자동으로 비활성화하지 않으므로 각 버튼의 disabled를 직접 지정하세요.'],
   ['maxHeight','undefined','툴바·푸터를 제외한 표 뷰포트의 최대 높이입니다. 숫자는 px이며 문자열은 CSS 길이입니다. 가상화에서 fillHeight가 꺼져 있고 maxHeight를 생략하면 480px을 사용합니다. 유효하지 않은 숫자나 none 등의 해제 값에도 480px을 적용합니다.'],
@@ -100,7 +100,7 @@ const displayProps: readonly PropertyRow[] = [
   ['virtualized','false','true 또는 옵션 객체로 세로 행 가상화를 켭니다. 화면 근처 행을 렌더링하고 실제 행 높이를 측정합니다.'],
   ['pagination','!virtualized','일반 표는 기본 true, 가상화는 기본 false입니다. 가상화와 함께 true를 지정하면 현재 페이지 안에서 가상화합니다.'],
   ['footer','undefined','기본 하단 전체(페이지 이동 포함)를 교체합니다. null·false 또는 이를 반환하는 콜백은 하단을 숨깁니다. 생략하면 기존 하단을 유지하며 조회·선택 상태의 스크린 리더 안내는 항상 제공합니다.'],
-  ['className','undefined','최상위 .data-grid에 추가할 클래스입니다. 스타일 범위를 이 클래스 아래로 제한할 수 있습니다.'],
+  ['className','undefined','최상위 .idsDataGrid-root에 추가할 클래스입니다. 스타일 범위를 이 클래스 아래로 제한할 수 있습니다.'],
 ];
 
 const exportProps: readonly PropertyRow[] = [
@@ -220,15 +220,15 @@ const stylingExample = `// JSX: className은 그리드 최상위 요소에 추�
   defaultDensity="compact" maxHeight={420} />
 
 /* 기본 styles.css 다음에 불러올 CSS */
-.data-grid.team-grid {
+.idsDataGrid-root.team-grid {
   border-radius: 0;
 }
-.data-grid.team-grid[data-density="compact"] {
+.idsDataGrid-root.team-grid[data-density="compact"] {
   --data-grid-header-height: 44px;
 }
-.data-grid.team-grid .data-grid-search { width: 280px; }
-.data-grid.team-grid .data-grid-table tbody tr[data-selected="true"] > td {
-  background: var(--success-surface);
+.idsDataGrid-root.team-grid .idsDataGrid-search { width: 280px; }
+.idsDataGrid-root.team-grid .idsDataGrid-table tbody tr[data-selected="true"] > td {
+  background: var(--success-lightest);
 }
 /* 필터 행의 sticky 위치도 --data-grid-header-height를 따라갑니다. */`;
 
@@ -334,7 +334,7 @@ export function DataGridReference() {
         ['필터 초기화', '적용 중인 열별 필터 값이 있을 때 resetFilters 위치에 표시합니다. 클릭하면 필터를 비우고 onFiltersChange({})를 호출합니다.'],
       ]} />
       <PropertyTable title="상단 도구의 표시와 제어" contracts="DataGrid<T>" rows={[
-        ['toolbarSize',"'sm'",'검색 입력과 내장 도구, size를 생략한 자식 도구 및 컬럼 필터(text·number·select·multi-select)에 함께 적용합니다. 기본 토큰의 높이는 sm 30px·md 36px·lg 42px이며 화면 조정의 컨트롤 높이에 따라 변합니다. 자식에 명시한 size가 우선합니다.'],
+        ['toolbarSize',"'sm'",'검색 입력과 내장 도구, size를 생략한 자식 도구 및 컬럼 필터(text·number·select·multi-select)에 함께 적용합니다. 기본 토큰의 높이는 sm 32px·md 36px·lg 40px이며 화면 조정의 컨트롤 높이에 따라 변합니다. 자식에 명시한 size가 우선합니다.'],
         ['toolbarOrder','기본 순서','배열에 지정한 키부터 배치하고, 누락한 키는 아래 기본 순서로 뒤에 붙입니다. 중복·알 수 없는 키는 무시합니다. 각 도구의 표시 조건은 유지하며 화면·DOM·Tab 순서가 함께 바뀝니다.'],
         ['showColumnFilterToggle','false','true이고 필터 가능한 열이 있으면 컬럼 필터 토글을 표시하고 필터 행을 닫은 상태로 시작합니다. 켜면 필터 행과 조건을 적용하고 끄면 필터 행을 숨기고 조건을 적용하지 않으며 onFiltersChange({})로 초기화를 요청합니다. false이면 토글 없이 필터 가능한 열의 필터 행과 조건을 항상 적용합니다.'],
         ['showDensityToggle','true','밀도 버튼을 표시합니다. false로 숨겨도 지정한 밀도는 유지합니다.'],
@@ -405,8 +405,8 @@ const filters: DataGridFilters = {
 
     <Section id="data-grid-styles" title="스타일과 표시 사용자화" className="studio-grid-reference" description="레이아웃은 지원 속성으로 지정하고, 세부 표현은 className으로 범위를 정한 CSS와 디자인 토큰을 사용합니다.">
       <DetailTable title="스타일을 지정하는 지원 API" rows={[
-        ['className', '최상위 .data-grid에 클래스를 추가합니다. DataGridProps는 일반 div 속성을 상속하지 않으므로 style 대신 이 클래스에 CSS를 작성합니다.'],
-        ['density / defaultDensity', '기본·compact의 행 간격을 선택합니다. 현재 밀도는 최상위 .data-grid와 내부 .data-grid-table의 data-density 속성에 표시됩니다.'],
+        ['className', '최상위 .idsDataGrid-root에 클래스를 추가합니다. DataGridProps는 일반 div 속성을 상속하지 않으므로 style 대신 이 클래스에 CSS를 작성합니다.'],
+        ['density / defaultDensity', '기본·compact의 행 간격을 선택합니다. 현재 밀도는 최상위 .idsDataGrid-root와 내부 .idsDataGrid-table의 data-density 속성에 표시됩니다.'],
         ['maxHeight', '표 뷰포트의 최대 높이입니다. 툴바와 푸터는 이 높이에 포함되지 않습니다.'],
         ['fillHeight', '높이가 정해진 세로 flex 컨테이너의 남은 높이를 채웁니다.'],
         ['columns: width / flex / minWidth / maxWidth', '열 너비는 이 속성으로 계산합니다. 헤더·셀에 CSS width를 별도로 지정하기보다 열 정의를 변경하세요.'],
@@ -427,14 +427,14 @@ const filters: DataGridFilters = {
       </div>
       <div className="studio-grid-reference-group"><h3>선택자와 상태 속성</h3>
         <DetailTable title="데이터그리드 CSS 선택자" rows={[
-          ['.data-grid-toolbar / .data-grid-tools / .data-grid-search', '상단 영역, 도구 묶음, 검색 입력의 컨테이너입니다.'],
-          ['.data-grid-viewport / .data-grid-scroll / .data-grid-table', '최대 높이 적용 영역, 실제 스크롤 영역, 내부 표입니다.'],
-          ['.data-grid-table tbody tr[data-selected="true"] > td', '선택 행의 일반·고정 셀 배경에 함께 적용하는 선택자입니다.'],
-          ['.data-grid[data-density="compact"] / [data-virtualized]', '현재 밀도 / 가상화가 켜진 그리드를 구분합니다.'],
-          ['.data-grid-pinned / .data-grid-select-cell / .data-grid-filter-row', '시작 고정 셀, 선택 체크박스 셀, 필터 행입니다. 고정 위치는 그리드가 계산합니다.'],
-          ['.data-grid-tools[data-size] / .data-grid-filter-row[data-size]', 'toolbarSize를 적용하는 상단 도구와 컬럼 필터의 크기 범위입니다. 본문 데이터 행과 푸터는 이 범위에 포함하지 않습니다.'],
-          ['.data-grid-cell-content / .data-grid-editor / .data-grid-editor-error', '읽기 상태의 셀 내용, 편집 입력·버튼 묶음, 편집 오류입니다.'],
-          ['.data-grid-selection-actions / .data-grid-state / .data-grid-footer', '선택 액션 묶음, 로딩·오류·빈 상태 안내, 상태·페이지 영역입니다.'],
+          ['.idsDataGrid-toolbar / .idsDataGrid-tools / .idsDataGrid-search', '상단 영역, 도구 묶음, 검색 입력의 컨테이너입니다.'],
+          ['.idsDataGrid-viewport / .idsDataGrid-scroll / .idsDataGrid-table', '최대 높이 적용 영역, 실제 스크롤 영역, 내부 표입니다.'],
+          ['.idsDataGrid-table tbody tr[data-selected="true"] > td', '선택 행의 일반·고정 셀 배경에 함께 적용하는 선택자입니다.'],
+          ['.idsDataGrid-default / .idsDataGrid-compact / .idsDataGrid-fillHeight / [data-virtualized]', '밀도, 부모 높이 채우기, 가상화 상태입니다. 기존 data-density 및 data-fill-height도 유지합니다.'],
+          ['.idsDataGrid-pinned / .idsDataGrid-selectCell / .idsDataGrid-filterRow', '시작 고정 셀, 선택 체크박스 셀, 필터 행입니다. 고정 위치는 그리드가 계산합니다.'],
+          ['.idsDataGrid-tools[data-size] / .idsDataGrid-filterRow[data-size]', 'toolbarSize를 적용하는 상단 도구와 컬럼 필터의 크기 범위입니다. 본문 데이터 행과 푸터는 이 범위에 포함하지 않습니다.'],
+          ['.idsDataGrid-cellContent / .idsDataGrid-editor / .idsDataGrid-editorError', '읽기 상태의 셀 내용, 편집 입력·버튼 묶음, 편집 오류입니다.'],
+          ['.idsDataGrid-selectionActions / .idsDataGrid-state / .idsDataGrid-footer', '선택 액션 묶음, 로딩·오류·빈 상태 안내, 상태·페이지 영역입니다.'],
         ]} />
       </div>
       <CodeExample title="className으로 한 그리드에만 적용하기">{stylingExample}</CodeExample>

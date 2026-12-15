@@ -1,3 +1,4 @@
+import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import type { Size } from "../../shared/types";
@@ -37,13 +38,14 @@ export function SelectionField({
   inputRef,
   label,
   description,
-  size = "md",
+  size: sizeProp,
   containerClassName,
   className,
   id,
   "aria-describedby": describedBy,
   ...inputProps
 }: FieldProps) {
+  const size = useControlSize(sizeProp);
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
   const descriptionId = description != null && `${generatedId}-description`;

@@ -9,10 +9,11 @@
   --line-height-control: 20px;
   --radius-control: 0px;
 }
-.react-studio .docs-topbar .icon-button {
+.react-studio .docs-topbar .idsIconButton-root {
   flex: 0 0 32px;
   width: 32px;
   height: 32px;
+  min-height: 32px;
   padding: 7px;
 }
 .react-studio :is(.studio-settings-open, .theme-toggle) .idsIcon-root {
@@ -117,8 +118,8 @@
 .react-studio-demo
   > :is(
     .button,
-    .icon-button,
-    .segmented-control,
+    .idsIconButton-root,
+    .idsSegmented-root,
     .button-group,
     .idsPopover-root,
     .idsDropdownMenu-root,
@@ -261,7 +262,7 @@
   gap: var(--space-3) var(--space-4);
   min-width: 0;
 }
-.react-studio-table-toolbar .segmented-control,
+.react-studio-table-toolbar .idsSegmented-root,
 .react-studio-table-footer .idsPagination-root {
   flex: 0 0 auto;
   margin-inline-start: auto;

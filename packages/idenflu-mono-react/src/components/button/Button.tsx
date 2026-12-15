@@ -1,3 +1,4 @@
+import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { type Size } from "../../shared/types";
@@ -40,7 +41,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     {
       variant = "default",
       color = "primary",
-      size = "md",
+      size: sizeProp,
       fullWidth = false,
       iconOnly = false,
       loading = false,
@@ -52,6 +53,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) {
+    const size = useControlSize(sizeProp);
     return (
       <button
         {...props}

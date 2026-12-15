@@ -59,25 +59,25 @@
 /* Severity */
 
 .idsAlert-info {
-  --alert-bg: var(--info-surface);
+  --alert-bg: var(--info-lightest);
   --alert-border: var(--info);
   --alert-title-color: var(--info-dark);
 }
 
 .idsAlert-success {
-  --alert-bg: var(--success-surface);
+  --alert-bg: var(--success-lightest);
   --alert-border: var(--success);
   --alert-title-color: var(--success-dark);
 }
 
 .idsAlert-warning {
-  --alert-bg: var(--warning-surface);
+  --alert-bg: var(--warning-lightest);
   --alert-border: var(--warning);
   --alert-title-color: var(--warning-dark);
 }
 
 .idsAlert-danger {
-  --alert-bg: var(--danger-surface);
+  --alert-bg: var(--danger-lightest);
   --alert-border: var(--danger);
   --alert-title-color: var(--danger-dark);
 }

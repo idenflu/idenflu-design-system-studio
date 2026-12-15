@@ -1,3 +1,4 @@
+import { useInheritedControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
@@ -96,7 +97,7 @@ const SelectCore = ({
   readOnly,
   placeholder = "선택하세요",
   className,
-  size,
+  size: sizeProp,
   required,
   helperText,
   error,
@@ -117,6 +118,7 @@ const SelectCore = ({
   inputRef,
   ...aria
 }: SelectCoreProps) => {
+  const size = useInheritedControlSize(sizeProp);
   const id = React.useId();
   const root = React.useRef<HTMLDivElement>(null);
   const native = React.useRef<HTMLSelectElement>(null);

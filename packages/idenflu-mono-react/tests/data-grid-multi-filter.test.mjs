@@ -125,7 +125,7 @@ test('virtualized grids apply array filters before counting and windowing rows',
   const prototype=dom.window.HTMLElement.prototype;
   const original=['clientWidth','clientHeight'].map(key=>[key,Object.getOwnPropertyDescriptor(prototype,key)]);
   const previousScrollTo=prototype.scrollTo;
-  for(const [key] of original)Object.defineProperty(prototype,key,{configurable:true,get(){return this.classList.contains('data-grid-scroll')?(key==='clientWidth'?640:400):0;}});
+  for(const [key] of original)Object.defineProperty(prototype,key,{configurable:true,get(){return this.classList.contains('idsDataGrid-scroll')?(key==='clientWidth'?640:400):0;}});
   prototype.scrollTo=function(options){if(typeof options==='object'&&options.top!==undefined)this.scrollTop=options.top;};
   const f=fixture(),many=Array.from({length:6000},(_,index)=>({...rows[index%4],id:`v-${index}`}));
   try{

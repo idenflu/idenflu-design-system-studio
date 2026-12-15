@@ -43,7 +43,7 @@ test('editing profile updates the account, member and project owners',async({pag
   await expect(dialog).not.toBeVisible();
   await expect(page.getByRole('button',{name:'최지민 사용자 메뉴',exact:true})).toBeVisible();
 
-  const originalProject=panel(page).locator('.data-grid-table tbody tr').filter({hasText:'디자인 시스템 v2'});
+  const originalProject=panel(page).locator('.idsDataGrid-table tbody tr').filter({hasText:'디자인 시스템 v2'});
   await expect(originalProject).toContainText('최지민');
   await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'멤버 관리',exact:true}).click();
   const member=panel(page).locator('tbody tr').filter({hasText:'jimin@example.com'});

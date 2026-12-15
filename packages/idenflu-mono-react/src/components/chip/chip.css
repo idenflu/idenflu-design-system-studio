@@ -15,7 +15,6 @@
   box-shadow: inset 0 0 0 1px var(--chip-border);
   color: var(--chip-text);
   cursor: pointer;
-  font-family: var(--font-family-body);
   line-height: min(1.25em, calc(var(--chip-min-height) - 2px));
   overflow-wrap: anywhere;
 
@@ -43,7 +42,7 @@
   &[aria-disabled="true"] {
     --chip-background: var(--surface-disabled);
     --chip-border: var(--border-disabled);
-    color: var(--disabled-text);
+    color: var(--text-disabled);
     cursor: not-allowed;
   }
 }

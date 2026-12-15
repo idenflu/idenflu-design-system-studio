@@ -18,6 +18,7 @@ import {
   DialogActions,
   DialogTitle,
   Icon,
+  IconButton,
   Tabs,
   TextField,
   Toast,
@@ -843,14 +844,14 @@ export function DialogDemos() {
           aria-labelledby="studio-project-dialog-title"
           aria-describedby="studio-project-dialog-description"
         >
-          <button
-            className="icon-button idsDialog-close"
+          <IconButton
+            className="idsDialog-close"
             type="button"
-            aria-label="다이얼로그 닫기"
+            label="다이얼로그 닫기"
             onClick={() => setDialog(null)}
           >
             <Icon name="x" />
-          </button>
+          </IconButton>
           <DialogTitle>새 프로젝트</DialogTitle>
           <DialogContent>
             <p>함께 시작할 프로젝트의 이름을 정해주세요.</p>
@@ -968,14 +969,13 @@ export function DialogDemos() {
                 프로젝트의 기본 정보와 공유 범위를 확인합니다.
               </p>
             </div>
-            <button
+            <IconButton
               type="button"
-              className="icon-button"
-              aria-label="프로젝트 상세 닫기"
+              label="프로젝트 상세 닫기"
               onClick={() => setDialog(null)}
             >
               <Icon name="x" />
-            </button>
+            </IconButton>
           </header>
           <DialogContent>
             <div className="react-studio-stack">
@@ -1029,14 +1029,13 @@ export function DialogDemos() {
                 본문을 스크롤해 항목별 안내를 확인하세요.
               </p>
             </div>
-            <button
+            <IconButton
               type="button"
-              className="icon-button"
-              aria-label="운영 안내 닫기"
+              label="운영 안내 닫기"
               onClick={() => setDialog(null)}
             >
               <Icon name="x" />
-            </button>
+            </IconButton>
           </header>
           <DialogContent tabIndex={0} aria-label="운영 안내 본문">
             <div className="react-studio-stack">
@@ -1336,13 +1335,12 @@ export function TooltipDemos() {
           <h3 className="react-studio-example-title">아이콘 버튼</h3>
           <div className="react-studio-row">
             <Tooltip content="화면에 표시할 항목을 설정합니다.">
-              <button
+              <IconButton
                 type="button"
-                className="icon-button"
-                aria-label="표시 설정 도움말"
+                label="표시 설정 도움말"
               >
                 <Icon name="settings" />
-              </button>
+              </IconButton>
             </Tooltip>
           </div>
         </div>

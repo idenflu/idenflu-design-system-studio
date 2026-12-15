@@ -1591,15 +1591,13 @@
 }
 .form-patterns
   .idsTextField-input:not(:where(.idsTextField-group > *))[aria-invalid="true"],
-.form-patterns .text-area[aria-invalid="true"],
 .form-patterns .form-pattern-upload[aria-invalid="true"] {
   border-color: var(--danger);
 }
 .form-patterns
   .idsTextField-input:not(
     :where(.idsTextField-group > *)
-  )[aria-invalid="true"]:focus,
-.form-patterns .text-area[aria-invalid="true"]:focus {
+  )[aria-invalid="true"]:focus {
   border-color: transparent;
   box-shadow: inset 0 0 0 2px var(--focus-on-danger);
 }

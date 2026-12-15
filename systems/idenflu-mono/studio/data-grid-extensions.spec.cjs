@@ -10,7 +10,7 @@ const selectedOrder = [...idleOrder.slice(0,3),'선택 완료 처리','선택한
 const toolbarControls = tools => tools.getByRole('button').or(tools.getByRole('searchbox'));
 
 async function expectToolbarOrder(page, grid, names) {
-  const tools = grid.locator('.data-grid-tools');
+  const tools = grid.locator('.idsDataGrid-tools');
   const control = name => tools.getByRole(name === searchName ? 'searchbox' : 'button', {name,exact:true});
   await expect.poll(() => toolbarControls(tools).evaluateAll(elements => elements.map(element => element.getAttribute('aria-label') || (element.labels?.[0]?.textContent || element.textContent).trim()))).toEqual(names);
   await control(names[0]).focus();
@@ -22,7 +22,7 @@ async function expectToolbarOrder(page, grid, names) {
 
 async function expectNoOverflow(page, grid) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-  expect(await grid.locator('.data-grid-tools').evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+  expect(await grid.locator('.idsDataGrid-tools').evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
 }
 
 test('the extension example follows built-in tools and has its own accessible shortcut and actions',{tag:'@mobile'}, async ({page,isMobile}) => {
@@ -42,11 +42,11 @@ test('the extension example follows built-in tools and has its own accessible sh
   await expect(grid.getByRole('button', {name:'확장 예제 데이터 초기화',exact:true})).toBeVisible();
   await expect(grid.getByRole('button', {name:'프로젝트 추가',exact:true})).toBeVisible();
   await expect(grid.getByRole('button', {name:'선택 완료 처리',exact:true})).toHaveCount(0);
-  await expect(grid.locator('.data-grid-tools')).toHaveAttribute('data-size','sm');
+  await expect(grid.locator('.idsDataGrid-tools')).toHaveAttribute('data-size','sm');
   const smallHeight = await builtIn.getByRole('button', {name:'촘촘한 행 간격',exact:true}).evaluate(element => element.getBoundingClientRect().height);
-  const dimensions = await toolbarControls(grid.locator('.data-grid-tools')).evaluateAll(elements => elements.map(element => {
-    const bounds = (element.closest('.idsTextField-group') || element).getBoundingClientRect();
-    return {height:bounds.height,width:bounds.width,iconOnly:element.classList.contains('button--icon')};
+  const dimensions = await toolbarControls(grid.locator('.idsDataGrid-tools')).evaluateAll(elements => elements.map(element => {
+    const bounds = (element.closest('.idsField-group') || element).getBoundingClientRect();
+    return {height:bounds.height,width:bounds.width,iconOnly:element.classList.contains('idsButton-icon')};
   }));
   expect(dimensions).toHaveLength(idleOrder.length);
   for (const bounds of dimensions) {
@@ -97,7 +97,7 @@ test('custom actions add projects, complete selected rows and reset local data, 
   await expect(created).toHaveCount(0);
   await expect(complete).toHaveCount(0);
   await expect(grid.getByRole('button', {name:'선택 해제',exact:true})).toHaveCount(0);
-  await expect(grid.locator('.data-grid-selection-count')).toHaveCount(0);
+  await expect(grid.locator('.idsDataGrid-selectionCount')).toHaveCount(0);
   await expect(notice).toHaveText('샘플 데이터 3개를 복원했습니다.');
   await expect(builtIn.locator('tbody tr[data-grid-row-id]')).toHaveCount(3);
   await expect(builtIn.locator('tbody tr[data-grid-row-id] td:last-child')).toHaveText(['진행 중','검토 중','준비 중']);

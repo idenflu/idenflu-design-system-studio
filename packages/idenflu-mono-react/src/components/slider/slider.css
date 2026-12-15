@@ -4,7 +4,7 @@
   --thumb-color: var(--surface-raised);
   --thumb-border: var(--border-strong);
   --track-height: 4px;
-  --track-color: var(--border-control);
+  --track-color: var(--control-border);
   --progress-color: var(--primary);
 
   display: block;

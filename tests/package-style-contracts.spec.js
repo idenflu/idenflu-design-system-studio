@@ -29,6 +29,107 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   expect(await canvas()).toBe('canvas');
 });
 
+test('IconButton shares Button sizing and states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    ...['sm', 'md', 'lg'].map(size => h(C.IconButton, {
+      key:size, label:size, size, className:'custom-icon-button',
+    }, h(C.Icon, {name:'settings'}))),
+    h(C.IconButton, {label:'비활성', disabled:true}, h(C.Icon, {name:'x'})),
+    h(C.IconButton, {label:'저장 중', loading:true}, h(C.Icon, {name:'check'})),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+
+  for (const [size, dimension] of [['sm', '32px'], ['md', '36px'], ['lg', '40px']]) {
+    const button = page.getByRole('button', {name:size, exact:true});
+    await expect(button).toHaveClass(/\bidsIconButton-root\b/);
+    await expect(button).toHaveClass(/\bcustom-icon-button\b/);
+    await expect(button).toHaveCSS('width', dimension);
+    await expect(button).toHaveCSS('height', dimension);
+    await expect(button.locator('.idsIconButton-content')).toHaveCSS('display', 'inline-flex');
+  }
+  await page.keyboard.press('Tab');
+  const focused = page.getByRole('button', {name:'sm', exact:true});
+  await expect(focused).toBeFocused();
+  await expect(focused).not.toHaveCSS('box-shadow', 'none');
+  const disabled = page.getByRole('button', {name:'비활성'});
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveCSS('cursor', 'not-allowed');
+  const loading = page.getByRole('button', {name:'저장 중'});
+  await expect(loading).toBeDisabled();
+  await expect(loading).toHaveAttribute('aria-busy', 'true');
+  await expect(loading.locator('.idsButton-loadingLabel')).toHaveCSS('opacity', '0');
+});
+
+test('Segmented uses shared control sizes and semantic states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const options = [
+    {value:'list',label:h(React.Fragment,null,h(C.Icon,{name:'list'}),'목록')},
+    {value:'grid',label:'격자'},
+    {value:'disabled',label:'비활성',disabled:true},
+  ];
+  const markup = renderToStaticMarkup(h(React.Fragment,null,
+    ...['sm','md','lg'].map(size => h(C.Segmented,{key:size,label:size,size,options,name:size,className:'custom-segmented'})),
+    h(C.Segmented,{label:'기본 크기',options}),
+    h(C.Segmented,{label:'전체 비활성',options,disabled:true}),
+  ));
+  await mount(page,testInfo,markup,addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+
+  const tokens = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const color = token => {
+      probe.style.color = `var(--${token})`;
+      return getComputedStyle(probe).color;
+    };
+    const values = {border:color('border'),surface:color('surface-raised'),selected:color('surface-selected'),accent:color('text-accent'),disabled:color('disabled'),disabledText:color('text-disabled'),hover:color('control-bg-hover')};
+    probe.remove();
+    return values;
+  });
+
+  for (const [size,height,padding,icon] of [['sm',32,8,14],['md',36,12,16],['lg',40,16,18]]) {
+    const root = page.getByRole('group',{name:size,exact:true});
+    const items = root.locator('.idsSegmented-item');
+    await expect(root).toHaveClass(new RegExp(`idsControl idsSegmented-root idsSegmented-${size} custom-segmented`));
+    await expect(root).toHaveCSS('height',`${height}px`);
+    await expect(root).toHaveCSS('background-color',tokens.surface);
+    await expect(items).toHaveCount(3);
+    await expect(items.first()).toHaveCSS('height',`${height-2}px`);
+    await expect(items.first()).toHaveCSS('padding-inline-start',`${padding}px`);
+    await expect(items.first().locator('.idsIcon-root')).toHaveCSS('width',`${icon}px`);
+    await expect(items.first()).toHaveAttribute('aria-pressed','true');
+    await expect(items.first()).toHaveCSS('background-color',tokens.selected);
+    await expect(items.first()).toHaveCSS('color',tokens.accent);
+    await expect(items.nth(1)).toHaveCSS('border-inline-start-color',tokens.border);
+    await expect(items.last()).toBeDisabled();
+    await expect(items.last()).toHaveCSS('background-color',tokens.disabled);
+    await expect(items.last()).toHaveCSS('color',tokens.disabledText);
+    expect((await items.first().boundingBox()).width).toBeCloseTo((await items.nth(1).boundingBox()).width,0);
+    expect((await root.boundingBox()).width).toBeLessThanOrEqual((await page.locator('#cases').boundingBox()).width);
+  }
+
+  await expect(page.getByRole('group',{name:'기본 크기'})).toHaveCSS('height','36px');
+  const disabled = page.getByRole('group',{name:'전체 비활성'}).getByRole('button').first();
+  await expect(disabled).toBeDisabled();
+  await expect(disabled).toHaveCSS('background-color',tokens.selected);
+  await expect(disabled).toHaveCSS('color',tokens.disabledText);
+
+  const small = page.getByRole('group',{name:'sm',exact:true});
+  if (!testInfo.project.use.hasTouch) {
+    const unselected = small.getByRole('button',{name:'격자'});
+    await unselected.hover();
+    await expect(unselected).toHaveCSS('background-color',tokens.hover);
+  }
+  await page.keyboard.press('Tab');
+  const selected = small.getByRole('button',{name:'목록'});
+  await expect(selected).toBeFocused();
+  await expect(selected).not.toHaveCSS('box-shadow','none');
+});
+
 test('Tree styles its branches and item states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h(C.Tree, {
     label: '프로젝트 탐색',
@@ -1083,30 +1184,78 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   expect(scroll.drawer).toBe(0);
 });
 
-test('text areas keep disabled and error appearances outside form patterns', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('text areas share Field styles with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup=renderToStaticMarkup(h(React.Fragment,null,
-    h(C.TextArea,{label:'오류 설명',error:'설명을 확인해주세요.'}),
+    h('p',{id:'external-help'},'공통 안내'),
+    h(C.TextArea,{label:'설명',id:'description',required:true,rows:3,helperText:'입력 안내',alignment:'start',containerClassName:'custom-container',className:'custom-input','aria-describedby':'external-help'}),
+    h(C.TextArea,{label:'오류 설명',error:'설명을 확인해주세요.',helperText:'오류 입력 안내',alignment:'center'}),
+    h(C.TextArea,{label:'읽기 전용 설명',readOnly:true,defaultValue:'수정 불가',alignment:'end'}),
     h(C.TextArea,{label:'비활성 설명',disabled:true,defaultValue:'입력 불가'}),
+    h(C.TextArea,{label:'긴 설명',rows:8}),
   ));
-  await mount(page,testInfo,markup);
+  await mount(page,testInfo,markup,addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = document.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
   const tokens=await page.evaluate(()=>{
     const probe=document.createElement('div'); document.body.append(probe);
-    const resolve=(prop,value)=>{probe.style[prop]=`var(${value})`;return getComputedStyle(probe)[prop];};
-    const values={danger:resolve('borderColor','--danger'),disabled:resolve('color','--disabled-text'),surface:resolve('backgroundColor','--surface')};
+    const color=token=>{probe.style.color=`var(--${token})`;return getComputedStyle(probe).color;};
+    const values={
+      border:color('control-border'), hover:color('control-border-hover'), focus:color('focus'),
+      danger:color('border-danger'), errorText:color('text-danger'), disabled:color('text-disabled'),
+      disabledBorder:color('border-disabled'), disabledSurface:color('surface-disabled'), surface:color('surface-raised'),
+    };
     probe.remove();return values;
   });
-  for(const name of ['오류 설명']) {
-    const input=page.getByLabel(name,{exact:true});
-    await expect(input).toHaveCSS('border-top-color',tokens.danger);
-    await input.focus();
-    const shadow=await input.evaluate(element=>getComputedStyle(element).boxShadow);
-    expect(shadow).not.toBe('none');
-    await input.blur();
+
+  const input=page.getByRole('textbox',{name:'설명',exact:true});
+  const root=page.locator('.custom-container');
+  await expect(root).toHaveClass(/\bidsTextArea-root\b/);
+  await expect(root).toHaveClass(/\bidsField-alignStart\b/);
+  await expect(input).toHaveClass(/\bidsField-input idsTextArea-input custom-input\b/);
+  await expect(root.locator('.idsField-label')).toHaveAttribute('for','description');
+  await expect(root.locator('.idsField-required')).toBeVisible();
+  await expect(input).toHaveAccessibleDescription('공통 안내 입력 안내');
+  await expect(input).toHaveCSS('border-top-color',tokens.border);
+  await expect(input).toHaveCSS('background-color',tokens.surface);
+  await expect(input).toHaveCSS('min-height','104px');
+  await expect(input).toHaveCSS('padding-inline-start','12px');
+  await expect(input).toHaveCSS('resize','vertical');
+  await expect(input).toHaveCSS('text-align','start');
+  expect((await input.boundingBox()).width).toBeCloseTo((await root.boundingBox()).width,0);
+  expect((await page.getByLabel('긴 설명',{exact:true}).boundingBox()).height).toBeGreaterThan((await input.boundingBox()).height);
+  if (!testInfo.project.use.hasTouch) {
+    await input.hover();
+    await expect(input).toHaveCSS('border-top-color',tokens.hover);
   }
-  const disabled = page.getByLabel('비활성 설명',{exact:true});
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  await expect(input).not.toHaveCSS('box-shadow','none');
+
+  const invalid=page.getByLabel('오류 설명',{exact:true});
+  await expect(invalid).toHaveAttribute('aria-invalid','true');
+  await expect(invalid).toHaveAccessibleDescription('오류 입력 안내 설명을 확인해주세요.');
+  await expect(invalid).toHaveCSS('text-align','center');
+  await expect(invalid).toHaveCSS('border-top-color',tokens.danger);
+  await expect(page.locator('.idsTextArea-root .idsField-error')).toHaveCSS('color',tokens.errorText);
+  await invalid.focus();
+  await expect(invalid).not.toHaveCSS('box-shadow','none');
+  await invalid.blur();
+
+  const readOnly=page.getByLabel('읽기 전용 설명',{exact:true});
+  await expect(readOnly).toHaveAttribute('readonly','');
+  await expect(readOnly).toHaveCSS('text-align','end');
+  await expect(readOnly).toHaveCSS('color',tokens.disabled);
+
+  const disabled=page.getByLabel('비활성 설명',{exact:true});
   await expect(disabled).toBeDisabled();
   await expect(disabled).toHaveCSS('color',tokens.disabled);
-  await expect(disabled).toHaveCSS('background-color',tokens.surface);
+  await expect(disabled).toHaveCSS('background-color',tokens.disabledSurface);
+  await expect(disabled).toHaveCSS('border-top-color',tokens.disabledBorder);
+  await expect(disabled).toHaveCSS('cursor','not-allowed');
 });
 
 test('temporal pickers use public Field styles for sizes, feedback and focus', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
@@ -1715,6 +1864,55 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
   await expect(firstCell).toHaveCSS('border-bottom-color', sectionColor);
 });
 
+test('DataGrid uses independent control sizes and semantic slots with only public styles', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const columns = [
+    {id:'name',header:'이름',accessor:row=>row.name,pinned:'start',filter:'text',editable:true,width:160},
+    {id:'amount',header:'수량',accessor:row=>row.amount,filter:'number',width:180},
+    {id:'team',header:'팀',accessor:row=>row.team,filter:'select',filterOptions:[{value:'a',label:'A'}],width:150},
+  ];
+  const markup = renderToStaticMarkup(h(C.DataGrid,{
+    label:'스타일 그리드',rows:[{id:'one',name:'프로젝트',amount:10,team:'a'}],columns,getRowId:row=>row.id,
+    selectable:true,defaultSelectedRowIds:['one'],defaultDensity:'compact',toolbarSize:'lg',className:'custom-grid',
+    toolbarActions:h(React.Fragment,null,h(C.Button,null,'기본 도구'),h(C.Button,{size:'md'},'고정 크기')),onCellEdit:()=>{},
+  }));
+  await mount(page,testInfo,markup,addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+  const root = page.getByRole('group',{name:'스타일 그리드',exact:true});
+  await expect(root).toHaveClass(/\bidsDataGrid-root idsDataGrid-compact custom-grid\b/);
+  const toolbar = root.locator('.idsDataGrid-tools');
+  await expect(toolbar).toHaveAttribute('data-size','lg');
+  await expect(toolbar.getByRole('button',{name:'기본 도구'})).toHaveCSS('min-height','40px');
+  await expect(toolbar.getByRole('button',{name:'고정 크기'})).toHaveCSS('min-height','36px');
+  await expect(toolbar.locator('.idsField-group')).toHaveCSS('height','40px');
+  const filterRow = root.locator('.idsDataGrid-filterRow');
+  await expect(filterRow).toHaveAttribute('data-size','lg');
+  for (const item of await filterRow.locator('input.idsField-input, button[role=combobox]').all()) {
+    await expect(item).toHaveCSS('height','40px');
+  }
+  await expect(root.locator('.idsDataGrid-pageSize .idsSelect-trigger')).toHaveCSS('height','36px');
+  await expect(root.locator('thead th').first()).toHaveCSS('height','40px');
+  const selected = root.locator('tbody tr[data-selected="true"] > td').first();
+  const selectedColor = await root.evaluate(element=>{
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--surface-selected)';
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(selected).toHaveCSS('background-color',selectedColor);
+  await expect(root.locator('.idsDataGrid-visuallyHidden').first()).toHaveCSS('width','1px');
+  expect((await root.boundingBox()).width).toBeLessThanOrEqual((await page.locator('#cases').boundingBox()).width);
+  const sort = root.locator('.idsDataGrid-sort').first();
+  await sort.focus();
+  await expect(sort).not.toHaveCSS('box-shadow','none');
+});
+
 test('virtualized DataGrid fills a tall flex parent and can scroll to the final row', {tag:'@mobile'}, async ({page},testInfo) => {
   await mount(page,testInfo,'<div id="grid-layout" style="display:flex;flex-direction:column;height:700px"><div>상위 영역</div><div id="mount-grid" style="display:contents"></div></div>');
   const bundle = buildSync({
@@ -1736,7 +1934,7 @@ test('virtualized DataGrid fills a tall flex parent and can scroll to the final 
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
   const grid = page.getByRole('group', {name:'가상 프로젝트 목록'});
-  const viewport = grid.locator('.data-grid-scroll');
+  const viewport = grid.locator('.idsDataGrid-scroll');
   await expect.poll(() => viewport.evaluate(element => element.clientHeight)).toBeGreaterThan(480);
   expect(await grid.evaluate(element => Math.abs(element.getBoundingClientRect().bottom - element.closest('#grid-layout').getBoundingClientRect().bottom))).toBeLessThan(1);
   await expect.poll(async () => {

@@ -3,7 +3,7 @@
 .inspection-period-controls { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); }
 .inspection-period-controls > div { display:flex; gap:var(--space-1); }
 .inspection-period-controls h2 { min-width:150px; font-size:var(--font-size-title); line-height:var(--line-height-title); font-weight:var(--font-weight-semibold); }
-.inspection-toolbar .segmented-control { flex:none; }
+.inspection-toolbar .idsSegmented-root { flex:none; }
 .inspection-filters { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); margin-bottom:var(--space-5); }
 .inspection-filters > div:has(> .idsSelect-root) { width:280px; max-width:100%; }
 .inspection-filters > div:has(> .idsSelect-root):nth-child(2) { width:144px; }
@@ -85,8 +85,8 @@
   .inspection-toolbar { flex-wrap:wrap; gap:var(--space-3); }
   .inspection-period-controls { width:100%; gap:var(--space-2); }
   .inspection-period-controls h2 { flex:1; min-width:0; font-size:var(--font-size-body); }
-  .inspection-toolbar .segmented-control { width:100%; }
-  .inspection-toolbar .segmented-control > * { flex:1; justify-content:center; }
+  .inspection-toolbar .idsSegmented-root { width:100%; }
+  .inspection-toolbar .idsSegmented-root > .idsSegmented-item { flex:1; justify-content:center; }
   .inspection-filters { gap:var(--space-2); }
   .inspection-filters > div:has(> .idsSelect-root) { width:100%; }
   .inspection-filters > div:has(> .idsSelect-root):nth-child(2) { flex:1; width:auto; min-width:120px; }

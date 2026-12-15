@@ -4,8 +4,8 @@ const route = '/systems/idenflu-mono/index.html#/components/data-grid';
 const sizingGrid = page => page.getByRole('group',{name:'반응형 열 너비 데이터그리드',exact:true});
 const previewMode = (page,name) => page.getByRole('group',{name:'열 너비 예시 폭',exact:true}).getByRole('button',{name,exact:true});
 const layout = grid => grid.evaluate(element => {
-  const scroll = element.querySelector('.data-grid-scroll');
-  const table = element.querySelector('.data-grid-table');
+  const scroll = element.querySelector('.idsDataGrid-scroll');
+  const table = element.querySelector('.idsDataGrid-table');
   const cells = [...element.querySelectorAll('thead tr:first-child > th')];
   return {
     available:scroll.clientWidth,
@@ -88,7 +88,7 @@ test('hidden columns release flexible space and pinned offsets survive narrow ho
   await expect.poll(async () => (await layout(grid)).table).toBe(582);
   const first = grid.locator('tbody tr').first().locator('td').nth(1);
   const initial = await first.boundingBox();
-  await grid.locator('.data-grid-scroll').evaluate(element => {element.scrollLeft=element.scrollWidth;});
+  await grid.locator('.idsDataGrid-scroll').evaluate(element => {element.scrollLeft=element.scrollWidth;});
   const scrolled = await first.boundingBox();
   if (isMobile) expect(scrolled.x).toBeLessThan(initial.x);
   else expect(scrolled.x).toBeCloseTo(initial.x,0);

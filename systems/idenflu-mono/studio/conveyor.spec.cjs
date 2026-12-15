@@ -31,7 +31,7 @@ test('equipment menu and direct addresses open the conveyor catalog and registra
   await expect(panel(page).getByRole('heading',{level:1,name:'컨베이어',exact:true})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'현재 위치',exact:true})).toContainText('설비 관리');
   await expect(cards(page)).toHaveCount(6);
-  await expect(panel(page).locator('.data-grid')).toHaveCount(0);
+  await expect(panel(page).locator('.idsDataGrid-root')).toHaveCount(0);
   await panel(page).getByRole('button',{name:'새 컨베이어',exact:true}).click();
   await expect(page).toHaveURL(/#\/equipment\/conveyors\/new$/);
   await expect(panel(page).getByRole('heading',{level:1,name:'컨베이어 등록',exact:true})).toBeVisible();

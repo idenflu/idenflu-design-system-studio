@@ -27,6 +27,14 @@
 
 ### 호환성
 
+- DataGrid의 루트 `.data-grid`는 `.idsDataGrid-root`로, 내부 `.data-grid-*` 선택자는 `.idsDataGrid-*`(camelCase 슬롯명)로 변경합니다. 예: `.idsDataGrid-toolbar`, `.idsDataGrid-tools`, `.idsDataGrid-search`, `.idsDataGrid-viewport`, `.idsDataGrid-scroll`, `.idsDataGrid-table`, `.idsDataGrid-filterRow`, `.idsDataGrid-editor`, `.idsDataGrid-footer`. 밀도는 `.idsDataGrid-default`·`.idsDataGrid-compact`를 사용하며, 기존 상태 data 속성과 `--data-grid-header-height`는 유지합니다.
+
+- Segmented의 루트 선택자를 `.segmented-control`에서 `.idsSegmented-root`로 변경하고 선택 버튼에는 `.idsSegmented-item`을 사용합니다. 공통 컨트롤 크기를 적용하며 크기별 클래스는 `.idsSegmented-sm`, `.idsSegmented-md`, `.idsSegmented-lg`입니다.
+
+- TextArea의 입력 선택자 `.text-area`를 `.idsTextArea-input`으로 변경합니다. 루트는 `.idsTextArea-root`이며, 라벨·입력·도움말·오류·정렬에는 공통 필드의 `.idsField-*` 클래스를 사용합니다.
+
+- IconButton의 루트와 아이콘 콘텐츠 선택자를 각각 `.icon-button-control`에서 `.idsIconButton-root`, `.icon-button-content`에서 `.idsIconButton-content`로 변경합니다. 색상·외형·로딩 상태는 Button의 클래스를 공유합니다. 일반 버튼에 사용하던 `.icon-button` 스타일은 제거합니다. 아이콘 전용 버튼은 `IconButton`을 사용합니다.
+
 - Tabs의 루트, 목록, 탭 버튼, 닫을 수 있는 탭의 래퍼, 닫기 버튼, 패널 선택자를 각각 `.idsTabs-root`, `.idsTabs-list`, `.idsTabs-tab`, `.idsTabs-item`, `.idsTabs-close`, `.idsTabs-panel`로 변경합니다. 방향은 `.idsTabs-horizontal`과 `.idsTabs-vertical`로 선택합니다.
 
 - Tree 루트의 `.demo-tree`는 `.idsTree-root`로, `.tree-item`, `.tree-children`, `.tree-category`, `.tree-category-label`은 각각 `.idsTree-item`, `.idsTree-children`, `.idsTree-categoryGroup`, `.idsTree-categoryLabel`로 바뀝니다. 선택 항목은 `.idsTree-item[aria-current="true"]`로 선택합니다. 펼침 영역과 토글에는 `.idsTree-branch`와 `.idsTree-summary`를 사용합니다.

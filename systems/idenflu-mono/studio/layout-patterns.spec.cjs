@@ -110,14 +110,14 @@ test('project detail opens in a dialog, preserves the list, and reuses its tab',
 test('bulk selection clears when a project leaves the current list',async({page,isMobile})=>{
   await page.goto(sample);
   await navigate(page,'진행 중 프로젝트',isMobile);
-  const row=panel(page).locator('.data-grid-table tbody tr').first();
+  const row=panel(page).locator('.idsDataGrid-table tbody tr').first();
   await row.getByRole('checkbox').check();
-  await expect(panel(page).locator('.data-grid-selection-count')).toContainText('1개 선택됨');
+  await expect(panel(page).locator('.idsDataGrid-selectionCount')).toContainText('1개 선택됨');
   await row.getByRole('button',{name:/디자인 시스템 v2/}).click();
   const dialog=page.getByRole('dialog',{name:'프로젝트 상세',exact:true});
   await dialog.getByRole('button',{name:'완료로 표시',exact:true}).click();
   await page.keyboard.press('Escape');
-  await expect(panel(page).locator('.data-grid-selection')).toHaveCount(0);
+  await expect(panel(page).locator('.idsDataGrid-selection')).toHaveCount(0);
 });
 
 test('project toolbar groups creation with selection actions and utilities',async({page,isMobile})=>{
@@ -126,11 +126,11 @@ test('project toolbar groups creation with selection actions and utilities',asyn
     if(title!=='전체 프로젝트')await navigate(page,title,isMobile);
     const filters=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true});
     const grid=panel(page).getByRole('group',{name:`${title} 목록`,exact:true});
-    const create=grid.locator('.data-grid-toolbar').getByRole('button',{name:'새 프로젝트',exact:true});
+    const create=grid.locator('.idsDataGrid-toolbar').getByRole('button',{name:'새 프로젝트',exact:true});
     await expect(panel(page).locator('.layout-page-heading').getByRole('button',{name:'새 프로젝트',exact:true})).toHaveCount(0);
     await expect(panel(page).getByRole('button',{name:'새 프로젝트',exact:true})).toHaveCount(1);
     await expect(create).toBeVisible();
-    const tools=await grid.locator('.data-grid-tools button').evaluateAll(buttons=>buttons.map(button=>button.getAttribute('aria-label')||button.textContent.trim()));
+    const tools=await grid.locator('.idsDataGrid-tools button').evaluateAll(buttons=>buttons.map(button=>button.getAttribute('aria-label')||button.textContent.trim()));
     expect(tools.slice(0,5)).toEqual(['새 프로젝트','컬럼 필터','촘촘한 행 간격','CSV 내보내기','Excel 내보내기']);
     await create.click();
     const creation=page.getByRole('dialog',{name:'새 프로젝트',exact:true});
@@ -138,8 +138,8 @@ test('project toolbar groups creation with selection actions and utilities',asyn
     await page.keyboard.press('Escape');
     await expect(creation).not.toBeVisible();
     await expect(create).toBeFocused();
-    const remove=grid.locator('.data-grid-selection').getByRole('button',{name:'선택 삭제',exact:true});
-    const edit=grid.locator('.data-grid-selection').getByRole('button',{name:'수정',exact:true});
+    const remove=grid.locator('.idsDataGrid-selection').getByRole('button',{name:'선택 삭제',exact:true});
+    const edit=grid.locator('.idsDataGrid-selection').getByRole('button',{name:'수정',exact:true});
     await expect(filters.getByRole('button',{name:/삭제/})).toHaveCount(0);
     await expect(remove).toHaveCount(0);
     await expect(edit).toHaveCount(0);
@@ -163,8 +163,8 @@ test('project toolbar groups creation with selection actions and utilities',asyn
     await expect(remove).toBeEnabled();
     await second.uncheck();
     await expect(edit).toBeEnabled();
-    const selection=grid.locator('.data-grid-selection');
-    await expect(grid.locator('.data-grid-selection-count')).toContainText('1개 선택됨');
+    const selection=grid.locator('.idsDataGrid-selection');
+    await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('1개 선택됨');
     await expect(selection.getByRole('button',{name:'선택한 행 내보내기',exact:true})).toBeEnabled();
     const excel=selection.getByRole('button',{name:'선택한 행 Excel 내보내기',exact:true});
     await expect(excel).toBeEnabled();
@@ -198,7 +198,7 @@ test('project deletion can be cancelled and removes only confirmed projects and 
   const second=grid.locator('tr[data-grid-row-id="PRJ-002"]');
   await first.getByRole('checkbox').check();
   await second.getByRole('checkbox').check();
-  const remove=grid.locator('.data-grid-selection').getByRole('button',{name:'선택 삭제',exact:true});
+  const remove=grid.locator('.idsDataGrid-selection').getByRole('button',{name:'선택 삭제',exact:true});
   const confirmation=page.getByRole('dialog',{name:'프로젝트 삭제',exact:true});
   await remove.click();
   await expect(confirmation).toBeVisible();
@@ -209,7 +209,7 @@ test('project deletion can be cancelled and removes only confirmed projects and 
   await expect(confirmation).not.toBeVisible();
   await expect(first.getByRole('checkbox')).toBeChecked();
   await expect(second.getByRole('checkbox')).toBeChecked();
-  await expect(grid.locator('.data-grid-selection-count')).toContainText('2개 선택됨');
+  await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('2개 선택됨');
   await expect(deletedTab).toHaveCount(1);
   await expect(retainedTab).toHaveCount(1);
   await remove.click();
@@ -218,9 +218,9 @@ test('project deletion can be cancelled and removes only confirmed projects and 
   await expect(first).toHaveCount(0);
   await expect(second).toHaveCount(0);
   await expect(grid.locator('tbody tr[data-grid-row-id]')).toHaveCount(118);
-  await expect(grid.locator('.data-grid-selection')).toHaveCount(0);
+  await expect(grid.locator('.idsDataGrid-selection')).toHaveCount(0);
   await expect(remove).toHaveCount(0);
-  await expect(grid.locator('.data-grid-scroll')).toBeFocused();
+  await expect(grid.locator('.idsDataGrid-scroll')).toBeFocused();
   await expect(deletedTab).toHaveCount(0);
   await expect(retainedTab).toHaveCount(1);
   await expect(detail).not.toBeVisible();
@@ -234,7 +234,7 @@ test('project deletion previews three items and deletes the full selection',asyn
   await page.goto(sample);
   const grid=panel(page).getByRole('group',{name:'전체 프로젝트 목록',exact:true});
   await grid.getByRole('checkbox',{name:'검색 결과 전체 선택',exact:true}).check();
-  await grid.locator('.data-grid-selection').getByRole('button',{name:'선택 삭제',exact:true}).click();
+  await grid.locator('.idsDataGrid-selection').getByRole('button',{name:'선택 삭제',exact:true}).click();
   const confirmation=page.getByRole('dialog',{name:'프로젝트 삭제',exact:true});
   await expect(confirmation.getByRole('button',{name:'취소',exact:true})).toBeFocused();
   await expect(confirmation).toContainText('선택한 120개 프로젝트를 삭제할까요?');
@@ -245,9 +245,9 @@ test('project deletion previews three items and deletes the full selection',asyn
   await confirmation.getByRole('button',{name:'삭제',exact:true}).click();
   await expect(confirmation).not.toBeVisible();
   await expect(grid.locator('tbody tr[data-grid-row-id]')).toHaveCount(0);
-  await expect(grid.locator('.data-grid-selection')).toHaveCount(0);
-  await expect(grid.locator('.data-grid-state')).toContainText('등록된 데이터가 없습니다.');
-  await expect(grid.locator('.data-grid-scroll')).toBeFocused();
+  await expect(grid.locator('.idsDataGrid-selection')).toHaveCount(0);
+  await expect(grid.locator('.idsDataGrid-state')).toContainText('등록된 데이터가 없습니다.');
+  await expect(grid.locator('.idsDataGrid-scroll')).toBeFocused();
   await expect(grid.getByRole('button',{name:'선택 삭제',exact:true})).toHaveCount(0);
   await expect(panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true}).getByRole('button',{name:/삭제/})).toHaveCount(0);
 });
@@ -366,11 +366,11 @@ test('project grids fill the content height and keep scrolling inside the rows',
   const assertGridFit=async()=>{
     await expect.poll(()=>panel(page).evaluate(element=>{
       const content=element.querySelector('.layout-page-content');
-      const grid=content.querySelector('.data-grid');
-      const viewport=grid.querySelector('.data-grid-scroll');
+      const grid=content.querySelector('.idsDataGrid-root');
+      const viewport=grid.querySelector('.idsDataGrid-scroll');
       const caption=content.querySelector('.layout-content-caption');
       const contentRect=content.getBoundingClientRect(),gridRect=grid.getBoundingClientRect();
-      const panelRect=element.getBoundingClientRect(),footerRect=grid.querySelector('.data-grid-footer').getBoundingClientRect();
+      const panelRect=element.getBoundingClientRect(),footerRect=grid.querySelector('.idsDataGrid-footer').getBoundingClientRect();
       const captionHeight=caption?.getClientRects().length?caption.getBoundingClientRect().height+parseFloat(getComputedStyle(caption).marginTop):0;
       const bottomPadding=parseFloat(getComputedStyle(content).paddingBottom);
       return {
@@ -394,7 +394,7 @@ test('project grids fill the content height and keep scrolling inside the rows',
   const scrollbar=grid.getByRole('scrollbar',{name:'전체 프로젝트 목록 세로 스크롤',exact:true});
   await scrollbar.focus();
   await scrollbar.press('End');
-  await expect.poll(()=>grid.locator('.data-grid-scroll').evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(()=>grid.locator('.idsDataGrid-scroll').evaluate(element=>element.scrollTop)).toBeGreaterThan(0);
   await expect.poll(()=>panel(page).evaluate(element=>element.scrollTop)).toBe(0);
   await grid.getByRole('button',{name:'촘촘한 행 간격',exact:true}).click();
   await expect(grid.getByRole('button',{name:'촘촘한 행 간격',exact:true})).toHaveAttribute('aria-pressed','false');
@@ -404,7 +404,7 @@ test('project grids fill the content height and keep scrolling inside the rows',
   await assertGridFit();
   await enableColumnFilters(grid);
   await grid.getByRole('textbox',{name:'프로젝트 필터',exact:true}).fill('일치하지않는프로젝트xyz');
-  await expect(grid.locator('.data-grid-state').getByText('검색 결과가 없습니다.',{exact:true})).toBeVisible();
+  await expect(grid.locator('.idsDataGrid-state').getByText('검색 결과가 없습니다.',{exact:true})).toBeVisible();
   await assertGridFit();
 });
 
@@ -464,7 +464,7 @@ test('project search finds names and IDs on submit with compact headers and cons
     await expect(results).toHaveCount(1);
     await search.getByRole('button',{name:'검색',exact:true}).click();
     await expect(results).toHaveCount(0);
-    await expect(grid.locator('.data-grid-state')).toContainText('검색 조건에 맞는 프로젝트가 없습니다.');
+    await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 조건에 맞는 프로젝트가 없습니다.');
     await search.getByRole('button',{name:'초기화',exact:true}).click();
     await expect(keyword).toHaveValue('');
     await expect(results).toHaveCount(0);
@@ -490,7 +490,7 @@ test('project management lists bind draft filters on search and clear bound resu
     if(title!=='전체 프로젝트')await navigate(page,title,isMobile);
     const search=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true});
     const grid=panel(page).getByRole('group',{name:`${title} 목록`,exact:true});
-    await expect(grid.locator('.data-grid-page-tools')).toHaveCount(0);
+    await expect(grid.locator('.idsDataGrid-pageTools')).toHaveCount(0);
     const firstRow=grid.locator('tbody tr').first();
     const originalId=await firstRow.getAttribute('data-grid-row-id');
     await expect(search.getByRole('button',{name:'검색',exact:true})).toBeVisible();
@@ -522,13 +522,13 @@ test('project management lists bind draft filters on search and clear bound resu
     }
     await enableColumnFilters(grid);
     await grid.getByRole('textbox',{name:'프로젝트 필터',exact:true}).fill('일치하지않는프로젝트xyz');
-    await expect(grid.locator('.data-grid-state').getByText('검색 결과가 없습니다.',{exact:true})).toBeVisible();
+    await expect(grid.locator('.idsDataGrid-state').getByText('검색 결과가 없습니다.',{exact:true})).toBeVisible();
     await search.getByRole('button',{name:'초기화',exact:true}).click();
     await expect(search.getByRole('combobox',{name:'담당 팀: 전체 팀',exact:true})).toBeVisible();
     await expect(search.getByRole('combobox',{name:'프로젝트 상태: 전체 상태',exact:true})).toBeVisible();
     await expect(grid.getByRole('textbox',{name:'프로젝트 필터',exact:true})).toHaveValue('');
     await expect(grid.locator('tr[data-grid-row-id]')).toHaveCount(0);
-    await expect(grid.locator('.data-grid-state')).toContainText('검색 버튼을 눌러 프로젝트 목록을 조회하세요.');
+    await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 버튼을 눌러 프로젝트 목록을 조회하세요.');
     await search.getByRole('button',{name:'검색',exact:true}).click();
     await expect(firstRow).toHaveAttribute('data-grid-row-id',originalId);
   }
@@ -552,9 +552,9 @@ test('project column filters combine criteria, clear selections, and reset withi
   await expect(grid.getByRole('searchbox')).toHaveCount(0);
   await expect(rows).toHaveCount(120);
   await grid.locator('tr[data-grid-row-id="PRJ-001"]').getByRole('checkbox').check();
-  await expect(grid.locator('.data-grid-selection-count')).toContainText('1개 선택됨');
+  await expect(grid.locator('.idsDataGrid-selectionCount')).toContainText('1개 선택됨');
   await name.fill('디자인');
-  await expect(grid.locator('.data-grid-selection')).toHaveCount(0);
+  await expect(grid.locator('.idsDataGrid-selection')).toHaveCount(0);
   await owner.fill('김민수');
   await min.fill('70');
   await max.fill('80');
@@ -607,27 +607,27 @@ test('project column filter toggle clears hidden criteria and restores an empty 
     expect(await page.evaluate(()=>document.documentElement.scrollHeight<=window.innerHeight+1)).toBe(true);
   };
   await expect(toggle).toHaveAttribute('aria-pressed','false');
-  await expect(grid.locator('.data-grid-filter-row')).toHaveCount(0);
+  await expect(grid.locator('.idsDataGrid-filterRow')).toHaveCount(0);
   await expect(filter).toHaveCount(0);
   await expect(rows).toHaveCount(120);
   await expectContentFit();
   await toggle.focus();
   await toggle.press('Enter');
   await expect(toggle).toHaveAttribute('aria-pressed','true');
-  await expect(grid.locator('.data-grid-filter-row')).toHaveCount(1);
+  await expect(grid.locator('.idsDataGrid-filterRow')).toHaveCount(1);
   await filter.fill('일치하지않는프로젝트xyz');
   await expect(rows).toHaveCount(0);
-  await expect(grid.locator('.data-grid-state')).toContainText('검색 결과가 없습니다.');
+  await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 결과가 없습니다.');
   await toggle.focus();
   await toggle.press('Space');
   await expect(toggle).toHaveAttribute('aria-pressed','false');
-  await expect(grid.locator('.data-grid-filter-row')).toHaveCount(0);
+  await expect(grid.locator('.idsDataGrid-filterRow')).toHaveCount(0);
   await expect(filter).toHaveCount(0);
   await expect(rows).toHaveCount(120);
   await expectContentFit();
   await toggle.press('Enter');
   await expect(toggle).toHaveAttribute('aria-pressed','true');
-  await expect(grid.locator('.data-grid-filter-row')).toHaveCount(1);
+  await expect(grid.locator('.idsDataGrid-filterRow')).toHaveCount(1);
   await expect(filter).toHaveValue('');
   await expect(rows).toHaveCount(120);
   await expectContentFit();
@@ -668,13 +668,13 @@ test('project reset clears bound data until search while preserving density and 
     await search.getByRole('button',{name:'검색',exact:true}).click();
     await enableColumnFilters(grid);
     await grid.getByRole('textbox',{name:'프로젝트 필터',exact:true}).fill('일치하지않는프로젝트xyz');
-    await expect(grid.locator('.data-grid-state').getByText('검색 결과가 없습니다.',{exact:true})).toBeVisible();
+    await expect(grid.locator('.idsDataGrid-state').getByText('검색 결과가 없습니다.',{exact:true})).toBeVisible();
     await reset.click();
     await expect(search.getByRole('combobox',{name:'담당 팀: 전체 팀',exact:true})).toBeVisible();
     await expect(search.getByRole('combobox',{name:'프로젝트 상태: 전체 상태',exact:true})).toBeVisible();
     await expect(grid.getByRole('textbox',{name:'프로젝트 필터',exact:true})).toHaveValue('');
     await expect(grid.locator('tr[data-grid-row-id]')).toHaveCount(0);
-    await expect(grid.locator('.data-grid-state')).toContainText('검색 버튼을 눌러 프로젝트 목록을 조회하세요.');
+    await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 버튼을 눌러 프로젝트 목록을 조회하세요.');
     const density=grid.getByRole('button',{name:'촘촘한 행 간격',exact:true});
     await density.click();
     await expect(grid).toHaveAttribute('data-density','default');
@@ -682,7 +682,7 @@ test('project reset clears bound data until search while preserving density and 
     await width.press('ArrowRight');
     const resizedWidth=await width.getAttribute('aria-valuenow');
     const scrollbar=grid.getByRole('scrollbar',{name:`${title} 목록 세로 스크롤`,exact:true});
-    const viewport=grid.locator('.data-grid-scroll');
+    const viewport=grid.locator('.idsDataGrid-scroll');
     for(let attempt=0;attempt<2;attempt++){
       await search.getByRole('button',{name:'검색',exact:true}).click();
       await expect.poll(()=>grid.locator('tr[data-grid-row-id]').evaluateAll(rows=>rows.map(row=>row.dataset.gridRowId))).toEqual(originalIds);
@@ -693,7 +693,7 @@ test('project reset clears bound data until search while preserving density and 
       await reset.click();
       await expect(grid.locator('tr[data-grid-row-id]')).toHaveCount(0);
       await expect.poll(()=>viewport.evaluate(element=>element.scrollTop)).toBe(0);
-      await expect(grid.locator('.data-grid-selection')).toHaveCount(0);
+      await expect(grid.locator('.idsDataGrid-selection')).toHaveCount(0);
       await expect(grid.locator('tbody input:checked')).toHaveCount(0);
       await expect(density).toHaveAttribute('aria-pressed','false');
       await expect(width).toHaveAttribute('aria-valuenow',resizedWidth);
@@ -716,7 +716,7 @@ test('project footers update the last query time on search and preserve it when 
     if(title!=='전체 프로젝트')await navigate(page,title,isMobile);
     const search=panel(page).getByRole('search',{name:'프로젝트 필터 검색',exact:true});
     const grid=panel(page).getByRole('group',{name:`${title} 목록`,exact:true});
-    const footer=grid.locator('.data-grid-footer');
+    const footer=grid.locator('.idsDataGrid-footer');
     const time=footer.locator('time');
     const count=footer.locator('.layout-grid-footer > p').first();
     const originalCount=await grid.locator('tr[data-grid-row-id]').count();
@@ -783,8 +783,8 @@ for(const [random,delay] of [[0,1000],[0.5,2000],[0.9999,3000]]){
       await expect(viewport).toHaveAttribute('aria-busy','true');
       await expect(submit).toBeDisabled();
       await expect(grid.getByRole('button',{name:'새 프로젝트',exact:true})).toBeDisabled();
-      await expect(grid.locator('.data-grid-state')).toContainText('데이터를 불러오는 중입니다.');
-      await expect(grid.locator('.data-grid-footer')).toContainText('조회 중…');
+      await expect(grid.locator('.idsDataGrid-state')).toContainText('데이터를 불러오는 중입니다.');
+      await expect(grid.locator('.idsDataGrid-footer')).toContainText('조회 중…');
       await expect(rows).toHaveCount(0);
       await expect(time).toHaveAttribute('datetime',before);
       await search.getByRole('searchbox',{name:'프로젝트명 / ID',exact:true}).fill('다음 검색 조건');
@@ -818,7 +818,7 @@ test('reset cancels a pending project query and prevents stale results from rebi
   await expect(submit).toBeEnabled();
   await page.clock.runFor(3000);
   await expect(grid.locator('tr[data-grid-row-id]')).toHaveCount(0);
-  await expect(grid.locator('.data-grid-state')).toContainText('검색 버튼을 눌러 프로젝트 목록을 조회하세요.');
+  await expect(grid.locator('.idsDataGrid-state')).toContainText('검색 버튼을 눌러 프로젝트 목록을 조회하세요.');
   await expect(time).toHaveAttribute('datetime',before);
   await submit.click();
   await page.clock.runFor(3000);

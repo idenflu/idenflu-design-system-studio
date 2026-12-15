@@ -58,14 +58,14 @@ test('toolbar actions stay mounted while selection actions follow valid selected
   try {
     await f.render(h(DataGrid,base));
     const settings=button(f.node,'설정'),add=button(f.node,'추가');
-    assert.ok(f.node.querySelector('.data-grid-toolbar').contains(settings));
+    assert.ok(f.node.querySelector('.idsDataGrid-toolbar').contains(settings));
     assert.equal(button(f.node,'선택 처리'),undefined);
     await click(settings);
     assert.equal(settings.getAttribute('aria-pressed'),'true');
     await click(checkbox(f.node,'Alpha 선택'));
     assert.ok(button(f.node,'선택 처리'));
     await click(checkbox(f.node,'Beta 선택'));
-    assert.match(f.node.querySelector('.data-grid-selection-count').textContent,/2개 선택됨/);
+    assert.match(f.node.querySelector('.idsDataGrid-selectionCount').textContent,/2개 선택됨/);
     await click(button(f.node,'선택 해제'));
     assert.equal(button(f.node,'선택 처리'),undefined);
     assert.equal(button(f.node,'설정'),settings);
@@ -117,7 +117,7 @@ test('toolbar handlers receive the original click event and can update parent-ow
     assert.deepEqual(events,[{nativeEvent:event,target,currentTarget:add,shiftKey:true}]);
     assert.deepEqual(bubbled,[event]);
     assert.equal(f.node.querySelector('tr[data-grid-row-id="new-0"] td').textContent,'새 프로젝트');
-    assert.match(f.node.querySelector('.data-grid-heading').textContent,/1개 항목/);
+    assert.match(f.node.querySelector('.idsDataGrid-heading').textContent,/1개 항목/);
     assert.equal(button(f.node,'추가'),add);
   } finally {await f.dispose();}
 });
@@ -127,7 +127,7 @@ test('custom toolbar actions are independent of all optional built-in tools', as
   try {
     await f.render(h(DataGrid,{...props,searchable:false,showDensityToggle:false,showColumnVisibility:false,
       showColumnFilterToggle:false,exportable:false,toolbarActions:h(React.Fragment,null,h(Button,null,'설정'),h(Button,null,'추가'))}));
-    const toolbar=f.node.querySelector('.data-grid-toolbar');
+    const toolbar=f.node.querySelector('.idsDataGrid-toolbar');
     assert.deepEqual([...toolbar.querySelectorAll('button')].map(element=>element.textContent.trim()),['설정','추가']);
     assert.equal(toolbar.querySelector('input[type="search"]'),null);
     assert.equal(button(f.node,'촘촘한 행 간격'),undefined);
@@ -179,7 +179,7 @@ console.log(JSON.stringify([{}, {loading:true}, {error:'연결 실패'}].map(sta
   for (const html of JSON.parse(output)) {
     const node=document.createElement('div');
     node.innerHTML=html;
-    assert.ok(node.querySelector('.data-grid-toolbar').contains(button(node,'설정')));
+    assert.ok(node.querySelector('.idsDataGrid-toolbar').contains(button(node,'설정')));
     assert.ok(button(node,'추가'));
     assert.equal(button(node,'선택 처리'),undefined);
     assert.ok(node.querySelector('table'));

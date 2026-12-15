@@ -34,7 +34,7 @@ async function expectControlSize(tools, size) {
   await expect(tools).toHaveAttribute('data-size',size);
   const expected = await tools.evaluate((element, value) => {
     const probe = element.ownerDocument.createElement('span');
-    Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`var(--size-${value}-height)`});
+    Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`calc(var(--control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
     element.append(probe);
     const height = probe.getBoundingClientRect().height;
     probe.remove();
@@ -42,8 +42,8 @@ async function expectControlSize(tools, size) {
   },size);
   expect(expected).toBeGreaterThan(0);
   const controls = await toolbarControls(tools).evaluateAll(elements => elements.map(control => {
-    const bounds = (control.closest('.idsTextField-group') || control).getBoundingClientRect();
-    return {name:control.getAttribute('aria-label') || (control.labels?.[0]?.textContent || control.textContent).trim(),height:bounds.height,width:bounds.width,iconOnly:control.classList.contains('button--icon')};
+    const bounds = (control.closest('.idsField-group') || control).getBoundingClientRect();
+    return {name:control.getAttribute('aria-label') || (control.labels?.[0]?.textContent || control.textContent).trim(),height:bounds.height,width:bounds.width,iconOnly:control.classList.contains('idsButton-icon')};
   }));
   expect(controls.length).toBeGreaterThanOrEqual(6);
   for (const control of controls) {
@@ -60,7 +60,7 @@ async function expectNoOverflow(page, tools) {
 
 test('toolbar sizes apply to built-in controls independently of row density',{tag:'@mobile'}, async ({page}) => {
   await page.goto(route);
-  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.data-grid-tools');
+  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   const row = grid.locator('tbody tr[data-grid-row-id]').first();
   await expect(grid).toHaveAttribute('data-density','compact');
   await expect(grid.locator('table')).toHaveAttribute('data-density','sm');
@@ -93,7 +93,7 @@ test('toolbar sizes apply to built-in controls independently of row density',{ta
 
 test('a reordered toolbar keeps Tab order while selection groups appear and disappear', async ({page}) => {
   await page.goto(route);
-  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.data-grid-tools');
+  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   // Node tests cover order permutations; exercise native Tab navigation once per state.
   const order = orders[2];
   await choose(example,'도구 순서',order.label);
@@ -114,7 +114,7 @@ test('a reordered toolbar keeps Tab order while selection groups appear and disa
 
 test('hidden built-in controls stay absent after reordering and large tools fit narrow layouts',{tag:'@mobile'}, async ({page}) => {
   await page.goto(route);
-  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.data-grid-tools');
+  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   await choose(example,'상단 도구 크기','LG');
   await grid.locator('tbody tr[data-grid-row-id]').first().getByRole('checkbox').check();
   const visibilitySettings = ['검색 입력 표시','컬럼 필터 토글 사용','행 밀도 버튼 표시','표시 열 버튼 표시','CSV 버튼 표시','Excel 버튼 표시'];
@@ -140,7 +140,7 @@ test('hidden built-in controls stay absent after reordering and large tools fit 
 
 test('CSV and Excel visibility independently controls their full and selected-row export buttons', async ({page}) => {
   await page.goto(route);
-  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.data-grid-tools');
+  const example = exampleFor(page), grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   const row = grid.locator('tbody tr[data-grid-row-id]').first();
   const formats = [
     {checkbox:'CSV 버튼 표시',button:'CSV 내보내기',selected:'선택한 행 내보내기'},
@@ -168,7 +168,7 @@ test('CSV and Excel visibility independently controls their full and selected-ro
       }
     }
     await expect(row.getByRole('checkbox')).toBeChecked();
-    await expect(grid.locator('.data-grid-selection-count')).toHaveText('1개 선택됨');
+    await expect(grid.locator('.idsDataGrid-selectionCount')).toHaveText('1개 선택됨');
     await expectOrder(page,tools,orders[2].selected.filter(name => !hidden.includes(name)));
     await expectNoOverflow(page,tools);
   }
@@ -182,7 +182,7 @@ test('CSV and Excel visibility independently controls their full and selected-ro
 
 test('column filters and selection controls can be revealed and cleared from the toolbar', async ({page}) => {
   await page.goto(route);
-  const grid = gridFor(page), tools = grid.locator('.data-grid-tools');
+  const grid = gridFor(page), tools = grid.locator('.idsDataGrid-tools');
   const filterToggle = tools.getByRole('button', {name:'컬럼 필터',exact:true});
   const nameFilter = grid.getByRole('textbox', {name:'프로젝트 필터',exact:true});
   await expect(filterToggle).toHaveAttribute('aria-pressed','false');
@@ -270,8 +270,8 @@ test('toolbar controls keep their size and selection does not shift wrapped tool
   await page.goto('/systems/idenflu-mono/index.html#/components/data-grid');
   const example = page.locator('#data-grid-toolbar-demo');
   const grid = example.getByRole('group', {name:'상단 도구 모음 데이터그리드',exact:true});
-  const toolbar = grid.locator('.data-grid-toolbar');
-  const tools = grid.locator('.data-grid-tools');
+  const toolbar = grid.locator('.idsDataGrid-toolbar');
+  const tools = grid.locator('.idsDataGrid-tools');
   const activeControls = tools.getByRole('searchbox').or(tools.getByRole('button'));
   const visibilityLabels = [];
   for (const label of ['검색 입력 표시','컬럼 필터 토글 사용','행 밀도 버튼 표시','표시 열 버튼 표시','CSV 버튼 표시','Excel 버튼 표시']) {
@@ -288,7 +288,7 @@ test('toolbar controls keep their size and selection does not shift wrapped tool
     await expect(activeControls).toHaveCount(0);
     const expectedHeight = await tools.evaluate((element,value) => {
       const probe = element.ownerDocument.createElement('span');
-      Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`var(--size-${value}-height)`});
+      Object.assign(probe.style, {position:'fixed',visibility:'hidden',pointerEvents:'none',width:'0',padding:'0',border:'0',height:`calc(var(--control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
       element.append(probe);
       const height = probe.getBoundingClientRect().height;
       probe.remove();
@@ -306,7 +306,7 @@ test('toolbar controls keep their size and selection does not shift wrapped tool
       await expect(activeControls).toHaveCount(1);
       const single = await measureTools();
       expect(single.minHeight,`${size}: ${label}`).toBeCloseTo(expectedHeight,1);
-      expect(await activeControls.evaluate(element => (element.closest('.idsTextField-group') ?? element).getBoundingClientRect().height),`${size}: ${label} control`).toBeCloseTo(expectedHeight,1);
+      expect(await activeControls.evaluate(element => (element.closest('.idsField-group') ?? element).getBoundingClientRect().height),`${size}: ${label} control`).toBeCloseTo(expectedHeight,1);
       const singleToolbarHeight = await toolbar.evaluate(element => element.getBoundingClientRect().height);
       if (page.viewportSize().width > 600) {
         expect(single.height,`${size}: ${label}`).toBeCloseTo(expectedHeight,1);

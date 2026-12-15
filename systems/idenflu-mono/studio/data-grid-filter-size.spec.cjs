@@ -1,14 +1,14 @@
 const { test, expect } = require('@playwright/test');
 
 const route = '/systems/idenflu-mono/index.html#/components/data-grid';
-const filterControls = row => row.locator('input.idsTextField-input,button[role="combobox"]');
+const filterControls = row => row.locator('input.idsField-input,button[role="combobox"]');
 
 async function expectFilterSize(grid, size, count) {
-  const row = grid.locator('.data-grid-filter-row');
+  const row = grid.locator('.idsDataGrid-filterRow');
   await expect(row).toHaveAttribute('data-size',size);
   const expected = await grid.evaluate((element,value) => {
     const probe = element.ownerDocument.createElement('span');
-    Object.assign(probe.style, {position:'fixed',visibility:'hidden',width:'0',padding:'0',border:'0',height:`var(--size-${value}-height)`});
+    Object.assign(probe.style, {position:'fixed',visibility:'hidden',width:'0',padding:'0',border:'0',height:`calc(var(--control-base-height) + ${value === "sm" ? -4 : value === "lg" ? 4 : 0}px)`});
     element.append(probe);
     const height = probe.getBoundingClientRect().height;
     probe.remove();
@@ -19,7 +19,7 @@ async function expectFilterSize(grid, size, count) {
   await expect(controls).toHaveCount(count);
   const heights = await controls.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
   for (const height of heights) expect(height).toBeCloseTo(expected,0);
-  expect(await grid.locator('.data-grid-search .idsTextField-group').evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(expected,0);
+  expect(await grid.locator('.idsDataGrid-search .idsField-group').evaluate(element => element.getBoundingClientRect().height)).toBeCloseTo(expected,0);
 }
 
 async function openFilter(page, grid, label) {
@@ -40,7 +40,7 @@ async function openFilter(page, grid, label) {
 
 async function expectVirtualCoverage(grid) {
   await expect.poll(() => grid.evaluate(element => {
-    const scroll = element.querySelector('.data-grid-scroll');
+    const scroll = element.querySelector('.idsDataGrid-scroll');
     const viewport = scroll.getBoundingClientRect();
     const top = Math.max(viewport.top + scroll.clientTop,...[...element.querySelectorAll('thead th,thead td')].map(cell => cell.getBoundingClientRect().bottom));
     const bottom = viewport.top + scroll.clientTop + scroll.clientHeight;
@@ -57,7 +57,7 @@ async function expectVirtualCoverage(grid) {
 
 async function expectScrollbarFitsHeader(grid) {
   await expect.poll(() => grid.evaluate(element => {
-    const scroll = element.querySelector('.data-grid-scroll');
+    const scroll = element.querySelector('.idsDataGrid-scroll');
     const scrollbar = element.querySelector('[role="scrollbar"][aria-orientation="vertical"]');
     if (!scrollbar) return Number.MAX_VALUE;
     const viewport = scroll.getBoundingClientRect();
@@ -117,7 +117,7 @@ test('virtual-grid text, select and number filters share small sizing without di
   await page.goto(route);
   const grid = page.getByRole('group', {name:'대용량 데이터그리드',exact:true});
   await grid.scrollIntoViewIfNeeded();
-  const filters = grid.locator('.data-grid-filter-row');
+  const filters = grid.locator('.idsDataGrid-filterRow');
   await expect(filters.getByRole('textbox')).toHaveCount(3);
   await expect(filters.getByRole('combobox')).toHaveCount(2);
   await expect(filters.getByRole('spinbutton')).toHaveCount(4);
@@ -131,10 +131,10 @@ test('virtual-grid text, select and number filters share small sizing without di
   await reopened.trigger.press('Escape');
   await expect(reopened.listbox).toBeHidden();
   await expect(reopened.trigger).toBeFocused();
-  await grid.locator('.data-grid-tools').getByRole('button', {name:'필터 초기화',exact:true}).click();
+  await grid.locator('.idsDataGrid-tools').getByRole('button', {name:'필터 초기화',exact:true}).click();
   await expect(team.trigger).toHaveAccessibleName('담당 팀 필터: 전체');
   await expect(grid.locator('table')).toHaveAttribute('aria-rowcount','10002');
-  const scroll = grid.locator('.data-grid-scroll');
+  const scroll = grid.locator('.idsDataGrid-scroll');
   await scroll.scrollIntoViewIfNeeded();
   await scroll.evaluate(element => {element.scrollTop = 0;element.scrollLeft = 0;});
   await expect(grid.locator('tbody tr[data-grid-row-id="ROW-00001"]')).toHaveCount(1);

@@ -104,8 +104,6 @@
 
   /* Focus */
   --focus: var(--color-blue-500);
-  --focus-on-light: var(--color-blue-450);
-  --focus-on-primary: var(--color-blue-200);
   --focus-on-danger: var(--color-red-400);
 
   /* Primary actions */
@@ -178,13 +176,11 @@
   --divider: var(--color-neutral-750);
 
   /* Focus */
-  --focus-on-light: var(--color-blue-250);
-  --focus-on-primary: var(--color-blue-200);
   --focus-on-danger: var(--color-red-200);
 
   /* Primary actions */
   --primary: var(--color-blue-300);
-  --primary-hover: var(--color-blue-350);
+  --primary-hover: var(--color-blue-300);
   --primary-pressed: var(--color-blue-400);
 
   /* Feedback */

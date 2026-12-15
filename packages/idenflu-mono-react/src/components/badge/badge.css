@@ -1,5 +1,4 @@
 .idsBadge-root {
-  --badge-fill-text: var(--inverse-text);
   --badge-font-size-base: calc(var(--font-size-base) - 1px);
   --badge-line-height-base: calc(var(--line-height-base) - 4px);
 

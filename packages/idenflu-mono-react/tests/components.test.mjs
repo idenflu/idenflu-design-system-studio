@@ -586,6 +586,40 @@ test('controlled Select reports selection and follows the parent value on form r
   } finally { await f.dispose(); }
 });
 
+test('Segmented keeps native button and form contracts with its size and slot classes', async () => {
+  const f = fixture(), changes = [];
+  const options = [
+    {value:'a', label:'알파'},
+    {value:'b', label:'베타'},
+    {value:'c', label:'비활성', disabled:true},
+  ];
+  const render = (props = {}) => f.render(h('form', null,
+    h(Segmented, {label:'보기', name:'segment', options, className:'custom-segmented', onValueChange:value=>changes.push(value), ...props})));
+  try {
+    await render();
+    const root = f.container.querySelector('[role=group]');
+    const items = [...root.querySelectorAll('.idsSegmented-item')];
+    const form = f.container.querySelector('form');
+    assert.ok(root.matches('.idsControl.idsSegmented-root.idsSegmented-md.custom-segmented[data-size=md]'));
+    assert.equal(root.getAttribute('aria-label'), '보기');
+    assert.equal(items[0].getAttribute('aria-pressed'), 'true');
+    assert.equal(items[2].disabled, true);
+    await click(items[1]);
+    assert.equal(items[1].getAttribute('aria-pressed'), 'true');
+    assert.deepEqual(changes, ['b']);
+    assert.equal(new dom.window.FormData(form).get('segment'), 'b');
+    await act(async () => form.reset());
+    assert.equal(new dom.window.FormData(form).get('segment'), 'a');
+
+    await render({size:'sm'});
+    assert.ok(root.matches('.idsSegmented-sm[data-size=sm]'));
+    await render({size:'lg', disabled:true});
+    assert.ok(root.matches('.idsSegmented-lg[data-size=lg]'));
+    assert.ok(items.every(item=>item.disabled));
+    assert.equal(new dom.window.FormData(form).has('segment'), false);
+  } finally { await f.dispose(); }
+});
+
 test('canceled form reset preserves selection and tree expansion', async () => {
   const f = fixture();
   const options = [{ value: 'a', label: '알파' }, { value: 'b', label: '베타' }];
@@ -597,7 +631,7 @@ test('canceled form reset preserves selection and tree expansion', async () => {
     ));
     await click(f.container.querySelector('[role=combobox]'));
     await click([...f.container.querySelectorAll('[role=option]')][1]);
-    await click(f.container.querySelectorAll('.segmented-control button')[1]);
+    await click(f.container.querySelectorAll('.idsSegmented-item')[1]);
     await click(f.container.querySelector('summary'));
     await click(f.container.querySelector('.idsTree-item'));
     const form = f.container.querySelector('form');

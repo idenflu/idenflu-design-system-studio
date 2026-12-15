@@ -14,7 +14,7 @@ test('searchable multi-filters combine OR and AND, keep choices and reset to all
   await expect(page).toHaveURL(/#\/components\/data-grid\?section=data-grid-multi-filter-demo-title$/);
   await expect(example.getByRole('heading',{name:'복수 선택 컬럼 필터',exact:true})).toBeFocused();
   await expect(rows).toHaveCount(6);
-  const height=await grid.locator('.data-grid-filter-row').evaluate(element=>element.getBoundingClientRect().height);
+  const height=await grid.locator('.idsDataGrid-filterRow').evaluate(element=>element.getBoundingClientRect().height);
   const teamTrigger=triggerFor(grid,'담당 팀 필터');
   await teamTrigger.focus();await teamTrigger.press('ArrowDown');
   const teamSearch=grid.getByRole('combobox',{name:'담당 팀 필터 검색',exact:true});
@@ -31,7 +31,7 @@ test('searchable multi-filters combine OR and AND, keep choices and reset to all
   await teamSearch.press('Escape');await expect(teamTrigger).toBeFocused();
   await expect(teamTrigger.locator('.idsSelect-valueText')).toHaveText('프로덕트 디자인 외 1개');
   await expect(teamTrigger).toHaveAccessibleName('담당 팀 필터: 프로덕트 디자인, 개발');
-  expect(await grid.locator('.data-grid-filter-row').evaluate(element=>element.getBoundingClientRect().height)).toBeCloseTo(height,0);
+  expect(await grid.locator('.idsDataGrid-filterRow').evaluate(element=>element.getBoundingClientRect().height)).toBeCloseTo(height,0);
   const statuses=await open(grid,'상태 필터');
   await statuses.list.getByRole('option',{name:'진행 중',exact:true}).click();
   await statuses.list.getByRole('option',{name:'검토 중',exact:true}).click();
@@ -61,9 +61,9 @@ test('multi-filter summaries follow sm md lg sizing and fixed popups fit the vie
   for(const [size,label] of [['sm','SM (기본)'],['md','MD'],['lg','LG']]){
     await example.getByRole('combobox',{name:/^복수 필터 크기:/}).click();
     await example.getByRole('listbox',{name:'복수 필터 크기',exact:true}).getByRole('option',{name:label,exact:true}).click();
-    await expect(grid.locator('.data-grid-filter-row')).toHaveAttribute('data-size',size);
-    const expected=await grid.locator('.data-grid-search .idsField-group').evaluate(element=>element.getBoundingClientRect().height);
-    const heights=await grid.locator('.data-grid-filter-row input.idsTextField-input,.data-grid-filter-row button[role="combobox"]').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height));
+    await expect(grid.locator('.idsDataGrid-filterRow')).toHaveAttribute('data-size',size);
+    const expected=await grid.locator('.idsDataGrid-search .idsField-group').evaluate(element=>element.getBoundingClientRect().height);
+    const heights=await grid.locator('.idsDataGrid-filterRow input.idsField-input,.idsDataGrid-filterRow button[role="combobox"]').evaluateAll(elements=>elements.map(element=>element.getBoundingClientRect().height));
     expect(heights).toHaveLength(5);for(const height of heights)expect(height).toBeCloseTo(expected,0);
     expect(await row.evaluate(element=>element.getBoundingClientRect().height)).toBeCloseTo(bodyHeight,0);
     const opened=await open(grid,'담당 팀 필터');

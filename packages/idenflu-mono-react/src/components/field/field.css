@@ -21,8 +21,7 @@
   border: 1px solid var(--control-border);
   border-radius: var(--field-group-radius, var(--control-radius));
   background: var(--field-group-background, var(--surface-raised));
-  transition: border-color var(--motion-fast, 120ms) var(--motion-easing, ease),
-    box-shadow var(--motion-fast, 120ms) var(--motion-easing, ease);
+  transition: border-color 120ms ease-in-out, box-shadow 120ms ease-in-out;
 
   /* Input 스타일 초기화 */
   & .idsField-input {
@@ -102,8 +101,7 @@
   color: var(--text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
-  transition: border-color var(--motion-fast) var(--motion-easing) box-shadow
-    var(--motion-fast) var(--motion-easing);
+  transition: border-color 120ms ease-in-out, box-shadow 120ms ease-in-out;
 
   &::placeholder {
     color: var(--text-muted);

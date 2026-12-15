@@ -7,7 +7,7 @@
   }
 
   &:has(+ .idsField-suffix) {
-    padding-inline-start: var(--control-gap);
+    padding-inline-start: var(--space-02);
   }
 }
 

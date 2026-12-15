@@ -1,8 +1,8 @@
 .idsSlides-root {
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
-  padding: var(--space-6);
+  gap: var(--space-08);
+  padding: var(--space-06);
   border: 1px solid var(--border);
 
   &[data-has-height] {
@@ -24,7 +24,7 @@
   }
 
   @media (max-width: 600px) {
-    padding: var(--space-5);
+    padding: var(--space-05);
   }
 }
 
@@ -34,7 +34,7 @@
 }
 
 .idsSlides-description {
-  margin-top: var(--space-2);
+  margin-top: var(--space-02);
   color: var(--text-secondary);
 }
 
@@ -90,5 +90,5 @@
 
 .idsSlides-actions {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }

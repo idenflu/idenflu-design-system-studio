@@ -103,7 +103,7 @@ test('virtual result selection covers filtered records beyond rendered rows and 
     await click(checkbox(f.node,'검색 결과 전체 선택'));
     assert.deepEqual(changes.at(-1),rows.map(row=>row.id));
     await input(f.node.querySelector('input[type="search"]'),'항목 30');
-    assert.match(f.node.querySelector('.data-grid-selection-count').textContent,/30개 선택됨/);
+    assert.match(f.node.querySelector('.idsDataGrid-selectionCount').textContent,/30개 선택됨/);
     await click(checkbox(f.node,'검색 결과 전체 선택'));
     assert.equal(changes.at(-1).length,29);
     assert.equal(changes.at(-1).includes('id-30'),false);
@@ -132,12 +132,12 @@ test('switching virtualization on and off preserves selection and restores each 
     await f.render(h(DataGrid,{...base,virtualized:true}));
     assert.ok(checkbox(f.node,'검색 결과 전체 선택'));
     assert.equal(f.node.querySelector('.idsPagination-root'),null);
-    assert.match(f.node.querySelector('.data-grid-selection-count').textContent,/5개 선택됨/);
+    assert.match(f.node.querySelector('.idsDataGrid-selectionCount').textContent,/5개 선택됨/);
     await f.render(h(DataGrid,{...base,virtualized:false}));
     assert.ok(checkbox(f.node,'현재 페이지 전체 선택'));
     assert.ok(f.node.querySelector('.idsPagination-root'));
     assert.equal(f.node.querySelectorAll('tbody tr').length,5);
-    assert.match(f.node.querySelector('.data-grid-selection-count').textContent,/5개 선택됨/);
+    assert.match(f.node.querySelector('.idsDataGrid-selectionCount').textContent,/5개 선택됨/);
   } finally {await f.dispose();}
 });
 
@@ -146,14 +146,14 @@ test('external scroll reset restores the virtual window without clearing its sel
   const base={...props,virtualized:true,selectable:true,defaultSelectedRowIds:['id-1']};
   const prototype=dom.window.HTMLElement.prototype;
   // JSDOM has no layout, so give the virtualizer a visible scroll viewport.
-  Object.defineProperty(prototype,'clientHeight',{configurable:true,get(){return this.classList.contains('data-grid-scroll')?480:0;}});
-  Object.defineProperty(prototype,'clientWidth',{configurable:true,get(){return this.classList.contains('data-grid-scroll')?640:0;}});
+  Object.defineProperty(prototype,'clientHeight',{configurable:true,get(){return this.classList.contains('idsDataGrid-scroll')?480:0;}});
+  Object.defineProperty(prototype,'clientWidth',{configurable:true,get(){return this.classList.contains('idsDataGrid-scroll')?640:0;}});
   try {
     await f.render(h(DataGrid,{...base,scrollResetKey:0}));
-    const viewport=f.node.querySelector('.data-grid-scroll');
+    const viewport=f.node.querySelector('.idsDataGrid-scroll');
     await act(async()=>{viewport.scrollTop=800;viewport.scrollLeft=160;viewport.dispatchEvent(new Event('scroll'));});
     await f.render(h(DataGrid,{...base,scrollResetKey:1}));
-    assert.equal(f.node.querySelector('.data-grid-scroll'),viewport);
+    assert.equal(f.node.querySelector('.idsDataGrid-scroll'),viewport);
     assert.equal(viewport.scrollTop,0);assert.equal(viewport.scrollLeft,0);
     await act(async()=>{viewport.dispatchEvent(new Event('scroll'));});
     assert.ok(f.node.querySelector('tr[data-grid-row-id="id-1"]'));
@@ -182,6 +182,6 @@ test('virtual empty and loading states expose only valid accessible row position
       assert.ok(index>=1&&index<=count);
     }
     assert.equal(node.querySelectorAll('tbody tr[data-grid-row-id]').length,0);
-    assert.ok(node.querySelector('.data-grid-state'));
+    assert.ok(node.querySelector('.idsDataGrid-state'));
   }
 });

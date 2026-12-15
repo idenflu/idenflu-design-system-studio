@@ -7,7 +7,6 @@
   max-inline-size: 100%;
   vertical-align: middle;
   color: var(--text);
-  font-family: var(--font-family-body);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
@@ -135,7 +134,7 @@
     border: 0;
     border-radius: 999px;
     background-color: var(--switch-track-color);
-    transition: background-color var(--motion-fast) var(--motion-easing);
+    transition: background-color 120ms ease-in-out;
 
     &::after {
       content: "";
@@ -146,7 +145,7 @@
       block-size: var(--switch-thumb);
       border-radius: 50%;
       background-color: var(--color-white);
-      transition: inset-inline-start var(--motion-fast) var(--motion-easing);
+      transition: inset-inline-start 120ms ease-in-out;
     }
   }
 

@@ -1,3 +1,4 @@
+import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
@@ -58,7 +59,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       suffixDecorative = false,
       labelPosition = "top",
       alignment,
-      size = "md",
+      size: sizeProp,
       containerClassName,
       className,
       "aria-describedby": describedBy,
@@ -67,6 +68,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
     },
     ref
   ) {
+    const size = useControlSize(sizeProp);
     const generated = React.useId();
     const inputId = id || `field-${generated}`;
     const inputRef = React.useRef<HTMLInputElement>(null);

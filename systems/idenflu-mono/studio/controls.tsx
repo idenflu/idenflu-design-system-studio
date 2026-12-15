@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
-import { Button, Dialog, Icon, Segmented, Select, Slider, Tooltip } from '@idenflu/mono-react';
+import { Button, Dialog, Icon, IconButton, Segmented, Select, Slider, Tooltip } from '@idenflu/mono-react';
 
 type PreferenceKey = 'fontSize' | 'lineHeight' | 'spacing' | 'controlHeight' | 'radius';
 type PreferenceFont = 'pretendard' | 'wanted-sans';
@@ -50,7 +50,7 @@ function ColorField({token,label,value,custom,onChange,onReset}:{token:ColorToke
     <div className="studio-preferences-color-inputs">
       <input type="color" aria-label={`${label} 색상 선택`} value={value} onChange={event => onChange(event.target.value)} />
       <input id={id} className="idsTextField-input" type="text" value={draft} maxLength={7} spellCheck={false} autoComplete="off" aria-label={`${label} HEX`} aria-invalid={!validColor(draft)} aria-describedby="studio-color-format studio-color-contrast" onChange={event => setDraft(event.target.value)} onBlur={() => { if (validColor(draft)) onChange(draft); else setDraft(value); }} onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); if (validColor(draft)) onChange(draft); } else if (event.key === 'Escape' && draft !== value) { event.preventDefault(); event.stopPropagation(); setDraft(value); } }} />
-      <button type="button" className="icon-button" aria-label={`${label} 색상 초기화`} disabled={!custom} onClick={onReset}><span aria-hidden="true">↺</span></button>
+      <IconButton type="button" label={`${label} 색상 초기화`} disabled={!custom} onClick={onReset}><span aria-hidden="true">↺</span></IconButton>
     </div>
   </div>;
 }
@@ -96,9 +96,9 @@ export function StudioSettings({ tooltipPosition }: { tooltipPosition?: 'bottom'
   }, [open]);
   const fields: [PreferenceKey, string][] = [['fontSize','글자 크기'],['lineHeight','행간'],['spacing','여백'],['controlHeight','컨트롤 높이'],['radius','모서리']];
   return <>
-    <Tooltip content="화면 조정" position={tooltipPosition}><button ref={trigger} type="button" className="icon-button studio-settings-open" aria-label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="studio-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></button></Tooltip>
+    <Tooltip content="화면 조정" position={tooltipPosition}><IconButton ref={trigger} type="button" className="studio-settings-open" label="화면 조정" aria-haspopup="dialog" aria-expanded={open} aria-controls="studio-settings-dialog" onClick={() => open ? close() : setOpen(true)}><Icon name="settings" /></IconButton></Tooltip>
     {createPortal(<Dialog id="studio-settings-dialog" open={open} modal={false} onOpenChange={next => next ? setOpen(true) : close()} aria-labelledby="react-settings-title" aria-describedby="react-settings-description">
-      <header className="studio-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><button type="button" id="studio-preferences-close" className="icon-button" aria-label="화면 조정 닫기" onClick={close}><Icon name="x" /></button></header>
+      <header className="studio-preferences-header"><div><h2 id="react-settings-title">화면 조정</h2><p id="react-settings-description">변경사항은 이 브라우저에 자동 저장됩니다.</p></div><IconButton type="button" id="studio-preferences-close" label="화면 조정 닫기" onClick={close}><Icon name="x" /></IconButton></header>
       <div className="studio-preferences-body" ref={body}>
         <section aria-labelledby="studio-font-title">
           <h3 id="studio-font-title" className="studio-preferences-section-title">폰트</h3>
@@ -145,8 +145,8 @@ export function ThemeControl({ tooltipPosition }: { tooltipPosition?: 'bottom' }
     return () => observer.disconnect();
   }, []);
   const label = `${theme === 'dark' ? '라이트' : '다크'} 모드로 전환`;
-  return <Tooltip content={label} position={tooltipPosition}><button type="button" className="icon-button theme-toggle" aria-label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
+  return <Tooltip content={label} position={tooltipPosition}><IconButton type="button" className="theme-toggle" label={label} aria-pressed={theme === 'dark'} onClick={() => selectTheme(theme === 'dark' ? 'light' : 'dark')}>
     <Icon name="moon" size={18} className="theme-icon-moon" />
     <Icon name="sun" size={18} className="theme-icon-sun" />
-  </button></Tooltip>;
+  </IconButton></Tooltip>;
 }

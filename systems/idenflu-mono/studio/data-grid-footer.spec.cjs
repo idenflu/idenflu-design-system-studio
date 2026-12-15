@@ -5,7 +5,7 @@ const metric=(footer,label)=>footer.locator('dt').filter({hasText:new RegExp(`^$
 
 test('custom footer follows search, filters and selection including hidden selected rows',async({page})=>{
   await page.goto(route);
-  const grid=gridFor(page),footer=grid.locator('.data-grid-footer');
+  const grid=gridFor(page),footer=grid.locator('.idsDataGrid-footer');
   const queriedAt=await footer.locator('time').getAttribute('datetime');
   await expect(metric(footer,'조회')).toHaveText('6 / 6건');
   await expect(metric(footer,'조회 예산 합계')).toHaveText('7,400,000원');
@@ -32,14 +32,14 @@ test('custom footer follows search, filters and selection including hidden selec
   await expect(footer.locator('time')).toHaveAttribute('datetime',queriedAt);
   await expect(grid.getByRole('status')).toContainText('검색 결과가 없습니다.');
   await expect(grid.getByRole('status')).toContainText('1개 선택됨');
-  await expect(footer.locator('.idsPagination-root,.data-grid-page-size')).toHaveCount(0);
+  await expect(footer.locator('.idsPagination-root,.idsDataGrid-pageSize')).toHaveCount(0);
 });
 
 test('last query timestamp changes on successful refresh and stays fixed during loading or local interaction',async({page})=>{
   await page.clock.install({time:new Date('2026-11-04T00:00:00Z')});
   await page.goto(route);
   await page.clock.pauseAt(new Date('2026-11-04T00:05:00Z'));
-  const grid=gridFor(page),footer=grid.locator('.data-grid-footer');
+  const grid=gridFor(page),footer=grid.locator('.idsDataGrid-footer');
   const time=footer.locator('time'),initial=await time.getAttribute('datetime');
   await page.clock.runFor(1000);
   await grid.getByRole('checkbox',{name:'디자인 시스템 선택',exact:true}).check();
@@ -62,7 +62,7 @@ test('last query timestamp changes on successful refresh and stays fixed during 
 
 test('custom footer metrics and last query timestamp fit narrow and themed pages',{tag:['@mobile','@theme']},async({page})=>{
   await page.goto(route);
-  const grid=gridFor(page),footer=grid.locator('.data-grid-footer');
+  const grid=gridFor(page),footer=grid.locator('.idsDataGrid-footer');
   await footer.scrollIntoViewIfNeeded();
   await expect(footer.locator('time')).toBeVisible();
   await expect(footer.locator('dt')).toHaveCount(4);

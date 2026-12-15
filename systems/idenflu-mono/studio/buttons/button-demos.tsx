@@ -193,7 +193,7 @@ export function ButtonDemos() {
       </Section>
       <Section
         title="선택형 버튼 사이즈"
-        description="버튼과 같은 sm 30px·md 36px·lg 42px 높이를 사용하며, 아이콘과 간격도 함께 조정됩니다."
+        description="버튼과 같은 sm 32px·md 36px·lg 40px 높이를 사용하며, 아이콘과 좌우 패딩도 함께 조정됩니다."
       >
         <div className="react-studio-stack">
           {sizes.map((size) => (

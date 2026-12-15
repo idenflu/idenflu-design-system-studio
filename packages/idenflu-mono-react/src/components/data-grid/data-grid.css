@@ -1,122 +1,660 @@
-.data-grid-toolbar-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-2); max-width:100%; }
-.data-grid { display:flex; flex-direction:column; min-width:0; min-height:0; max-width:100%; border:1px solid var(--border); border-radius:var(--radius-control); background:var(--field-background); color:var(--text); font-size:var(--font-size-body); line-height:var(--line-height-body); }
-.data-grid > :is(.data-grid-toolbar,.data-grid-footer) { flex:none; }
-.data-grid[data-fill-height] { flex:1 1 0; }
-.data-grid-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-4); padding:var(--space-4); }
-.data-grid-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:var(--space-2); min-width:0; }
-.data-grid-heading strong { font-weight:var(--font-weight-semibold); overflow-wrap:anywhere; }
-.data-grid-heading > span { color:var(--text-secondary); font-size:var(--font-size-caption); white-space:nowrap; }
-.data-grid-tools { position:relative; display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--space-2); min-height:var(--control-height); max-width:100%; }
-.data-grid-export-error { flex-basis:100%; margin:0; }
-.data-grid-search { width:240px; max-width:100%; min-width:0; }
-.data-grid-search input::-webkit-search-cancel-button { display:none; }
-.data-grid-tools .idsPopover-content { width:240px; max-width:calc(100vw - 48px); }
-@media (hover:none) {
-.data-grid-tools .idsTooltip-content { pointer-events:none; }
+.idsDataGrid-root {
+  --data-grid-header-height: 48px;
+
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--control-radius);
+  background: var(--surface-raised);
+  color: var(--text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-body);
+
+  & > :is(.idsDataGrid-toolbar, .idsDataGrid-footer) {
+    flex: none;
+  }
+
+  & .idsDataGrid-table {
+    min-width: 0;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+
+    & :is(th, td) {
+      overflow-wrap: anywhere;
+    }
+
+    & thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      height: var(--data-grid-header-height);
+      padding-block: 0;
+      background: var(--surface);
+      border-top: 0;
+      border-bottom: 1px solid var(--border);
+
+      &:is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+        z-index: 5;
+        background: var(--surface);
+      }
+    }
+
+    &[data-interactive] tbody tr {
+      cursor: default;
+
+      &[data-row-selectable="true"] {
+        cursor: pointer;
+      }
+    }
+
+    & tbody tr {
+      &[data-selected="true"] > td {
+        background: var(--surface-selected);
+      }
+
+      &:has(> .idsDataGrid-stateCell) {
+        background: transparent;
+      }
+
+      &:last-child > .idsDataGrid-stateCell {
+        border-bottom: 0;
+      }
+    }
+
+    &:has(.idsDataGrid-stateCell) {
+      height: 100%;
+    }
+
+    & .idsDataGrid-virtualSpacer > td {
+      padding: 0;
+      border: 0;
+      font-size: 0;
+      line-height: 0;
+      background: transparent !important;
+    }
+
+    @media (max-width: 600px) {
+      & tbody :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+        position: static;
+      }
+
+      & thead :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+        inset-inline-start: auto !important;
+      }
+    }
+  }
+
+  & :is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+    position: sticky;
+    z-index: 1;
+    background: var(--surface-raised);
+  }
+
+  & .idsDataGrid-pinned {
+    border-inline-end: 1px solid var(--border-subtle);
+  }
+
+  & .idsDataGrid-selectColumn {
+    width: 52px;
+  }
+
+  & .idsDataGrid-selectCell {
+    inset-inline-start: 0;
+    padding-inline: var(--space-04);
+  }
+
+  & .idsDataGrid-stateCell {
+    height: 100%;
+    padding: 0;
+    text-align: center;
+  }
+
+  & .idsDataGrid-filterRow > td {
+    position: sticky;
+    top: var(--data-grid-header-height);
+    z-index: 2;
+    padding: var(--space-02);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+
+    &:is(.idsDataGrid-pinned, .idsDataGrid-selectCell) {
+      z-index: 4;
+      background: var(--surface);
+    }
+
+    &:has(.idsSelect-root.idsSelect-open) {
+      z-index: 10;
+    }
+  }
 }
-.data-grid-column-options { display:grid; gap:var(--space-2); }
-.data-grid-column-options > p { color:var(--text-secondary); font-size:var(--font-size-caption); }
-.data-grid-column-options .idsSelection-label { min-block-size:32px; }
-.data-grid-selection { display:flex; align-items:center; flex:none; gap:var(--space-2); max-width:100%; padding-inline-end:var(--space-2); border-inline-end:1px solid var(--divider); }
-.data-grid-selection-space { display:none; }
-.data-grid-heading > .data-grid-selection-count { color:var(--text); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); white-space:nowrap; }
-.data-grid-scroll { max-width:100%; overflow:auto; border-block:1px solid var(--border); }
-.data-grid-viewport { flex:1 1 auto; }
-.data-grid-viewport > .data-grid-scroll { min-height:0; }
-.data-grid-viewport > .idsTable-scrollbarHeader { background:var(--surface); }
-.data-grid-scroll:focus-visible { outline:none; box-shadow:inset 0 0 0 2px var(--focus-on-light); }
-.data-grid .data-grid-table { min-width:0; table-layout:fixed; border-collapse:separate; border-spacing:0; }
-.data-grid-table th, .data-grid-table td { overflow-wrap:anywhere; }
-.data-grid .data-grid-table thead th { position:sticky; top:0; z-index:1; background:var(--surface); border-top:0; border-bottom:1px solid var(--border); }
-.data-grid .data-grid-table tbody tr:last-child > .data-grid-state-cell { border-bottom:0; }
-.data-grid-sort { display:flex; align-items:center; justify-content:inherit; gap:var(--space-2); width:100%; min-height:24px; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-align:inherit; cursor:pointer; }
-.data-grid-sort > span:first-child { min-width:0; }
-.data-grid-sort:hover:not(:disabled) { color:var(--text); }
-.data-grid-sort:focus-visible { outline:none; box-shadow:inset 0 0 0 2px var(--focus-on-light); }
-.data-grid-sort:disabled { cursor:default; }
-.data-grid-sort-icon { display:inline-flex; align-items:center; gap:var(--space-1); flex:none; color:var(--text-muted); }
-.data-grid-sort-icon.is-active { color:var(--primary); }
-.data-grid-sort-icon .idsIcon-root { width:14px; height:14px; }
-.data-grid-sort-priority { font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); font-variant-numeric:tabular-nums; }
-.data-grid .data-grid-table[data-interactive] tbody tr[data-row-selectable="true"] { cursor:pointer; }
-.data-grid .data-grid-select-column { width:52px; }
-.data-grid .data-grid-select-cell { padding-inline:var(--space-4); }
-.data-grid-select-cell .idsSelection { inline-size:var(--choice-size); }
-.data-grid-select-cell .idsSelection-label { min-block-size:var(--choice-size); gap:0; }
-.data-grid .data-grid-state-cell { padding:0; text-align:center; }
-.data-grid .data-grid-table tbody tr:has(> .data-grid-state-cell) { background:transparent; }
-.data-grid-state { position:sticky; inset-inline-start:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-3); min-height:220px; max-width:100%; padding:var(--space-8); color:var(--text-secondary); }
-.data-grid .data-grid-table:has(.data-grid-state-cell) { height:100%; }
-.data-grid .data-grid-state-cell, .data-grid-state { height:100%; }
-.data-grid-state > .idsIcon-root { width:24px; height:24px; }
-.data-grid-state strong { color:var(--text); font-weight:var(--font-weight-medium); }
-.data-grid-state p { margin:0; }
-.data-grid-footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-3) var(--space-4); padding:var(--space-3) var(--space-4); }
-.data-grid-footer > .component-helper { margin:0; font-variant-numeric:tabular-nums; }
-.data-grid-footer--custom { min-width:0; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
-.data-grid-footer--custom > * { min-width:0; max-width:100%; }
-.data-grid-page-tools { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:var(--space-4); margin-inline-start:auto; max-width:100%; }
-.data-grid-page-size { display:flex; align-items:center; gap:var(--space-2); color:var(--text-secondary); font-size:var(--font-size-caption); }
-.data-grid-page-size > span { white-space:nowrap; }
-.data-grid { --data-grid-header-height:48px; }
-.data-grid[data-density="compact"] { --data-grid-header-height:40px; }
-.data-grid .data-grid-table thead th { height:var(--data-grid-header-height); padding-block:0; }
-.data-grid-sort { padding-inline-end:var(--space-3); }
-.data-grid-table th[style*="end"] .data-grid-sort { justify-content:flex-end; }
-.data-grid-table th[style*="center"] .data-grid-sort { justify-content:center; }
-.data-grid-resize { position:absolute; inset-block:0; inset-inline-end:0; z-index:5; width:9px; touch-action:none; cursor:col-resize; }
-.data-grid-resize::after { content:""; position:absolute; inset-block:var(--space-3); inset-inline-end:0; width:1px; background:var(--border); }
-.data-grid-resize:hover::after, .data-grid-resize:focus-visible::after { width:2px; background:var(--primary); }
-.data-grid-resize:focus-visible { outline:2px solid var(--focus-on-light); outline-offset:-2px; }
-.data-grid .data-grid-filter-row > td { position:sticky; top:var(--data-grid-header-height); z-index:2; padding:var(--space-2); background:var(--surface); border-bottom:1px solid var(--border); vertical-align:top; }
-.data-grid .data-grid-table thead th { z-index:3; }
-.data-grid-filter-row .idsSelect-root { min-width:0; }
-.data-grid .data-grid-filter-row > td:has(.idsSelect-root.idsSelect-open) { z-index:10; }
-.data-grid-filter-row .idsSelect-trigger { min-width:0; }
-.data-grid-filter-row .idsTextField-input { box-sizing:border-box; height:var(--control-height); padding-inline:var(--space-02); }
-.data-grid-number-filter { display:flex; align-items:center; gap:var(--space-1); min-width:0; }
-.data-grid-number-filter > input { min-width:0; }
-.data-grid-number-filter > input::-webkit-inner-spin-button { appearance:none; }
-.data-grid-number-filter > span { flex:none; color:var(--text-muted); }
-.data-grid-number-filter > input[type="number"] { appearance:textfield; }
-.data-grid .data-grid-pinned, .data-grid .data-grid-select-cell { position:sticky; z-index:1; background:var(--field-background); }
-.data-grid .data-grid-select-cell { inset-inline-start:0; }
-.data-grid .data-grid-pinned { border-inline-end:1px solid var(--divider); }
-.data-grid .data-grid-table thead th:is(.data-grid-pinned,.data-grid-select-cell) { top:0; z-index:5; background:var(--surface); }
-.data-grid .data-grid-filter-row > td:is(.data-grid-pinned,.data-grid-select-cell) { top:var(--data-grid-header-height); z-index:4; background:var(--surface); }
-.data-grid .data-grid-table tbody tr[data-selected="true"] > td { background:var(--selected-surface); }
-.data-grid-scroll:not([data-scrolling]) .data-grid-table tbody tr:hover:not([data-selected="true"]) > td:not(.data-grid-state-cell) { background:var(--surface-hover); }
-.data-grid-scroll[data-scrolling] .data-grid-table tbody tr:hover:not([data-selected="true"]) { background:transparent; }
-.data-grid-cell-content { display:flex; align-items:center; justify-content:inherit; gap:var(--space-2); min-width:0; }
-.data-grid-cell-content > span:first-child { min-width:0; flex:1; }
-.idsDataGrid-emptyValue { color:var(--text-secondary); }
-.data-grid-cell-content > .data-grid-edit-button { flex:0 0 28px; width:28px; height:28px; min-height:0; padding:6px; color:var(--text-secondary); }
-.data-grid-selection-actions { display:flex; align-items:center; flex-wrap:wrap; justify-content:flex-end; gap:var(--space-2); }
-.data-grid-editor { display:flex; flex-wrap:wrap; align-items:start; gap:var(--space-1); min-width:0; }
-.data-grid-editor > .idsTextField-input { flex:1 1 96px; min-width:0; }
-.data-grid-editor-controls { display:flex; align-items:center; gap:var(--space-1); }
-.data-grid-editor-controls .icon-button { width:28px; height:var(--control-height); min-height:0; padding:6px; }
-.data-grid-editor-error { flex-basis:100%; color:var(--danger-text); font-size:var(--font-size-caption); line-height:var(--line-height-caption); }
-.data-grid-page-size > .idsSelect-field { display:flex; align-items:center; gap:var(--space-02); }
-.data-grid-page-size .idsField-label { margin:0; white-space:nowrap; }
-.data-grid-page-size .idsSelect-trigger { width:96px; }
-.data-grid-page-size .idsSelect-popup { top:auto; bottom:calc(100% + var(--space-01)); }
-.data-grid .data-grid-table[data-interactive] tbody tr { cursor:default; }
-.data-grid .data-grid-table .data-grid-virtual-spacer > td { padding:0; border:0; font-size:0; line-height:0; background:transparent !important; }
-.data-grid-virtual-spacer { pointer-events:none; }
-@media (max-width:600px) {
-.data-grid-toolbar { align-items:flex-start; }
-.data-grid-tools { width:100%; column-gap:var(--space-1); }
-.data-grid-selection { padding-inline-end:0; border-inline-end:0; }
-.data-grid-selection-actions { column-gap:var(--space-1); }
-/* Reserve only built-in controls; custom selection actions mount when selected. */
-.data-grid-selection-space { display:flex; flex:none; gap:var(--space-1); }
-.data-grid-selection-space > span { flex:none; width:var(--control-height); height:var(--control-height); }
-.data-grid-search { flex:1 1 100%; width:100%; min-width:0; }
-.data-grid-tools .idsPopover-root { flex:none; }
-.data-grid-footer { align-items:flex-start; }
-.data-grid-footer .idsPagination-button { min-width:32px; padding-inline:var(--space-01); }
-.data-grid-page-tools { width:100%; justify-content:space-between; gap:var(--space-3); margin:0; }
-.data-grid .data-grid-table tbody .data-grid-pinned, .data-grid .data-grid-table tbody .data-grid-select-cell { position:static; }
-.data-grid .data-grid-table thead :is(.data-grid-pinned,.data-grid-select-cell) { inset-inline-start:auto !important; }
+
+.idsDataGrid-default {
+  --data-grid-header-height: 48px;
+}
+
+.idsDataGrid-compact {
+  --data-grid-header-height: 40px;
+}
+
+.idsDataGrid-fillHeight {
+  flex: 1 1 0;
+}
+
+.idsDataGrid-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-04);
+  padding: var(--space-04);
+
+  @media (max-width: 600px) {
+    align-items: flex-start;
+  }
+}
+
+.idsDataGrid-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-02);
+  min-width: 0;
+
+  & strong {
+    font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
+  }
+
+  & > span {
+    color: var(--text-secondary);
+    font-size: var(--font-size-caption);
+    white-space: nowrap;
+  }
+
+  & > .idsDataGrid-selectionCount {
+    color: var(--text);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.idsDataGrid-tools,
+.idsDataGrid-toolbarActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-02);
+  max-width: 100%;
+}
+
+.idsDataGrid-tools {
+  position: relative;
+  justify-content: flex-end;
+  min-height: var(--control-height);
+
+  & .idsPopover-content {
+    width: 240px;
+    max-width: calc(100vw - 48px);
+  }
+
+  @media (hover: none) {
+    & .idsTooltip-content {
+      pointer-events: none;
+    }
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+    column-gap: var(--space-01);
+
+    & .idsPopover-root {
+      flex: none;
+    }
+  }
+}
+
+.idsDataGrid-exportError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-danger);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.idsDataGrid-search {
+  width: 240px;
+  max-width: 100%;
+  min-width: 0;
+
+  & input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
+.idsDataGrid-columnOptions {
+  display: grid;
+  gap: var(--space-02);
+
+  & > p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--font-size-caption);
+  }
+
+  & .idsSelection-label {
+    min-block-size: 32px;
+  }
+}
+
+.idsDataGrid-selection {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: var(--space-02);
+  max-width: 100%;
+  padding-inline-end: var(--space-02);
+  border-inline-end: 1px solid var(--border-subtle);
+
+  @media (max-width: 600px) {
+    padding-inline-end: 0;
+    border-inline-end: 0;
+  }
+}
+
+.idsDataGrid-selectionActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-02);
+
+  @media (max-width: 600px) {
+    column-gap: var(--space-01);
+  }
+}
+
+.idsDataGrid-selectionSpace {
+  display: none;
+
+  @media (max-width: 600px) {
+    /* Reserve only built-in controls; custom actions mount when selected. */
+    display: flex;
+    flex: none;
+    gap: var(--space-01);
+
+    & > span {
+      flex: none;
+      width: var(--control-height);
+      height: var(--control-height);
+    }
+  }
+}
+
+.idsDataGrid-viewport {
+  flex: 1 1 auto;
+
+  & > .idsDataGrid-scroll {
+    min-height: 0;
+  }
+
+  & > .idsTable-scrollbarHeader {
+    background: var(--surface);
+  }
+}
+
+.idsDataGrid-scroll {
+  max-width: 100%;
+  overflow: auto;
+  border-block: 1px solid var(--border);
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  &:not([data-scrolling]) .idsDataGrid-table tbody tr:hover:not([data-selected="true"]) > td:not(.idsDataGrid-stateCell) {
+    background: var(--surface-hover);
+  }
+
+  &[data-scrolling] .idsDataGrid-table tbody tr:hover:not([data-selected="true"]) {
+    background: transparent;
+  }
+}
+
+.idsDataGrid-sort {
+  display: flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: var(--space-02);
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  padding-inline-end: var(--space-03);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+
+  & > span:first-child {
+    min-width: 0;
+  }
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.idsDataGrid-table {
+  & th[style*="end"] .idsDataGrid-sort {
+    justify-content: flex-end;
+  }
+
+  & th[style*="center"] .idsDataGrid-sort {
+    justify-content: center;
+  }
+}
+
+.idsDataGrid-sortIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-01);
+  flex: none;
+  color: var(--primary);
+
+  & .idsIcon-root {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+.idsDataGrid-sortPriority {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.idsDataGrid-selectCell {
+  & .idsSelection {
+    inline-size: var(--selection-size);
+  }
+
+  & .idsSelection-label {
+    min-block-size: var(--selection-size);
+    gap: 0;
+  }
+}
+
+.idsDataGrid-resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 5;
+  width: 9px;
+  touch-action: none;
+  cursor: col-resize;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: var(--space-03);
+    inset-inline-end: 0;
+    width: 1px;
+    background: var(--border);
+  }
+
+  &:is(:hover, :focus-visible)::after {
+    width: 2px;
+    background: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
+.idsDataGrid-filterRow {
+  & :is(.idsSelect-root, .idsSelect-trigger) {
+    min-width: 0;
+  }
+
+  & .idsField-input {
+    box-sizing: border-box;
+    height: var(--control-height);
+    padding-inline: var(--space-02);
+  }
+}
+
+.idsDataGrid-numberFilter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-01);
+  min-width: 0;
+
+  & > input {
+    min-width: 0;
+
+    &::-webkit-inner-spin-button {
+      appearance: none;
+    }
+
+    &[type="number"] {
+      appearance: textfield;
+    }
+  }
+
+  & > span {
+    flex: none;
+    color: var(--text-muted);
+  }
+}
+
+.idsDataGrid-cellContent {
+  display: flex;
+  align-items: center;
+  justify-content: inherit;
+  gap: var(--space-02);
+  min-width: 0;
+
+  & > span:first-child {
+    min-width: 0;
+    flex: 1;
+  }
+
+  & > .idsDataGrid-editButton {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    min-height: 0;
+    padding: 6px;
+    color: var(--text-secondary);
+  }
+}
+
+.idsDataGrid-emptyValue {
+  color: var(--text-secondary);
+}
+
+.idsDataGrid-editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--space-01);
+  min-width: 0;
+
+  & > .idsField-input {
+    flex: 1 1 96px;
+    box-sizing: border-box;
+    min-width: 0;
+  }
+}
+
+.idsDataGrid-editorControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-01);
+
+  & .idsIconButton-root {
+    width: 28px;
+    height: var(--control-height);
+    min-height: 0;
+    padding: 6px;
+  }
+}
+
+.idsDataGrid-editorError {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-danger);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+
+.idsDataGrid-state {
+  position: sticky;
+  inset-inline-start: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  gap: var(--space-03);
+  min-height: 220px;
+  height: 100%;
+  max-width: 100%;
+  padding: var(--space-08);
+  color: var(--text-secondary);
+
+  & > .idsIcon-root {
+    width: 24px;
+    height: 24px;
+  }
+
+  & strong {
+    color: var(--text);
+    font-weight: var(--font-weight-medium);
+  }
+
+  & p {
+    margin: 0;
+  }
+}
+
+.idsDataGrid-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-03) var(--space-04);
+  padding: var(--space-03) var(--space-04);
+
+  @media (max-width: 600px) {
+    align-items: flex-start;
+
+    & .idsPagination-button {
+      min-width: 32px;
+      padding-inline: var(--space-01);
+    }
+  }
+}
+
+.idsDataGrid-status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+  font-variant-numeric: tabular-nums;
+}
+
+.idsDataGrid-customFooter {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+
+  & > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.idsDataGrid-pageTools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--space-04);
+  margin-inline-start: auto;
+  max-width: 100%;
+
+  @media (max-width: 600px) {
+    width: 100%;
+    justify-content: space-between;
+    gap: var(--space-03);
+    margin: 0;
+  }
+}
+
+.idsDataGrid-pageSize {
+  display: flex;
+  align-items: center;
+  gap: var(--space-02);
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+
+  & > .idsSelect-field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-02);
+  }
+
+  & .idsField-label {
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  & .idsSelect-trigger {
+    width: 96px;
+  }
+
+  & .idsSelect-popup {
+    top: auto;
+    bottom: calc(100% + var(--space-01));
+  }
+}
+
+.idsDataGrid-virtualSpacer {
+  pointer-events: none;
+}
+
+.idsDataGrid-visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }

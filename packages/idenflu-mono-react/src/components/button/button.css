@@ -12,8 +12,7 @@
   min-height: var(--control-height);
   overflow-wrap: anywhere;
   padding: 0 var(--control-padding-inline);
-  transition: background-color var(--motion-fast) var(--motion-easing) color
-    var(--motion-fast) var(--motion-easing);
+  transition: background-color 120ms ease-in-out color 120ms ease-in-out;
   width: auto;
   word-break: keep-all;
 

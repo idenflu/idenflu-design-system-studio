@@ -1,3 +1,4 @@
+import { useControlSize } from "../../shared/control-size";
 import * as React from "react";
 import { cva } from "class-variance-authority";
 import { RequiredMark } from "../../shared/RequiredMark";
@@ -115,7 +116,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       disabled,
       readOnly,
       required,
-      size = "md",
+      size: sizeProp,
       helperText,
       error: externalError,
       className,
@@ -138,6 +139,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
     },
     ref
   ) {
+    const size = useControlSize(sizeProp);
     const uid = React.useId();
     const inputId = id || `number-${uid}`;
     const places = Number.isInteger(decimals)

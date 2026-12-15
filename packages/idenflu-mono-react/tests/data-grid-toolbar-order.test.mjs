@@ -44,7 +44,7 @@ const input = async (element,value) => {
     element.dispatchEvent(new Event('input',{bubbles:true}));
   });
 };
-const toolbar = node => node.querySelector('.data-grid-tools');
+const toolbar = node => node.querySelector('.idsDataGrid-tools');
 const controlNames = node => [...toolbar(node).querySelectorAll('button,input')]
   .filter(element => !element.closest('[hidden]'))
   .map(nameOf);
@@ -83,7 +83,7 @@ test('toolbar groups follow the requested DOM order and preserve consumer action
     await f.render({...base,toolbarOrder:['actions','export','selection','columns','resetFilters','density','columnFilters','search']});
     assert.deepEqual(controlNames(f.node),['새 작업 1','새 작업 2','CSV 내보내기',...selection,'표시 열','필터 초기화','촘촘한 행 간격','컬럼 필터','검색']);
     assert.equal(toolbar(f.node).children.length,8,'keyed groups add no DOM wrappers');
-    assert.ok(toolbar(f.node).lastElementChild.classList.contains('data-grid-search'));
+    assert.ok(toolbar(f.node).lastElementChild.classList.contains('idsDataGrid-search'));
     assert.deepEqual([...toolbar(f.node).querySelectorAll('[tabindex]')].map(element => element.getAttribute('tabindex')),[],'controls keep natural tab order');
   } finally { await f.dispose(); }
 });
@@ -123,7 +123,7 @@ test('moving groups preserves selection, nested component state and an open colu
     assert.equal(columnsButton.getAttribute('aria-expanded'),'true');
     assert.equal(f.node.querySelector('tbody input[type="checkbox"]').checked,true);
     await click(button(f.node,'선택 해제'));
-    assert.equal(f.node.querySelector('.data-grid-selection'),null);
+    assert.equal(f.node.querySelector('.idsDataGrid-selection'),null);
     assert.equal(f.node.querySelector('tbody input[type="checkbox"]').checked,false);
   } finally { await f.dispose(); }
 });
@@ -135,7 +135,7 @@ test('reordered search, density, filters, columns and CSV retain their behavior'
     window.showSaveFilePicker = async () => ({createWritable:async () => ({write:async blob => { csv = await blob.text(); },close:async () => {}})});
     await f.render({...props,exportable:true,showColumnFilterToggle:true,toolbarOrder:['export','columns','density','columnFilters','resetFilters','search']});
     await click(button(f.node,'촘촘한 행 간격'));
-    assert.equal(f.node.querySelector('.data-grid').getAttribute('data-density'),'compact');
+    assert.equal(f.node.querySelector('.idsDataGrid-root').getAttribute('data-density'),'compact');
     await input(f.node.querySelector('input[type="search"]'),'Alpha');
     assert.deepEqual(shownNames(f.node),['Alpha']);
     await click(button(f.node,'CSV 내보내기'));
@@ -148,15 +148,15 @@ test('reordered search, density, filters, columns and CSV retain their behavior'
     await click(button(f.node,'필터 초기화'));
     assert.deepEqual(shownNames(f.node),['Alpha','Beta']);
     await click(button(f.node,'표시 열'));
-    await click(f.node.querySelector('.data-grid-column-options label:last-child input'));
+    await click(f.node.querySelector('.idsDataGrid-columnOptions label:last-child input'));
     assert.equal(f.node.querySelectorAll('thead tr:first-child th').length,2,'selection and name columns remain visible');
-    assert.equal(f.node.querySelector('.data-grid-column-options').getAttribute('data-size'),'md');
+    assert.equal(f.node.querySelector('.idsDataGrid-columnOptions').getAttribute('data-size'),'md');
   } finally { window.showSaveFilePicker = previousPicker; await f.dispose(); }
 });
 
 test('toolbar size scopes inherited controls while explicit sizes, rows and footer retain their own scope', async () => {
   const f = fixture();
-  const base = {...props,defaultSelectedRowIds:['a'],selectionActions:h(Button,null,'선택 작업'),toolbarActions:h(React.Fragment,null,h(Button,null,'상속 작업'),h(Button,{size:'lg'},'큰 작업'))};
+  const base = {...props,defaultSelectedRowIds:['a'],selectionActions:h(Button,null,'선택 작업'),toolbarActions:h(React.Fragment,null,h(Button,null,'상속 작업'),h(Button,{size:'lg'},'큰 작업'),h(Button,{size:'md'},'중간 작업'))};
   try {
     await f.render(base);
     assert.equal(toolbar(f.node).getAttribute('data-size'),'sm');
@@ -164,13 +164,14 @@ test('toolbar size scopes inherited controls while explicit sizes, rows and foot
       await f.render({...base,toolbarSize:size});
       assert.equal(toolbar(f.node).getAttribute('data-size'),size);
       for (const name of ['선택 작업','상속 작업','촘촘한 행 간격','선택 해제','표시 열']) {
-        assert.equal(button(f.node,name).closest('[data-size]'),toolbar(f.node),`${name} inherits the toolbar size`);
+        assert.equal(button(f.node,name).closest('[data-size]').getAttribute('data-size'),size,`${name} inherits the toolbar size`);
       }
-      assert.equal(f.node.querySelector('input[type="search"]').closest('[data-size]'),toolbar(f.node));
+      assert.equal(f.node.querySelector('input[type="search"]').closest('[data-size]').getAttribute('data-size'),size);
       assert.equal(button(f.node,'큰 작업').getAttribute('data-size'),'lg');
-      assert.equal(f.node.querySelector('.data-grid-column-options').getAttribute('data-size'),'md');
-      assert.equal(f.node.querySelector('.data-grid-viewport').closest('[data-size]'),null);
-      assert.equal(f.node.querySelector('.data-grid-footer').closest('[data-size]'),null);
+      assert.equal(button(f.node,'중간 작업').getAttribute('data-size'),'md');
+      assert.equal(f.node.querySelector('.idsDataGrid-columnOptions').getAttribute('data-size'),'md');
+      assert.equal(f.node.querySelector('.idsDataGrid-viewport').closest('[data-size]'),null);
+      assert.equal(f.node.querySelector('.idsDataGrid-footer').closest('[data-size]'),null);
     }
   } finally { await f.dispose(); }
 });
@@ -196,7 +197,7 @@ test('column filters inherit toolbar size without resetting filters, selection o
   try {
     await f.render(base);
     await click(button(f.node,'컬럼 필터'));
-    const filterRow = f.node.querySelector('.data-grid-filter-row');
+    const filterRow = f.node.querySelector('.idsDataGrid-filterRow');
     const text = filterRow.querySelector('input[aria-label="이름 필터"]');
     const minimum = filterRow.querySelector('input[aria-label="금액 최솟값"]');
     const maximum = filterRow.querySelector('input[aria-label="금액 최댓값"]');
@@ -218,11 +219,11 @@ test('column filters inherit toolbar size without resetting filters, selection o
 
     for (const size of ['sm','md','lg']) {
       await f.render({...base,toolbarSize:size});
-      assert.equal(f.node.querySelector('.data-grid-filter-row'),filterRow,'size changes retain the filter controls');
+      assert.equal(f.node.querySelector('.idsDataGrid-filterRow'),filterRow,'size changes retain the filter controls');
       assert.equal(filterRow.getAttribute('data-size'),size);
       assert.equal(toolbar(f.node).getAttribute('data-size'),size);
       for (const control of [text,minimum,maximum,select]) {
-        assert.equal(control.closest('[data-size]'),filterRow,'text, numeric and select filters inherit the row scope');
+        assert.equal(control.closest('[data-size]').getAttribute('data-size'),size,'text, numeric and select filters inherit the row scope');
       }
       assert.equal(text.value,'a');
       assert.equal(minimum.value,'5');
@@ -233,12 +234,12 @@ test('column filters inherit toolbar size without resetting filters, selection o
       assert.equal(f.node.querySelector('tbody tr[data-grid-row-id="a"] input[type="checkbox"]').checked,true);
       assert.deepEqual([filterChanges.length,selectionChanges.length,sortChanges.length],changeCounts,'size changes do not publish data changes');
       assert.equal(f.node.querySelector('tbody').closest('[data-size]'),null);
-      assert.equal(f.node.querySelector('tbody input[type="checkbox"]').closest('[data-size]'),null);
-      assert.equal(f.node.querySelector('.data-grid-footer').closest('[data-size]'),null);
-      assert.equal(f.node.querySelector('.data-grid').getAttribute('data-density'),'default');
-      const columnOptions = f.node.querySelector('.data-grid-column-options');
+      assert.equal(f.node.querySelector('tbody input[type="checkbox"]').closest('[data-size]').getAttribute('data-size'),'md');
+      assert.equal(f.node.querySelector('.idsDataGrid-footer').closest('[data-size]'),null);
+      assert.equal(f.node.querySelector('.idsDataGrid-root').getAttribute('data-density'),'default');
+      const columnOptions = f.node.querySelector('.idsDataGrid-columnOptions');
       assert.equal(columnOptions.getAttribute('data-size'),'md');
-      assert.equal(columnOptions.querySelector('input').closest('[data-size]'),columnOptions);
+      assert.equal(columnOptions.querySelector('input').closest('[data-size]').getAttribute('data-size'),'md');
       assert.equal(button(f.node,'표시 열').getAttribute('aria-expanded'),'true');
     }
   } finally { await f.dispose(); }
