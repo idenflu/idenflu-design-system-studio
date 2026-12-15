@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const sample = '/systems/idenflu-mono/index.html?layout=sidebar';
-const activePanel = page => page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+const activePanel = page => page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 
 async function openProfile(page) {
   await page.getByRole('button', { name: /사용자 메뉴/ }).click();

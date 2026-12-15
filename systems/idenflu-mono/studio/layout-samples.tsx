@@ -53,7 +53,7 @@ function WorkspaceTabsToolbar({workspaceRef,items,onSelect}: {workspaceRef:React
   const toolbar=React.useRef<HTMLDivElement>(null);
   const [scroll,setScroll]=React.useState({overflow:false,previous:false,next:false});
   React.useEffect(()=>{
-    const list=workspaceRef.current?.querySelector<HTMLElement>('.layout-workspace-tabs > .tab-list');
+    const list=workspaceRef.current?.querySelector<HTMLElement>('.layout-workspace-tabs > .idsTabs-list');
     if(!list)return;
     const update=()=>{
       const showingControls=toolbar.current?.dataset.overflow==='true';
@@ -68,7 +68,7 @@ function WorkspaceTabsToolbar({workspaceRef,items,onSelect}: {workspaceRef:React
     list.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);observe();
     return ()=>{mutations.disconnect();observer?.disconnect();list.removeEventListener('scroll',update);window.removeEventListener('resize',update);};
   },[workspaceRef]);
-  const move=(direction:number)=>{const list=workspaceRef.current?.querySelector<HTMLElement>('.layout-workspace-tabs > .tab-list');if(list)list.scrollBy({left:direction*Math.max(160,list.clientWidth*.7),behavior:'auto'});};
+  const move=(direction:number)=>{const list=workspaceRef.current?.querySelector<HTMLElement>('.layout-workspace-tabs > .idsTabs-list');if(list)list.scrollBy({left:direction*Math.max(160,list.clientWidth*.7),behavior:'auto'});};
   return <div ref={toolbar} className="layout-tabs-toolbar" data-overflow={scroll.overflow?'true':undefined}>
     {scroll.overflow&&<div className="layout-tabs-scroll-controls"><IconButton size="sm" className="layout-tabs-scroll-button" label="이전 탭 보기" disabled={!scroll.previous} onClick={()=>move(-1)}><Icon name="keyboard-arrow-left"/></IconButton><IconButton size="sm" className="layout-tabs-scroll-button" label="다음 탭 보기" disabled={!scroll.next} onClick={()=>move(1)}><Icon name="keyboard-arrow-right"/></IconButton></div>}
     <DropdownMenu align="end" label="열린 탭과 탭 관리" trigger={<Button variant="outline"><span className="layout-tabs-trigger-icon"><Icon name="keyboard-arrow-down"/></span><span className="layout-tabs-trigger-label" aria-hidden="true">열린 탭</span><span className="sr-only">열린 탭 메뉴</span></Button>} onSelect={onSelect}>{items.map(item=><DropdownMenuItem key={item.value} value={item.value} disabled={item.disabled}>{item.label}</DropdownMenuItem>)}</DropdownMenu>
@@ -172,7 +172,7 @@ export function SidebarLayoutSample() {
   },[tabs,projects]);
   React.useEffect(()=>{const shortcut=(event:KeyboardEvent)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')){event.preventDefault();setSearch('');setSearchOpen(true);}};document.addEventListener('keydown',shortcut);return()=>document.removeEventListener('keydown',shortcut);},[]);
   React.useEffect(()=>{if(searchOpen)searchInput.current?.focus();},[searchOpen]);
-  React.useEffect(()=>{if(deleteProjectIds)deleteCancel.current?.focus();else if(deleteConfirmed.current){deleteConfirmed.current=false;workspaceRef.current?.querySelector<HTMLElement>('.tab-panel:not([hidden]) .data-grid-scroll')?.focus();}},[deleteProjectIds]);
+  React.useEffect(()=>{if(deleteProjectIds)deleteCancel.current?.focus();else if(deleteConfirmed.current){deleteConfirmed.current=false;workspaceRef.current?.querySelector<HTMLElement>('.idsTabs-panel:not([hidden]) .data-grid-scroll')?.focus();}},[deleteProjectIds]);
   React.useEffect(()=>{if(!notificationOpen)return;setNotificationNow(Date.now());const timer=window.setInterval(()=>setNotificationNow(Date.now()),60_000);return()=>window.clearInterval(timer);},[notificationOpen]);
   React.useEffect(()=>{const media=window.matchMedia('(min-width: 901px)');const change=()=>{if(media.matches)setMobileOpen(false);};media.addEventListener('change',change);return()=>media.removeEventListener('change',change);},[]);
   const createProject=(draft:ProjectDraft)=>{const id=`PRJ-${String(Math.max(0,...projects.map(project=>Number(project.id.split('-')[1])))+1).padStart(3,'0')}`;setProjects(values=>[{...draft,id,owner:currentMember.name,status:'준비 중',progress:0},...values]);setCreateOpen(false);openProject(id);setNotice(`“${draft.name}” 프로젝트를 만들었습니다.`);};
@@ -227,7 +227,7 @@ export function SidebarLayoutSample() {
   const tabMenuItems=[...tabs.map(tab=>({value:`tab:${tab.key}`,label:`${tabTitle(tab)}${tab.key===active?' (현재)':''}`})),{value:'others',label:'다른 작업 탭 닫기',disabled:tabs.length<=(active==='home'?1:2)},{value:'all',label:'작업 탭 모두 닫기',disabled:tabs.length===1}];
   const workspaceTabItems=tabs.map(tab=>({value:tab.key,label:<><span>{tabTitle(tab)}</span>{tab.page==='home'&&<span className="sr-only"> (고정)</span>}</>,closable:tab.page!=='home',closeLabel:`${tabTitle(tab)} 탭 닫기`,content:<div className="layout-page-content">{renderPage(tab)}</div>}));
   return <div className="layout-sample-app">
-    <a className="layout-sample-skip" href="#workspace-content" onClick={event=>{event.preventDefault();document.querySelector<HTMLElement>('.layout-workspace-tabs .tab-panel:not([hidden])')?.focus();}}>콘텐츠로 바로가기</a>
+    <a className="layout-sample-skip" href="#workspace-content" onClick={event=>{event.preventDefault();document.querySelector<HTMLElement>('.layout-workspace-tabs .idsTabs-panel:not([hidden])')?.focus();}}>콘텐츠로 바로가기</a>
     <aside className="layout-workspace-sidebar" aria-label="사이드바"><SidebarNavigation {...sidebarProps}/></aside>
     <header className="layout-workspace-topbar" aria-label="탑바"><div className="layout-topbar-location"><Button variant="ghost" className="layout-mobile-menu" aria-label="메뉴 열기" aria-expanded={mobileOpen} onClick={()=>setMobileOpen(true)}><Icon name="menu"/></Button><nav aria-label="현재 위치">{breadcrumbs.map((title,index)=><React.Fragment key={`${index}-${title}`}>{index>0&&<Icon name="keyboard-arrow-right"/>}{index===breadcrumbs.length-1?<strong aria-current="page">{title}</strong>:<span>{title}</span>}</React.Fragment>)}</nav></div>
       <div className="layout-topbar-tools"><Button variant="outline" className="layout-quick-search" onClick={()=>{setSearch('');setSearchOpen(true);}} aria-label="빠른 검색"><Icon name="search"/><span>메뉴 및 프로젝트 검색</span><kbd>⌘ K</kbd></Button><ThemeControl tooltipPosition="bottom"/>

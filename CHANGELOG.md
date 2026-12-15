@@ -27,6 +27,8 @@
 
 ### 호환성
 
+- Tabs의 루트, 목록, 탭 버튼, 닫을 수 있는 탭의 래퍼, 닫기 버튼, 패널 선택자를 각각 `.idsTabs-root`, `.idsTabs-list`, `.idsTabs-tab`, `.idsTabs-item`, `.idsTabs-close`, `.idsTabs-panel`로 변경합니다. 방향은 `.idsTabs-horizontal`과 `.idsTabs-vertical`로 선택합니다.
+
 - Tree 루트의 `.demo-tree`는 `.idsTree-root`로, `.tree-item`, `.tree-children`, `.tree-category`, `.tree-category-label`은 각각 `.idsTree-item`, `.idsTree-children`, `.idsTree-categoryGroup`, `.idsTree-categoryLabel`로 바뀝니다. 선택 항목은 `.idsTree-item[aria-current="true"]`로 선택합니다. 펼침 영역과 토글에는 `.idsTree-branch`와 `.idsTree-summary`를 사용합니다.
 - 날짜·시간·일시 피커의 루트는 각각 `.idsDatePicker-root`, `.idsTimePicker-root`, `.idsDateTimePicker-root`로 선택합니다. 입력과 열기 버튼은 `.idsField-input`과 `.idsField-action`, 범위 필드는 `.idsDatePicker-rangeGroup`을 사용합니다. 팝업은 각 루트 접두사의 `-popup`, 날짜 버튼은 `.idsDatePicker-day`, 시간 옵션은 `.idsTimePicker-option`으로 선택합니다. 날짜 버튼의 확정 범위와 미리보기는 `[data-in-range]`, `[data-preview-range]`, `[data-preview-end]`를 사용합니다.
 - Card의 `.demo-card`, `.card-label`, `.card-title`, `.card-description`, `.card-footer`는 각각 `.idsCard-root`, `.idsCard-label`, `.idsCard-title`, `.idsCard-description`, `.idsCard-footer`로 변경합니다. 기본 모서리는 `0px`이며, 모서리를 둥글게 하려면 `radius`를 지정합니다.

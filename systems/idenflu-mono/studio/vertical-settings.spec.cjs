@@ -1,7 +1,7 @@
 const { test, expect } = require('@playwright/test');
 
 const sample = '/systems/idenflu-mono/index.html?layout=sidebar';
-const panel = page => page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+const panel = page => page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 
 async function navigate(page, label) {
   await page.locator('.layout-tree-navigation:visible').getByRole('button', { name: label, exact: true }).click();

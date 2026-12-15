@@ -5,7 +5,7 @@ for (const height of [1000, 520]) {
     test.skip(isMobile);
     await page.setViewportSize({width:1440,height});
     await page.goto('/systems/idenflu-mono/index.html?layout=sidebar');
-    await page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])').getByRole('button',{name:'새 프로젝트',exact:true}).click();
+    await page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])').getByRole('button',{name:'새 프로젝트',exact:true}).click();
     const project=page.getByRole('dialog',{name:'새 프로젝트',exact:true});
     const body=project.locator('.idsDialog-content');
     if (height === 520) await body.evaluate(element=>{element.style.maxHeight='160px';});
@@ -27,7 +27,7 @@ for (const height of [1000, 520]) {
     await project.getByRole('button',{name:'취소',exact:true}).click();
 
     await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:'멤버 관리',exact:true}).click();
-    await page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])').getByRole('button',{name:'멤버 초대',exact:true}).click();
+    await page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])').getByRole('button',{name:'멤버 초대',exact:true}).click();
     const invite=page.getByRole('dialog',{name:'멤버 초대',exact:true});
     await invite.getByRole('combobox',{name:/소속 팀:/}).click();
     await invite.getByRole('option',{name:'브랜드 디자인',exact:true}).click();

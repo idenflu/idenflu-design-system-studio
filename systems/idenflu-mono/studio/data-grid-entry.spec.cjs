@@ -11,7 +11,7 @@ async function recordEntry(page,title,control){
     document.addEventListener('click',()=>{
       let attempts=0;
       const sample=()=>{
-        const panel=document.querySelector('.layout-workspace-tabs > .tab-panel:not([hidden])');
+        const panel=document.querySelector('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
         const grid=panel?.querySelector('.data-grid');
         const scroll=grid?.querySelector('.data-grid-scroll');
         if(scroll&&panel.querySelector('h1')?.textContent===title){

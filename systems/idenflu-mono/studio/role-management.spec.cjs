@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
 const sample='/systems/idenflu-mono/index.html?layout=sidebar';
-const panel=page=>page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 const detail=page=>panel(page).getByRole('region',{name:'역할 상세',exact:true});
 const list=page=>panel(page).getByRole('group',{name:'역할 목록',exact:true});
 
@@ -73,7 +73,7 @@ test('organization role management opens one workspace tab and selects its maste
     await expect(detail(page).getByRole('tab',{name:/^알림/})).toBeVisible();
   }
   await navigateToRoles(page,isMobile);
-  await expect(page.locator('.layout-workspace-tabs > .tab-list').getByRole('tab',{name:'역할 관리',exact:true})).toHaveCount(1);
+  await expect(page.locator('.layout-workspace-tabs > .idsTabs-list').getByRole('tab',{name:'역할 관리',exact:true})).toHaveCount(1);
   if(!isMobile){
     const master=await list(page).boundingBox(),selected=await detail(page).boundingBox();
     expect(master).not.toBeNull();expect(selected).not.toBeNull();

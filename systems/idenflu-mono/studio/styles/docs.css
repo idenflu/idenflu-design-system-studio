@@ -61,7 +61,7 @@
 .route-text-fields .field-stack { max-width: 640px; }
 .route-selection .selection-grid, .route-selection .switch-examples { max-width: 680px; }
 .route-selection .switch-examples { margin-top: var(--space-7); }
-.route-tabs .tabs { max-width: 800px; }
+.route-tabs .idsTabs-root { max-width: 800px; }
 .route-feedback .component-body { max-width: 760px; }
 .route-accordion .idsAccordion-root { max-width: 800px; }
 .route-buttons .variant-grid { max-width: 880px; }

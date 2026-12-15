@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 
 const sample='/systems/idenflu-mono/index.html?layout=sidebar';
 const calendarURL=`${sample}#/equipment/inspections`;
-const panel=page=>page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 const calendar=page=>panel(page).getByRole('region',{name:'점검 캘린더',exact:true});
 const agenda=page=>panel(page).getByRole('complementary',{name:'선택한 날짜의 점검',exact:true});
 const editor=page=>page.getByRole('dialog',{name:/^점검 일정 (등록|수정)$/});

@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 
 const sample='/systems/idenflu-mono/index.html?layout=sidebar';
-const panel=page=>page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 const detail=page=>panel(page).getByRole('region',{name:'역할 상세',exact:true});
 const roleList=page=>panel(page).getByRole('group',{name:'역할 목록',exact:true});
 const search=page=>detail(page).getByRole('searchbox',{name:'사용 권한 검색',exact:true});

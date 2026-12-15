@@ -1,155 +1,178 @@
-.tab-list {
+.idsTabs-root {
+  min-width: 0;
+}
+
+.idsTabs-list {
   display: flex;
+  max-width: 100%;
+  overflow-x: auto;
   border-bottom: 1px solid var(--border);
 }
-.tab {
+
+.idsTabs-tab {
   position: relative;
+  box-sizing: border-box;
   min-height: var(--control-height);
-  padding: var(--space-2) var(--space-4) calc(var(--space-unit) * 2.5);
+  padding: 0 var(--control-padding-inline);
   border: 0;
-  border-radius: var(--radius-control);
+  border-radius: var(--control-radius);
   background: transparent;
   color: var(--text-secondary);
+  font-family: inherit;
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
   white-space: nowrap;
-}
-.tab:hover {
-  color: var(--text);
-  background: var(--surface);
-}
-.tab[aria-selected="true"] {
-  color: var(--primary);
-  box-shadow: inset 0 -2px var(--primary);
-}
-.tab:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--focus-on-light);
-}
-.tab-panel {
-  padding-block: var(--space-3);
-}
-.tab-panel:focus-visible {
-  outline: 2px solid var(--focus-on-light);
-  outline-offset: -2px;
-}
-.tab-panel h4 {
-  margin: 0 0 calc(var(--space-unit) * 1.5);
-  font-size: var(--font-size-body);
-  line-height: var(--line-height-body);
-  font-weight: var(--font-weight-semibold);
-}
-.tab-panel > p {
-  color: var(--text-secondary);
-}
-@media (max-width: 600px) {
-  .tab {
-    padding-inline: var(--space-3);
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    color: var(--text);
+    background: var(--surface);
+  }
+
+  &[aria-selected="true"] {
+    color: var(--primary);
+    box-shadow: inset 0 -2px var(--primary);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 2px var(--focus);
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+    background: transparent;
+    cursor: not-allowed;
   }
 }
-.tab {
-  min-height: var(--control-height);
-  padding-block: 0;
-  padding-inline: var(--control-px);
-}
-.tabs .tab:disabled {
-  color: var(--disabled-text);
-  background: transparent;
-  cursor: not-allowed;
-}
-.tabs {
-  min-width: 0;
-}
-.tabs .tab-list {
-  max-width: 100%;
-  overflow-x: auto;
-}
-.tabs[data-orientation="horizontal"] > .tab-list {
-  scrollbar-width: none;
-}
-.tabs[data-orientation="horizontal"] > .tab-list::-webkit-scrollbar {
-  display: none;
-}
-.tab-item {
+
+.idsTabs-item {
   position: relative;
   display: flex;
   flex: none;
+
+  & > .idsTabs-tab {
+    padding-inline-end: calc(var(--space-04) + 24px);
+  }
 }
-.tab-item .tab {
-  padding-inline-end: calc(var(--space-4) + 24px);
-}
-.tab-close {
+
+.idsTabs-close {
   position: absolute;
-  inset-inline-end: var(--space-2);
+  inset-inline-end: var(--space-02);
   top: 50%;
   display: grid;
   place-items: center;
+  box-sizing: border-box;
   width: 22px;
   height: 22px;
   margin-top: -11px;
   padding: 3px;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   color: var(--text-secondary);
+  cursor: pointer;
+
+  & .idsIcon-root {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--surface-hover);
+    color: var(--text);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    color: var(--text-disabled);
+    cursor: not-allowed;
+  }
 }
-.tab-close .idsIcon-root {
-  width: 14px;
-  height: 14px;
+
+.idsTabs-panel {
+  padding-block: var(--space-03);
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+
+  & h4 {
+    margin: 0 0 calc(var(--space-unit) * 1.5);
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  & > p {
+    color: var(--text-secondary);
+  }
 }
-.tab-close:hover:not(:disabled) {
-  background: var(--surface-hover);
-  color: var(--text);
+
+/* Orientation */
+
+.idsTabs-horizontal {
+  & > .idsTabs-list {
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
 }
-.tab-close:focus-visible {
-  outline: 2px solid var(--focus-on-light);
-  outline-offset: -2px;
-}
-.tab-close:disabled {
-  color: var(--disabled-text);
-  cursor: not-allowed;
-}
-.tabs[data-orientation="vertical"] {
+
+.idsTabs-vertical {
   display: grid;
   grid-template-columns: minmax(0, min(42%, 180px)) minmax(0, 1fr);
-  column-gap: var(--space-4);
+  column-gap: var(--space-04);
   align-items: start;
-}
-.tabs[data-orientation="vertical"] > .tab-list {
-  flex-direction: column;
-  min-width: 0;
-  align-self: stretch;
-  border-bottom: 0;
-  border-inline-end: 1px solid var(--border);
-  overflow-x: visible;
-}
-.tabs[data-orientation="vertical"] > .tab-list .tab {
-  width: 100%;
-  text-align: start;
-  white-space: normal;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-.tabs[data-orientation="vertical"] > .tab-list .tab .idsIcon-root {
-  color: inherit;
-}
-.tabs[data-orientation="vertical"] > .tab-list .tab[aria-selected="true"] {
-  box-shadow: none;
-}
-.tabs[data-orientation="vertical"]
-  > .tab-list
-  .tab[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  width: 2px;
-  background: var(--primary);
-}
-.tabs[data-orientation="vertical"] > .tab-list .tab:focus-visible {
-  box-shadow: inset 0 0 0 2px var(--focus-on-light);
-}
-.tabs[data-orientation="vertical"] > .tab-panel {
-  min-width: 0;
-  padding: 0;
-  overflow-wrap: anywhere;
+
+  & > .idsTabs-list {
+    flex-direction: column;
+    min-width: 0;
+    align-self: stretch;
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--border);
+    overflow-x: visible;
+
+    & .idsTabs-tab {
+      width: 100%;
+      text-align: start;
+      white-space: normal;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+
+      & .idsIcon-root {
+        color: inherit;
+      }
+
+      &[aria-selected="true"] {
+        box-shadow: none;
+
+        &::after {
+          content: "";
+          position: absolute;
+          inset-block: 0;
+          inset-inline-end: 0;
+          width: 2px;
+          background: var(--primary);
+        }
+      }
+
+      &:focus-visible {
+        box-shadow: inset 0 0 0 2px var(--focus);
+      }
+    }
+  }
+
+  & > .idsTabs-panel {
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
 }

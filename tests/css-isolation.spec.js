@@ -49,7 +49,7 @@ test('React components keep their geometry without the optional document reset',
   await expect(page.locator('#components .button')).toHaveCSS('box-sizing', 'border-box');
   await expect(page.locator('#components .idsTextField-input')).toHaveCSS('height', '36px');
   await expect(page.locator('#components .idsTextField-input')).toHaveCSS('width', '240px');
-  await expect(page.locator('#components .tab-list')).toHaveCSS('display', 'flex');
+  await expect(page.locator('#components .idsTabs-list')).toHaveCSS('display', 'flex');
   expect(await hostMetrics(page)).toEqual(before);
 });
 
@@ -251,3 +251,58 @@ for (const variant of ['default', 'divided']) {
     await expect(footer.getByRole('button', {name:'탭 닫기'})).toBeInViewport();
   });
 }
+
+test('Tabs use shared control sizing and orientation styles with only package CSS', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
+  const { Tabs } = require('../packages/idenflu-mono-react/dist/index.cjs');
+  await setup(page);
+  const items = [
+    {value:'one', label:'첫 번째 업무 화면', content:'첫 화면', closable:true},
+    {value:'two', label:'두 번째 업무 화면', content:'둘째 화면'},
+    {value:'three', label:'비활성', content:'비활성 화면', disabled:true, closable:true},
+  ];
+  const markup = renderToStaticMarkup(React.createElement(React.Fragment, null,
+    ...['horizontal','vertical'].map(orientation => React.createElement(Tabs, {
+      key:orientation, orientation, label:orientation, items, onTabClose() {},
+    })),
+  ));
+  const container = page.locator('#components');
+  await container.evaluate((element, {markup, theme}) => {
+    element.innerHTML = markup;
+    document.documentElement.dataset.theme = theme;
+  }, {markup, theme:testInfo.project.use.colorScheme});
+  await addPackageStyles(page);
+
+  const tokenColor = token => container.evaluate((element, token) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${token})`;
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  const horizontal = container.locator('.idsTabs-horizontal');
+  const vertical = container.locator('.idsTabs-vertical');
+  const list = horizontal.getByRole('tablist');
+  const selected = horizontal.getByRole('tab', {selected:true});
+  const disabled = horizontal.getByRole('tab', {name:'비활성'});
+  await expect(list).toHaveCSS('overflow-x', 'auto');
+  expect(await list.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+  await expect(selected).toHaveCSS('min-height', '36px');
+  await expect(selected).toHaveCSS('color', await tokenColor('--primary'));
+  await expect(disabled).toHaveCSS('color', await tokenColor('--text-disabled'));
+  await expect(disabled).toBeDisabled();
+  await expect(horizontal.getByRole('button', {name:'비활성 탭 닫기'})).toBeDisabled();
+  await expect(horizontal.locator('.idsTabs-panel[hidden]').first()).toBeHidden();
+  await expect(vertical).toHaveCSS('display','grid');
+  await expect(vertical.getByRole('tablist')).toHaveCSS('flex-direction','column');
+  const marker = await vertical.getByRole('tab',{selected:true}).evaluate(element => {
+    const style = getComputedStyle(element, '::after');
+    return {width:style.width, color:style.backgroundColor};
+  });
+  expect(marker).toEqual({width:'2px',color:await tokenColor('--primary')});
+  await selected.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(selected).toBeFocused();
+  await expect(selected).toHaveCSS('box-shadow', `${await tokenColor('--focus')} 0px 0px 0px 2px inset`);
+});

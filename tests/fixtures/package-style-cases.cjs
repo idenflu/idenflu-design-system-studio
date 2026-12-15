@@ -42,7 +42,7 @@ function createCases() {
     ['file-upload', '.idsFileUpload-root', h(C.FileUpload,{label:'첨부 파일'})],
     ['toast', '.idsToast-root', h(C.Toast,{onDismiss:noop},'변경사항을 저장했습니다.')],
     ['slides', '.idsSlides-root', h(C.Slides,{slides:[h('p',null,'첫 번째 내용'),h('p',null,'두 번째 내용')]})],
-    ['tabs', '.tabs', h(C.Tabs,{label:'상세 탭',items:[{value:'one',label:'기본',content:'기본 정보'},{value:'two',label:'기록',content:'변경 기록'}]})],
+    ['tabs', '.idsTabs-root', h(C.Tabs,{label:'상세 탭',items:[{value:'one',label:'기본',content:'기본 정보'},{value:'two',label:'기록',content:'변경 기록'}]})],
     ['segmented', '.segmented-control', h(C.Segmented,{label:'보기',options,defaultValue:'one'})],
     ['tree', '.idsTree-root', h(C.Tree,{label:'프로젝트 트리',items:[{value:'root',label:'프로젝트',children:options}],defaultExpanded:['root']})],
     ['number-field', '.idsField-group', h(C.NumberField,{label:'금액',defaultValue:'1000',grouping:true,helperText:'원 단위로 입력하세요.',error:'금액을 확인해주세요.'})],

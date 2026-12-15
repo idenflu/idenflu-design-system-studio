@@ -47,7 +47,7 @@ test('workspace overflow controls scroll tabs without changing the selection', a
   await expect.poll(() => scrollLeft(list)).toBeLessThanOrEqual(1);
   await page.keyboard.press('Escape');
   await expect.poll(() => scrollLeft(list)).toBeLessThanOrEqual(1);
-  const content = page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+  const content = page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
   await content.getByRole('textbox', { name: '워크스페이스 이름', exact: true }).fill('스크롤 유지 검증');
   await content.getByRole('button', { name: '변경사항 저장', exact: true }).click();
   await expect(content.getByRole('status')).toHaveText('변경사항을 저장했습니다.');

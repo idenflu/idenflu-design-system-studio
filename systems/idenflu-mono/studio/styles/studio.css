@@ -482,14 +482,14 @@
 .react-studio-section .detail-list dt {
   color: var(--text-secondary);
 }
-.react-studio-section .tab-panel {
+.react-studio-section .idsTabs-panel {
   display: grid;
   gap: var(--space-2);
 }
-.react-studio-section .tab-panel[hidden] {
+.react-studio-section .idsTabs-panel[hidden] {
   display: none;
 }
-.react-studio-section .tab-panel .detail-list {
+.react-studio-section .idsTabs-panel .detail-list {
   margin-top: var(--space-2);
 }
 .react-studio-popover-body {
@@ -701,7 +701,7 @@
 .react-studio-code pre {
   font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
-.react-datetime-usage .tab-list {
+.react-datetime-usage .idsTabs-list {
   overflow-x: auto;
 }
 .react-datetime-value pre {

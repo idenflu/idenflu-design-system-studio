@@ -1,9 +1,9 @@
 const {test,expect}=require('@playwright/test');
 
 const sample='/systems/idenflu-mono/index.html?layout=sidebar';
-const tabList=page=>page.locator('.layout-workspace-tabs > .tab-list');
+const tabList=page=>page.locator('.layout-workspace-tabs > .idsTabs-list');
 const activeTab=page=>tabList(page).getByRole('tab',{selected:true});
-const panel=page=>page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 const hash=page=>page.evaluate(()=>location.hash);
 
 async function openFromMenu(page,isMobile,name){
@@ -61,7 +61,7 @@ test('deep links open the screen, reload restores the open tabs and invalid rout
   await expect(activeTab(page)).toHaveText('찾을 수 없음');
   await expect(panel(page)).toContainText('#/nope/here');
   // Closing the active not-found tab moves to the previous tab (the earlier not-found address) and then to the project.
-  const closeActive=()=>tabList(page).locator('.tab-item').filter({has:page.getByRole('tab',{selected:true})}).getByRole('button',{name:/탭 닫기$/}).click();
+  const closeActive=()=>tabList(page).locator('.idsTabs-item').filter({has:page.getByRole('tab',{selected:true})}).getByRole('button',{name:/탭 닫기$/}).click();
   await closeActive();
   await expect(activeTab(page)).toHaveText('찾을 수 없음');
   expect(await hash(page)).toBe('#/projects/PRJ-999');

@@ -1,7 +1,7 @@
 const {test,expect}=require('@playwright/test');
 const overview='/systems/idenflu-mono/index.html#/patterns/layout';
 const sample='/systems/idenflu-mono/index.html?layout=sidebar';
-const panel=page=>page.locator('.layout-workspace-tabs > .tab-panel:not([hidden])');
+const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
 async function navigate(page,label,isMobile){
   if(isMobile)await page.getByRole('button',{name:'메뉴 열기',exact:true}).click();
   await page.locator('.layout-tree-navigation:visible').getByRole('button',{name:label,exact:true}).click();
@@ -183,7 +183,7 @@ test('project deletion can be cancelled and removes only confirmed projects and 
   await page.goto(sample);
   const detail=page.getByRole('dialog',{name:'프로젝트 상세',exact:true});
   // Mobile hides inactive tabs; their presence still represents an open screen.
-  const tabs=page.locator('.layout-workspace-tabs > .tab-list');
+  const tabs=page.locator('.layout-workspace-tabs > .idsTabs-list');
   const deletedTab=tabs.getByRole('tab',{name:'디자인 시스템 v2',exact:true,includeHidden:true});
   const retainedTab=tabs.getByRole('tab',{name:'파트너 포털',exact:true,includeHidden:true});
   for(const name of ['디자인 시스템 v2','파트너 포털']){
@@ -319,12 +319,12 @@ test('mobile tabs show the selected screen and allow switching from the open tab
   await page.setViewportSize({width:390,height:844});
   await navigate(page,'워크스페이스 설정',true);
   await navigate(page,'멤버 관리',true);
-  await expect(page.locator('.layout-workspace-tabs > .tab-list [role="tab"]:visible')).toHaveCount(1);
+  await expect(page.locator('.layout-workspace-tabs > .idsTabs-list [role="tab"]:visible')).toHaveCount(1);
   await expect(page.getByRole('tab',{name:'멤버 관리',exact:true})).toBeVisible();
   await page.getByRole('button',{name:'열린 탭 메뉴',exact:true}).click();
   await page.getByRole('menuitem',{name:'전체 프로젝트',exact:true}).click();
   await expect(page.getByRole('tab',{name:'전체 프로젝트',exact:true})).toBeVisible();
-  await expect(page.locator('.layout-workspace-tabs > .tab-list [role="tab"]:visible')).toHaveCount(1);
+  await expect(page.locator('.layout-workspace-tabs > .idsTabs-list [role="tab"]:visible')).toHaveCount(1);
   await expect(panel(page).getByRole('heading',{level:1,name:'전체 프로젝트',exact:true})).toBeVisible();
 });
 

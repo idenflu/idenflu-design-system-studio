@@ -81,3 +81,17 @@ test('closing the first enabled tab selects its next neighbour',async()=>{
   function Example(){const [items,setItems]=React.useState(['a','b']);return h(Tabs,{label:'문서',onTabClose:value=>setItems(values=>values.filter(key=>key!==value)),items:items.map(value=>({value,label:value,closable:true,content:value}))});}
   try{await act(async()=>root.render(h(Example)));await click(node.querySelector('[aria-label="a 탭 닫기"]'));assert.equal(selected(node).textContent,'b');assert.equal(document.activeElement,selected(node));await key(selected(node),'Delete');assert.equal(node.querySelectorAll('[role=tab]').length,0);}finally{await act(async()=>root.unmount());node.remove();}
 });
+
+test('tabs expose namespaced slots and preserve the root className',async()=>{
+  for(const orientation of ['horizontal','vertical']){
+    const f=await fixture({orientation,className:'custom-tabs'});
+    try{
+      const root=f.node.firstElementChild;
+      assert.ok(root.matches(`.idsTabs-root.idsTabs-${orientation}.custom-tabs`));
+      assert.ok(root.querySelector(':scope > .idsTabs-list[role=tablist]'));
+      assert.ok(selected(root).matches('.idsControl.idsTabs-tab[data-size=md]'));
+      assert.ok(root.querySelector('.idsTabs-item > .idsTabs-close'));
+      assert.ok(root.querySelector(':scope > .idsTabs-panel[role=tabpanel]'));
+    }finally{await f.dispose();}
+  }
+});
