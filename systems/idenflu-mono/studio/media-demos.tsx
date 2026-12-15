@@ -589,7 +589,7 @@ function AvatarExamples({ shape }: { shape: "square" | "circle" }) {
         <div className="avatar-example" key={size}>
           <Avatar
             size={size}
-            shape={shape}
+            variant={shape}
             role="img"
             aria-label={people[index].name}
           >
@@ -603,8 +603,8 @@ function AvatarExamples({ shape }: { shape: "square" | "circle" }) {
       <div className="avatar-example">
         <Avatar
           size="lg"
-          shape={shape}
-          variant="neutral"
+          variant={shape}
+          color="neutral"
           role="img"
           aria-label="사용자"
         >
