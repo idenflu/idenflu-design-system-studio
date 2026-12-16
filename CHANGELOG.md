@@ -4,8 +4,12 @@
 
 ## 미배포
 
+## 0.16.0
+
 ### 추가
 
+- `TreeNode.href`로 잎 노드를 링크로 렌더링하고 새 탭 열기를 지원합니다.
+- Studio 문서를 경로별로 구성하고, 사이드바에 Tree를 적용하며 동작 중심의 API 표를 추가합니다.
 - `Skeleton`에 `variant`, `width`, `height`, `animation`을 추가해 모양, 크기, 로딩 애니메이션을 지정할 수 있습니다.
 - `DropdownMenu`에 메뉴 항목의 세로 간격을 조절하는 `density`를 추가합니다. `sm`, `md`, `lg`를 지원하며 기본값은 `md`입니다.
 - `Icon`에 숫자 `size`를 추가합니다. 기본 크기는 16px입니다.
@@ -19,6 +23,10 @@
 
 ### 수정
 
+- `Button`의 기본 너비를 콘텐츠에 맞추고, `fullWidth`를 지정하면 부모 너비를 채웁니다.
+- `Badge`는 크기를 생략하면 주변 크기를 상속합니다.
+- `TextField`와 `NumberField`의 도움말과 오류를 입력의 접근성 설명에 연결합니다.
+- 배포 빌드에 갤러리 스타일과 폰트·파비콘을 포함합니다.
 - Tooltip을 네 방향 모두 트리거 중앙에 정렬하고, 화면 가장자리에서 배치 방향과 위치를 보정합니다.
 - `Dialog`의 기본 너비를 콘텐츠에 맞춥니다. 기존 기본 너비인 640px을 지정하려면 `size="md"`를 사용합니다.
 - `Dialog`와 `Drawer`가 열린 동안 스크롤바 너비를 문서 패딩으로 보정합니다. 배경 배치를 유지하면서 `Drawer`를 화면 가장자리에 맞춥니다.
@@ -70,7 +78,9 @@
 - Progress 셀렉터를 갱신합니다. `.progress-bar`는 `.idsProgress-root`로, 두께·색상 셀렉터는 `.idsProgress-thin`, `.idsProgress-thick`, `.idsProgress-success`, `.idsProgress-warning`, `.idsProgress-danger`로 바뀝니다. 원형은 `.idsCircleProgress-root`, `.idsCircleProgress-success`, `.idsCircleProgress-ring`, `.idsCircleProgress-track`, `.idsCircleProgress-value`, `.idsCircleProgress-label`을 사용합니다. 분할형은 `.idsSegmentedProgress-root`와 `.idsSegmentedProgress-segment`를 사용하고, 완료 구간은 `.idsSegmentedProgress-segment[data-complete]`로 선택합니다.
 - Toast의 기존 상태 `variant`는 `severity`로, `appearance="solid"`는 `variant="fill"`로 옮깁니다. 기존 `.toast` 루트는 `.idsToast-root`로, 배경형 `.idsToast-solid`는 `.idsToast-fill`로 바뀝니다. 상태는 `.idsToast-info`, `.idsToast-success`, `.idsToast-warning`, `.idsToast-danger`로 선택합니다. 메시지·아이콘·동작·닫기 버튼은 각각 `.idsToast-message`, `.idsToast-icon`, `.idsToast-action`, `.idsToast-dismiss`를 사용합니다.
 
-## 0.15.0
+## 0.15.0 — 2026-12-01
+
+[게시 소스 `45fdb48`](https://github.com/idenflu/idenflu-design-system-studio/commit/45fdb48ec8f67e190547b11558c9852228a3c43a) · [게시 워크플로](https://github.com/idenflu/idenflu-design-system-studio/actions/runs/46600311143)
 
 ### 추가
 
