@@ -69,7 +69,7 @@ const badgeClasses = cva("idsBadge-root", {
 });
 
 export const Badge = ({
-  size = "md",
+  size,
   color = "neutral",
   variant = "default",
   rounded = false,
@@ -89,7 +89,7 @@ export const Badge = ({
       contentEditable={undefined}
       draggable={undefined}
       dangerouslySetInnerHTML={undefined}
-      data-size={size}
+      {...(size === undefined ? {} : { "data-size": size })}
       className={badgeClasses({
         color,
         variant: dot ? null : variant,

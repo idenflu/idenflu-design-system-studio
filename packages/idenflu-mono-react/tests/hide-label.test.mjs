@@ -55,10 +55,10 @@ test('TextField hides only its label and removes the horizontal label column', a
     const mark = label.querySelector('.idsField-required');
     assert.equal(mark?.textContent.trim(), '필수');
     assert.equal(mark?.getAttribute('aria-hidden'), 'true');
-    const root = f.container.querySelector('.idsTextField-root');
-    assert.ok(root.matches('.idsTextField-horizontal.idsTextField-alignEnd.email-field'));
-    assert.ok(label.classList.contains('idsTextField-label'));
-    assert.ok(input.matches('.idsTextField-input.email-input'));
+    const root = f.container.querySelector('.idsField-root');
+    assert.ok(root.matches('.idsField-horizontal.idsField-alignEnd.email-field'));
+    assert.ok(label.classList.contains('idsField-label'));
+    assert.ok(input.matches('.idsField-input.email-input'));
 
     await f.render(render(true));
     assert.equal(linkedLabel(f.container, input, true).textContent, '이메일');
@@ -68,13 +68,13 @@ test('TextField hides only its label and removes the horizontal label column', a
     assert.equal(input.value, 'mono@example.com');
     assert.equal(input.getAttribute('aria-invalid'), 'true');
     assert.equal(input.getAttribute('aria-describedby'), 'external-help email-prefix email-help email-error');
-    assert.ok(root.matches('.idsTextField-labelHidden.idsTextField-alignEnd.email-field'));
-    assert.equal(root.classList.contains('idsTextField-horizontal'), false);
-    assert.ok(label.classList.contains('idsTextField-label'));
+    assert.ok(root.matches('.idsField-labelHidden.idsField-alignEnd.email-field'));
+    assert.equal(root.classList.contains('idsField-horizontal'), false);
+    assert.ok(label.classList.contains('idsField-label'));
 
     await f.render(render(false));
     linkedLabel(f.container, input, false);
-    assert.ok(f.container.querySelector('.idsTextField-horizontal'));
+    assert.ok(f.container.querySelector('.idsField-horizontal'));
   } finally { await f.dispose(); }
 });
 
@@ -169,6 +169,6 @@ test('hidden labels retain their control connections in server markup', () => {
     controlIds.add(label.control.id);
   }
   assert.equal(controlIds.size, labels.length);
-  assert.equal(container.querySelector('.idsTextField-horizontal'), null);
+  assert.equal(container.querySelector('.idsField-horizontal'), null);
   assert.equal(container.querySelector('[hidelabel]'), null);
 });

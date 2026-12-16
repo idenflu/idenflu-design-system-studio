@@ -41,7 +41,9 @@ export async function build(destination = resolve(project, 'dist')) {
     .replace('./docs-dist/docs.css', `./${files.docsStyles}`)
     .replace('./docs-dist/app.js', `./${files.docs}`);
   await writeFile(resolve(output, 'index.html'), document);
-  for (const file of ['index.html', 'gallery.css', 'gallery-entry.js', 'gallery-assets']) await cp(resolve(project, file), resolve(destination, file), { recursive: true });
+  for (const file of ['index.html', 'styles.css', 'gallery-entry.js', 'assets']) {
+    await cp(resolve(project, file), resolve(destination, file), { recursive: true });
+  }
   const manifest = { name: 'idenflu-mono', version: pkg.version, files };
   await writeFile(resolve(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;

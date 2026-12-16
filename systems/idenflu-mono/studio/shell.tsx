@@ -493,10 +493,16 @@ export function DocumentShell({
         </div>
         <div className="docs-search">
           <TextField
+            ref={search}
+            id="docs-search"
             label="문서 검색"
-            clearable
+            hideLabel
+            type="search"
             placeholder="문서 검색 · /"
+            autoComplete="off"
+            aria-describedby="docs-search-status"
             size="sm"
+            value={query}
             onChange={(event) => updateSearch(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === "Escape" && query) {
@@ -510,6 +516,9 @@ export function DocumentShell({
               }
             }}
           />
+          <p id="docs-search-status" role="status">
+            {shown.length ? `${shown.length}개 문서` : "검색 결과가 없습니다."}
+          </p>
         </div>
         <nav
           className="docs-navigation"

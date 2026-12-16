@@ -286,13 +286,15 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       onValueChange?.(formatNumber(next, places));
     };
     const suffixId = suffix != null ? `${inputId}-suffix` : undefined;
+    const helperId = `${inputId}-help`;
+    const errorId = `${inputId}-error`;
     const described =
       [
         describedBy,
-        helperText != null && `${inputId}-help`,
+        helperText && helperId,
         suffixId,
         unit && `${inputId}-unit`,
-        error && `${inputId}-error`,
+        error && errorId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
@@ -475,10 +477,9 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
               </button>
             </div>
           </div>
-          {error ? (
-            <p className="idsField-helper idsField-error">{error}</p>
-          ) : (
-            helperText && <p className="idsField-helper">{helperText}</p>
+          {helperText && <p id={helperId} className="idsField-helper">{helperText}</p>}
+          {error && (
+            <p id={errorId} className="idsField-helper idsField-error">{error}</p>
           )}
         </div>
       </div>

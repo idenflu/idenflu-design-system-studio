@@ -35,7 +35,7 @@ test('search TextField clears controlled values through onChange and preserves i
   }
   try {
     await f.render(h(Search));
-    const input=f.container.querySelector('input'), clear=f.container.querySelector('.idsTextField-clear');
+    const input=f.container.querySelector('input'), clear=f.container.querySelector('button[aria-label$=" 지우기"]');
     assert.equal(ref.current,input);assert.equal(clear.hidden,false);
     await click(clear);
     assert.equal(input.value,'');assert.deepEqual(changes,['']);assert.equal(document.activeElement,input);assert.equal(clear.hidden,true);assert.equal(ref.current,input);
@@ -46,7 +46,7 @@ test('uncontrolled search TextField clears the real named input and follows perm
   const f=fixture(), changes=[];let preventReset=false;
   try {
     await f.render(h('form',{onReset:event=>{if(preventReset)event.preventDefault();}},h(TextField,{label:'문서 검색',type:'search',name:'query',defaultValue:'원래 검색어',onChange:event=>changes.push(event.target.value)})));
-    const input=f.container.querySelector('input'),clear=f.container.querySelector('.idsTextField-clear'),form=f.container.querySelector('form');
+    const input=f.container.querySelector('input'),clear=f.container.querySelector('button[aria-label$=" 지우기"]'),form=f.container.querySelector('form');
     await click(clear);assert.equal(input.value,'');assert.deepEqual(changes,['']);assert.equal(new dom.window.FormData(form).get('query'),'');
     preventReset=true;await act(async()=>form.reset());assert.equal(input.value,'');assert.equal(clear.hidden,true);
     preventReset=false;await act(async()=>form.reset());assert.equal(input.value,'원래 검색어');assert.equal(clear.hidden,false);
@@ -58,14 +58,14 @@ test('search clear respects controlled rejection, readonly, disabled and custom 
   const f=fixture(), changes=[];
   try {
     await f.render(h(TextField,{label:'검색',type:'search',value:'유지',onChange:event=>changes.push(event.target.value)}));
-    await click(f.container.querySelector('.idsTextField-clear'));assert.equal(f.container.querySelector('input').value,'유지');assert.equal(f.container.querySelector('.idsTextField-clear').hidden,false);assert.deepEqual(changes,['']);
+    await click(f.container.querySelector('button[aria-label$=" 지우기"]'));assert.equal(f.container.querySelector('input').value,'유지');assert.equal(f.container.querySelector('button[aria-label$=" 지우기"]').hidden,false);assert.deepEqual(changes,['']);
     for(const state of [{readOnly:true},{disabled:true}]) {
       await f.render(h(TextField,{label:'검색',type:'search',value:'유지',...state,onChange:event=>changes.push(event.target.value)}));
-      const clear=f.container.querySelector('.idsTextField-clear');assert.equal(clear.hidden,true);await click(clear);assert.equal(f.container.querySelector('input').value,'유지');
+      const clear=f.container.querySelector('button[aria-label$=" 지우기"]');assert.equal(clear.hidden,true);await click(clear);assert.equal(f.container.querySelector('input').value,'유지');
     }
     await f.render(h(TextField,{label:'검색',type:'search',defaultValue:'검색어',action:h('button',{type:'button'},'사용자 동작')}));
-    assert.equal(f.container.querySelectorAll('button').length,1);assert.equal(f.container.querySelector('.idsTextField-clear'),null);
-    await f.render(h(TextField,{label:'일반 입력',defaultValue:'텍스트'}));assert.equal(f.container.querySelector('.idsTextField-clear'),null);
+    assert.equal(f.container.querySelectorAll('button').length,1);assert.equal(f.container.querySelector('button[aria-label$=" 지우기"]'),null);
+    await f.render(h(TextField,{label:'일반 입력',defaultValue:'텍스트'}));assert.equal(f.container.querySelector('button[aria-label$=" 지우기"]'),null);
   } finally {await f.dispose();}
 });
 
@@ -82,7 +82,7 @@ test('TextField clearable enables text clearing and preserves native form reset'
     })));
     const form = f.container.querySelector('form');
     const input = form.querySelector('input');
-    const clear = form.querySelector('.idsTextField-clear');
+    const clear = form.querySelector('button[aria-label$=" 지우기"]');
     assert.equal(input.type, 'text');
     assert.equal(input.hasAttribute('clearable'), false);
     assert.equal(clear.getAttribute('aria-label'), '입력값 지우기');
@@ -103,7 +103,7 @@ test('TextField clearable enables text clearing and preserves native form reset'
 
 test('TextField clearable can disable search clearing and yields to a custom action', async () => {
   const f = fixture();
-  const clear = () => f.container.querySelector('.idsTextField-clear');
+  const clear = () => f.container.querySelector('button[aria-label$=" 지우기"]');
   const render = props => f.render(h(TextField, {
     label: '검색', type: 'search', defaultValue: '검색어', ...props,
   }));
@@ -361,9 +361,9 @@ test('inline MultiSelect removes chips and clears the remaining values', async (
 test('loading variants expose their status', async () => {
   const f = fixture();
   try {
-    await f.render(h('div', null, h(Spinner, {kind:'dots',label:'동기화 중'}), h(Spinner, {kind:'bars',label:'처리 중'})));
-    assert.equal(f.container.querySelectorAll('.spinner-dots > span').length, 3);
-    assert.equal(f.container.querySelectorAll('.spinner-bars > span').length, 3);
+    await f.render(h('div', null, h(Spinner, {variant:'dots',label:'동기화 중'}), h(Spinner, {variant:'bars',label:'처리 중'})));
+    assert.equal(f.container.querySelectorAll('.idsSpinner-dots .idsSpinner-mark').length, 3);
+    assert.equal(f.container.querySelectorAll('.idsSpinner-bars .idsSpinner-mark').length, 3);
   } finally { await f.dispose(); }
 });
 
@@ -658,21 +658,20 @@ test('Tabs keyboard navigation skips disabled tabs and activates the matching pa
 });
 
 test('Select scrolls keyboard-active options into view', async () => {
-  const f = fixture(); const calls = [];
-  const previous = dom.window.HTMLElement.prototype.scrollIntoView;
-  dom.window.HTMLElement.prototype.scrollIntoView = function (options) { calls.push([this.textContent, options]); };
+  const f = fixture();
   try {
     const options = Array.from({ length: 30 }, (_, index) => ({ value: String(index), label: `옵션 ${index}` }));
     await f.render(h(Select, { label: '목록', options }));
     const trigger = f.container.querySelector('[role=combobox]');
     await click(trigger);
+    const list = f.container.querySelector('[role=listbox]');
+    const lastOption = list.querySelectorAll('[role=option]')[29];
+    list.getBoundingClientRect = () => ({top: 0, bottom: 100});
+    lastOption.getBoundingClientRect = () => ({top: 290, bottom: 300});
     await key(trigger, 'End');
-    assert.equal(calls.at(-1)[0], '옵션 29');
-    assert.equal(calls.at(-1)[1].block, 'nearest');
-    assert.equal(trigger.getAttribute('aria-activedescendant'), f.container.querySelectorAll('[role=option]')[29].id);
+    assert.equal(list.scrollTop, 200);
+    assert.equal(trigger.getAttribute('aria-activedescendant'), lastOption.id);
   } finally {
-    if (previous) dom.window.HTMLElement.prototype.scrollIntoView = previous;
-    else delete dom.window.HTMLElement.prototype.scrollIntoView;
     await f.dispose();
   }
 });

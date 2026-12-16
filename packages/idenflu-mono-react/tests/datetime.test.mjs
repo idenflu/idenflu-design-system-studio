@@ -39,8 +39,8 @@ test('NumberField prefix focuses the input and suffix describes it without chang
   try {
     await f.render(render(false));
     const input = f.container.querySelector('input');
-    const prefix = f.container.querySelector('.idsNumberField-prefix');
-    const suffix = f.container.querySelector('.idsNumberField-suffix');
+    const prefix = f.container.querySelector('.idsField-prefix');
+    const suffix = f.container.querySelector('.idsField-suffix');
     assert.equal(prefix.getAttribute('aria-hidden'), 'true');
     assert.equal(f.container.querySelector('label').control, input);
     assert.equal(input.nextElementSibling, suffix);
@@ -201,7 +201,7 @@ test('DateRangePicker previews a prospective range on hover without committing i
     await act(async () => target.dispatchEvent(new MouseEvent('pointerover', { bubbles: true })));
     assert.ok(target.hasAttribute('data-preview-end'));
     assert.ok(f.container.querySelector('[aria-label="2020년 1월 15일"]').hasAttribute('data-preview-range'));
-    assert.match(f.container.querySelector('.idsDatePicker-rangeSummary').textContent, /2020-01-12 – 2020-01-20 \(미리보기\)/);
+    assert.equal(f.container.querySelector('.idsDatePicker-rangeSummary').textContent, '2020-01-12 ~ 2020-01-20');
     assert.deepEqual(changes, []);
     await act(async () => target.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget: document.body })));
     assert.equal(f.container.querySelector('[data-preview-range]'), null);

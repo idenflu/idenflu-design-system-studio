@@ -105,7 +105,8 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
         describedBy,
         prefixId,
         suffixId,
-        error ? errorId : helperText != null && helperId,
+        helperText && helperId,
+        error && errorId,
       ]
         .filter(Boolean)
         .join(" ") || undefined;
@@ -192,10 +193,9 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               </button>
             )}
           </div>
-          {error ? (
-            <p className="idsField-helper idsField-error">{error}</p>
-          ) : (
-            helperText && <p className="idsField-helper">{helperText}</p>
+          {helperText && <p id={helperId} className="idsField-helper">{helperText}</p>}
+          {error && (
+            <p id={errorId} className="idsField-helper idsField-error">{error}</p>
           )}
         </div>
       </div>
