@@ -18,6 +18,9 @@ test('text fields mark required and optional labels and validate only the requir
   await expect(name).toBeFocused();
   await expect(name).toHaveAttribute('aria-invalid', 'true');
   await expect(form.getByText('이름을 입력해주세요.', {exact:true})).toBeVisible();
+  const group = name.locator('..');
+  expect(await group.evaluate(element => getComputedStyle(element, '::after').boxShadow)).toContain('2px');
+  await expect(name).toHaveCSS('box-shadow', 'none');
   await name.fill('김민수');
   await form.getByRole('button', {name:'입력 확인', exact:true}).click();
   await expect(form.getByRole('status')).toHaveText('김민수 · 회사명: 선택 안 함');
