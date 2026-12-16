@@ -96,13 +96,14 @@
 
 .idsTree-item {
   border-inline-start: 2px solid transparent;
+  text-decoration: none;
 
-  &:hover:enabled {
+  &:is(:enabled, [href]):hover {
     background: var(--surface);
     color: var(--text);
   }
 
-  &[aria-current="true"] {
+  &[aria-current] {
     border-inline-start-color: var(--primary);
     font-weight: var(--font-weight-medium);
 
@@ -112,7 +113,7 @@
     }
   }
 
-  &:disabled {
+  &:is(:disabled, [aria-disabled="true"]) {
     color: var(--text-disabled);
     cursor: not-allowed;
   }

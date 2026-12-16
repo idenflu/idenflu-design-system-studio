@@ -697,6 +697,44 @@ test('Tree expands branches, selects a leaf and resets the initial state', async
   } finally { await f.dispose(); }
 });
 
+test('Tree links navigate on ordinary activation and leave selection intact on modified clicks', async () => {
+  const f = fixture();
+  const changes = [];
+  try {
+    await f.render(h(Tree, {
+      label: '문서 목록',
+      defaultValue: 'overview',
+      onValueChange: value => changes.push(value),
+      items: [
+        { value: 'overview', label: '개요', href: '#overview' },
+        { value: 'guide', label: '가이드', href: '#guide' },
+        { value: 'disabled', label: '준비 중', href: '#disabled', disabled: true },
+      ],
+    }));
+    const [overview, guide, disabled] = f.container.querySelectorAll('a');
+    assert.equal(overview.getAttribute('aria-current'), 'page');
+    assert.equal(guide.getAttribute('href'), '#guide');
+    assert.equal(disabled.hasAttribute('href'), false);
+    assert.equal(disabled.getAttribute('aria-disabled'), 'true');
+
+    const modified = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: true });
+    await act(async () => guide.dispatchEvent(modified));
+    assert.equal(modified.defaultPrevented, false);
+    await click(disabled);
+    assert.deepEqual(changes, []);
+    assert.equal(overview.getAttribute('aria-current'), 'page');
+
+    const ordinary = new MouseEvent('click', { bubbles: true, cancelable: true });
+    await act(async () => guide.dispatchEvent(ordinary));
+    assert.equal(ordinary.defaultPrevented, false);
+    assert.deepEqual(changes, ['guide']);
+    assert.equal(guide.getAttribute('aria-current'), 'page');
+    assert.equal(overview.hasAttribute('aria-current'), false);
+  } finally {
+    await f.dispose();
+  }
+});
+
 test('Tree category roots share selection and expansion with the default tree style', async () => {
   const f = fixture(), changes = [], expansion = [];
   const items = [{ value: 'root', label: '업무 공간', children: [

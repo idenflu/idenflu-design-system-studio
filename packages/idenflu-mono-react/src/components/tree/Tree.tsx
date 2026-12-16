@@ -7,6 +7,7 @@ import { useValue } from "../../shared/use-value";
 export interface TreeNode {
   value: string;
   label: React.ReactNode;
+  href?: string;
   disabled?: boolean;
   children?: readonly TreeNode[];
 }
@@ -111,6 +112,30 @@ export const Tree = ({
             </summary>
             <div className="idsTree-children">{nodes(item.children)}</div>
           </details>
+        );
+      }
+
+      if (item.href !== undefined) {
+        return (
+          <a
+            key={item.value}
+            className="idsTree-item"
+            href={item.disabled ? undefined : item.href}
+            role={item.disabled ? "link" : undefined}
+            aria-disabled={item.disabled || undefined}
+            aria-current={current === item.value ? "page" : undefined}
+            onClick={(event) => {
+              if (item.disabled) {
+                event.preventDefault();
+                return;
+              }
+              if (event.button === 0 && !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+                setCurrent(item.value);
+              }
+            }}
+          >
+            {item.label}
+          </a>
         );
       }
 
