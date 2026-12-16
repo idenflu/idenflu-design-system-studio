@@ -29,6 +29,34 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   expect(await canvas()).toBe('canvas');
 });
 
+test('Button fits its content unless fullWidth is set', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
+  const layouts = ['grid', 'flex'].map(display => h(C.Box, {
+    key:display, 'data-case':display, display, flexDirection:'column', gap:8,
+  },
+    h(C.Button, null, '저장하기'),
+    h(C.Button, {loading:true}, '저장하기'),
+    h(C.Button, {fullWidth:true}, '전체 너비'),
+  ));
+  const markup = renderToStaticMarkup(h(React.Fragment, null, ...layouts,
+    h(C.Box, {'data-case':'narrow', display:'grid', width:120},
+      h(C.Button, null, '컨테이너보다 길어서 줄바꿈이 필요한 버튼 문구를 표시합니다.')),
+  ));
+  await mount(page, testInfo, markup, addPublicStyles);
+
+  const width = async locator => (await locator.boundingBox()).width;
+  for (const display of ['grid', 'flex']) {
+    const parent = page.locator(`[data-case="${display}"]`);
+    const parentWidth = await width(parent);
+    const [normal, loading, full] = await parent.getByRole('button').all();
+    const normalWidth = await width(normal);
+    expect(normalWidth).toBeLessThan(parentWidth);
+    expect(await width(loading)).toBeCloseTo(normalWidth);
+    expect(await width(full)).toBeCloseTo(parentWidth);
+  }
+  const narrow = page.locator('[data-case="narrow"]');
+  expect(await width(narrow.getByRole('button'))).toBeLessThanOrEqual(await width(narrow));
+});
+
 test('IconButton shares Button sizing and states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     ...['sm', 'md', 'lg'].map(size => h(C.IconButton, {

@@ -13,7 +13,8 @@
   overflow-wrap: anywhere;
   padding: 0 var(--control-padding-inline);
   transition: background-color 120ms ease-in-out color 120ms ease-in-out;
-  width: auto;
+  width: fit-content;
+  max-width: 100%;
   word-break: keep-all;
 
   &:focus-visible {
