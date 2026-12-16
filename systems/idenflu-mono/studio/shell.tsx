@@ -578,9 +578,10 @@ export function DocumentShell({
           </nav>
           <div className="docs-topbar-tools">
             <a
-              className="button button--secondary button-inline topbar-gallery"
+              className="idsControl idsButton-root idsButton-default idsButton-secondary topbar-gallery"
               href="../../index.html#/gallery"
               aria-label="디자인 시스템 갤러리"
+              data-size="sm"
             >
               <span className="gallery-label">갤러리</span>
               <span aria-hidden="true">↗</span>
