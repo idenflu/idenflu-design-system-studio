@@ -73,6 +73,8 @@ test('CodeBlock reports a clipboard write failure', async ({ page }) => {
   });
   await page.goto('/systems/idenflu-mono/index.html#/components/code-block');
 
-  await page.locator('.idsCodeBlock-root').getByRole('button', { name: '코드 복사', exact: true }).click();
+  const payload = page.getByRole('region', { name: '스케줄 Payload JSON' });
+  const block = page.locator('.idsCodeBlock-root').filter({ has: payload });
+  await block.getByRole('button', { name: '코드 복사', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: '코드를 복사하지 못했습니다.' })).toBeVisible();
 });

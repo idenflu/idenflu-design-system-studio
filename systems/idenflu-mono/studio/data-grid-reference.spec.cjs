@@ -73,7 +73,7 @@ test('API tables and code samples stay inside the page at narrow widths',{tag:'@
     await table.press('ArrowRight');
     await expect.poll(() => table.evaluate(element => element.scrollLeft)).toBeGreaterThan(0);
   }
-  const code = page.locator('#data-grid-events .studio-grid-reference-code').first();
+  const code = page.locator('#data-grid-events').getByRole('region', {name:'제어 상태와 숫자 셀 편집',exact:true});
   await code.scrollIntoViewIfNeeded();
   await expect(code).toBeVisible();
   await code.focus();

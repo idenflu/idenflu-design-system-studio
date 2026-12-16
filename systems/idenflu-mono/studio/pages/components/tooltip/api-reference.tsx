@@ -1,0 +1,23 @@
+import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../field-api-table";
+
+export function APIReference() {
+  return (
+    <Section
+      id="tooltip-api"
+      numbered={false}
+      title="Tooltip API"
+      description={"트리거에 포커스하거나 포인터를 올리면 보조 설명을 표시합니다. 설명은 트리거의 접근 가능한 이름을 보완합니다."}
+    >
+      <ReferenceTable
+        label="Tooltip 속성"
+        contracts="Tooltip"
+        rows={[
+          ["content", "필수", "트리거를 설명할 내용을 지정합니다."],
+          ["children", "필수", "aria-describedby를 전달할 수 있는 트리거 요소 하나입니다. 키보드로 접근할 수 있는 요소를 사용합니다."],
+          ["enterDelay / leaveDelay", "0", "포인터 진입 시 열기와 포인터 또는 포커스 이탈 시 닫기를 지연하는 밀리초입니다. 포커스로 열 때는 즉시 표시합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

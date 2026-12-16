@@ -9,6 +9,8 @@ export const documentStyles = [
   'layout-conveyor-registration.css',
   'layout-inspection-calendar.css',
   'layout-inspection-dialogs.css',
+  '../components/section.css',
+  '../components/code-example.css',
 ];
 
 export const componentStyleFiles = ['styles.css'];

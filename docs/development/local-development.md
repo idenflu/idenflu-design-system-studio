@@ -43,6 +43,7 @@ npm run example:build
 - `packages/idenflu-mono-react/src/shared/`: 내부 공통 타입·훅·유틸리티
 - `packages/idenflu-mono-react/assets/`: 공유 폰트·아이콘·출처·라이선스 원본
 - `systems/idenflu-mono/studio/`: 문서 셸, 페이지 샘플·화면 조정 UI·브라우저 검사
+- `systems/idenflu-mono/studio/pages/`: 문서 경로별 화면·데모·사용 코드와 API 표
 - `systems/idenflu-mono/studio/scripts/`: 문서 빌드·예제 추출·API 문서 검사·타입 검사
 - `systems/idenflu-mono/studio/tests/`: 문서 경로·API 표·복사 예제·업무 예제의 Node 검사
 - `systems/idenflu-mono/studio/examples/`: 공개 패키지를 사용하는 독립 React 예제

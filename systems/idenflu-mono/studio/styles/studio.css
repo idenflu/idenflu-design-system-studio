@@ -84,56 +84,16 @@
 .docs-search-empty {
   display: grid;
   justify-items: start;
-  gap: var(--space-4);
-  padding: var(--space-4);
+  gap: var(--space-04);
+  padding: var(--space-04);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
 }
-.react-studio .react-studio-section:first-child {
-  margin-top: 0;
-  padding-top: 0;
-  border-top: 0;
-}
-.react-studio-section {
-  margin-top: var(--space-10);
-  padding-top: var(--space-7);
-  border-top: 1px solid var(--divider);
-}
-.react-studio-section .react-studio-section-title {
-  font-size: var(--font-size-title);
-  font-weight: var(--font-weight-semibold);
-}
-.react-studio-section-heading > p {
-  margin-top: var(--space-2);
-  max-width: 680px;
-  color: var(--text-secondary);
-  line-height: var(--line-height-body);
-}
-.react-studio-demo {
-  display: grid;
-  gap: var(--space-5);
-  margin-top: var(--space-6);
-}
-.react-studio-demo
-  > :is(
-    .button,
-    .idsIconButton-root,
-    .idsSegmented-root,
-    .button-group,
-    .idsPopover-root,
-    .idsDropdownMenu-root,
-    .idsTooltip-root
-  ) {
-  justify-self: start;
-}
-.react-studio-demo > p:empty {
-  display: none;
-}
 .react-studio-row {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-02);
   flex-wrap: wrap;
 }
 .react-studio-progress-section .react-studio-demo {
@@ -141,14 +101,14 @@
 }
 .react-studio-progress-example {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-03);
   min-width: 0;
 }
 .react-studio-progress-meta {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-03);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
@@ -167,14 +127,14 @@
   border: 1px solid var(--divider);
 }
 .react-studio-progress-preview {
-  padding: var(--space-6);
+  padding: var(--space-06);
 }
 .react-studio-progress-controls {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 40px;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-3) var(--space-6);
+  padding: var(--space-03) var(--space-06);
   border-top: 1px solid var(--divider);
   background: var(--surface);
 }
@@ -192,20 +152,20 @@
   min-width: 0;
 }
 .react-studio-progress-thickness {
-  gap: var(--space-4);
+  gap: var(--space-04);
 }
 .react-studio-progress-thickness-row {
   display: grid;
   grid-template-columns: 100px minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--space-05);
   min-height: 40px;
 }
 .react-studio-progress-thickness-row > div {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .react-studio-progress-thickness-row small {
   color: var(--text-secondary);
@@ -224,12 +184,12 @@
   flex-direction: row;
   align-items: center;
   flex-wrap: wrap;
-  gap: var(--space-8);
+  gap: var(--space-08);
 }
 .react-studio-progress-circle-sample {
   display: grid;
   justify-items: center;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .react-studio-progress-circle-sample > span {
   color: var(--text-secondary);
@@ -238,19 +198,19 @@
 }
 @media (max-width: 600px) {
   .react-studio-progress-preview {
-    padding: var(--space-4);
+    padding: var(--space-04);
   }
   .react-studio-progress-controls {
     grid-template-columns: auto minmax(0, 1fr) 32px;
     gap: var(--space-2);
-    padding-inline: var(--space-4);
+    padding-inline: var(--space-04);
   }
   .react-studio-progress-thickness-row {
     grid-template-columns: 80px minmax(0, 1fr);
-    gap: var(--space-4);
+    gap: var(--space-04);
   }
   .react-studio-progress-circles {
-    gap: var(--space-5);
+    gap: var(--space-05);
   }
 }
 .react-studio-table-toolbar,
@@ -259,7 +219,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-4);
+  gap: var(--space-03) var(--space-04);
   min-width: 0;
 }
 .react-studio-table-toolbar .idsSegmented-root,
@@ -331,7 +291,7 @@
 .react-studio-table-person {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-03);
   min-width: 0;
 }
 .react-studio-table-person > div {
@@ -340,7 +300,7 @@
 .react-studio-icon-label {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .react-studio-icon-label > .idsIcon-root {
   flex: 0 0 16px;
@@ -348,26 +308,23 @@
   height: 16px;
   color: var(--text-secondary);
 }
-.react-studio-demo > * {
-  min-width: 0;
-}
 .react-studio-stack {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-04);
   min-width: 0;
 }
 .react-studio-sample-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-04);
   align-items: start;
 }
 .react-studio-example {
   min-width: 0;
   display: grid;
   align-content: start;
-  gap: var(--space-4);
-  padding: var(--space-5);
+  gap: var(--space-04);
+  padding: var(--space-05);
   border: 1px solid var(--divider);
 }
 .react-studio-field-grid > .react-studio-example,
@@ -401,14 +358,14 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .react-studio-horizontal-fields {
   max-width: 760px;
 }
 .react-studio-tree-sample {
   max-width: 360px;
-  padding: var(--space-3);
+  padding: var(--space-03);
   border: 1px solid var(--divider);
 }
 .react-studio .react-studio-tree-sample .idsTree-root {
@@ -420,14 +377,14 @@
 .react-studio-divider-inline {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-04);
   min-height: var(--control-height);
 }
 .react-studio-search-field {
   max-width: 440px;
 }
 .react-studio-inverse {
-  padding: var(--space-5);
+  padding: var(--space-05);
   background: var(--inverse-canvas);
   color: var(--inverse-text);
 }
@@ -436,13 +393,13 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-6);
+  gap: var(--space-06);
   min-height: 240px;
-  padding: var(--space-8);
+  padding: var(--space-08);
   text-align: center;
 }
 .react-studio-nova-stage .react-studio-caption {
-  margin-top: var(--space-1);
+  margin-top: var(--space-01);
 }
 .react-studio-nova-surface {
   background: var(--surface);
@@ -464,7 +421,7 @@
   font-weight: var(--font-weight-semibold);
 }
 .react-studio-type-example > p {
-  margin-top: var(--space-2);
+  margin-top: var(--space-02);
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
 }
@@ -476,8 +433,8 @@
 .react-studio-section .detail-list > div {
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
-  gap: var(--space-4);
-  padding-block: var(--space-3);
+  gap: var(--space-04);
+  padding-block: var(--space-03);
   border-bottom: 1px solid var(--divider);
 }
 .react-studio-section .detail-list dt {
@@ -485,20 +442,20 @@
 }
 .react-studio-section .idsTabs-panel {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .react-studio-section .idsTabs-panel[hidden] {
   display: none;
 }
 .react-studio-section .idsTabs-panel .detail-list {
-  margin-top: var(--space-2);
+  margin-top: var(--space-02);
 }
 .react-studio-popover-body {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-03);
 }
 .react-studio-popover-heading p {
-  margin-top: var(--space-1);
+  margin-top: var(--space-01);
 }
 .react-studio-popover-options {
   display: grid;
@@ -515,17 +472,17 @@
 }
 .react-studio-dialog-detail {
   display: grid;
-  gap: var(--space-1);
-  margin-top: var(--space-5);
-  padding: var(--space-4);
+  gap: var(--space-01);
+  margin-top: var(--space-05);
+  padding: var(--space-04);
   background: var(--surface);
   border: 1px solid var(--divider);
 }
 .react-studio-processing-state {
   display: grid;
   justify-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-7);
+  gap: var(--space-04);
+  margin-top: var(--space-07);
   text-align: center;
 }
 .react-studio-processing-visual {
@@ -545,14 +502,14 @@
 }
 .react-studio-processing-message {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-01);
 }
 .react-studio-processing-message p {
   color: var(--text-secondary);
 }
 .react-studio-processing-progress {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-02);
   width: 100%;
   min-width: 0;
   font-variant-numeric: tabular-nums;
@@ -561,7 +518,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-02);
   font-size: var(--font-size-caption);
   color: var(--text-secondary);
 }
@@ -614,28 +571,21 @@
 .react-studio .docs-toc {
   max-width: 1040px;
 }
-.react-studio-code {
-  max-height: 480px;
-  overflow: auto;
-  overscroll-behavior: contain;
-  padding: var(--space-4);
-  background: var(--surface);
-}
 .studio-icon-expansion-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6);
+  gap: var(--space-06);
 }
 .studio-icon-expansion-group {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-03);
   align-content: start;
   min-width: 0;
 }
 .studio-icon-expansion-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-  gap: var(--space-3);
+  gap: var(--space-03);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -644,9 +594,9 @@
   display: grid;
   justify-items: start;
   align-content: start;
-  gap: var(--space-2);
+  gap: var(--space-02);
   min-width: 0;
-  padding: var(--space-3);
+  padding: var(--space-03);
   border: 1px solid var(--divider);
 }
 .studio-icon-expansion-list code {
@@ -661,7 +611,7 @@
 .studio-status-icon-sample {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-02);
   white-space: nowrap;
 }
 .studio-status-icon-sample .idsIcon-root {
@@ -677,7 +627,7 @@
 }
 .form-pattern-preview {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-02);
   min-width: 0;
 }
 .form-pattern-preview pre,
@@ -685,7 +635,7 @@
   max-width: 100%;
   max-height: 320px;
   overflow: auto;
-  padding: var(--space-4);
+  padding: var(--space-04);
   background: var(--surface);
   color: var(--text);
   font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
@@ -694,13 +644,6 @@
 .field-binding-output:focus-visible {
   outline: 2px solid var(--focus-on-light);
   outline-offset: -2px;
-}
-.react-studio-code:focus-visible {
-  outline: none;
-  box-shadow: inset 0 0 0 2px var(--focus-on-light);
-}
-.react-studio-code pre {
-  font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
 }
 .react-datetime-usage .idsTabs-list {
   overflow-x: auto;
@@ -714,26 +657,23 @@
 }
 .react-datetime-source > summary {
   width: fit-content;
-  padding-block: var(--space-2);
+  padding-block: var(--space-02);
   color: var(--primary);
   cursor: pointer;
 }
 .react-datetime-source > .react-studio-stack {
-  margin-top: var(--space-3);
-}
-.react-datetime-source .react-studio-code {
-  max-height: 480px;
+  margin-top: var(--space-03);
 }
 .react-studio-swatches,
 .react-studio-icons {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-04);
 }
 .react-studio-swatches > div,
 .react-studio-icons > li {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-02);
   min-width: 0;
 }
 .react-studio-swatches small {
@@ -750,13 +690,13 @@
   border: 1px solid var(--border);
 }
 .react-studio-color-surface {
-  padding: var(--space-4);
+  padding: var(--space-04);
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
 }
 .react-studio-color-surface p {
-  margin-top: var(--space-1);
+  margin-top: var(--space-01);
   color: var(--text-secondary);
 }
 .react-studio-color-link {
@@ -766,13 +706,13 @@
 }
 .studio-icon-browser {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-04);
 }
 .studio-icon-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
-  gap: var(--space-4);
+  gap: var(--space-04);
 }
 .studio-icon-toolbar > :first-child {
   flex: 1 1 280px;
@@ -781,7 +721,7 @@
 .studio-icon-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .studio-icon-filters button.button {
   color: var(--text-secondary);
@@ -796,7 +736,7 @@
   padding: 0;
   margin: 0;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr));
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .react-studio-icons > li {
   display: block;
@@ -807,11 +747,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: var(--space-01);
   width: 100%;
   height: 100%;
   min-height: 100px;
-  padding: var(--space-2);
+  padding: var(--space-02);
   border: 1px solid var(--divider);
   background: var(--surface);
   color: var(--text);
@@ -838,13 +778,13 @@
 }
 .studio-icon-detail,
 .studio-icon-empty {
-  padding: var(--space-4);
+  padding: var(--space-04);
   border: 1px solid var(--border);
   background: var(--surface);
 }
 .studio-icon-detail {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-03);
 }
 .studio-icon-empty {
   text-align: center;
@@ -852,27 +792,27 @@
 .react-studio-icon-pairs {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-04);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .react-studio-icon-pairs > li {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-04);
   min-width: 0;
-  padding-block: var(--space-4);
+  padding-block: var(--space-04);
   border-top: 1px solid var(--divider);
 }
 .react-studio-icon-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
+  gap: var(--space-03);
 }
 .react-studio-icon-pair > span {
   display: grid;
   justify-items: start;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .react-studio-icon-pair small {
   color: var(--text-secondary);
@@ -891,12 +831,12 @@
   flex-wrap: wrap;
 }
 .react-studio-note {
-  margin-top: var(--space-6);
+  margin-top: var(--space-06);
   color: var(--text-secondary);
 }
 .react-pattern-form {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-05);
   max-width: 720px;
   min-width: 0;
 }
@@ -916,7 +856,7 @@
 .react-pattern-stack {
   display: grid;
   align-content: start;
-  gap: var(--space-2);
+  gap: var(--space-02);
   min-width: 0;
 }
 .react-pattern-stack > .field-label {
@@ -932,7 +872,7 @@
 }
 .react-pattern-form
   :is(.field-error, .idsTextField-error, .idsNumberField-error) {
-  margin-top: var(--space-1);
+  margin-top: var(--space-01);
 }
 .react-pattern-form :is(.idsNumberField-error, .idsDatePicker-error) {
   display: block;
@@ -947,7 +887,7 @@
 }
 .react-pattern-state {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-04);
   min-width: 0;
 }
 .react-pattern-state.data-state-panel p {
@@ -982,7 +922,7 @@
   .react-studio .docs-topbar {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-3);
+    gap: var(--space-03);
   }
   .react-studio .mobile-brand {
     margin-bottom: 0;
@@ -1052,11 +992,11 @@
 
 .react-studio-chip-palette .react-studio-example-title {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-01);
 }
 .studio-grid-project {
   display: grid;
-  gap: var(--space-1);
+  gap: var(--space-01);
 }
 .studio-grid-project strong {
   font-weight: var(--font-weight-medium);
@@ -1068,7 +1008,7 @@
 }
 .studio-grid-progress {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-02);
   font-variant-numeric: tabular-nums;
 }
 .studio-grid-progress .idsProgress-root {
@@ -1082,7 +1022,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-3) var(--space-5);
+  gap: var(--space-03) var(--space-05);
   width: 100%;
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
@@ -1091,14 +1031,14 @@
 .studio-grid-footer-metrics {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-4);
+  gap: var(--space-02) var(--space-04);
   margin: 0;
   padding: 0;
 }
 .studio-grid-footer-metrics > div {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-1);
+  gap: var(--space-01);
 }
 .studio-grid-footer-metrics dd {
   margin: 0;
@@ -1138,7 +1078,7 @@
 }
 .studio-grid-reference-group {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-03);
   min-width: 0;
 }
 .studio-grid-reference-group h3 {
@@ -1196,16 +1136,11 @@
   font-weight: var(--font-weight-semibold);
 }
 .studio-grid-reference-notes dd {
-  margin-top: var(--space-1);
+  margin-top: var(--space-01);
 }
 .studio-grid-reference-notes > div {
-  padding-block: var(--space-3);
+  padding-block: var(--space-03);
   border-bottom: 1px solid var(--divider);
-}
-.studio-convenience-reference-group {
-  display: grid;
-  gap: var(--space-3);
-  min-width: 0;
 }
 .studio-convenience-api-table {
   min-width: 0;
@@ -1242,7 +1177,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) minmax(0, 1fr);
   align-items: start;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 .studio-convenience-toolbar > * {
   min-width: 0;
@@ -1250,28 +1185,28 @@
 .studio-convenience-align-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-04);
 }
 .studio-convenience-align-example {
   display: grid;
   align-content: start;
   justify-items: center;
-  gap: var(--space-4);
+  gap: var(--space-04);
   min-width: 0;
   min-height: 300px;
-  padding: var(--space-4);
+  padding: var(--space-04);
   border: 1px solid var(--divider);
 }
 .studio-convenience-icon-sizes {
   display: flex;
   align-items: end;
   flex-wrap: wrap;
-  gap: var(--space-6);
+  gap: var(--space-06);
 }
 .studio-convenience-icon-sample {
   display: grid;
   justify-items: center;
-  gap: var(--space-2);
+  gap: var(--space-02);
 }
 @media (max-width: 600px) {
   .studio-convenience-toolbar,
@@ -1290,7 +1225,7 @@
 .studio-grid-height-examples {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  gap: var(--space-4);
+  gap: var(--space-04);
 }
 .studio-grid-height-examples > div {
   min-width: 0;
@@ -1308,7 +1243,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-04);
   flex-wrap: wrap;
 }
 .studio-grid-virtual-toolbar > div:first-child {
@@ -1317,20 +1252,20 @@
 @media (max-width: 600px) {
   .react-studio-section .studio-grid-guidelines > div {
     grid-template-columns: 1fr;
-    gap: var(--space-2);
+    gap: var(--space-02);
   }
 }
 
 /* Icon catalog layout belongs to the documentation shell. */
 .icon-reference-note {
   max-width: 760px;
-  margin-bottom: var(--space-7);
+  margin-bottom: var(--space-07);
   color: var(--text-secondary);
 }
 .icon-catalog {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
-  gap: 0 var(--space-6);
+  gap: 0 var(--space-06);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1338,9 +1273,9 @@
 .icon-catalog li {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-03);
   min-width: 0;
-  padding-block: var(--space-5);
+  padding-block: var(--space-05);
   border-top: 1px solid var(--divider);
 }
 .icon-catalog li > span:last-child {
@@ -1352,16 +1287,16 @@
 @media (max-width: 600px) {
   .icon-catalog {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 0 var(--space-4);
+    gap: 0 var(--space-04);
   }
   .icon-catalog li {
-    gap: var(--space-2);
+    gap: var(--space-02);
   }
 }
 
 .studio-icon-dialog {
   width: min(560px, calc(100% - 32px));
-  padding: var(--space-4);
+  padding: var(--space-04);
 }
 .studio-icon-dialog .studio-icon-detail {
   padding: 0;

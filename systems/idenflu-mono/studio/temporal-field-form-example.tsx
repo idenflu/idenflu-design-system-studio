@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Button, DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker, NumberField, TimePicker } from '@idenflu/mono-react';
-import { Section } from './demo-layout';
+import { Section } from './components/Section';
 
 type Kind = 'number' | 'date' | 'time' | 'datetime';
 

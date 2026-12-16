@@ -1,11 +1,42 @@
 const {test, expect} = require('@playwright/test');
 const base = '/systems/idenflu-mono/index.html#/';
 
+test('Button API is reachable from the table of contents and shows public prop types', {tag:'@mobile'}, async ({page,isMobile}) => {
+  await page.goto(base + 'components/buttons');
+  if (isMobile) await page.locator('.docs-toc > summary').click();
+  await page.getByRole('navigation', {name:'이 페이지 목차'}).getByRole('link', {name:'Button API',exact:true}).click();
+  await expect(page).toHaveURL(/components\/buttons\?section=button-api-title$/);
+  const api = page.locator('#button-api');
+  await expect(api.getByRole('heading', {name:'Button API'})).toBeFocused();
+  const fullWidth = api.getByRole('row').filter({has:page.getByRole('rowheader', {name:'fullWidth',exact:true})});
+  await expect(fullWidth.getByRole('cell').nth(0)).toContainText('boolean');
+  await expect(fullWidth.getByRole('cell').nth(1)).toHaveText('false');
+  await expect(api.getByRole('rowheader', {name:'ref',exact:true})).toBeVisible();
+});
+
+test('Dialog API keeps the legacy example link and has its own contents link', {tag:'@mobile'}, async ({page,isMobile}) => {
+  await page.goto(base + 'components/overlays?section=doc-components-overlays-section-6');
+  await expect(page.getByRole('heading', {name:'React 사용 예시',exact:true})).toBeFocused();
+
+  if (isMobile) await page.locator('.docs-toc > summary').click();
+  const contents = page.getByRole('navigation', {name:'이 페이지 목차'});
+  await contents.getByRole('link', {name:'Dialog API',exact:true}).click();
+  await expect(page.getByRole('heading', {name:'Dialog API',exact:true})).toBeFocused();
+  const backdrop = page.locator('#dialog-api').getByRole('row').filter({
+    has: page.getByRole('rowheader', {name:'closeOnBackdrop',exact:true}),
+  });
+  await expect(backdrop.getByRole('cell').nth(0)).toContainText('boolean');
+  await expect(backdrop.getByRole('cell').nth(1)).toHaveText('false');
+});
+
 test('shared contents preserve document and section through new tabs, reload and history', async ({page, context}) => {
   await page.goto(base + 'components/data-grid');
   const contents = page.getByRole('navigation', {name:'이 페이지 목차', exact:true});
   const props = contents.locator('a[href$="section=data-grid-props-title"]');
   const events = contents.locator('a[href$="section=data-grid-events-title"]');
+  const propsSection = page.locator('section#data-grid-props');
+  await expect(propsSection).toHaveAttribute('aria-labelledby', 'data-grid-props-title');
+  await expect(propsSection.locator(':scope > .react-studio-demo')).toHaveCSS('display', 'grid');
   await expect(page.locator('.studio-grid-reference-links')).toHaveCount(0);
   await expect(page.locator('.docs-toc-group > span')).toHaveText(['예제','API','사용 기준','코드']);
   await expect(props).toHaveAttribute('href', '#/components/data-grid?section=data-grid-props-title');
@@ -47,6 +78,28 @@ test('direct section links and missing targets keep document navigation usable',
   await expect(page.getByRole('heading', {level:1})).toHaveText('문서를 찾을 수 없습니다');
   await page.locator('.studio-not-found').getByRole('link', {name:'Overview', exact:true}).click();
   await expect(page).toHaveURL(/#\/overview$/);
+});
+
+test('Buttons links to the separate documents and old section links still reach their examples', {tag:'@mobile'}, async ({page}) => {
+  await page.goto(base + 'components/buttons');
+  await expect(page.getByRole('link', {name:'Segmented 예제'})).toHaveAttribute('href', '#/components/segmented');
+  await expect(page.getByRole('link', {name:'IconButton 예제'})).toHaveAttribute('href', '#/components/icon-button');
+  await expect(page.getByRole('heading', {name:'선택형 버튼',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('heading', {name:'아이콘 전용 버튼',exact:true})).toHaveCount(0);
+  const links = [
+    ['doc-components-buttons-section-1', 'buttons', 'button-usage-title'],
+    ['doc-components-buttons-section-7', 'segmented', 'segmented-options-title'],
+    ['doc-components-buttons-section-8', 'segmented', 'segmented-sizes-title'],
+    ['icon-button-sizes-title', 'icon-button', 'icon-button-sizes-title'],
+    ['icon-button-states-title', 'icon-button', 'icon-button-states-title'],
+    ['icon-button-api-title', 'icon-button', 'icon-button-api-title'],
+    ['doc-components-buttons-section-12', 'buttons', 'button-usage-title'],
+  ];
+  for (const [previous, route, target] of links) {
+    await page.goto(base + `components/buttons?section=${previous}`);
+    await expect(page).toHaveURL(base + `components/${route}?section=${target}`);
+    await expect(page.locator(`#${target}`)).toBeFocused();
+  }
 });
 
 test('mobile contents start collapsed and support keyboard section navigation', {tag:['@mobile','@mobile-only']}, async ({page,isMobile}) => {

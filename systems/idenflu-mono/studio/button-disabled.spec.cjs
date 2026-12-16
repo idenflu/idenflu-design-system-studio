@@ -18,17 +18,21 @@ test('disabled text and icon buttons keep matching styling for each variant',{ta
   expect(new Set(states.map(state=>JSON.stringify(state))).size).toBe(3);
 });
 
-test('loading replaces content without changing width and tooltip positions follow their triggers',{tag:'@mobile'},async({page})=>{
+test('loading replaces content without changing width',{tag:'@mobile'},async({page})=>{
   await page.goto(route);
   const button=page.getByRole('button',{name:'저장하기',exact:true});
   const initial=await button.boundingBox();
   await button.click();
   await expect(button).toBeDisabled();
   await expect(button).toHaveAttribute('aria-busy','true');
-  await expect(button.locator('.button-loading-spinner')).toBeVisible();
-  await expect(button.locator('.button-loading-content')).toHaveCSS('opacity','0');
+  await expect(button.locator('.idsButton-spinner')).toBeVisible();
+  await expect(button.locator('.idsButton-loadingLabel')).toHaveCSS('opacity','0');
   expect((await button.boundingBox()).width).toBeCloseTo(initial.width,0);
   await expect(button).toBeEnabled();
+});
+
+test('IconButton tooltip positions follow their triggers',{tag:'@mobile'},async({page})=>{
+  await page.goto('/systems/idenflu-mono/index.html#/components/icon-button');
   for(const position of ['top','bottom','left','right']){
     const trigger=page.getByRole('button',{name:`${position} 설정`,exact:true});
     await trigger.focus();

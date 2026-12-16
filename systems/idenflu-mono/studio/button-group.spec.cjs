@@ -9,7 +9,7 @@ test("Button Group has its own document in the Components navigation", async ({ 
   await expect(page).toHaveURL(/#\/components\/button-group$/);
   await expect(link).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { level: 1, name: "Button Group", exact: true })).toBeVisible();
-  await expect(page.locator(".react-studio-code code")).toContainText(
+  await expect(page.getByRole("region", {name:"React 사용 예시 코드", exact:true})).toContainText(
     '<ButtonGroup aria-label="파일 작업" size="md">'
   );
 });

@@ -1,0 +1,41 @@
+import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../field-api-table";
+
+export function APIReference() {
+  return (
+    <Section
+      id="progress-api"
+      numbered={false}
+      title="Progress API"
+      description={"Progress는 네이티브 progress이며, CircleProgress와 SegmentedProgress는 각각 비율과 단계 수를 표시합니다."}
+    >
+      <ReferenceTable
+        label="Progress 속성"
+        contracts="Progress"
+        rows={[
+          ["value", "undefined", "진행값입니다. 생략하면 완료 시점을 알 수 없는 진행 상태로 표시합니다."],
+          ["max", "1", "네이티브 progress의 완료값입니다."],
+          ["aria-label / aria-labelledby", "undefined", "진행 표시가 무엇을 나타내는지 이름을 지정합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="CircleProgress 속성"
+        contracts="CircleProgress"
+        rows={[
+          ["value", "필수", "현재 값이며 0부터 max까지로 제한합니다."],
+          ["max", "100", "완료값이며 양의 유한수를 사용합니다."],
+          ["label", "필수", "진행 표시의 접근 가능한 이름입니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="SegmentedProgress 속성"
+        contracts="SegmentedProgress"
+        rows={[
+          ["value", "필수", "완료한 단계 수입니다."],
+          ["total", "필수", "전체 단계 수입니다. 1 이상의 정수를 사용합니다."],
+          ["label", "필수", "단계 진행 표시의 접근 가능한 이름입니다."],
+        ]}
+      />
+    </Section>
+  );
+}

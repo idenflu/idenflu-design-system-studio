@@ -1,20 +1,51 @@
 import {readFile, writeFile} from 'node:fs/promises';
-import {relative, resolve} from 'node:path';
+import {dirname, relative, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {packageRequire,packageRoot,publicTypePaths,repositoryRoot,studioRoot} from './runtime.mjs';
 
 const ts=packageRequire('typescript');
 export const apiMetadataPath = resolve(studioRoot, 'public-api.generated.json');
 export const apiDocumentFiles = [
-  'field-api-reference.tsx',
-  'time-picker-demos.tsx',
-  'datetime-api-reference.tsx',
-  'data-grid-reference.tsx',
-].map(file => resolve(studioRoot, file));
+  'buttons/api-reference.tsx',
+  'select/api-reference.tsx',
+  'number-fields/api-reference.tsx',
+  'date-picker/api-reference.tsx',
+  'time-picker/page.tsx',
+  'datetime-picker/api-reference.tsx',
+  'data-grid/api-reference.tsx',
+  'accordion/api-reference.tsx',
+  'alert/api-reference.tsx',
+  'avatar/api-reference.tsx',
+  'box/api-reference.tsx',
+  'button-group/api-reference.tsx',
+  'card/api-reference.tsx',
+  'chips/api-reference.tsx',
+  'code-block/api-reference.tsx',
+  'dialog/api-reference.tsx',
+  'divider/api-reference.tsx',
+  'drawer/api-reference.tsx',
+  'dropdown-menu/api-reference.tsx',
+  'file-upload/api-reference.tsx',
+  'list/api-reference.tsx',
+  'popover/api-reference.tsx',
+  'progress/api-reference.tsx',
+  'segmented/api-reference.tsx',
+  'selection/api-reference.tsx',
+  'slider/api-reference.tsx',
+  'spinner/api-reference.tsx',
+  'stepper/api-reference.tsx',
+  'table/api-reference.tsx',
+  'tabs/api-reference.tsx',
+  'text-fields/api-reference.tsx',
+  'toast/api-reference.tsx',
+  'tooltip/api-reference.tsx',
+  'tree/api-reference.tsx',
+].map(file => resolve(studioRoot, 'pages/components', file));
 
 // ComponentProps includes the public ref as well as the exported Props interface.
 // Generic aliases keep T visible in the grid reference instead of replacing it with unknown.
 const contracts = {
+  Button: "Pick<ComponentProps<typeof Mono.Button>, 'variant' | 'color' | 'size' | 'fullWidth' | 'iconOnly' | 'loading' | 'children' | 'type' | 'disabled' | 'aria-label' | 'onClick' | 'ref'>",
   Select: 'ComponentProps<typeof Mono.Select>',
   SearchSelect: 'ComponentProps<typeof Mono.SearchSelect>',
   MultiSelect: 'ComponentProps<typeof Mono.MultiSelect>',
@@ -29,6 +60,52 @@ const contracts = {
   'DataGridColumn<T>': 'Mono.DataGridColumn<T>',
   DataGridVirtualizationOptions: 'Mono.DataGridVirtualizationOptions',
   'DataGridFooterContext<T>': 'Mono.DataGridFooterContext<T>',
+  AccordionItem: "Pick<ComponentProps<typeof Mono.AccordionItem>, 'title' | 'children' | 'open' | 'ref'>",
+  Alert: "Pick<ComponentProps<typeof Mono.Alert>, 'action' | 'role'>",
+  AlertTitle: "Pick<ComponentProps<typeof Mono.AlertTitle>, 'as'>",
+  Avatar: "Pick<ComponentProps<typeof Mono.Avatar>, 'children' | 'role' | 'aria-label'>",
+  Box: "Pick<Mono.BoxProps<keyof HTMLElementTagNameMap & keyof import('react').JSX.IntrinsicElements>, 'as'>",
+  ButtonGroup: "Pick<ComponentProps<typeof Mono.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref'>",
+  CardTitle: "Pick<ComponentProps<typeof Mono.CardTitle>, 'as'>",
+  Chip: "Pick<ComponentProps<typeof Mono.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref'>",
+  CodeBlock: "Pick<ComponentProps<typeof Mono.CodeBlock>, 'code' | 'language' | 'format' | 'indentSize' | 'copy' | 'aria-label'>",
+  Dialog: "Pick<ComponentProps<typeof Mono.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
+  DialogTitle: "Pick<ComponentProps<typeof Mono.DialogTitle>, 'as'>",
+  Divider: "Pick<ComponentProps<typeof Mono.Divider>, 'orientation' | 'label' | 'decorative'>",
+  Drawer: "Pick<ComponentProps<typeof Mono.Drawer>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
+  DrawerTitle: "Pick<ComponentProps<typeof Mono.DrawerTitle>, 'as'>",
+  DropdownMenu: "Pick<ComponentProps<typeof Mono.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect'>",
+  DropdownMenuItem: "Pick<ComponentProps<typeof Mono.DropdownMenuItem>, 'value' | 'children' | 'disabled'>",
+  FileUpload: "Pick<ComponentProps<typeof Mono.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'onFilesChange' | 'onInvalidFiles'>",
+  SelectableList: "Pick<ComponentProps<typeof Mono.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children'>",
+  SelectableListItem: "Pick<ComponentProps<typeof Mono.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
+  Popover: "Pick<ComponentProps<typeof Mono.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange'>",
+  Progress: "Pick<ComponentProps<typeof Mono.Progress>, 'value' | 'max' | 'aria-label' | 'aria-labelledby'>",
+  CircleProgress: "Pick<ComponentProps<typeof Mono.CircleProgress>, 'value' | 'max' | 'label'>",
+  SegmentedProgress: "Pick<ComponentProps<typeof Mono.SegmentedProgress>, 'value' | 'total' | 'label'>",
+  Segmented: "Pick<ComponentProps<typeof Mono.Segmented>, 'options' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'name' | 'disabled'>",
+  SegmentedOption: "Pick<Mono.SegmentedOption, 'value' | 'label' | 'disabled'>",
+  Checkbox: "Pick<ComponentProps<typeof Mono.Checkbox>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref' | 'indeterminate'>",
+  Radio: "Pick<ComponentProps<typeof Mono.Radio>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
+  Switch: "Pick<ComponentProps<typeof Mono.Switch>, 'label' | 'description' | 'checked' | 'defaultChecked' | 'name' | 'value' | 'onChange' | 'disabled' | 'required' | 'ref'>",
+  Slider: "Pick<ComponentProps<typeof Mono.Slider>, 'value' | 'defaultValue' | 'min' | 'max' | 'step' | 'onValueChange' | 'name' | 'disabled' | 'aria-label' | 'aria-labelledby'>",
+  Slides: "Pick<ComponentProps<typeof Mono.Slides>, 'slides' | 'initialIndex' | 'label'>",
+  SlideTitle: "Pick<ComponentProps<typeof Mono.SlideTitle>, 'as'>",
+  Spinner: "Pick<ComponentProps<typeof Mono.Spinner>, 'label'>",
+  NovaSpinner: "Pick<ComponentProps<typeof Mono.NovaSpinner>, 'label'>",
+  Stepper: "Pick<ComponentProps<typeof Mono.Stepper>, 'steps' | 'currentStep'>",
+  Table: "Pick<ComponentProps<typeof Mono.Table>, 'scrollLabel' | 'ref'>",
+  TableContainer: "Pick<ComponentProps<typeof Mono.TableContainer>, 'label'>",
+  TableHeaderCell: "Pick<ComponentProps<typeof Mono.TableHeaderCell>, 'scope'>",
+  Pagination: "Pick<ComponentProps<typeof Mono.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label'>",
+  Tabs: "Pick<ComponentProps<typeof Mono.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onTabClose' | 'orientation'>",
+  TabOption: "Pick<Mono.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
+  TextField: "Pick<ComponentProps<typeof Mono.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative'>",
+  TextArea: "Pick<ComponentProps<typeof Mono.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength'>",
+  Toast: "Pick<ComponentProps<typeof Mono.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'role'>",
+  Tooltip: "Pick<ComponentProps<typeof Mono.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay'>",
+  Tree: "Pick<ComponentProps<typeof Mono.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name'>",
+  TreeNode: "Pick<Mono.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
 };
 
 // The declaration bundler can reorder equivalent unions. Normalize the type AST
@@ -167,25 +244,45 @@ function unwrap(node) {
 }
 
 /** Validate the actual table rows consumed by Studio, including shared/spread rows. */
-export function validateAPIDocument(source, metadata, fileName = 'api-reference.tsx') {
+export function validateAPIDocument(source, metadata, fileName = 'api-reference.tsx', sharedSources = new Map()) {
   const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
-  const variables = new Map();
-  function visitVariables(node) {
-    if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) variables.set(node.name.text, node.initializer);
-    ts.forEachChild(node, visitVariables);
+  const declarations = new Map();
+  function variablesIn(sourceFile) {
+    if (declarations.has(sourceFile.fileName)) return declarations.get(sourceFile.fileName);
+    const variables = new Map();
+    declarations.set(sourceFile.fileName, variables);
+    function visitVariables(node) {
+      if (ts.isVariableDeclaration(node) && ts.isIdentifier(node.name) && node.initializer) variables.set(node.name.text, node.initializer);
+      ts.forEachChild(node, visitVariables);
+    }
+    visitVariables(sourceFile);
+    for (const statement of sourceFile.statements.filter(ts.isImportDeclaration)) {
+      const bindings = statement.importClause?.namedBindings;
+      if (!bindings || !ts.isNamedImports(bindings)) continue;
+      const importedPath = resolve(dirname(sourceFile.fileName), `${statement.moduleSpecifier.text}.tsx`);
+      const imported = sharedSources.get(importedPath);
+      if (imported === undefined) continue;
+      const exports = variablesIn(ts.createSourceFile(importedPath, imported, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX));
+      for (const element of bindings.elements) {
+        const value = exports.get((element.propertyName ?? element.name).text);
+        if (value) variables.set(element.name.text, value);
+      }
+    }
+    return variables;
   }
-  visitVariables(file);
   const fail = (node, message) => {
-    const {line} = file.getLineAndCharacterOfPosition(node.getStart(file));
-    throw new Error(`${fileName}:${line + 1}: ${message}`);
+    const owner = node.getSourceFile();
+    const {line} = owner.getLineAndCharacterOfPosition(node.getStart(owner));
+    throw new Error(`${owner.fileName}:${line + 1}: ${message}`);
   };
   function array(node, resolving = new Set()) {
     node = unwrap(node);
     if (ts.isIdentifier(node)) {
-      if (resolving.has(node.text) || !variables.has(node.text)) fail(node, `Cannot resolve API table rows: ${node.text}`);
-      return array(variables.get(node.text), new Set([...resolving, node.text]));
+      const value = variablesIn(node.getSourceFile()).get(node.text);
+      if (!value || resolving.has(value)) fail(node, `Cannot resolve API table rows: ${node.text}`);
+      return array(value, new Set([...resolving, value]));
     }
-    if (!ts.isArrayLiteralExpression(node)) fail(node, 'API table rows must be a literal array or a local const array.');
+    if (!ts.isArrayLiteralExpression(node)) fail(node, 'API table rows must be a literal array or a const array.');
     return node.elements.flatMap(element => ts.isSpreadElement(element) ? array(element.expression, resolving) : [element]);
   }
   let tables = 0;
@@ -234,8 +331,10 @@ export async function checkAPIDocuments({write = false} = {}) {
   let tables = 0;
   let properties = 0;
   const documented = new Map();
+  const sharedPath = resolve(studioRoot, 'pages/components/field-api-table.tsx');
+  const sharedSources = new Map([[sharedPath, await readFile(sharedPath, 'utf8')]]);
   for (const file of apiDocumentFiles) {
-    const result = validateAPIDocument(await readFile(file, 'utf8'), metadata, relative(repositoryRoot, file));
+    const result = validateAPIDocument(await readFile(file, 'utf8'), metadata, file, sharedSources);
     if (!result.tables) throw new Error(`${file} has no public API tables.`);
     tables += result.tables;
     properties += result.properties;

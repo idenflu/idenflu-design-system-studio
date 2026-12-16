@@ -95,7 +95,7 @@ test('Select, SearchSelect and MultiSelect compare visible labels with hidden la
 });
 
 test('IconButton sizes remain square and tooltips respond to hover, focus and Escape', {tag:'@mobile'}, async ({ page, isMobile }) => {
-  await page.goto(route('buttons'));
+  await page.goto(route('icon-button'));
   const section = page.locator('#icon-button-sizes');
   const dimensions = [];
   for (const size of ['SM', 'MD', 'LG']) {
@@ -144,7 +144,7 @@ test('IconButton sizes remain square and tooltips respond to hover, focus and Es
 
 test('IconButton applies tooltip placement and pointer delays', async ({ page }) => {
   await page.clock.install();
-  await page.goto(route('buttons'));
+  await page.goto(route('icon-button'));
   const button = page.getByRole('button', { name: '지연 툴팁 설정', exact: true });
   const tooltip = button.locator('..').getByRole('tooltip', { includeHidden: true });
   await expect(button.locator('..')).toHaveAttribute('data-position', 'bottom');

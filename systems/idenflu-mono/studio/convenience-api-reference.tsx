@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from '@idenflu/mono-react';
-import { Section } from './demo-layout';
+import { CodeExample } from './components/CodeExample';
+import { Section } from './components/Section';
 
 export type PropertyRow = readonly [name: string, type: string, initial: string, description: string];
 
@@ -14,13 +15,6 @@ export function ApiTable({ title, rows }: { title: string; rows: readonly Proper
       </TableRow>)}</TableBody>
     </Table>
   </TableContainer>;
-}
-
-export function CodeExample({ title, children }: { title: string; children: string }) {
-  return <div className="studio-convenience-reference-group">
-    <h3 className="react-studio-example-title">{title}</h3>
-    <div className="react-studio-code" role="region" aria-label={title} tabIndex={0}><pre><code>{children}</code></pre></div>
-  </div>;
 }
 
 const hiddenLabelProps: readonly PropertyRow[] = [

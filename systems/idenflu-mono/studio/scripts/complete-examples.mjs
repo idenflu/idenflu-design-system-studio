@@ -5,21 +5,21 @@ import {componentStyleFiles} from './styles.mjs';
 
 const ts=packageRequire('typescript');
 export const completeExampleEntries = {
-  'components/box':['box-demos.tsx','ProjectInfoBox','BoxExample'],
-  'patterns/page-header':['page-header-demos.tsx','PageHeaderExample','PageHeaderUsageExample'],
-  'components/table':['table-demos.tsx','TableDemos','TableExample'],
-  'components/chips':['structure-demos.tsx','ChipDemos','ChipsExample'],
-  'patterns/form/basic':['pattern-forms.tsx','BasicFormPattern','BasicFormExample'],
-  'patterns/form/preferences':['pattern-forms.tsx','PreferencesPattern','PreferencesExample'],
-  'patterns/form/password':['pattern-forms.tsx','PasswordPattern','PasswordExample'],
-  'patterns/form/inquiry':['pattern-forms.tsx','InquiryPattern','InquiryExample'],
-  'patterns/form/project':['pattern-forms.tsx','ProjectPattern','ProjectExample'],
-  'patterns/form/booking':['pattern-forms.tsx','BookingPattern','BookingExample'],
-  'patterns/form/states':['pattern-forms.tsx','FormStatesPattern','FormStatesExample'],
-  'patterns/form/profile':['pattern-forms.tsx','ProfilePattern','ProfileExample'],
-  'components/select':['field-binding-examples.tsx','SelectBindingExample','SelectExample'],
-  'components/number-fields':['field-binding-examples.tsx','NumberBindingExample','NumberFieldExample'],
-  'components/date-picker':['field-binding-examples.tsx','DateBindingExample','DatePickerExample'],
+  'components/box':['page','ProjectInfoBox','BoxExample'],
+  'patterns/page-header':['page','PageHeaderExample','PageHeaderUsageExample'],
+  'components/table':['page','TableDemos','TableExample'],
+  'components/chips':['page','ChipDemos','ChipsExample'],
+  'patterns/form/basic':['page','BasicFormPattern','BasicFormExample'],
+  'patterns/form/preferences':['page','PreferencesPattern','PreferencesExample'],
+  'patterns/form/password':['page','PasswordPattern','PasswordExample'],
+  'patterns/form/inquiry':['page','InquiryPattern','InquiryExample'],
+  'patterns/form/project':['page','ProjectPattern','ProjectExample'],
+  'patterns/form/booking':['page','BookingPattern','BookingExample'],
+  'patterns/form/states':['page','FormStatesPattern','FormStatesExample'],
+  'patterns/form/profile':['page','ProfilePattern','ProfileExample'],
+  'components/select':['binding-example','SelectBindingExample','SelectExample'],
+  'components/number-fields':['binding-example','NumberBindingExample','NumberFieldExample'],
+  'components/date-picker':['binding-example','DateBindingExample','DatePickerExample'],
 };
 
 // Only presentation styles used by copied examples; no documentation shell or app reset.
@@ -106,7 +106,7 @@ export async function createCompleteExamples() {
       for(const ref of refs) if(ref!==name && (module.declarations.has(ref)||module.imports.has(ref))) await collect(file,ref);
       if(!nodes.some(item=>item.node===node)) nodes.push({node,source:module.source});
     }
-    await collect(resolve(studioRoot,filename),target);
+    await collect(resolve(studioRoot,'pages',route,`${filename}.tsx`),target);
     const lines=[];
     for(const [from,items] of imports) {
       const values=[...items.values()];

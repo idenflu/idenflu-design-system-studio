@@ -23,6 +23,31 @@ test('copying a complete example includes its state, handlers and local styles',
   expect(code).toContain('toggleFile');expect(code).toContain('selectedFiles');
 });
 
+test('Select binding keeps its copyable example and previous section link',async({page,context})=>{
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto(base+'components/select?section=doc-components-select-section-23');
+  const binding=page.locator('#select-binding');
+  await expect(binding.getByRole('heading',{name:'값 바인딩과 폼 제출 전체 TSX'})).toBeFocused();
+  const code=binding.getByRole('region',{name:'React 사용 예시 코드',exact:true});
+  await expect(code).toContainText('export function SelectExample');
+  await binding.getByRole('button',{name:'코드 복사',exact:true}).click();
+  await expect(binding.getByText('코드를 복사했습니다.',{exact:true})).toBeVisible();
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(await code.textContent());
+});
+
+test('field demos keep their previous code links and show full TSX beside the binding form', {tag:'@mobile'}, async ({page})=>{
+  for (const [route, previousId, bindingId, example] of [
+    ['number-fields', 'doc-components-number-fields-section-15', 'number-binding', 'NumberFieldExample'],
+    ['date-picker', 'doc-components-date-picker-section-11', 'date-binding', 'DatePickerExample'],
+  ]) {
+    await page.goto(`${base}components/${route}?section=${previousId}`);
+    const binding = page.locator(`#${bindingId}`);
+    await expect(binding.locator(`#${previousId}`)).toBeFocused();
+    await expect(binding.locator('form')).toBeVisible();
+    await expect(binding.getByRole('region', {name:'React 사용 예시 코드'})).toContainText(`export function ${example}`);
+  }
+});
+
 test('field API sections are linked in the contents and Number fields can be found by its Korean feature name',{tag:'@mobile'},async({page,isMobile})=>{
   for(const [route,props,events] of [
     ['components/select','속성 · Select / SearchSelect / MultiSelect','이벤트와 폼 연결'],

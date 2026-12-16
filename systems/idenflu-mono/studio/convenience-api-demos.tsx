@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Grid, Button, Checkbox, DropdownMenu, DropdownMenuItem, Icon, MultiSelect, Popover, SearchSelect, Select, TextField } from '@idenflu/mono-react';
-import { Section } from './demo-layout';
+import { Section } from './components/Section';
 import { HiddenLabelReference, PopupAlignReference } from './convenience-api-reference';
 
 const teams = [

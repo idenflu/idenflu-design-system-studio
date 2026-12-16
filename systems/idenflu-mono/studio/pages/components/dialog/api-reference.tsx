@@ -1,0 +1,33 @@
+import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../field-api-table";
+
+export function APIReference() {
+  return (
+    <Section
+      id="dialog-api"
+      numbered={false}
+      title="Dialog API"
+      description={"DialogTitle의 ID를 Dialog의 aria-labelledby에 연결합니다. DialogContent에 본문을, DialogActions에 닫기·확인 등의 버튼을 배치합니다."}
+    >
+      <ReferenceTable
+        label="Dialog 속성"
+        contracts="Dialog"
+        rows={[
+          ["open", "필수", "호출부에서 지정하는 열림 상태입니다."],
+          ["onOpenChange", "필수", "Escape 등으로 닫기가 요청되면 false를 전달합니다. 호출부에서 open을 갱신합니다."],
+          ["modal", "true", "모달로 열어 배경 조작을 제한하고 포커스를 대화상자 안에 유지합니다."],
+          ["closeOnBackdrop", "false", "모달 배경을 눌렀을 때 닫기를 요청합니다."],
+          ["initialFocusRef", "undefined", "열릴 때 포커스를 받을 내부 요소를 지정합니다."],
+          ["aria-labelledby / aria-describedby", "undefined", "제목과 보조 설명 요소의 ID를 연결합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="DialogTitle 속성"
+        contracts="DialogTitle"
+        rows={[
+          ["as", "h2", "제목의 HTML 계층을 지정합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

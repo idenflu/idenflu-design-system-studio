@@ -1,0 +1,36 @@
+import { Section } from "../../../components/Section";
+import { ReferenceTable } from "../field-api-table";
+
+export function APIReference() {
+  return (
+    <Section
+      id="segmented-api"
+      numbered={false}
+      title="Segmented API"
+      description={"여러 옵션 중 하나를 선택합니다. name을 지정하면 현재 값을 폼으로 제출할 수 있습니다."}
+    >
+      <ReferenceTable
+        label="Segmented 속성"
+        contracts="Segmented"
+        rows={[
+          ["options", "필수", "선택 가능한 옵션 목록입니다."],
+          ["label", "필수", "버튼 그룹의 접근 가능한 이름입니다."],
+          ["value", "undefined", "외부 상태로 선택을 제어할 때 현재 선택값입니다."],
+          ["defaultValue", "첫 번째 활성 옵션 값 또는 빈 문자열", "내부 상태를 사용할 때 초기 선택값입니다."],
+          ["onValueChange", "undefined", "새 옵션을 선택하면 해당 value를 전달합니다."],
+          ["name", "undefined", "폼에 제출할 숨은 입력의 이름입니다."],
+          ["disabled", "false", "그룹의 모든 옵션을 비활성화하고 폼 제출에서 제외합니다."],
+        ]}
+      />
+      <ReferenceTable
+        label="SegmentedOption 속성"
+        contracts="SegmentedOption"
+        rows={[
+          ["value", "필수", "선택 및 폼 제출에 사용할 고유한 문자열입니다."],
+          ["label", "필수", "버튼에 표시할 내용입니다."],
+          ["disabled", "false", "옵션 하나를 비활성화합니다."],
+        ]}
+      />
+    </Section>
+  );
+}

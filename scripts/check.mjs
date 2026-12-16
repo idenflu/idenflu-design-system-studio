@@ -45,11 +45,17 @@ let scripts = 0;
 for (const directory of [studio, resolve(studio, 'scripts'), resolve(studio, 'tests'), resolve(root, 'tests'), resolve(root, 'scripts')]) {
   for (const file of await readdir(directory)) if (/\.(?:m?js)$/.test(file)) { execFileSync(process.execPath, ['--check', resolve(directory, file)]); scripts++; }
 }
-for (const name of await readdir(studio)) {
+const studioFiles = await readdir(studio);
+for (const directory of ['components', 'pages']) {
+  const files = await readdir(resolve(studio, directory), { recursive: true });
+  studioFiles.push(...files.map(name => `${directory}/${name}`));
+}
+for (const name of studioFiles) {
   if (!/\.tsx?$/.test(name)) continue;
-  const text = await readFile(resolve(studio, name), 'utf8');
+  const file = resolve(studio, name);
+  const text = await readFile(file, 'utf8');
   for (const match of text.matchAll(/\b(?:from\s*|import\s*(?:\(\s*)?)['"]([^'"]+)['"]/g)) {
-    if (match[1].startsWith('.') && resolve(studio, match[1]).startsWith(resolve(packageRoot, 'src') + '/')) {
+    if (match[1].startsWith('.') && resolve(dirname(file), match[1]).startsWith(resolve(packageRoot, 'src') + '/')) {
       throw new Error(`Studio must use public package imports: ${name}: ${match[1]}`);
     }
   }

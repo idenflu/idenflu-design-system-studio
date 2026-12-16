@@ -56,6 +56,20 @@
     "searchTerms": "버튼 그룹 동작형 액션 복사 내보내기 삭제 outline ButtonGroup"
   },
   {
+    "route": "components/segmented",
+    "title": "Segmented",
+    "group": "Components",
+    "description": "관련 옵션 중 하나를 선택해 보기 방식이나 조회 범위를 전환합니다.",
+    "searchTerms": "선택형 버튼 보기 방식 조회 기간 단일 선택 segmented control"
+  },
+  {
+    "route": "components/icon-button",
+    "title": "IconButton",
+    "group": "Components",
+    "description": "접근 가능한 이름을 제공하는 아이콘 전용 버튼입니다. 툴팁과 선택 상태를 함께 사용할 수 있습니다.",
+    "searchTerms": "아이콘 버튼 아이콘 전용 버튼 툴팁 북마크 icon button tooltip"
+  },
+  {
     "route": "components/select",
     "title": "Select",
     "group": "Components",
