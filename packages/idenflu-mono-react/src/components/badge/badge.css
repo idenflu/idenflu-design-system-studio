@@ -13,6 +13,9 @@
 
   & .idsIcon {
     flex: none;
+  }
+
+  & .idsIcon:is(.idsIcon-root, [data-icon-size="auto"]) {
     width: var(--badge-icon-size, 16px);
     height: var(--badge-icon-size, 16px);
   }
