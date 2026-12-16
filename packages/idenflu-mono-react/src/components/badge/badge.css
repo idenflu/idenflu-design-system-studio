@@ -82,8 +82,8 @@
   --badge-height: max(20px, calc(var(--badge-line-height) + 4px));
   --badge-padding-inline: 6px;
   --badge-gap: var(--space-01);
-  --badge-font-size: max(12px, calc(var(--badge-base-font-size, var(--font-size-base, 14px)) - 2px));
-  --badge-line-height: max(16px, calc(var(--badge-base-line-height, var(--line-height-base, 22px)) - 6px));
+  --badge-font-size: max(12px, calc(var(--badge-base-font-size, 14px) - 2px));
+  --badge-line-height: max(16px, calc(var(--badge-base-line-height, 22px) - 6px));
   --badge-dot-size: 6px;
   --badge-icon-size: 12px;
 }
@@ -93,8 +93,8 @@
   --badge-height: max(24px, calc(var(--badge-line-height) + 4px));
   --badge-padding-inline: 8px;
   --badge-gap: calc(var(--space-01) * 1.5);
-  --badge-font-size: max(13px, calc(var(--badge-base-font-size, var(--font-size-base, 14px)) - 1px));
-  --badge-line-height: max(18px, calc(var(--badge-base-line-height, var(--line-height-base, 22px)) - 4px));
+  --badge-font-size: max(13px, calc(var(--badge-base-font-size, 14px) - 1px));
+  --badge-line-height: max(18px, calc(var(--badge-base-line-height, 22px) - 4px));
   --badge-dot-size: 8px;
   --badge-icon-size: 14px;
 }
@@ -103,8 +103,8 @@
   --badge-height: max(28px, calc(var(--badge-line-height) + 4px));
   --badge-padding-inline: 10px;
   --badge-gap: var(--space-02);
-  --badge-font-size: max(14px, var(--badge-base-font-size, var(--font-size-base, 14px)));
-  --badge-line-height: max(20px, calc(var(--badge-base-line-height, var(--line-height-base, 22px)) - 2px));
+  --badge-font-size: max(14px, var(--badge-base-font-size, 14px));
+  --badge-line-height: max(20px, calc(var(--badge-base-line-height, 22px) - 2px));
   --badge-dot-size: 10px;
   --badge-icon-size: 16px;
 }
