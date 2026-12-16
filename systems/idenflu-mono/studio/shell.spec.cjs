@@ -105,6 +105,11 @@ test('sidebar tree links open in a new tab or navigate with the keyboard', { tag
 
 test('TOC and document pagination move focus and use the visible menu order', { tag: '@mobile' }, async ({ page, isMobile }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
+  const components = page.locator('#react-studio-nav summary').filter({hasText:/^Components$/}).locator('..');
+  await expect(components).toHaveCount(1);
+  const titles = await components.locator('a').allTextContents();
+  expect(titles.length).toBeGreaterThan(0);
+  expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, 'en')));
   if (isMobile) await page.locator('.docs-toc > summary').click();
   const link = page.getByRole('navigation', {name:'이 페이지 목차'}).getByRole('link', {name:'아이콘과 입력 보조'});
   const target = await link.getAttribute('href');
@@ -112,10 +117,10 @@ test('TOC and document pagination move focus and use the visible menu order', { 
   await expect(page.getByRole('heading', {name:'아이콘과 입력 보조', exact:true})).toBeFocused();
   await expect(page).toHaveURL(new RegExp(target.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '$'));
   await page.locator('#next-doc').click();
-  await expect(page).toHaveURL(/#\/components\/number-fields$/);
+  await expect(page).toHaveURL(/#\/components\/time-picker$/);
   await expect(page.getByRole('heading', {level:1})).toBeFocused();
-  await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Number fields');
-  await page.goto('/systems/idenflu-mono/index.html#/components/card');
+  await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Time picker');
+  await page.goto('/systems/idenflu-mono/index.html#/components/tree');
   await expect(page.locator('#next-doc')).toHaveAttribute('href','#/patterns/form/basic');
   await page.goto('/systems/idenflu-mono/index.html#/patterns/layout');
   await expect(page.locator('#previous-doc')).toHaveAttribute('href','#/patterns/page-header');
