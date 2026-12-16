@@ -4,7 +4,9 @@
 
 ## 미배포
 
-## 0.16.0
+## 0.16.0 — 2026-12-16
+
+[게시 소스 `421ccb7`](https://github.com/idenflu/idenflu-design-system-studio/commit/421ccb7) · [게시 워크플로](https://github.com/idenflu/idenflu-design-system-studio/actions/runs/49693897496)
 
 ### 추가
 
