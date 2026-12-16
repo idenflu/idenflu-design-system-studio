@@ -23,35 +23,13 @@
 .react-studio .docs-topbar-tools {
   gap: 12px;
 }
-.react-studio .docs-navigation > .nav-group {
-  margin-top: var(--space-2);
+.docs-navigation-tree > details {
+  margin-block-start: var(--space-02);
 }
-.react-studio .docs-navigation > .nav-group > summary {
-  border-left: 2px solid transparent;
+.docs-navigation-tree .idsTree-children {
+  border-inline-start-color: var(--divider);
 }
-.react-studio .docs-navigation .nav-children a {
-  padding-left: var(--space-4);
-}
-.react-studio .nav-group > summary .idsIcon-root {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  transition: transform var(--motion-fast) var(--motion-easing);
-}
-.react-studio .nav-group[open] > summary .idsIcon-root {
-  transform: rotate(180deg);
-}
-.react-studio .nav-subgroup > summary .idsIcon-root {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  transition: transform var(--motion-fast) var(--motion-easing);
-}
-.react-studio .nav-subgroup[open] > summary .idsIcon-root {
-  transform: rotate(180deg);
-}
-.react-studio .sidebar .nav-children a[aria-current="page"],
-.react-studio .nav-overview[aria-current="page"] {
+.docs-navigation-tree .idsTree-item[aria-current="page"] {
   background: transparent;
 }
 .react-studio .overview-links {

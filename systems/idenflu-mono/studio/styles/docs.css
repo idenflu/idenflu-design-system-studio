@@ -72,11 +72,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.nav-group + .nav-group { margin-top: var(--space-6); }
-.nav-group h2 { margin: 0 var(--space-3) var(--space-2); color: var(--text-muted); font-size:max(10px, calc(var(--font-size-base) - 3px)); line-height:var(--line-height-caption); font-weight: 500; letter-spacing: .7px; text-transform: uppercase; }
-.nav-group a { display: flex; align-items: center; min-height: var(--control-height); padding: var(--space-2) var(--space-3); border-left: 2px solid transparent; color: var(--text-secondary); font-size:var(--font-size-body); line-height:var(--line-height-control); }
-.nav-group a:hover { background: var(--surface); color: var(--text); }
-.nav-group a[aria-current="page"] { border-left-color: var(--primary); color: var(--primary); font-weight: 500; }
 .sidebar-footer {
   flex-shrink: 0;
   padding: var(--space-04) var(--space-06);

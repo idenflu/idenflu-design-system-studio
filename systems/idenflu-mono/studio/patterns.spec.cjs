@@ -1,12 +1,12 @@
 const { test, expect } = require('@playwright/test');
 
-test('Patterns restores the nested Form menu and omits Layout and Page', async ({page,isMobile}) => {
+test('Patterns restores the nested Form menu and omits Layout and Page', {tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto('/systems/idenflu-mono/index.html#/patterns/form/basic');
   if (isMobile) await page.getByRole('button',{name:'메뉴',exact:true}).click();
   const nav = page.locator('#react-studio-nav');
-  const patterns = nav.locator('.nav-group').filter({has:page.locator('summary', {hasText:/^Patterns$/})});
+  const patterns = nav.locator('summary').filter({hasText:/^Patterns$/}).locator('..');
   await expect(patterns).toHaveAttribute('open','');
-  const form = patterns.locator('.nav-subgroup');
+  const form = patterns.locator('summary').filter({hasText:/^Form$/}).locator('..');
   await expect(form).toHaveAttribute('open','');
   await expect(form.getByRole('link')).toHaveCount(8);
   await expect(nav.locator('a[href*="patterns/layout/"]')).toHaveCount(0);

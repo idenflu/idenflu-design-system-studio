@@ -44,7 +44,7 @@ test('document search supports Korean aliases, Enter, Escape and the slash short
 test('navigation remembers collapsed groups and selected links have no fill', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
-  const foundations = page.locator('.nav-group').filter({has:page.locator('summary', {hasText:'Foundations'})});
+  const foundations = page.locator('#react-studio-nav summary').filter({hasText:/^Foundations$/}).locator('..');
   await foundations.locator('summary').click();
   await expect(foundations).toHaveAttribute('open', '');
   const search = page.getByRole('searchbox', {name:'문서 검색'});
@@ -68,7 +68,8 @@ test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: [
   await expect(page.locator('#docs-main')).toHaveJSProperty('inert', true);
   await sidebar.getByRole('link', {name:'idenflu mono 홈'}).focus();
   await page.keyboard.press('Shift+Tab');
-  await expect(sidebar.locator('.nav-group > summary').last()).toBeFocused();
+  const tree = sidebar.getByRole('group', {name:'문서 목록'});
+  await expect(tree.locator(':scope > details > summary').last()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(sidebar.getByRole('link', {name:'idenflu mono 홈'})).toBeFocused();
   await page.keyboard.press('Escape');
@@ -79,6 +80,27 @@ test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: [
   await page.locator('.sidebar-backdrop').click({position:{x:310,y:400}});
   await expect(trigger).toBeFocused();
   await expect(page.locator('.sidebar')).toHaveJSProperty('inert', true);
+});
+
+test('sidebar tree links open in a new tab or navigate with the keyboard', { tag: '@mobile' }, async ({ page, context, isMobile }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
+  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
+  const navigation = page.getByRole('navigation', {name:'문서 탐색'});
+  const next = navigation.getByRole('link', {name:'Number fields', exact:true});
+  await expect(navigation.getByRole('link', {name:'Text fields', exact:true})).toHaveAttribute('aria-current', 'page');
+  if (!isMobile) {
+    const opened = context.waitForEvent('page');
+    await next.click({button:'middle'});
+    const newTab = await opened;
+    await expect(newTab).toHaveURL(/#\/components\/number-fields$/);
+    await expect(page).toHaveURL(/#\/components\/text-fields$/);
+    await newTab.close();
+  }
+  await next.press('Enter');
+  await expect(page).toHaveURL(/#\/components\/number-fields$/);
+  await expect(page.getByRole('heading', {name:'Number fields', level:1})).toBeFocused();
+  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
+  await expect(next).toHaveAttribute('aria-current', 'page');
 });
 
 test('TOC and document pagination move focus and use the visible menu order', { tag: '@mobile' }, async ({ page, isMobile }) => {

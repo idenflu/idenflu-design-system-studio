@@ -4,6 +4,8 @@ import {
   Icon,
   IconButton,
   TextField,
+  Tree,
+  type TreeNode,
 } from "@idenflu/mono-react";
 import { StudioSettings, ThemeControl, usePreferences } from "./controls";
 import routes from "./dist/routes.json";
@@ -26,7 +28,13 @@ const groups = [
       .map((item) => item.group.split(" / ")[0])
   ),
 ];
-const currentGroups = (group: string) => ({ [group.split(" / ")[0]]: true, [group]: true });
+const currentGroups = (group: string) => {
+  const [parent] = group.split(" / ");
+  return parent === group ? [group] : [parent, group];
+};
+const openCurrentGroups = (expanded: string[], group: string) => [
+  ...new Set([...expanded, ...currentGroups(group)]),
+];
 const normalize = (text: string) =>
   text.toLocaleLowerCase().replace(/[\s_-]+/g, "");
 const aliases: Record<string, string> = {
@@ -177,7 +185,9 @@ export function DocumentShell({
   const mobile = useMobile();
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const [expanded, setExpanded] = React.useState<Record<string, boolean>>(() => currentGroups(current.group));
+  const [expanded, setExpanded] = React.useState(() =>
+    currentGroups(current.group)
+  );
   const [toc, setToc] = React.useState<DocumentSection[]>([]);
   const [tocOpen, setTocOpen] = React.useState(false);
   const sidebar = React.useRef<HTMLElement>(null),
@@ -198,7 +208,7 @@ export function DocumentShell({
   const updateSearch = (value: string) => {
     setQuery(value);
     if (!normalize(value.trim()))
-      setExpanded((previous) => ({ ...previous, ...currentGroups(current.group) }));
+      setExpanded((previous) => openCurrentGroups(previous, current.group));
   };
   const clearSearch = () => {
     updateSearch("");
@@ -320,7 +330,7 @@ export function DocumentShell({
   }, [mobile, menuOpen]);
 
   React.useLayoutEffect(() => {
-    setExpanded((previous) => ({ ...previous, ...currentGroups(current.group) }));
+    setExpanded((previous) => openCurrentGroups(previous, current.group));
     restoreFocus.current = false;
     setMenuOpen(false);
     const headings = [
@@ -392,7 +402,38 @@ export function DocumentShell({
   );
   const previous = index > 0 ? paginationRoutes[index - 1] : null,
     next = index >= 0 ? paginationRoutes[index + 1] : null;
-  const docLink = (item:DocumentRoute, className?:string) => <a className={className} key={item.route} href={documentHref(item.route)} aria-current={item.route === current.route ? 'page' : undefined} hidden={!shown.includes(item)} onClick={event => navigate(item.route, event)}>{item.title}</a>;
+  const documentNode = (item: DocumentRoute): TreeNode => ({
+    value: item.route,
+    label: item.title,
+    href: documentHref(item.route),
+  });
+  const documentsIn = (group: string) =>
+    shown
+      .filter((item) => item.route !== "overview" && item.group === group)
+      .map(documentNode);
+  const navigationItems = shown
+    .filter((item) => item.route === "overview")
+    .map(documentNode);
+  for (const group of groups) {
+    const children = subgroups(group).flatMap((subgroup) => {
+      const documents = documentsIn(subgroup);
+      return documents.length
+        ? [
+            {
+              value: subgroup,
+              label: subgroup.split(" / ").pop(),
+              children: documents,
+            },
+          ]
+        : [];
+    });
+    const items = [...children, ...documentsIn(group)];
+    if (items.length)
+      navigationItems.push({ value: group, label: group, children: items });
+  }
+  const navigationExpanded = needle
+    ? [...new Set(shown.flatMap((item) => currentGroups(item.group)))]
+    : expanded;
   const tocLink = (item: DocumentSection) => (
     <a
       key={item.id}
@@ -410,8 +451,6 @@ export function DocumentShell({
       {item.title}
     </a>
   );
-  const groupOpen = (group:string) => needle ? shown.some(item => groupItems(group).includes(item)) : !!expanded[group];
-  const groupSummary = (group:string) => <summary onClick={event => { event.preventDefault(); if (!needle) setExpanded(previous => ({...previous, [group]:!previous[group]})); }}>{group.split(' / ').pop()}<Icon name="keyboard-arrow-down" /></summary>;
   return (
     <div className="docs-layout react-studio">
       <a
@@ -492,13 +531,16 @@ export function DocumentShell({
               </Button>
             </div>
           )}
-          {docLink(menuRoutes[0], 'nav-overview')}
-          {groups.map(group => <details className="nav-group" key={group} hidden={!!needle && !shown.some(item => groupItems(group).includes(item))} open={groupOpen(group)}>
-            {groupSummary(group)}<div className="nav-children">
-              {subgroups(group).map(subgroup => <details className="nav-subgroup" key={subgroup} hidden={!!needle && !shown.some(item => item.group === subgroup)} open={groupOpen(subgroup)}>{groupSummary(subgroup)}<div className="nav-children">{menuRoutes.filter(item => item.group === subgroup).map(item => docLink(item))}</div></details>)}
-              {menuRoutes.filter(item => item.group === group).map(item => docLink(item))}
-            </div>
-          </details>)}
+          {!!navigationItems.length && (
+            <Tree
+              label="문서 목록"
+              items={navigationItems}
+              value={current.route}
+              expanded={navigationExpanded}
+              onValueChange={navigate}
+              onExpandedChange={needle ? undefined : setExpanded}
+            />
+          )}
         </nav>
         <div className="sidebar-footer">
           <p>
