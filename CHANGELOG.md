@@ -4,6 +4,10 @@
 
 ## 미배포
 
+### 수정
+
+- 아이콘이나 버튼이 있는 `TextField`에 유효성 오류가 있을 때 포커스 테두리가 겹치지 않도록 수정했습니다.
+
 ## 0.16.0 — 2026-12-16
 
 [게시 소스 `421ccb7`](https://github.com/idenflu/idenflu-design-system-studio/commit/421ccb7) · [게시 워크플로](https://github.com/idenflu/idenflu-design-system-studio/actions/runs/49693897496)
