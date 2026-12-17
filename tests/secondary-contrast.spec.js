@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { PlusIcon } = require('../packages/idenflu-mono-react/dist/icons/index.cjs');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 // Same public entry as package-style-contracts: only dist/styles.css, without Studio preferences or user colors.
@@ -55,6 +56,57 @@ function contrastLog() {
     count: () => results.length,
   };
 }
+
+test('Button and IconButton keep their hue, emphasis and contrast on hover and press', {tag:'@theme'}, async ({page}, testInfo) => {
+  const colors = ['primary', 'secondary', 'danger'];
+  const variants = ['default', 'outline', 'ghost'];
+  await mount(page, testInfo, colors.map(color =>
+    h('div', {key:color}, ...variants.flatMap(variant => {
+      const name = `${color} ${variant}`;
+      return [
+        h(C.Button, {key:name, color, variant}, name),
+        h(C.IconButton, {key:name+' icon', color, variant, label:name+' icon', tooltip:false}, h(PlusIcon)),
+      ];
+    })),
+  ));
+
+  async function measure(name, part) {
+    const button = page.getByRole('button', {name, exact:true});
+    const read = async state => {
+      const {foreground, background} = await button.evaluate(sampleColors, part);
+      expect(contrast(foreground, background), `${name} ${state}`).toBeGreaterThanOrEqual(part === 'icon' ? 3 : 4.5);
+      return background;
+    };
+    await page.mouse.move(0, 0);
+    const rest = await read('rest');
+    await button.hover();
+    const hover = await read('hover');
+    await page.mouse.down();
+    const pressed = await read('pressed');
+    await page.mouse.up();
+    expect(hover, name).not.toEqual(rest);
+    expect(pressed, name).not.toEqual(hover);
+    return {rest, hover, pressed};
+  }
+
+  for (const color of colors) {
+    const paints = {};
+    for (const variant of variants) {
+      const name = `${color} ${variant}`;
+      const paint = await measure(name, 'text');
+      paints[variant] = paint;
+      expect(await measure(name+' icon', 'icon'), name).toEqual(paint);
+      for (const [red, , blue] of [paint.hover, paint.pressed]) {
+        expect(Math.sign(blue - red), name).toBe({primary:1, secondary:0, danger:-1}[color]);
+      }
+      expect(contrast(paint.rest, paint.pressed), name).toBeGreaterThan(contrast(paint.rest, paint.hover));
+    }
+    for (const state of ['hover', 'pressed']) {
+      const canvas = paints.ghost.rest;
+      expect(contrast(canvas, paints.ghost[state]), color).toBeLessThan(contrast(canvas, paints.outline[state]));
+    }
+  }
+});
 
 const chipColors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
 

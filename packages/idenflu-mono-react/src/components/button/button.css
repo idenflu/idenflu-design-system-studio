@@ -35,28 +35,82 @@
 
 /* Color */
 
+/*
+ * default fills use --button-bg*. outline and ghost keep --button-text and
+ * show a tint of the same color: --button-tint-hover, then a stronger
+ * --button-tint-pressed. The pressed label moves to --button-text-pressed
+ * when the stronger tint would drop it below 4.5:1.
+ */
 .idsButton-primary {
   --button-text: var(--primary);
+  --button-text-pressed: var(--primary-pressed);
   --button-bg: var(--primary);
   --button-bg-hover: var(--primary-hover);
   --button-bg-pressed: var(--primary-pressed);
+  --button-tint-hover: var(--primary-lightest);
+  --button-tint-pressed: var(--primary-lighter);
   --button-border: var(--border-accent);
 }
 
 .idsButton-secondary {
   --button-text: var(--text);
+  --button-text-pressed: var(--button-text);
   --button-bg: var(--secondary);
   --button-bg-hover: var(--secondary-hover);
   --button-bg-pressed: var(--secondary-pressed);
+  --button-tint-hover: var(--control-bg-hover);
+  --button-tint-pressed: var(--control-bg-pressed);
   --button-border: var(--control-border);
 }
 
 .idsButton-danger {
   --button-text: var(--danger);
+  --button-text-pressed: var(--danger-pressed);
   --button-bg: var(--danger);
   --button-bg-hover: var(--danger-hover);
   --button-bg-pressed: var(--danger-pressed);
+  --button-tint-hover: var(--danger-lightest);
+  --button-tint-pressed: var(--danger-lighter);
   --button-border: var(--border-danger);
+}
+
+/*
+ * Dark primary shares one token for its fill and hover, so the fill lightens
+ * away from the dark canvas instead. Dark tints start between the lightest and
+ * lighter steps, and the light accent label already reads on the pressed tint.
+ */
+:where(:root[data-theme="dark"]) .idsButton-primary {
+  --button-text-pressed: var(--button-text);
+  --button-bg-hover: color-mix(in srgb, var(--primary) 80%, var(--color-white));
+  --button-bg-pressed: color-mix(
+    in srgb,
+    var(--primary) 65%,
+    var(--color-white)
+  );
+  --button-tint-hover: color-mix(
+    in srgb,
+    var(--primary-lightest) 75%,
+    var(--primary-lighter)
+  );
+}
+
+:where(:root[data-theme="dark"]) .idsButton-danger {
+  --button-text-pressed: var(--button-text);
+  --button-tint-hover: color-mix(
+    in srgb,
+    var(--danger-lightest) 70%,
+    var(--danger-lighter)
+  );
+}
+
+/*
+ * The dark danger fill darkens when pressed, so its label turns white to keep
+ * 4.5:1. The low specificity lets rules that recolor the fill and
+ * --text-on-color together keep their own pair.
+ */
+:where(:root[data-theme="dark"])
+  .idsButton-danger:where(.idsButton-default):active:not(:disabled) {
+  --text-on-color: var(--color-white);
 }
 
 /* Variant */
@@ -91,12 +145,13 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: var(--control-bg-hover);
+      background: var(--button-tint-hover);
     }
   }
 
   &:active:not(:disabled) {
-    background: var(--control-bg-pressed);
+    background: var(--button-tint-pressed);
+    color: var(--button-text-pressed);
   }
 
   &:disabled {
@@ -104,18 +159,24 @@
   }
 }
 
+/* Ghost uses the outline tints at 72% so it stays quieter on any surface. */
 .idsButton-ghost {
   background: transparent;
   color: var(--button-text);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: var(--control-bg-hover);
+      background: color-mix(in srgb, var(--button-tint-hover) 72%, transparent);
     }
   }
 
   &:active:not(:disabled) {
-    background: var(--control-bg-pressed);
+    background: color-mix(
+      in srgb,
+      var(--button-tint-pressed) 72%,
+      transparent
+    );
+    color: var(--button-text-pressed);
   }
 
   &:disabled {
