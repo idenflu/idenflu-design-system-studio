@@ -1,22 +1,19 @@
 import { ButtonBasicDemos } from "./basic-demo";
 import { ButtonColorDemos } from "./color-demo";
-import { ButtonDisabledDemos } from "./disabled-demo";
+import { ButtonStateDemos } from "./states-demo";
 import { ButtonSizeDemos } from "./size-demo";
 import { ButtonIconsDemos } from "./icons-demo";
-import { ButtonLoadingDemos } from "./loading-demo";
-import { ButtonFullWidthDemo } from "./full-width-demo";
 import { ButtonAPIReference } from "./api-reference";
 
+// Former section links are redirected in shell.tsx (buttonSectionAliases).
 export function ButtonDemos() {
   return (
     <>
       <ButtonBasicDemos />
       <ButtonColorDemos />
-      <ButtonDisabledDemos />
-      <ButtonIconsDemos />
+      <ButtonStateDemos />
       <ButtonSizeDemos />
-      <ButtonLoadingDemos />
-      <ButtonFullWidthDemo />
+      <ButtonIconsDemos />
       <ButtonAPIReference />
     </>
   );

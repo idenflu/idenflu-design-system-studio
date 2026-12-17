@@ -4,7 +4,9 @@ const base = '/systems/idenflu-mono/index.html#/';
 test('Button API is reachable from the table of contents and shows public prop types', {tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto(base + 'components/buttons');
   if (isMobile) await page.locator('.docs-toc > summary').click();
-  await page.getByRole('navigation', {name:'이 페이지 목차'}).getByRole('link', {name:'Button API',exact:true}).click();
+  const contents = page.getByRole('navigation', {name:'이 페이지 목차'});
+  await expect(contents.getByRole('link')).toHaveText(['기본 사용법', '외형과 색상', '상태', '크기와 너비', '아이콘 조합', 'Button API']);
+  await contents.getByRole('link', {name:'Button API',exact:true}).click();
   await expect(page).toHaveURL(/components\/buttons\?section=button-api-title$/);
   const api = page.locator('#button-api');
   await expect(api.getByRole('heading', {name:'Button API'})).toBeFocused();
@@ -102,6 +104,13 @@ test('Buttons links to the separate documents and old section links still reach 
     ['icon-button-states-title', 'icon-button', 'icon-button-states-title'],
     ['icon-button-api-title', 'icon-button', 'icon-button-api-title'],
     ['doc-components-buttons-section-12', 'buttons', 'button-usage-title'],
+    // Sections that were renumbered or merged when Buttons was reordered.
+    ['doc-components-buttons-section-2', 'buttons', 'button-appearance-title'],
+    ['doc-components-buttons-section-4', 'buttons', 'button-icons-title'],
+    ['doc-components-buttons-section-5', 'buttons', 'button-size-title'],
+    ['doc-components-buttons-section-6', 'buttons', 'button-states-title'],
+    ['button-disabled-states-title', 'buttons', 'button-states-title'],
+    ['button-full-width-title', 'buttons', 'button-size-title'],
   ];
   for (const [previous, route, target] of links) {
     await page.goto(base + `components/buttons?section=${previous}`);

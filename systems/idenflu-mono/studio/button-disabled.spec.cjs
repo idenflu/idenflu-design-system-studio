@@ -2,18 +2,22 @@ const {test,expect}=require('@playwright/test');
 const route='/systems/idenflu-mono/index.html#/components/buttons';
 const appearance=button=>button.evaluate(element=>{const s=getComputedStyle(element);return{background:s.backgroundColor,color:s.color,shadow:s.boxShadow};});
 
-test('disabled text and icon buttons keep matching styling for each variant',{tag:['@theme','@mobile']},async({page})=>{
+test('disabled, loading and icon buttons keep matching styling for each variant',{tag:['@theme','@mobile']},async({page})=>{
   await page.goto(route);
   const states=[];
   for(const variant of ['default','outline','ghost']){
-    const group=page.locator(`#button-disabled-states [data-button-variant="${variant}"]`);
+    const group=page.locator(`#button-states [data-button-variant="${variant}"]`);
     const disabled=group.locator('button:disabled');
-    await expect(disabled).toHaveCount(2);
+    // Disabled text, loading text and disabled IconButton.
+    await expect(disabled).toHaveCount(3);
+    await expect(disabled.nth(1)).toHaveAttribute('aria-busy','true');
     const first=await appearance(disabled.first());
-    expect(await appearance(disabled.nth(1))).toEqual(first);
+    for(const index of [1,2]) expect(await appearance(disabled.nth(index))).toEqual(first);
     states.push(first);
-    await expect(disabled.first()).toHaveCSS('cursor','not-allowed');
-    await disabled.first().hover(); expect(await appearance(disabled.first())).toEqual(first);
+    for(const index of [0,1]) {
+      await expect(disabled.nth(index)).toHaveCSS('cursor','not-allowed');
+      await disabled.nth(index).hover(); expect(await appearance(disabled.nth(index))).toEqual(first);
+    }
   }
   expect(new Set(states.map(state=>JSON.stringify(state))).size).toBe(3);
 });

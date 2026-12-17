@@ -1,49 +1,31 @@
-import * as React from "react";
 import {
   Box,
   Button,
-  ButtonColor,
-  ButtonVariant,
   CodeBlock,
   Grid,
   IconButton,
-  type IconName,
+  type ButtonVariant,
 } from "@idenflu/mono-react";
-import { Section } from "../../../components/Section";
 import { SaveIcon } from "@idenflu/mono-react/icons";
+import { Section } from "../../../components/Section";
+import { ButtonLoadingDemos } from "./loading-demo";
 
 const variants = [
-  {
-    value: "default",
-    label: "Default",
-    description: "중립 회색 채움",
-    color: "primary",
-  },
-  {
-    value: "outline",
-    label: "Outline",
-    description: "투명 배경과 옅은 테두리",
-    color: "danger",
-  },
-  {
-    value: "ghost",
-    label: "Ghost",
-    description: "배경·테두리 없는 텍스트",
-    color: "secondary",
-  },
+  { value: "default", label: "Default", description: "채운 배경의 밝기가 바뀝니다." },
+  { value: "outline", label: "Outline", description: "테두리 안쪽에 옅은 배경이 나타납니다." },
+  { value: "ghost", label: "Ghost", description: "테두리 없이 배경만 은은하게 나타납니다." },
 ] as const satisfies readonly {
   value: ButtonVariant;
   label: string;
   description: string;
-  color: ButtonColor;
 }[];
 
-export const ButtonDisabledDemos = () => {
+export const ButtonStateDemos = () => {
   return (
     <Section
-      id="button-disabled-states"
-      title="비활성 상태"
-      description="버튼 유형을 구분할 수 있도록 채움·테두리·텍스트의 형태를 유지합니다. 비활성 버튼은 클릭과 키보드 포커스에서 제외하며 hover·눌림 효과를 적용하지 않습니다."
+      id="button-states"
+      title="상태"
+      description="각 예제는 기본, 비활성, 처리 중, 비활성 아이콘 버튼 순서입니다. 첫 버튼에 마우스를 올리거나 눌러 보세요. Tab으로 이동하면 포커스 링이 표시되고 비활성·처리 중 버튼은 건너뜁니다."
     >
       {/* Fit columns to the document width so narrow screens stack the variants instead of squeezing their buttons. */}
       <Grid
@@ -51,7 +33,7 @@ export const ButtonDisabledDemos = () => {
         gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 256px), 1fr))"
         gap={4}
       >
-        {variants.map(({ value, label, description, color }) => (
+        {variants.map(({ value, label, description }) => (
           <Box
             key={value}
             className="react-studio-example"
@@ -67,23 +49,28 @@ export const ButtonDisabledDemos = () => {
             <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
               <Button
                 variant={value}
-                color={color}
                 onClick={() => console.log(`${label} 버튼을 실행했습니다.`)}
               >
-                {label}
+                저장
               </Button>
               <Button
                 variant={value}
-                color={color}
                 disabled
                 onClick={() => console.log("비활성 버튼은 실행되지 않습니다.")}
               >
-                {label}
+                저장
+              </Button>
+              <Button
+                variant={value}
+                loading
+                onClick={() => console.log("처리 중 버튼은 실행되지 않습니다.")}
+              >
+                저장
               </Button>
               <IconButton
                 variant={value}
-                color={color}
-                label={`${label} 아이콘 비활성`}
+                color="primary"
+                label="저장"
                 disabled
                 tooltip={false}
                 onClick={() => console.log("비활성 버튼은 실행되지 않습니다.")}
@@ -96,10 +83,20 @@ export const ButtonDisabledDemos = () => {
         ))}
       </Grid>
       <CodeBlock
-        code={`<Button disabled>Default</Button>`}
-        language="jsx"
+        code={`{(["default", "outline", "ghost"] as const).map((variant) => (
+  <Box key={variant} display="flex" flexWrap="wrap" alignItems="center" gap={12}>
+    <Button variant={variant}>저장</Button>
+    <Button variant={variant} disabled>저장</Button>
+    <Button variant={variant} loading>저장</Button>
+    <IconButton variant={variant} color="primary" label="저장" disabled tooltip={false}>
+      <SaveIcon />
+    </IconButton>
+  </Box>
+))}`}
+        language="tsx"
         copy
       />
+      <ButtonLoadingDemos />
     </Section>
   );
 };

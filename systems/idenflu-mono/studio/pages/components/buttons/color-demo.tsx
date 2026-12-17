@@ -1,39 +1,98 @@
-import { Box, Button, CodeBlock } from "@idenflu/mono-react";
+import {
+  Box,
+  Button,
+  CodeBlock,
+  type ButtonColor,
+  type ButtonVariant,
+} from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
+
+const variants = [
+  "default",
+  "outline",
+  "ghost",
+] as const satisfies readonly ButtonVariant[];
+
+// Each column keeps one label so a row compares only the variant.
+const colors = [
+  { color: "primary", label: "저장" },
+  { color: "secondary", label: "취소" },
+  { color: "danger", label: "삭제" },
+] as const satisfies readonly { color: ButtonColor; label: string }[];
+
+const headerCell = {
+  padding: "var(--space-02)",
+  color: "var(--text-secondary)",
+  fontSize: "var(--font-size-caption)",
+  fontWeight: "var(--font-weight-medium)",
+  textAlign: "start",
+} as const;
+
+const buttonCell = { padding: "var(--space-02)" } as const;
 
 export const ButtonColorDemos = () => {
   return (
     <Section
-      title="색상"
-      description="강조, 보조, 위험 등 상황에 맞는 색상을 적용합니다."
+      id="button-appearance"
+      title="외형과 색상"
+      description="color는 색상 계열을, variant는 강조 강도를 정합니다. 같은 열은 문구가 같아 외형만 비교할 수 있습니다. 버튼에 마우스를 올리거나 누르면 호버와 눌림도 같은 색상 계열로 표시합니다."
     >
-      <Box display="flex" gap={12}>
-        <Button
-          variant="ghost"
-          color="primary"
-          onClick={() => console.log(`primary 버튼을 눌렀습니다.`)}
+      {/* Narrow screens scroll the comparison instead of squeezing its buttons. */}
+      <Box overflowX="auto" maxWidth="100%">
+        <Box
+          as="table"
+          aria-label="Button variant와 color 조합"
+          style={{ borderCollapse: "collapse" }}
         >
-          primary
-        </Button>
-        <Button
-          variant="default"
-          color="secondary"
-          onClick={() => console.log(`secondary 버튼을 눌렀습니다.`)}
-        >
-          secondary
-        </Button>
-        <Button
-          variant="outline"
-          color="danger"
-          onClick={() => console.log(`danger 버튼을 눌렀습니다.`)}
-        >
-          danger
-        </Button>
+          <thead>
+            <tr>
+              <th scope="col" style={headerCell}>
+                variant
+              </th>
+              {colors.map(({ color }) => (
+                <th key={color} scope="col" style={headerCell}>
+                  {color}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {variants.map((variant) => (
+              <tr key={variant} data-button-variant={variant}>
+                <th scope="row" style={headerCell}>
+                  {variant}
+                </th>
+                {colors.map(({ color, label }) => (
+                  <td key={color} style={buttonCell}>
+                    <Button
+                      variant={variant}
+                      color={color}
+                      data-button-color={color}
+                      onClick={() =>
+                        console.log(`${variant} ${color} 버튼을 눌렀습니다.`)
+                      }
+                    >
+                      {label}
+                    </Button>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </Box>
       </Box>
       <CodeBlock
-        code={`<Button variant="ghost" color="primary">primary</Button>
-<Button variant="default" color="secondary">secondary</Button>
-<Button variant="outline" color="danger">danger</Button>`}
+        code={`<Button>저장</Button>
+<Button color="secondary">취소</Button>
+<Button color="danger">삭제</Button>
+
+<Button variant="outline">저장</Button>
+<Button variant="outline" color="secondary">취소</Button>
+<Button variant="outline" color="danger">삭제</Button>
+
+<Button variant="ghost">저장</Button>
+<Button variant="ghost" color="secondary">취소</Button>
+<Button variant="ghost" color="danger">삭제</Button>`}
         language="jsx"
         copy
       />

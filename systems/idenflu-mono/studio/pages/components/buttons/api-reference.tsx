@@ -6,12 +6,12 @@ const buttonProps: readonly APIPropertyRow[] = [
   [
     "variant",
     "'default'",
-    "default는 채워진 버튼, outline은 테두리 버튼, ghost는 배경 없는 버튼입니다.",
+    "강조 강도를 정합니다. default는 채운 버튼, outline은 테두리 버튼, ghost는 테두리 없는 버튼입니다. outline과 ghost는 호버와 눌림에서 color 계열의 옅은 배경을 표시하며 ghost가 더 은은합니다.",
   ],
   [
     "color",
     "'primary'",
-    "primary는 기본 동작, secondary는 보조 동작, danger는 삭제 등 위험한 동작에 사용합니다.",
+    "색상 계열을 정합니다. primary는 기본 동작, secondary는 보조 동작, danger는 삭제 등 위험한 동작에 사용합니다.",
   ],
   [
     "size",

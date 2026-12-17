@@ -79,6 +79,32 @@ const buttonSectionAliases: Partial<
     route: "components/buttons",
     section: "button-usage-title",
   },
+  // Buttons once numbered 색상, 아이콘과 버튼, 사이즈 and 처리 중 상태 as sections 2 and 4–6,
+  // and gave 비활성 상태 and 버튼 너비 their own sections before they were merged.
+  "doc-components-buttons-section-2": {
+    route: "components/buttons",
+    section: "button-appearance-title",
+  },
+  "doc-components-buttons-section-4": {
+    route: "components/buttons",
+    section: "button-icons-title",
+  },
+  "doc-components-buttons-section-5": {
+    route: "components/buttons",
+    section: "button-size-title",
+  },
+  "doc-components-buttons-section-6": {
+    route: "components/buttons",
+    section: "button-states-title",
+  },
+  "button-disabled-states-title": {
+    route: "components/buttons",
+    section: "button-states-title",
+  },
+  "button-full-width-title": {
+    route: "components/buttons",
+    section: "button-size-title",
+  },
 };
 // An unknown hash renders a not-found document at the requested address instead of silently jumping to Overview.
 export const notFoundRouteId = "not-found";

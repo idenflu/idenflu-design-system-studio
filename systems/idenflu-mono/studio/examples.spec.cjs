@@ -120,17 +120,24 @@ test('Divider is discoverable in Korean and its examples fit the viewport', {tag
 test('save example prevents duplicate clicks and reports completion', async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/buttons');
   const saving = page.getByRole('button', {name:'저장하기', exact:true});
+  const status = page.getByRole('status', {name:'저장 상태', exact:true});
   await saving.click();
   // The example shows progress on the button itself: it keeps its name, ignores clicks and marks itself busy.
   await expect(saving).toBeDisabled();
   await expect(saving).toHaveAttribute('aria-busy', 'true');
   await expect(saving.locator('.idsButton-spinner')).toBeVisible();
+  await expect(status).toHaveText('저장하는 중입니다.');
   await saving.dispatchEvent('click');
   await expect(saving).toHaveAttribute('aria-busy', 'true');
-  // Completion restores the same button for the next save.
+  // Completion restores the same button for the next save, and the repeated click did not save twice.
   await expect(saving).toBeEnabled();
   await expect(saving).not.toHaveAttribute('aria-busy', 'true');
   await expect(saving.locator('.idsButton-spinner')).toHaveCount(0);
+  await expect(status).toHaveText('1번 저장했습니다.');
+  // The copy beside it is the complete module with the same state and handler.
+  const code = page.getByRole('region', {name:'저장 버튼 예제 코드', exact:true});
+  await expect(code).toContainText('export function SaveButtonExample()');
+  await expect(code).toContainText('<Button loading={loading} onClick={save}>');
 });
 
 test('required team selection validates, submits and resets', async ({ page }) => {
