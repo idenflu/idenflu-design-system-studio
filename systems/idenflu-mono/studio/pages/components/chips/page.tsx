@@ -228,6 +228,7 @@ export function ChipDemos() {
           <div
             className="react-studio-row"
             style={{
+              minWidth: 0,
               padding: "var(--space-02)",
               border: "1px solid var(--control-border)",
               borderRadius: "var(--control-radius)",

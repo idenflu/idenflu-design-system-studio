@@ -108,6 +108,9 @@ test('chip sizes and longest labels fit mobile at the largest preferences', {tag
   expect(await heights()).toEqual([20,24,28]);
   await expect(remove).toHaveCSS('width','20px');
   const input = page.getByRole('textbox', {name:'수신자', exact:true});
+  // Native input widths vary by platform. Exercise a wide intrinsic width even with narrow fonts.
+  await input.evaluate(element => { element.size = 48; });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   await input.fill('아주긴수신자이름'.repeat(5));
   await input.press('Enter');
   await expect(page.getByRole('button', {name:'아주긴수신자이름'.repeat(5) + ' 제거'})).toBeVisible();

@@ -52,6 +52,8 @@ async function openDialog(page) {
   await opener.click();
   const dialog = page.getByRole('dialog', { name: '배경 클릭 시험', exact: true });
   await expect(dialog).toBeVisible();
+  // The input determines the dialog width and changes size when its font loads.
+  await page.evaluate(() => document.fonts.ready);
   return { dialog, opener };
 }
 
@@ -61,7 +63,7 @@ test('dialog closes only when pointer press and release both occur on backdrop',
   const input = await field.boundingBox();
   const bounds = await dialog.boundingBox();
   const inside = { x: input.x + input.width / 2, y: input.y + input.height / 2 };
-  const outside = { x: bounds.x - 30, y: inside.y };
+  const outside = { x: bounds.x / 2, y: inside.y };
   expect(outside.x).toBeGreaterThan(0);
 
   await page.mouse.move(inside.x, inside.y);
@@ -90,7 +92,7 @@ test('dialog closes only when pointer press and release both occur on backdrop',
 test('dialog preserves caller cancellation and supports Escape when backdrop closing is disabled', async ({ page }) => {
   const { dialog, opener } = await openDialog(page);
   const bounds = await dialog.boundingBox();
-  const outside = { x: bounds.x - 30, y: bounds.y + bounds.height / 2 };
+  const outside = { x: bounds.x / 2, y: bounds.y + bounds.height / 2 };
   await dialog.getByRole('checkbox', { name: '클릭 취소' }).check();
   await page.mouse.click(outside.x, outside.y);
   await expect(dialog).toBeVisible();
@@ -109,7 +111,7 @@ test('a touch on the backdrop closes the dialog', async ({ browser }) => {
     const page = await context.newPage();
     const { dialog } = await openDialog(page);
     const bounds = await dialog.boundingBox();
-    await page.touchscreen.tap(bounds.x - 30, bounds.y + bounds.height / 2);
+    await page.touchscreen.tap(bounds.x / 2, bounds.y + bounds.height / 2);
     await expect(dialog).toBeHidden();
   } finally {
     await context.close();
