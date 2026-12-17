@@ -138,3 +138,68 @@ test('mobile contents start collapsed and support keyboard section navigation', 
   await expect(page.locator('#data-grid-props-title')).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
+
+test('wide contents follow reading position without changing the selected URL or focus', {tag:'@theme'}, async ({page}) => {
+  await page.goto(base + 'components/buttons');
+  const toc = page.locator('.docs-toc');
+  const active = toc.locator('[aria-current="location"]');
+  await expect(toc).toHaveCSS('position', 'sticky');
+  await expect(active).toHaveText('기본 사용법');
+  const body = await page.locator('.route-view').boundingBox();
+  expect((await toc.boundingBox()).x).toBeGreaterThan(body.x + body.width);
+
+  const colors = toc.getByRole('link', {name:'외형과 색상'});
+  await colors.press('Enter');
+  const heading = page.getByRole('heading', {name:'외형과 색상',exact:true});
+  await expect(heading).toBeFocused();
+  await expect(active).toHaveText('외형과 색상');
+  const url = page.url();
+  const top = (await toc.boundingBox()).y;
+  const bar = await page.locator('.docs-topbar').boundingBox();
+  expect(top).toBeGreaterThanOrEqual(bar.y + bar.height);
+  await page.getByRole('heading', {name:'아이콘 조합',exact:true}).evaluate(node => node.scrollIntoView());
+  await expect(active).toHaveText('아이콘 조합');
+  expect((await toc.boundingBox()).y).toBe(top);
+  await expect(heading).toBeFocused();
+  await expect(page).toHaveURL(url);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(active).toHaveText('Button API');
+  await colors.click();
+  await expect(active).toHaveText('외형과 색상');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(active).toHaveText('기본 사용법');
+});
+
+test('long contents reveal the current link and collapse below 1280px', async ({page}) => {
+  await page.setViewportSize({width:1280, height:620});
+  await page.goto(base + 'components/data-grid?section=data-grid-events-title');
+  const toc = page.locator('.docs-toc');
+  const nav = toc.getByRole('navigation', {name:'이 페이지 목차'});
+  const current = nav.locator('[aria-current="location"]');
+  await expect(page.locator('#data-grid-events-title')).toBeFocused();
+  await expect(current).toHaveAttribute('href', /section=data-grid-events-title$/);
+  await expect(current).toBeInViewport({ratio:0.95});
+  expect(await nav.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+  expect(await page.locator('.route-view').evaluate(node => node.clientWidth)).toBeGreaterThanOrEqual(740);
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(current).toHaveAttribute('href', /section=data-grid-behavior-title$/);
+  await expect(current).toBeInViewport({ratio:0.95});
+  const bar = await page.locator('.docs-topbar').boundingBox();
+  expect((await toc.boundingBox()).y).toBeGreaterThanOrEqual(bar.y + bar.height);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(current).toHaveText('프로젝트 데이터그리드');
+  await expect(current).toBeInViewport({ratio:0.95});
+  await page.setViewportSize({width:1279, height:740});
+  const summary = toc.locator('summary');
+  await expect(summary).toBeVisible();
+  await expect(nav).toBeHidden();
+  await summary.press('Space');
+  await nav.locator('a[href$="section=data-grid-props-title"]').press('Enter');
+  await expect(nav).toBeHidden();
+  await expect(page.locator('#data-grid-props-title')).toBeFocused();
+  await page.setViewportSize({width:1440, height:900});
+  await expect(nav).toBeVisible();
+  await expect(current).toHaveAttribute('href', /section=data-grid-props-title$/);
+  await page.goto(base + 'overview');
+  await expect(toc).toHaveCount(0);
+});

@@ -552,9 +552,6 @@
   flex-shrink: 0;
   font-size: var(--font-size-caption);
 }
-.react-studio .docs-toc {
-  max-width: 1040px;
-}
 .studio-icon-expansion-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

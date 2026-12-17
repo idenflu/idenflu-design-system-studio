@@ -8,11 +8,11 @@ import {
   type TreeNode,
 } from "@idenflu/mono-react";
 import { StudioSettings, ThemeControl, usePreferences } from "./controls";
+import { DocumentContents } from "./components/DocumentContents";
 import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
 import {
   documentHref,
-  groupDocumentSections,
   parseDocumentHash,
   type DocumentSection,
 } from "./document-routes";
@@ -186,17 +186,16 @@ export function useDocumentRoute() {
   return current;
 }
 
-function useMobile() {
-  const [mobile, setMobile] = React.useState(
-    () => matchMedia("(max-width: 900px)").matches
-  );
+function useMedia(query: string) {
+  const [matches, setMatches] = React.useState(() => matchMedia(query).matches);
   React.useEffect(() => {
-    const media = matchMedia("(max-width: 900px)");
-    const sync = () => setMobile(media.matches);
+    const media = matchMedia(query);
+    const sync = () => setMatches(media.matches);
+    sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
-  }, []);
-  return mobile;
+  }, [query]);
+  return matches;
 }
 
 export function DocumentShell({
@@ -208,14 +207,14 @@ export function DocumentShell({
 }) {
   const values = usePreferences();
   const spacing = Number(((8 * values.spacing) / 100).toFixed(1));
-  const mobile = useMobile();
+  const mobile = useMedia("(max-width: 900px)");
+  const wide = useMedia("(min-width: 1280px)");
   const [menuOpen, setMenuOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [expanded, setExpanded] = React.useState(() =>
     currentGroups(current.group)
   );
   const [toc, setToc] = React.useState<DocumentSection[]>([]);
-  const [tocOpen, setTocOpen] = React.useState(false);
   const sidebar = React.useRef<HTMLElement>(null),
     surface = React.useRef<HTMLDivElement>(null),
     search = React.useRef<HTMLInputElement>(null),
@@ -399,10 +398,6 @@ export function DocumentShell({
     return () => cancelAnimationFrame(frame);
   }, [current.route, current.section]);
 
-  React.useEffect(() => {
-    setTocOpen(false);
-  }, [current.route]);
-
   const groupItems = (group: string) =>
     menuRoutes.filter(
       (item) => item.group === group || item.group.startsWith(`${group} / `)
@@ -460,23 +455,6 @@ export function DocumentShell({
   const navigationExpanded = needle
     ? [...new Set(shown.flatMap((item) => currentGroups(item.group)))]
     : expanded;
-  const tocLink = (item: DocumentSection) => (
-    <a
-      key={item.id}
-      href={documentHref(current.route, item.id)}
-      aria-current={current.section === item.id ? "location" : undefined}
-      onClick={(event) => {
-        if (!isStandardClick(event)) return;
-        if (mobile) setTocOpen(false);
-        if (current.section === item.id) {
-          event.preventDefault();
-          requestAnimationFrame(() => focusSection(item.id));
-        }
-      }}
-    >
-      {item.title}
-    </a>
-  );
   return (
     <div className="docs-layout react-studio">
       <a
@@ -656,38 +634,22 @@ export function DocumentShell({
             </header>
           )}
           {current.route !== "overview" && toc.length > 1 && (
-            <details
-              className="docs-toc"
-              open={!mobile || tocOpen}
-              onToggle={(event) => {
-                if (mobile) setTocOpen(event.currentTarget.open);
-              }}
-            >
-              <summary
-                onClick={(event) => {
-                  if (!mobile) return;
-                  // The toggle event arrives later; owning the state here lets a section link chosen before it still close the contents.
+            <DocumentContents
+              key={current.route}
+              wide={wide}
+              route={current.route}
+              section={current.section}
+              sections={toc}
+              onSelect={(event, id) => {
+                if (!isStandardClick(event)) return;
+                const details = event.currentTarget.closest("details");
+                if (details) details.open = false;
+                if (current.section === id) {
                   event.preventDefault();
-                  const details = event.currentTarget
-                    .parentElement as HTMLDetailsElement;
-                  setTocOpen(!details.open);
-                }}
-              >
-                이 페이지 목차 <Icon name="keyboard-arrow-down" />
-              </summary>
-              <nav aria-label="이 페이지 목차">
-                {toc.length > 8 ? (
-                  groupDocumentSections(toc).map((group) => (
-                    <div className="docs-toc-group" key={group.title}>
-                      <span>{group.title}</span>
-                      <div>{group.sections.map(tocLink)}</div>
-                    </div>
-                  ))
-                ) : (
-                  <div className="docs-toc-links">{toc.map(tocLink)}</div>
-                )}
-              </nav>
-            </details>
+                  requestAnimationFrame(() => focusSection(id));
+                }
+              }}
+            />
           )}
           <div
             className={`route-view route-${current.route.split("/").pop()}`}
