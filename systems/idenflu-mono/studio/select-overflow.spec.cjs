@@ -184,3 +184,32 @@ test('tag summary follows size tokens and larger type without a scrollbar',{tag:
   await expect.poll(async()=>Math.abs((await size(control)).height-(await size(reference)).height)).toBeLessThan(1);
   await noOverflow(control.locator('.idsSelect-tags'));
 });
+
+test('fill comparison fields stay inside their columns with the largest preferences and fallback fonts',{tag:['@mobile','@mobile-only']},async({page})=>{
+  // CI machines can fall back to wider system fonts; abort web fonts so the widest case is checked everywhere.
+  await page.route(/\.woff2?(?:$|[?#])/,route=>route.abort());
+  await page.setViewportSize({width:320,height:740});
+  await page.goto(url);
+  await page.waitForFunction(()=>Boolean(window.IdenfluPreferences));
+  await page.evaluate(()=>window.IdenfluPreferences.set({fontSize:18,lineHeight:32,spacing:150,controlHeight:48,radius:12}));
+  const columns=page.locator('#select-variant .react-studio-field-grid > *');
+  await expect(columns).toHaveCount(2);
+  // Compare each field with its own column: a field can widen an auto column while still fitting the viewport margin.
+  await expect.poll(()=>columns.evaluateAll(nodes=>nodes.flatMap(column=>{
+    const bounds=column.getBoundingClientRect();
+    return [...column.children].filter(child=>{
+      const box=child.getBoundingClientRect();
+      return box.left<bounds.left-0.5||box.right>bounds.right+0.5;
+    }).map(child=>`${(child.querySelector(':scope > label')??child).textContent} ${Math.round(child.getBoundingClientRect().width)}/${Math.round(bounds.width)}`);
+  }))).toEqual([]);
+  // Inline tags fit by summarizing the remaining values, so every visible tag stays inside the tag area.
+  for(const suffix of ['기본','채움']) {
+    const tags=page.getByRole('combobox',{name:new RegExp(`^협업 팀 · ${suffix}:`)}).locator('..').locator('.idsSelect-tags');
+    await expect.poll(()=>tags.evaluate(node=>{
+      const bounds=node.getBoundingClientRect();
+      const shown=[...node.children].filter(child=>!child.classList.contains('idsSelect-metrics'));
+      const more=Number(node.querySelector(':scope > .idsSelect-more')?.textContent.match(/\d+/)?.[0]??0);
+      return {inside:shown.every(child=>child.getBoundingClientRect().right<=bounds.right+0.5),total:node.querySelectorAll(':scope > .idsSelect-tag').length+more};
+    }),`협업 팀 · ${suffix}`).toEqual({inside:true,total:2});
+  }
+});

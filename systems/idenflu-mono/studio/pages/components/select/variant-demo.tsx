@@ -80,7 +80,8 @@ export function SelectVariantDemo() {
         className="react-studio-field-grid"
       >
         {variants.map(({ variant, title, suffix }) => (
-          <div key={variant} className="react-studio-stack">
+          // Grid keeps a minmax(0, 1fr) column so inline tags and long values fit the column instead of widening it.
+          <Grid key={variant} gap={4}>
             <h3 className="react-studio-example-title">{title}</h3>
             <Select
               label={`정렬 기준 · ${suffix}`}
@@ -156,7 +157,7 @@ export function SelectVariantDemo() {
               presentation="inline"
               disabled
             />
-          </div>
+          </Grid>
         ))}
       </Grid>
       <CodeBlock code={code} language="tsx" copy aria-label="채움 스타일 선택 코드" />
