@@ -2,7 +2,7 @@ import * as React from 'react';
 import { Grid, Alert, AlertDescription, AlertTitle, Badge, Button, TextField } from '@idenflu/mono-react';
 import { Section } from '../../../components/Section';
 
-const baseColors = [['Primary','--primary'], ['Text Primary','--text'], ['Text Secondary','--text-secondary'], ['Surface','--surface'], ['Border','--border'], ['Control Primary','--primary-control'], ['Canvas','--canvas'], ['Surface Raised','--surface-raised'], ['Border Control','--border-control']];
+const baseColors = [['Primary','--primary'], ['Text Primary','--text'], ['Text Secondary','--text-secondary'], ['Surface','--surface'], ['Border','--border'], ['Control Primary','--primary-control'], ['Canvas','--canvas'], ['Surface Raised','--surface-raised'], ['Control Border','--control-border']];
 const semanticColors = [['Danger','--danger'], ['Success','--success'], ['Warning','--warning'], ['Info','--info']];
 const meanings:Record<string,string> = {'--danger':'삭제 · 오류 · 위험', '--success':'완료 · 성공 · 확인', '--warning':'주의 · 검토 · 보류', '--info':'안내 · 정보 · 진행'};
 export function ColorDemos() {

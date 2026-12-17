@@ -11,30 +11,33 @@ export const ButtonGroupDemos = () => {
         title="색상과 상태"
         description="각 버튼의 color는 텍스트와 아이콘에 함께 적용됩니다. 테두리와 구분선, hover·pressed·focus 스타일은 그룹에서 공통으로 사용합니다."
       >
-        <ButtonGroup aria-label="파일 작업">
-          <Button onClick={() => console.log("복사를 선택했습니다.")}>
-            <Icon name="copy" />
-            복사
-          </Button>
-          <Button
-            color="secondary"
-            onClick={() => console.log("내보내기를 선택했습니다.")}
-          >
-            <Icon name="download" />
-            내보내기
-          </Button>
-          <Button
-            color="danger"
-            onClick={() => console.log("삭제를 선택했습니다.")}
-          >
-            <Icon name="trash" />
-            삭제
-          </Button>
-          <Button color="danger" disabled>
-            <Icon name="undo" />
-            복원
-          </Button>
-        </ButtonGroup>
+        {/* At large text sizes a group wider than the column scrolls here; the page and the labels keep their width. */}
+        <Box overflowX="auto">
+          <ButtonGroup aria-label="파일 작업">
+            <Button onClick={() => console.log("복사를 선택했습니다.")}>
+              <Icon name="copy" />
+              복사
+            </Button>
+            <Button
+              color="secondary"
+              onClick={() => console.log("내보내기를 선택했습니다.")}
+            >
+              <Icon name="download" />
+              내보내기
+            </Button>
+            <Button
+              color="danger"
+              onClick={() => console.log("삭제를 선택했습니다.")}
+            >
+              <Icon name="trash" />
+              삭제
+            </Button>
+            <Button color="danger" disabled>
+              <Icon name="undo" />
+              복원
+            </Button>
+          </ButtonGroup>
+        </Box>
         <CodeBlock
           code={`import { Button, ButtonGroup, Icon } from '@idenflu/mono-react';
 

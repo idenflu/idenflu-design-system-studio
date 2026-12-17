@@ -87,7 +87,7 @@ test('built React documentation works without the legacy HTML runtime', async ({
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/dist/systems/idenflu-mono/index.html#/components/select');
-  const basicSelect = page.locator('.react-studio-section').filter({has:page.getByRole('heading', {level:2, name:'기본 선택', exact:true})});
+  const basicSelect = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {level:2, name:'기본 선택', exact:true})});
   await expect(basicSelect.getByRole('combobox', {name:'담당 팀: 디자인', exact:true})).toBeVisible();
   expect(await page.evaluate(() => typeof window.IdenfluMono)).toBe('undefined');
   await expect(page.locator('script[type="module"]')).toHaveCount(1);
@@ -133,11 +133,14 @@ for (const prefix of ['', '/dist']) {
     await page.goto(`${prefix}/index.html`);
     await page.getByRole('link', {name:'idenflu mono 디자인 시스템 보기'}).click();
     await expect(page).toHaveURL(new RegExp(`${prefix}/systems/idenflu-mono/index\\.html#/overview$`));
+    // Enter opens the document whose title matches exactly, even when an earlier result also contains it (Datetime picker for Time picker).
     for (const route of ['components/data-grid', 'components/time-picker']) {
       const title = documents.find(item => item.route === route).title;
       if (isMobile) await page.getByRole('button', {name:'메뉴',exact:true}).click();
       const search = page.getByRole('searchbox', {name:'문서 검색'});
       await search.fill(title);
+      const result = page.getByRole('navigation', {name:'문서 탐색'}).getByRole('link', {name:title, exact:true});
+      await expect(result).toHaveAttribute('href', `#/${route}`);
       await search.press('Enter');
       await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();
       await expect(page.getByRole('heading', {level:1})).toHaveText(title);

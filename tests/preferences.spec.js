@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const documents = require('../systems/idenflu-mono/studio/routes.json');
+const { C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 const storageKey = 'idenflu-mono-preferences-v1';
 const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard' };
@@ -38,8 +39,11 @@ async function expectRanges(page, values) {
 async function metrics(page) {
   return page.evaluate(() => {
     const body = getComputedStyle(document.body);
+    // The submit Button and the standalone "기본 상태" TextField carry the package control size and radius.
     const button = document.querySelector('.route-text-fields button[type=submit]');
-    const input = document.querySelector('.route-text-fields .idsTextField-input');
+    const label = [...document.querySelectorAll('.route-text-fields .idsField-label')].find(element => element.textContent.trim() === '기본 상태');
+    const input = document.getElementById(label.htmlFor);
+    if (!input.matches('.idsField-input') || input.closest('.idsField-group')) throw new Error('기본 상태 must be a standalone package input');
     const buttonStyle = getComputedStyle(button);
     const inputStyle = getComputedStyle(input);
     return {
@@ -285,10 +289,12 @@ test('built React documentation loads preferences early and consumer styles reta
   await openSettings(page);
   await expectRanges(page, custom);
   expect((await metrics(page)).buttonFont).toBe(16);
-  const consumer = await page.evaluate(async (files) => {
+  // A consumer page with only the built component stylesheet renders the public Button at package defaults.
+  const markup = renderToStaticMarkup(h(C.Button, {id:'consumer-button'}, '저장'));
+  const consumer = await page.evaluate(async ({files, markup}) => {
     const frame = document.createElement('iframe');
     const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
-    frame.srcdoc = `<link rel="stylesheet" href="/dist/systems/idenflu-mono/${files.docsComponents}"><button id="consumer-button" class="button" type="button">저장</button>`;
+    frame.srcdoc = `<link rel="stylesheet" href="/dist/systems/idenflu-mono/${files.docsComponents}">${markup}`;
     document.body.append(frame);
     await loaded;
     const button = frame.contentDocument.querySelector('#consumer-button');
@@ -296,7 +302,7 @@ test('built React documentation loads preferences early and consumer styles reta
     const value = { font: parseFloat(style.fontSize), height: button.getBoundingClientRect().height, runtime: Boolean(frame.contentWindow.IdenfluMono), dialog: Boolean(frame.contentDocument.querySelector('#studio-settings-dialog')) };
     frame.remove();
     return value;
-  }, files);
+  }, {files, markup});
   expect(consumer).toEqual({ font: 14, height: 36, runtime: false, dialog: false });
   expect(errors).toEqual([]);
 });

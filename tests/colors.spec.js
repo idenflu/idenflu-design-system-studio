@@ -79,8 +79,20 @@ test('all base and semantic colors update the palette and rendered components wi
 test('HEX edits validate before applying and individual reset preserves other preferences', async ({ page }) => {
   const originalPrimary = await tokenValue(page, '--primary');
   const primary = hexField(page, 'Primary');
+  // HEX fields use the package field, so they fill the 32px settings row and draw the danger ring while invalid.
+  await expect(primary).toHaveClass(/\bidsField-input\b/);
+  await expect(primary).toHaveCSS('height', '32px');
+  const danger = await primary.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--border-danger)';
+    element.after(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
   await primary.fill('#zzzzzz');
   await expect(primary).toHaveAttribute('aria-invalid', 'true');
+  await expect(primary).toHaveCSS('box-shadow', `${danger} 0px 0px 0px 2px inset`);
   await primary.press('Enter');
   expect(await tokenValue(page, '--primary')).toBe(originalPrimary);
   await primary.press('Tab');
@@ -329,31 +341,32 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     const sample = await page.evaluate(() => {
       const probe=document.createElement('span'); document.body.append(probe);
       const resolve=name=>{probe.style.color=`var(${name})`; return getComputedStyle(probe).color;};
-      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--border','--border-control','--border-control-hover','--border-subtle','--divider','--disabled','--disabled-text','--switch-off','--focus-on-light'].map(name=>[name,resolve(name)]));
-      const input=document.querySelector('.react-studio-color-surface .idsTextField-input');
+      // Package fields draw their boundary from --control-border(-hover) and their focus ring from --focus.
+      const tokens=Object.fromEntries(['--canvas','--surface','--surface-raised','--surface-hover','--surface-pressed','--text','--text-secondary','--text-muted','--text-disabled','--border','--border-strong','--border-hover','--border-subtle','--control-border','--control-border-hover','--disabled','--focus'].map(name=>[name,resolve(name)]));
+      const input=document.querySelector('.react-studio-color-surface .idsField-input');
       const result={tokens,card:getComputedStyle(input.closest('.react-studio-color-surface')).borderTopColor};
       probe.remove();return result;
     });
     for (const [name,color] of Object.entries(sample.tokens)) {
-      if(name==='--focus-on-light') continue;
+      if(name==='--focus') continue;
       const channels=color.match(/[\d.]+/g).slice(0,3).map(Number);
       expect(new Set(channels).size,`${theme} ${name} stays neutral`).toBe(1);
     }
     for(const background of ['--canvas','--surface','--surface-raised']) {
       for(const foreground of ['--text','--text-secondary','--text-muted']) expect(measuredRgbContrast(sample.tokens[foreground],sample.tokens[background]),`${theme} ${foreground}/${background}`).toBeGreaterThanOrEqual(4.5);
-      expect(measuredRgbContrast(sample.tokens['--border-control-hover'],sample.tokens[background])).toBeGreaterThan(measuredRgbContrast(sample.tokens['--border-control'],sample.tokens[background]));
+      expect(measuredRgbContrast(sample.tokens['--control-border-hover'],sample.tokens[background]),`${theme} hovered field boundary on ${background}`).toBeGreaterThan(measuredRgbContrast(sample.tokens['--control-border'],sample.tokens[background]));
     }
     expect(sample.card).toBe(sample.tokens['--border']);
-    expect(measuredRgbContrast(sample.tokens['--border-control'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
-    const input=page.locator('.react-studio-color-surface .idsTextField-input');
-    await expect(input).toHaveCSS('border-top-color',sample.tokens['--border-control']);
+    expect(measuredRgbContrast(sample.tokens['--control-border'],sample.tokens['--surface-raised'])).toBeGreaterThan(measuredRgbContrast(sample.card,sample.tokens['--surface-raised']));
+    const input=page.locator('.react-studio-color-surface .idsField-input');
+    await expect(input).toHaveCSS('border-top-color',sample.tokens['--control-border']);
     if(!test.info().project.use.isMobile) {
       await input.hover();
-      await expect(input).toHaveCSS('border-top-color',sample.tokens['--border-control-hover']);
+      await expect(input).toHaveCSS('border-top-color',sample.tokens['--control-border-hover']);
     }
     await input.focus();
-    await expect(input).toHaveCSS('box-shadow',/inset/);
-    expect(await input.evaluate(node=>getComputedStyle(node).boxShadow)).toContain(sample.tokens['--focus-on-light']);
+    // The ring transitions in from transparent, so wait for the settled 2px --focus ring.
+    await expect(input).toHaveCSS('box-shadow',`${sample.tokens['--focus']} 0px 0px 0px 2px inset`);
     if(theme==='light') await openSettings(page);
   }
 });

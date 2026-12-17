@@ -511,8 +511,12 @@ export function DocumentShell({
                 clearSearch();
               } else if (event.key === "Enter" && shown.length) {
                 event.preventDefault();
-                location.hash = documentHref(shown[0].route);
-                navigate(shown[0].route);
+                // An exact title wins over earlier partial matches, such as Datetime picker for Time picker.
+                const target =
+                  shown.find((item) => normalize(item.title) === needle) ||
+                  shown[0];
+                location.hash = documentHref(target.route);
+                navigate(target.route);
               }
             }}
           />
@@ -633,7 +637,16 @@ export function DocumentShell({
                 if (mobile) setTocOpen(event.currentTarget.open);
               }}
             >
-              <summary>
+              <summary
+                onClick={(event) => {
+                  if (!mobile) return;
+                  // The toggle event arrives later; owning the state here lets a section link chosen before it still close the contents.
+                  event.preventDefault();
+                  const details = event.currentTarget
+                    .parentElement as HTMLDetailsElement;
+                  setTocOpen(!details.open);
+                }}
+              >
                 이 페이지 목차 <Icon name="keyboard-arrow-down" />
               </summary>
               <nav aria-label="이 페이지 목차">

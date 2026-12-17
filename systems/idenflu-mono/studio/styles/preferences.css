@@ -210,7 +210,7 @@
 .studio-preferences-color-field small { color: var(--text-secondary); font-size: 11px; line-height: 16px; font-weight: 400; }
 .studio-preferences-color-inputs { --control-height: 32px; display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; gap: 6px; }
 .studio-preferences-color-inputs input[type="color"] { display: block; width: 28px; height: 28px; padding: 2px; border: 1px solid var(--border); background: var(--canvas); cursor: pointer; }
-.studio-preferences-color-inputs .idsTextField-input { min-width: 0; padding-inline: 8px; font-variant-numeric: tabular-nums; }
+.studio-preferences-color-inputs .idsField-input { min-width: 0; padding-inline: 8px; font-variant-numeric: tabular-nums; }
 .studio-preferences-color-inputs .idsIconButton-root { width: 28px; height: 32px; min-height: 32px; padding: 0; font-size: 18px; }
 @media (max-width: 380px) {
   .studio-preferences-color-field { grid-template-columns: minmax(0, 1fr) 144px; gap: 8px; }

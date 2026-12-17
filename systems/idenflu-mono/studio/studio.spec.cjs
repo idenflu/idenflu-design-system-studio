@@ -1,10 +1,13 @@
 const { test, expect } = require('@playwright/test');
 
+// Demo results, excluding the copy feedback status that every CodeBlock in the same section renders.
+const demoStatus = scope => scope.getByRole('status').and(scope.page().locator(':not(.idsCodeBlock-root [role="status"])'));
+
 test('React text field examples support search clearing and password visibility', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
   const search = page.getByRole('searchbox', { name: '검색', exact: true });
   await search.fill('텍스트');
-  await page.getByRole('button', { name: '검색어 지우기' }).click();
+  await page.getByRole('button', { name: '검색 지우기', exact: true }).click();
   await expect(search).toHaveValue('');
   await expect(search).toBeFocused();
   const email = page.getByRole('textbox', { name: '이메일', exact: true });
@@ -35,34 +38,52 @@ test('React text field examples support search clearing and password visibility'
 
 test('inline multi-select removes and clears selected values', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/select');
-  const section = page.locator('.react-studio-section').filter({ has: page.getByRole('heading', { level: 2, name: '태그형 복수 선택', exact: true }) });
-  await section.getByRole('button', { name: '디자인 제거' }).click();
-  await expect(section.getByRole('button', { name: '디자인 제거' })).toHaveCount(0);
-  const trigger = section.getByRole('combobox', { name: /참여 팀/ });
+  const section = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '태그형 복수 선택', exact: true }) });
+  const trigger = section.getByRole('combobox', { name: /^참여 팀:/ });
+  const control = trigger.locator('..');
+  await control.getByRole('button', { name: '디자인 제거', exact: true }).click();
+  await expect(control.getByRole('button', { name: '디자인 제거', exact: true })).toHaveCount(0);
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
   await trigger.click();
-  await section.getByRole('option', { name: '개발' }).click();
-  await expect(section.getByRole('button', { name: '개발 제거' })).toBeVisible();
-  await section.getByRole('button', { name: '참여 팀 모두 지우기' }).click();
-  await expect(section.getByRole('button', { name: '개발 제거' })).toHaveCount(0);
+  await control.locator('..').locator('.idsSelect-popup').getByRole('option', { name: '개발', exact: true }).click();
+  await expect(control.getByRole('button', { name: '개발 제거', exact: true })).toBeVisible();
+  await control.getByRole('button', { name: '참여 팀 모두 지우기', exact: true }).click();
+  await expect(control.getByRole('button', { name: '개발 제거', exact: true })).toHaveCount(0);
+  await expect(control.locator('.idsSelect-tag')).toHaveCount(0);
 });
 
 test('theme toggle updates color codes and persists across reload', {tag:'@theme'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/foundations/colors');
   const initial = await page.locator('html').getAttribute('data-theme');
-  const primary = page.locator('[data-color-token="--primary"] code');
-  const control = page.locator('[data-color-token="--primary-control"] code');
-  const danger = page.locator('[data-color-token="--danger"] code');
-  await expect(primary).toHaveText(initial === 'dark' ? '#7FB3FD' : '#1062D3');
-  for (const token of ['--surface-raised','--border-control']) await expect(page.locator(`[data-color-token="${token}"] code`)).toHaveText(/^#[0-9A-F]{6}$/);
+  // Every swatch shows the hex code of the color it paints in the current theme.
+  const readSwatches = () => page.locator('[data-color-token]').evaluateAll(items => items.map(item => {
+    const paint = getComputedStyle(item.querySelector('.react-studio-swatch')).backgroundColor;
+    const channels = paint.match(/[\d.]+/g).map(Number);
+    const hex = channels.length === 4 && channels[3] === 0 ? '' :
+      '#' + channels.slice(0, 3).map(value => Math.round(value).toString(16).padStart(2, '0')).join('').toUpperCase();
+    return {token:item.dataset.colorToken, code:item.querySelector('code').textContent, hex};
+  }));
+  const codes = async () => Object.fromEntries((await readSwatches()).map(({token, code}) => [token, code]));
+  const expectPaintedCodes = async () => {
+    const swatches = await readSwatches();
+    expect(swatches.map(({token}) => token)).toEqual(expect.arrayContaining(['--primary', '--primary-control', '--surface-raised', '--control-border', '--danger']));
+    for (const {token, code, hex} of swatches) {
+      expect(code, token).toMatch(/^#[0-9A-F]{6}$/);
+      expect(code, token).toBe(hex);
+    }
+    return codes();
+  };
+  await expect(page.locator('[data-color-token="--primary"] code')).toHaveText(/^#[0-9A-F]{6}$/);
+  const before = await expectPaintedCodes();
   await page.getByRole('button', { name: initial === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환' }).click();
   const expected = initial === 'dark' ? 'light' : 'dark';
   await expect(page.locator('html')).toHaveAttribute('data-theme', expected);
-  await expect(primary).toHaveText(expected === 'dark' ? '#7FB3FD' : '#1062D3');
-  await expect(control).toHaveText(expected === 'dark' ? '#3B6CAE' : '#2466C8');
-  await expect(danger).toHaveText(expected === 'dark' ? '#F2A3A7' : '#C1332F');
+  await expect.poll(async () => (await codes())['--primary']).not.toBe(before['--primary']);
+  const after = await expectPaintedCodes();
+  for (const token of ['--primary', '--primary-control', '--danger', '--canvas']) expect(after[token], token).not.toBe(before[token]);
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', expected);
-  await expect(primary).toHaveText(expected === 'dark' ? '#7FB3FD' : '#1062D3');
+  await expect.poll(codes).toEqual(after);
 });
 
 test('topbar tooltips support keyboard focus and stay within the viewport', {tag:'@mobile'}, async ({ page }) => {
@@ -169,7 +190,7 @@ test('chip selection and recipient editing update the visible state', {tag:'@mob
 test('table density preserves data while pagination changes rows and stepper moves between steps', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/table');
   const projects = page.getByRole('region', { name: '프로젝트 목록', exact: true });
-  const projectSection = page.locator('.react-studio-section').filter({ has: projects });
+  const projectSection = page.locator('.idenflu-mono-section').filter({ has: projects });
   const firstRow = projects.locator('tbody tr').first();
   await expect(firstRow).toContainText('디자인 시스템');
   const defaultHeight = (await firstRow.boundingBox()).height;
@@ -338,7 +359,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
   const projects = page.getByRole('region', { name: '프로젝트 목록', exact: true });
   await expect(projects.locator('thead th').first()).toHaveCSS('background-color', transparent);
   const files = page.getByRole('region', { name: '공유 파일 목록', exact: true });
-  const section = page.locator('.react-studio-section').filter({ has: files });
+  const section = page.locator('.idenflu-mono-section').filter({ has: files });
   const rows = files.locator('tbody tr');
   await expect(rows.nth(1)).toHaveAttribute('data-selected', 'true');
   await expect(section.getByRole('status')).toHaveText('1개 파일 선택');
@@ -394,7 +415,7 @@ test('table rows highlight only in interactive tables and selection marks the ch
 
 test('menu and popover apply actions report their result', {tag:['@mobile', '@theme']}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/dropdown-menu');
-  const menu = page.locator('.react-studio-section').filter({ has: page.getByRole('heading', { level: 2, name: '작업 메뉴', exact: true }) });
+  const menu = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '작업 메뉴', exact: true }) });
   const menuTrigger = menu.getByRole('button', { name: '더보기' });
   const actions = menu.getByRole('menu', { name: '작업 메뉴' });
   const editItem = actions.getByRole('menuitem', { name: '수정' });
@@ -408,7 +429,7 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await expect(editItem).toHaveCSS('box-shadow', 'none');
   await expect(editItem).not.toHaveCSS('background-color', idleBackground);
   await editItem.click();
-  await expect(menu.getByRole('status')).toHaveText('수정 동작을 선택했습니다.');
+  await expect(demoStatus(menu)).toHaveText('수정 동작을 선택했습니다.');
   await page.keyboard.press('Enter');
   await expect(actions).toBeVisible();
   await expect(menuTrigger).toBeFocused();
@@ -441,7 +462,7 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await page.keyboard.press('ArrowDown');
   await expect(deleteItem).toBeFocused();
   await page.keyboard.press('Enter');
-  await expect(menu.getByRole('status')).toHaveText('삭제 동작을 선택했습니다.');
+  await expect(demoStatus(menu)).toHaveText('삭제 동작을 선택했습니다.');
   await expect(menuTrigger).toBeFocused();
   await page.keyboard.press('Space');
   await expect(actions).toBeVisible();
@@ -455,12 +476,12 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   await expect(actions).toBeHidden();
   await expect(menuTrigger).not.toBeFocused();
   await page.goto('/systems/idenflu-mono/index.html#/components/popover');
-  const popover = page.locator('.react-studio-section').filter({ has: page.getByRole('heading', { level: 2, name: '설정 팝오버', exact: true }) });
+  const popover = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '설정 팝오버', exact: true }) });
   const trigger = popover.getByRole('button', { name: '표시 설정', exact: true });
   await trigger.click();
   await popover.getByRole('checkbox', { name: '상태' }).uncheck();
   await popover.getByRole('button', { name: '적용' }).click();
-  await expect(popover.getByRole('status')).toHaveText('설명 표시 중');
+  await expect(demoStatus(popover)).toHaveText('설명 표시 중');
   await expect(trigger).toBeFocused();
 });
 
@@ -510,7 +531,7 @@ test('selection documents visible and accessible descriptions', {tag:['@mobile',
 
 test('switch tracks and thumbs follow the selection size tokens', {tag:['@mobile','@theme']}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/selection');
-  const sizes = page.locator('.react-studio-section').filter({
+  const sizes = page.locator('.idenflu-mono-section').filter({
     has: page.getByRole('heading', { name: '스위치 사이즈', exact: true }),
   });
   for (const [size, width, height, thumb] of [
@@ -603,7 +624,8 @@ test('drawer validates, discards canceled changes, and restores saved settings',
   await expect(name).toHaveValue('디자인 시스템');
   await name.fill('  새 프로젝트  ');
   await dialog.getByRole('button', { name: '저장' }).click();
-  await expect(page.locator('.react-studio-section').first().getByRole('status')).toHaveText('새 프로젝트 설정을 저장했습니다.');
+  const editing = page.locator('.idenflu-mono-section').filter({ has: page.getByRole('heading', { level: 2, name: '설정 편집', exact: true }) });
+  await expect(demoStatus(editing)).toHaveText('새 프로젝트 설정을 저장했습니다.');
   await trigger.click();
   await expect(name).toHaveValue('새 프로젝트');
   await page.keyboard.press('Escape');

@@ -1599,6 +1599,7 @@ export function SidebarLayoutSample() {
       <Dialog
         open={accountOpen}
         onOpenChange={setAccountOpen}
+        size="sm"
         variant="divided"
         aria-labelledby="workspace-account-title"
         aria-describedby="workspace-account-description"
