@@ -53,3 +53,27 @@
     cursor: not-allowed;
   }
 }
+
+/*
+ * 터치 환경에서는 위아래로 맞닿은 증감 버튼을 좌우로 나눠 각각 필드 높이의 정사각형으로 둔다.
+ * 감소를 앞, 증가를 뒤에 두고 아이콘 크기와 데스크톱 배치는 유지한다.
+ */
+@media (pointer: coarse) {
+  .idsNumberField-stepper {
+    flex-direction: row-reverse;
+    flex-basis: auto;
+  }
+
+  .idsNumberField-step {
+    flex: none;
+    width: calc(var(--control-height) - 2px);
+
+    & + & {
+      border-top: 0;
+    }
+
+    &:first-child {
+      border-inline-start: 1px solid var(--border);
+    }
+  }
+}

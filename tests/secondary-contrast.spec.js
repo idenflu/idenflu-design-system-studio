@@ -57,6 +57,17 @@ function contrastLog() {
   };
 }
 
+test('field errors remain readable on the theme canvas and raised surfaces', {tag:'@theme'}, async ({page}, testInfo) => {
+  await mount(page, testInfo, ['canvas', 'surface-raised'].map(surface =>
+    h('div', {key:surface, style:{background:`var(--${surface})`}},
+      h(C.TextField, {label:surface, error:`${surface} 오류`}))));
+  for (const surface of ['canvas', 'surface-raised']) {
+    const error = page.getByText(`${surface} 오류`, {exact:true});
+    const {foreground, background} = await error.evaluate(sampleColors);
+    expect(contrast(foreground, background), surface).toBeGreaterThanOrEqual(4.5);
+  }
+});
+
 test('Button and IconButton keep their hue, emphasis and contrast on hover and press', {tag:'@theme'}, async ({page}, testInfo) => {
   const colors = ['primary', 'secondary', 'danger'];
   const variants = ['default', 'outline', 'ghost'];

@@ -56,6 +56,25 @@
   }
 }
 
+/* tablist는 탭만 소유해야 하므로 이름 있는 닫기 버튼은 tablist의 형제 층에 두고 스크립트가 각 탭 위치에 맞춘다.
+   배치 전의 층은 크기가 없어 버튼이 잘려 보이지 않지만 접근성 트리에는 남는다. */
+.idsTabs-root:has(> .idsTabs-closeLayer) {
+  position: relative;
+}
+
+.idsTabs-closeLayer {
+  position: absolute;
+  inset: 0 auto auto 0;
+  overflow: hidden;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.idsTabs-closeSlot {
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+
 .idsTabs-close {
   position: absolute;
   inset-inline-end: var(--space-02);
@@ -65,13 +84,14 @@
   box-sizing: border-box;
   width: 22px;
   height: 22px;
-  margin-top: -11px;
+  margin: -11px 0 0;
   padding: 3px;
   border: 0;
   border-radius: 50%;
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
+  pointer-events: auto;
 
   & .idsIcon-root {
     width: 14px;
@@ -91,6 +111,31 @@
   &:disabled {
     color: var(--text-disabled);
     cursor: not-allowed;
+  }
+}
+
+/* 가로 스와이프는 스크립트가 탭 목록 스크롤로 넘기고 세로 스와이프는 페이지가 처리한다. */
+.idsTabs-horizontal > .idsTabs-closeLayer .idsTabs-close {
+  touch-action: pan-y;
+}
+
+/* 터치 환경에서는 아이콘 크기를 유지하고 닫기 영역을 탭 높이까지 넓힌다. 탭의 끝 여백도 같이 늘려 이름과 겹치지 않는다. */
+@media (pointer: coarse) {
+  .idsTabs-root {
+    /* 탭은 항상 md 컨트롤 높이를 사용한다. 닫기 버튼은 탭 밖에 있어 높이 변수를 직접 받지 않는다. */
+    --tabs-close-touch-size: var(--control-base-height, 36px);
+  }
+
+  .idsTabs-item > .idsTabs-tab {
+    padding-inline-end: calc(var(--tabs-close-touch-size, 36px) + var(--space-01));
+  }
+
+  .idsTabs-close {
+    inset-inline-end: 0;
+    width: var(--tabs-close-touch-size, 36px);
+    height: var(--tabs-close-touch-size, 36px);
+    margin-top: calc(var(--tabs-close-touch-size, 36px) / -2);
+    border-radius: var(--control-radius);
   }
 }
 

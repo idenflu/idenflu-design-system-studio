@@ -1,0 +1,60 @@
+const { test, expect } = require('@playwright/test');
+const { resolve } = require('node:path');
+const { buildSync } = require('../packages/idenflu-mono-react/node_modules/esbuild');
+
+test('NumberField steps and neighbouring Chip removals keep separate targets', {tag:'@mobile'}, async ({page, isMobile}) => {
+  await page.goto('/');
+  await page.setContent(`<!doctype html><html lang="ko">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <style>section {margin:16px 0} aside {display:flex; margin-top:8px}</style>
+    <main></main></html>`);
+  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  const bundle = buildSync({
+    stdin: {
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+      contents: `
+        import {createElement as h} from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {NumberField, Chip} from './dist/index.js';
+        window.removed = [];
+        createRoot(document.querySelector('main')).render(['sm', 'md', 'lg'].map(size =>
+          h('section', {key:size},
+            h(NumberField, {size, label:size, defaultValue:'8'}),
+            h('aside', null, ['A', 'B'].map(id => h(Chip, {
+              size, key:id, closable:true, onRemove:() => window.removed.push(size + id),
+            }, size + id)))
+          )));
+      `,
+    },
+    bundle:true, write:false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+  await page.getByRole('spinbutton').first().waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  const button = name => page.getByRole('button', {name, exact:true});
+  for (const size of ['sm', 'md', 'lg']) {
+    const plus = await button(size + ' 증가').boundingBox();
+    const minus = await button(size + ' 감소').boundingBox();
+    if (!isMobile) {
+      expect(plus.x).toBe(minus.x);
+      expect(plus.y + plus.height).toBeCloseTo(minus.y, 0);
+      continue;
+    }
+    expect(plus.y).toBe(minus.y);
+    expect(minus.x + minus.width).toBeCloseTo(plus.x, 0);
+    expect(Math.min(plus.width, minus.width, plus.height, minus.height)).toBeGreaterThanOrEqual(30);
+    const field = page.getByRole('spinbutton', {name:size, exact:true});
+    for (const [delta, value] of [[2, '9'], [-2, '8'], [2, '9'], [-2, '8']]) {
+      await page.touchscreen.tap(plus.x + delta, plus.y + plus.height / 2);
+      await expect(field).toHaveValue(value);
+    }
+    // Hit the enlarged area beyond the 20px remove button, including the side next to the next chip.
+    for (const id of ['A', 'B']) {
+      const box = await button(size + id + ' 제거').boundingBox();
+      for (const delta of [-11, 11]) {
+        await page.touchscreen.tap(box.x + box.width / 2 + delta, box.y + box.height / 2);
+      }
+      expect(await page.evaluate(() => window.removed.splice(0))).toEqual([size + id, size + id]);
+    }
+  }
+});

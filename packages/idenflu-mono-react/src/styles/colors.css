@@ -89,7 +89,10 @@
   --text-inverse: var(--color-white);
   --text-on-color: var(--color-white);
   --text-disabled: var(--color-neutral-500);
+  /* Read-only values stay at 4.5:1 on the raised and filled field backgrounds, unlike disabled text. */
+  --text-readonly: var(--color-neutral-650);
   --text-accent: var(--primary);
+  /* Danger text is kept apart from the --danger fill so each theme can tune it for its own backgrounds. */
   --text-danger: var(--color-red-500);
 
   /* Borders and dividers */
@@ -163,6 +166,8 @@
   --surface-selected: var(--selected-surface);
   --surface-selected-hover: var(--color-blue-800);
   --selected-surface: var(--color-blue-900);
+  /* Disabled controls sit one step from the raised surface, mirroring Neutral 100 on the light canvas. */
+  --surface-disabled: var(--color-neutral-800);
   --surface-inverse: var(--color-neutral-300);
   --disabled: var(--color-neutral-850);
   --overlay-backdrop: rgb(0 0 0 / 64%);
@@ -173,9 +178,11 @@
   --text-muted: var(--color-neutral-450);
   --text-inverse: var(--color-neutral-900);
   --text-on-color: var(--color-neutral-900);
-  --text-accent: var(--primary);
-  --text-danger: var(--color-red-500);
   --text-disabled: var(--color-neutral-500);
+  --text-readonly: var(--color-neutral-350);
+  --text-accent: var(--primary);
+  /* Red 300 keeps errors and destructive menu items at 4.5:1 on the canvas, raised popups and their hover. */
+  --text-danger: var(--color-red-300);
 
   /* Borders and dividers */
   --border: var(--color-neutral-700);
@@ -183,6 +190,7 @@
   --border-strong: var(--color-neutral-600);
   --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-800);
+  --border-disabled: var(--color-neutral-800);
   --border-dark: var(--color-neutral-300);
   --divider: var(--color-neutral-750);
 

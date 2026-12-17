@@ -6,6 +6,18 @@ const { resolve } = require('node:path');
 
 const addPublicStyles = page => page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
 
+const luminance = color => {
+  const values = color.match(/[\d.]+/g).slice(0, 3).map(value => {
+    const channel = Number(value) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+};
+function textContrast(text, background) {
+  const [low, high] = [luminance(text), luminance(background)].sort((a, b) => a - b);
+  return (high + 0.05) / (low + 0.05);
+}
+
 async function mount(page, testInfo, content, applyStyles = addPackageStyles) {
   await page.goto('/');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
@@ -519,8 +531,16 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
   const itemColors = await menu.getByRole('menuitem').evaluateAll(items => items.map(item => getComputedStyle(item).color));
   expect(new Set(itemColors).size).toBe(3);
   await expect(danger.locator('[aria-hidden="true"]').first()).toHaveCSS('color', itemColors[2]);
+  const popup = await menu.evaluate(node => getComputedStyle(node).backgroundColor);
+  expect(textContrast(itemColors[2], popup), 'delete on the popup').toBeGreaterThanOrEqual(4.5);
   await page.keyboard.press('ArrowDown');
   await expect(danger).toBeFocused();
+  const focused = await danger.evaluate(node => {
+    const {color, backgroundColor} = getComputedStyle(node);
+    return {color, backgroundColor};
+  });
+  expect(focused.backgroundColor).not.toBe('rgba(0, 0, 0, 0)');
+  expect(textContrast(focused.color, focused.backgroundColor), 'focused delete').toBeGreaterThanOrEqual(4.5);
 
   const width = await page.evaluate(() => window.innerWidth);
   if (testInfo.project.use.isMobile) expect(width).toBe(320);
@@ -1278,22 +1298,13 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
   };
   await expectActionLayout();
 
-  const luminance = color => {
-    const values = color.match(/[\d.]+/g).slice(0, 3).map(value => {
-      const channel = Number(value) / 255;
-      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-    });
-    return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
-  };
   for (const severity of ['info', 'success', 'warning', 'danger']) {
     await renderToast({severity, variant:'fill'});
     const colors = await toast.evaluate(element => {
       const {backgroundColor, color} = getComputedStyle(element);
       return {backgroundColor, color};
     });
-    const foreground = luminance(colors.color);
-    const background = luminance(colors.backgroundColor);
-    expect((Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05)).toBeGreaterThanOrEqual(4.5);
+    expect(textContrast(colors.color, colors.backgroundColor)).toBeGreaterThanOrEqual(4.5);
     await expect(action).toHaveCSS('color', colors.color);
     await expect(dismiss).toHaveCSS('color', colors.color);
     const bounds = await toast.boundingBox();
@@ -1631,7 +1642,7 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
     const color=token=>{probe.style.color=`var(--${token})`;return getComputedStyle(probe).color;};
     const values={
       border:color('control-border'), hover:color('control-border-hover'), focus:color('focus'),
-      danger:color('border-danger'), errorText:color('text-danger'), disabled:color('text-disabled'),
+      danger:color('border-danger'), errorText:color('text-danger'), disabled:color('text-disabled'), readOnly:color('text-readonly'),
       disabledBorder:color('border-disabled'), disabledSurface:color('surface-disabled'), surface:color('surface-raised'),
     };
     probe.remove();return values;
@@ -1674,7 +1685,10 @@ test('text areas share Field styles with the public stylesheet', {tag:['@theme',
   const readOnly=page.getByLabel('읽기 전용 설명',{exact:true});
   await expect(readOnly).toHaveAttribute('readonly','');
   await expect(readOnly).toHaveCSS('text-align','end');
-  await expect(readOnly).toHaveCSS('color',tokens.disabled);
+  // Issue #31: read-only values keep the field surface and use their own readable color, not the disabled one.
+  expect(tokens.readOnly).not.toBe(tokens.disabled);
+  await expect(readOnly).toHaveCSS('color',tokens.readOnly);
+  await expect(readOnly).toHaveCSS('background-color',tokens.surface);
 
   const disabled=page.getByLabel('비활성 설명',{exact:true});
   await expect(disabled).toBeDisabled();
@@ -1724,6 +1738,7 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
       border: color('control-border'),
       danger: color('border-danger'),
       disabled: color('text-disabled'),
+      readOnly: color('text-readonly'),
       surface: color('surface-raised'),
       disabledSurface: color('surface-disabled'),
     };
@@ -1744,10 +1759,11 @@ test('temporal pickers use public Field styles for sizes, feedback and focus', {
     await expect(group('small')).toHaveCSS('border-top-color', tokens.border);
     await expect(group('large')).toHaveCSS('background-color', tokens.surface);
     await expect(input('large')).toHaveAttribute('readonly', '');
-    await expect(input('large')).toHaveCSS('color', tokens.disabled);
+    await expect(input('large')).toHaveCSS('color', tokens.readOnly);
     await expect(action('large')).toBeDisabled();
     await expect(group('disabled')).toHaveCSS('background-color', tokens.disabledSurface);
     await expect(input('disabled')).toBeDisabled();
+    await expect(input('disabled')).toHaveCSS('color', tokens.disabled);
     await expect(action('disabled')).toBeDisabled();
 
     await expect(group('invalid')).toHaveCSS('border-top-color', tokens.danger);
@@ -1853,11 +1869,28 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
   }
   const tag = page.getByRole('group', {name:'태그 선택 선택 항목'}).getByText('디자인', {exact:true});
   await expect(tag.filter({visible:true})).toHaveCSS('color', reference.color);
+  // Issue #32: read-only tags stay badges, and the hidden count is a disclosure that lists every value.
+  const readOnlyColor = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--text-readonly)';
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
   const readOnlyTags = page.getByRole('group', {name:'읽기 전용 태그 선택 항목'});
   await expect(readOnlyTags.locator('.idsSelect-tag.idsBadge-root')).toHaveText('디자인');
-  await expect(readOnlyTags.locator('.idsSelect-more.idsBadge-root')).toHaveText('+1개');
-  await expect(readOnlyTags.getByRole('button')).toHaveCount(0);
+  await expect(readOnlyTags.locator('.idsSelect-tag')).toHaveCSS('color', readOnlyColor);
+  await expect(readOnlyTags.getByRole('button')).toHaveCount(1);
+  const readOnlyMore = readOnlyTags.getByRole('button', {name:'읽기 전용 태그 선택 항목 1개 더 보기', exact:true});
+  await expect(readOnlyMore).toHaveText('+1개');
+  await expect(readOnlyMore).toHaveAttribute('aria-expanded', 'false');
+  await expect(readOnlyMore).toBeEnabled();
+  await expect(readOnlyMore).toHaveCSS('color', readOnlyColor);
+  expect(readOnlyColor).not.toBe(reference.color);
+  const moreBox = await readOnlyMore.boundingBox();
   const visibleBadge = await readOnlyTags.locator('.idsSelect-tag').boundingBox();
+  expect(moreBox.height, 'the read-only count keeps the badge height').toBeCloseTo(visibleBadge.height, 0);
   const measuredBadge = await readOnlyTags.locator('[data-tag-metric]').first().boundingBox();
   expect(visibleBadge.width).toBeCloseTo(measuredBadge.width);
 });

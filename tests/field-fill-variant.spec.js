@@ -62,7 +62,7 @@ function tokens(page) {
     const probe = document.createElement('span');
     document.body.append(probe);
     const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
-    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', 'control-border', 'control-border-hover', 'focus', 'border-danger', 'text-disabled']
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', 'control-border', 'control-border-hover', 'focus', 'border-danger', 'text-disabled', 'text-readonly']
       .map(name => [name, color(`var(--${name})`)]));
     probe.remove();
     return result;
@@ -168,23 +168,23 @@ test('fill surfaces follow the hover, focus and error contract without overlappi
   }
 });
 
-test('disabled and read-only fill fields stay distinct and ignore hover', {tag:['@theme']}, async ({page}, testInfo) => {
+test('disabled fields follow the theme and stay distinct from read-only fields', {tag:['@theme']}, async ({page}, testInfo) => {
   await mount(page, testInfo);
   const color = await tokens(page);
   const dark = testInfo.project.use.colorScheme === 'dark';
+  expect(color['surface-disabled']).toBe(dark ? 'rgb(53, 53, 53)' : 'rgb(232, 232, 232)');
   for (const kind of kinds) {
+    const plain = control(page, kind, '비활성', 'default');
+    const base = await paint(surface(plain, kind));
+    expect(base.background, `${kind.name} disabled background`).toBe(color['surface-disabled']);
+    expect(base.border, `${kind.name} disabled border`).toBe(color['surface-disabled']);
     const disabled = control(page, kind, '비활성', 'fill'), disabledBox = surface(disabled, kind);
     await expect(disabled).toBeDisabled();
     const resting = await paint(disabledBox);
     expect(resting.border, `${kind.name} disabled border`).toBe(transparent);
     expect(resting.background, `${kind.name} disabled differs from the fill background`).not.toBe(color.surface);
-    if (dark) {
-      // The shared disabled token stays light in the dark theme; fill must not use it there.
-      expect(resting.background).not.toBe('rgb(232, 232, 232)');
-      expect(luminance(resting.background), `${kind.name} dark disabled background stays dark`).toBeLessThan(0.1);
-    } else {
-      expect(resting.background).toBe(color['surface-disabled']);
-    }
+    expect(resting.background).toBe(color['surface-disabled']);
+    if (dark) expect(luminance(resting.background), `${kind.name} dark disabled background stays dark`).toBeLessThan(0.1);
     await hover(page, disabledBox);
     const hovered = await paint(disabledBox);
     expect([hovered.background, hovered.border], `${kind.name} disabled ignores hover`).toEqual([resting.background, resting.border]);
@@ -263,4 +263,24 @@ test('fill leaves popups, popup search boxes and options unchanged', {tag:['@the
     expect(search[1], `${kind.name} popup search border`).toBe(color['control-border']);
   }
   await expect(page.locator('.idsSelect-fill')).toHaveCount(selects.length * Object.keys(states).length);
+});
+
+// Issue #31: read-only values stay readable (4.5:1) on both variants and both themes, and do not look disabled.
+test('read-only values use the readable read-only color on default and fill surfaces', {tag:['@theme']}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const color = await tokens(page);
+  expect(color['text-readonly']).not.toBe(color['text-disabled']);
+  const contrast = (a, b) => { const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (light + 0.05) / (dark + 0.05); };
+  for (const kind of kinds) {
+    for (const [variant] of variants) {
+      const field = control(page, kind, '읽기 전용', variant);
+      const text = await field.evaluate(node => getComputedStyle(node).color);
+      const background = (await paint(surface(field, kind))).background;
+      expect(background, `${kind.name} ${variant} read-only surface is opaque`).not.toBe(transparent);
+      expect(text, `${kind.name} ${variant} read-only text`).toBe(color['text-readonly']);
+      expect(contrast(text, background), `${kind.name} ${variant} read-only contrast`).toBeGreaterThanOrEqual(4.5);
+      const disabledText = await control(page, kind, '비활성', variant).evaluate(node => getComputedStyle(node).color);
+      expect(text, `${kind.name} ${variant} read-only differs from disabled`).not.toBe(disabledText);
+    }
+  }
 });

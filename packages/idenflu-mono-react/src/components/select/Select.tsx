@@ -140,7 +140,10 @@ const SelectCore = ({
   const popupElement = React.useRef<HTMLDivElement>(null);
   const popupOptions = React.useRef<HTMLUListElement>(null);
   const control = React.useRef<HTMLDivElement>(null);
+  const valuesPopup = React.useRef<HTMLDivElement>(null);
+  const valuesList = React.useRef<HTMLUListElement>(null);
   const [open, setOpen] = React.useState(false);
+  const [valuesOpen, setValuesOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState<string | null>(null);
   const [attempted, setAttempted] = React.useState(false);
@@ -209,6 +212,7 @@ const SelectCore = ({
   useFormReset(root, () => {
     onReset();
     setOpen(false);
+    setValuesOpen(false);
     setQuery("");
     setActive(null);
     setAttempted(false);
@@ -301,6 +305,34 @@ const SelectCore = ({
     if (!open) openMenu();
   };
   useEscapeLayer(open, root, () => closeMenu(true));
+  // Read-only inline tags list every selected value from the count without changing them.
+  const valuesAvailable = Boolean(
+    multiple && presentation === "inline" && readOnly && !disabled
+  );
+  const showValues = valuesOpen && valuesAvailable;
+  const valuesId = `${id}-values`;
+  const closeValues = (restoreFocus = false) => {
+    setValuesOpen(false);
+    if (restoreFocus)
+      root.current?.querySelector<HTMLButtonElement>("button.idsSelect-more")?.focus();
+  };
+  useEscapeLayer(showValues, valuesPopup, () => closeValues(true));
+  React.useEffect(() => {
+    if (!valuesAvailable) setValuesOpen(false);
+  }, [valuesAvailable]);
+  React.useEffect(() => {
+    const owner = root.current?.ownerDocument;
+    if (!showValues || !owner) return;
+    const dismiss = (event: Event) => {
+      if (!root.current?.contains(event.target as Node)) setValuesOpen(false);
+    };
+    owner.addEventListener("pointerdown", dismiss);
+    owner.addEventListener("focusin", dismiss);
+    return () => {
+      owner.removeEventListener("pointerdown", dismiss);
+      owner.removeEventListener("focusin", dismiss);
+    };
+  }, [showValues]);
   const move = (delta: number) => {
     if (!enabled.length) {
       setActive(null);
@@ -624,8 +656,10 @@ const SelectCore = ({
             className="idsSelect-inlineControl"
             ref={control}
             onMouseDown={(event) => {
+              // Read-only tags stay selectable text; only editable fields keep focus on the trigger.
               if (
                 !disabled &&
+                !readOnly &&
                 event.button === 0 &&
                 !(event.target as Element).closest("button")
               )
@@ -652,6 +686,9 @@ const SelectCore = ({
               maxVisibleTags={maxVisibleTags}
               open={open}
               listId={listId}
+              valuesOpen={showValues}
+              valuesId={valuesAvailable ? valuesId : undefined}
+              onValuesOpenChange={setValuesOpen}
               onRemove={(value) => {
                 onSelect(value);
                 focusInlineControl();
@@ -737,6 +774,39 @@ const SelectCore = ({
           </button>
         )}
         {popup}
+        {valuesAvailable && (
+          <PopupLayer
+            open={showValues}
+            anchorRef={control}
+            popupRef={valuesPopup}
+            scrollAreaRef={valuesList}
+            matchAnchorWidth
+            onAnchorHidden={closeValues}
+            strategy={popupStrategy}
+            className="idsSelect-popup idsSelect-valuesPopup"
+            id={valuesId}
+            data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
+          >
+            {/* Focusable so a long list can scroll from the keyboard; values remain selectable text. */}
+            <ul
+              ref={valuesList}
+              className="idsSelect-values"
+              aria-label={`${label} 선택 항목 ${selectedOptions.length}개`}
+              tabIndex={0}
+            >
+              {selectedOptions.map((option) => (
+                <li key={option.value} className="idsSelect-value">
+                  {option.icon && (
+                    <span className="idsSelect-optionIcon" aria-hidden="true">
+                      {option.icon}
+                    </span>
+                  )}
+                  <span className="idsSelect-valueLabel">{option.label}</span>
+                </li>
+              ))}
+            </ul>
+          </PopupLayer>
+        )}
         {multiple && presentation !== "inline" && clearable && (
           <Button
             variant="ghost"

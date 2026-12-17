@@ -23,6 +23,8 @@ export function Tabs({items, label, value, defaultValue, onValueChange, onTabClo
   const id = React.useId();
   const refs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const list = React.useRef<HTMLDivElement>(null);
+  const closeLayer = React.useRef<HTMLDivElement>(null);
+  const closeRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const pendingClose = React.useRef<string | null>(null);
   const pendingKeyboardFocus = React.useRef<string | null>(null);
   // Content updates alone should not undo a user's manual tab-list scroll.
@@ -85,11 +87,104 @@ export function Tabs({items, label, value, defaultValue, onValueChange, onTabClo
     pendingKeyboardFocus.current = items[target].value;
     setCurrent(items[target].value);
   };
+  const closeName = (item: TabOption) => item.closeLabel || (typeof item.label === 'string' ? `${item.label} 탭 닫기` : '탭 닫기');
+  const closeHint = `${id}-close-hint`;
+  const closableItems = onTabClose ? items.flatMap((item, index) => item.closable ? [{ item, index }] : []) : [];
+  const closeKeys = JSON.stringify(closableItems.map(({ item }) => item.value));
+  const placeCloses = React.useRef(() => {});
+  // Each slot follows its tab so the close button sits at the tab's end while staying outside the tablist.
+  useClientLayoutEffect(() => {
+    const layer = closeLayer.current, container = list.current;
+    const win = container?.ownerDocument.defaultView;
+    if (!layer || !container || !win) return;
+    const scale = () => {
+      const bounds = container.getBoundingClientRect();
+      return { bounds, x: container.offsetWidth ? bounds.width / container.offsetWidth || 1 : 1, y: container.offsetHeight ? bounds.height / container.offsetHeight || 1 : 1 };
+    };
+    const place = () => {
+      const { bounds, x, y } = scale();
+      // The layer covers the list's visible padding box, so buttons are clipped with tabs scrolled out of view.
+      Object.assign(layer.style, { left: `${container.offsetLeft + container.clientLeft}px`, top: `${container.offsetTop + container.clientTop}px`, width: `${container.clientWidth}px`, height: `${container.clientHeight}px` });
+      const left = bounds.left + container.clientLeft * x, top = bounds.top + container.clientTop * y;
+      const laidOut = container.getClientRects().length > 0;
+      for (const slot of layer.querySelectorAll<HTMLElement>('.idsTabs-closeSlot')) {
+        const tab = refs.current[Number(slot.dataset.tabIndex)];
+        if (!tab) continue;
+        // A tab hidden by the page's CSS takes its close button with it.
+        slot.hidden = laidOut && tab.getClientRects().length === 0;
+        const rect = tab.getBoundingClientRect();
+        Object.assign(slot.style, { width: `${rect.width / x}px`, height: `${rect.height / y}px`, transform: `translate(${(rect.left - left) / x}px, ${(rect.top - top) / y}px)` });
+      }
+    };
+    placeCloses.current = place;
+    place();
+    // Close buttons sit outside the scroll container, so wheel and horizontal swipes over them still scroll the tabs.
+    const onWheel = (event: WheelEvent) => {
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? container.clientWidth : 1;
+      const dx = event.deltaX * unit, dy = event.deltaY * unit;
+      const canScroll = (delta: number, position: number, min: number, max: number) => delta < 0 ? position > min + 0.5 : delta > 0 && position < max - 0.5;
+      const maxX = container.scrollWidth - container.clientWidth, rtl = win.getComputedStyle(container).direction === 'rtl';
+      if (!canScroll(dx, container.scrollLeft, rtl ? -maxX : 0, rtl ? 0 : maxX) && !canScroll(dy, container.scrollTop, 0, container.scrollHeight - container.clientHeight)) return;
+      event.preventDefault();
+      container.scrollBy({ left: dx, top: dy, behavior: 'instant' });
+    };
+    let swipe: { x: number; y: number; scroll: number; moved: boolean } | null = null;
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      swipe = orientation === 'horizontal' && event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY, scroll: container.scrollLeft, moved: false } : null;
+    };
+    const onTouchMove = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!swipe || !touch || event.touches.length !== 1) return;
+      const dx = touch.clientX - swipe.x, dy = touch.clientY - swipe.y;
+      if (!swipe.moved) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 8) return;
+        // Vertical swipes belong to the page, as they do over the tabs.
+        if (Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }
+        swipe.moved = true;
+      }
+      container.scrollLeft = swipe.scroll - dx / scale().x;
+    };
+    // A swipe that started on a close button must not close the tab when the finger lifts.
+    const onTouchEnd = (event: TouchEvent) => { if (swipe?.moved && event.cancelable) event.preventDefault(); swipe = null; };
+    const Observer = (win as Window & {ResizeObserver?: typeof ResizeObserver}).ResizeObserver;
+    const observer = Observer ? new Observer(place) : null;
+    observer?.observe(container);
+    refs.current.forEach(element => { if (element) observer?.observe(element); });
+    container.addEventListener('scroll', place, { passive: true });
+    layer.addEventListener('wheel', onWheel, { passive: false });
+    layer.addEventListener('touchstart', onTouchStart, { passive: true });
+    layer.addEventListener('touchmove', onTouchMove, { passive: true });
+    layer.addEventListener('touchend', onTouchEnd);
+    layer.addEventListener('touchcancel', onTouchEnd);
+    win.addEventListener('resize', place);
+    void container.ownerDocument.fonts?.ready.then(() => placeCloses.current());
+    return () => {
+      placeCloses.current = () => {};
+      observer?.disconnect();
+      container.removeEventListener('scroll', place);
+      layer.removeEventListener('wheel', onWheel);
+      layer.removeEventListener('touchstart', onTouchStart);
+      layer.removeEventListener('touchmove', onTouchMove);
+      layer.removeEventListener('touchend', onTouchEnd);
+      layer.removeEventListener('touchcancel', onTouchEnd);
+      win.removeEventListener('resize', place);
+    };
+  }, [closeKeys, itemStructure, orientation]);
+  // Labels or page styles can move tabs without resizing the list, so every render re-aligns the buttons.
+  useClientLayoutEffect(() => { placeCloses.current(); });
+  const hoverClose = (index: number, hovered: boolean) => closeRefs.current[index]?.toggleAttribute('data-tab-hover', hovered);
+  // A tablist may own only tabs, so each named close button is a sibling of the tablist placed over its tab's end.
   return <div className={tabsClasses({ orientation, className })} data-orientation={orientation}><div ref={list} className="idsTabs-list" role="tablist" aria-label={label} aria-orientation={orientation}>
     {items.map((item, index) => {
       const closable = item.closable && !!onTabClose;
-      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size="md" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)}>{item.label}</button>;
-      return closable ? <div className="idsTabs-item" key={item.value}>{tab}<button type="button" className="idsTabs-close" tabIndex={-1} disabled={item.disabled} aria-label={item.closeLabel || (typeof item.label === 'string' ? `${item.label} 탭 닫기` : '탭 닫기')} onMouseDown={event => event.preventDefault()} onClick={() => closeTab(index)}><Icon name="x" /></button></div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
+      const tab = <button ref={node => { refs.current[index] = node; }} type="button" role="tab" className="idsControl idsTabs-tab" data-size="md" id={`${id}-tab-${index}`} aria-controls={`${id}-panel-${index}`} aria-selected={item.value === selected} aria-keyshortcuts={closable ? 'Delete' : undefined} aria-describedby={closable && !item.disabled ? closeHint : undefined} tabIndex={item.value === selected ? 0 : -1} disabled={item.disabled} onClick={() => setCurrent(item.value)} onKeyDown={event => onKeyDown(event, index)} onPointerEnter={closable ? () => hoverClose(index, true) : undefined} onPointerLeave={closable ? () => hoverClose(index, false) : undefined}>{item.label}</button>;
+      return closable ? <div className="idsTabs-item" key={item.value}>{tab}</div> : <React.Fragment key={item.value}>{tab}</React.Fragment>;
     })}
-  </div>{items.map((item, index) => <div key={item.value} className="idsTabs-panel" role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
+  </div>{closableItems.length > 0 && <div ref={closeLayer} className="idsTabs-closeLayer" role="group" aria-label={`${label} 탭 닫기`}>
+    <span id={closeHint} hidden>Delete 키로 탭을 닫을 수 있습니다.</span>
+    {closableItems.map(({ item, index }) => <span key={item.value} className="idsTabs-closeSlot" data-tab-index={index}>
+      <button ref={node => { closeRefs.current[index] = node; }} type="button" className="idsTabs-close" tabIndex={-1} disabled={item.disabled} aria-label={closeName(item)} data-selected={item.value === selected ? '' : undefined} onMouseDown={event => event.preventDefault()} onClick={() => closeTab(index)}><Icon name="x" /></button>
+    </span>)}
+  </div>}{items.map((item, index) => <div key={item.value} className="idsTabs-panel" role="tabpanel" id={`${id}-panel-${index}`} aria-labelledby={`${id}-tab-${index}`} hidden={item.value !== selected} tabIndex={0}>{item.content}</div>)}</div>;
 }

@@ -13,6 +13,7 @@
   --select-radius: var(--radius-control, var(--control-radius));
   --select-focus: var(--focus-on-light, var(--primary));
   --select-disabled-text: var(--disabled-text, var(--text-disabled));
+  --select-readonly-text: var(--text-readonly);
 
   position: relative;
   min-width: 0;
@@ -60,6 +61,7 @@
       cursor: default;
     }
 
+    /* 읽기 전용 값은 비활성과 구분되는 전용 색으로 읽게 하고, 빈 값의 안내 문구만 비활성 색을 쓴다. */
     &
       :is(
         .idsSelect-trigger,
@@ -68,9 +70,19 @@
         .idsSelect-optionIcon,
         .idsSelect-searchInput,
         .idsSelect-inlineTrigger
-      ),
+      ) {
+      color: var(--select-readonly-text);
+    }
+
     & .idsSelect-searchInput::placeholder {
       color: var(--select-disabled-text);
+    }
+
+    /* 읽기 전용 값은 트리거 버튼 안에서도 드래그로 선택해 복사할 수 있게 한다. */
+    & > .idsSelect-trigger .idsSelect-valueText {
+      -webkit-user-select: text;
+      user-select: text;
+      cursor: text;
     }
 
     & .idsSelect-inlineTrigger:hover {
@@ -278,7 +290,7 @@
     flex-direction: column;
     overflow: hidden;
 
-    & > .idsSelect-options {
+    & > :is(.idsSelect-options, .idsSelect-values) {
       flex: 1 1 auto;
       min-height: 0;
     }
@@ -330,6 +342,38 @@
       box-shadow: none;
     }
   }
+}
+
+/* 읽기 전용 태그의 전체 선택값. 선택 상태를 바꾸지 않는 일반 목록이며 문구를 선택해 복사할 수 있다. */
+.idsSelect-values {
+  max-height: 256px;
+  margin: 0;
+  padding: var(--space-01) 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+}
+
+.idsSelect-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-02);
+  padding: var(--space-02) var(--select-padding);
+  color: var(--text);
+  font-size: var(--font-size-body);
+  line-height: var(--line-height-control);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.idsSelect-valueLabel {
+  min-width: 0;
 }
 
 .idsSelect-option {

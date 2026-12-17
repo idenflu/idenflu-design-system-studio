@@ -61,7 +61,12 @@ test('deep links open the screen, reload restores the open tabs and invalid rout
   await expect(activeTab(page)).toHaveText('찾을 수 없음');
   await expect(panel(page)).toContainText('#/nope/here');
   // Closing the active not-found tab moves to the previous tab (the earlier not-found address) and then to the project.
-  const closeActive=()=>tabList(page).locator('.idsTabs-item').filter({has:page.getByRole('tab',{selected:true})}).getByRole('button',{name:/탭 닫기$/}).click();
+  // Both not-found tabs share a name, so pick the close button in the same order as the selected tab among them.
+  const closeActive=async()=>{
+    const name=(await activeTab(page).innerText()).trim();
+    const index=await tabList(page).getByRole('tab',{name,exact:true}).evaluateAll(tabs=>tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true'));
+    await page.getByRole('button',{name:`${name} 탭 닫기`,exact:true}).nth(index).click();
+  };
   await closeActive();
   await expect(activeTab(page)).toHaveText('찾을 수 없음');
   expect(await hash(page)).toBe('#/projects/PRJ-999');

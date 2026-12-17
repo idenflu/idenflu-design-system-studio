@@ -331,7 +331,7 @@ export function SelectDemos() {
       </Section>
       <Section
         title="+N개 축약"
-        description="세 팀을 선택한 상태에서 태그 하나와 나머지 개수를 표시하거나 개수만 표시합니다."
+        description="선택한 세 팀을 태그 하나와 나머지 개수 또는 개수만으로 표시합니다. 읽기 전용에서는 +N개를 눌러 전체 목록을 확인하고 Escape로 닫을 수 있습니다."
       >
         <Grid
           columns={{ base: 1, sm: 2 }}

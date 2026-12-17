@@ -4,7 +4,7 @@ function taggedSection(page) {
   return page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading',{name:'태그형 복수 선택',exact:true})});
 }
 
-test('Select demos compare tag sizes and show editable and read-only summaries', {tag:['@mobile','@theme']}, async ({page}) => {
+test('Select demos compare tag sizes and show editable and read-only summaries', {tag:['@mobile','@theme']}, async ({page, isMobile}) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/select');
   const sizeSection = page.locator('.idenflu-mono-section').filter({
     has:page.getByRole('heading', {name:'태그 사이즈', exact:true}),
@@ -33,10 +33,35 @@ test('Select demos compare tag sizes and show editable and read-only summaries',
   const countOnly = summary.getByRole('group', {name:'개수만 표시 선택 항목', exact:true});
   await expect(countOnly.locator('.idsSelect-tag')).toHaveCount(0);
   await expect(countOnly.getByRole('button', {name:/더 보기$/})).toHaveText('+3개');
-  for (const [label, count] of [['태그 하나와 개수', '+2개'], ['개수만 표시', '+3개']]) {
-    const readOnlyTags = summary.getByRole('group', {name:`${label} · 읽기 전용 선택 항목`, exact:true});
-    await expect(readOnlyTags.locator('.idsSelect-more.idsBadge-root')).toHaveText(count);
-    await expect(readOnlyTags.getByRole('button')).toHaveCount(0);
+  // Read-only counts are disclosure buttons that list every value as text without opening the listbox.
+  for (const [label, hidden, visible] of [['태그 하나와 개수', 2, 1], ['개수만 표시', 3, 0]]) {
+    const field = `${label} · 읽기 전용`;
+    const readOnlyTags = summary.getByRole('group', {name:`${field} 선택 항목`, exact:true});
+    await expect(readOnlyTags.locator('.idsSelect-tag.idsBadge-root')).toHaveCount(visible);
+    await expect(readOnlyTags.getByRole('button')).toHaveCount(1);
+    const readOnlyMore = readOnlyTags.getByRole('button', {name:`${field} 선택 항목 ${hidden}개 더 보기`, exact:true});
+    await expect(readOnlyMore).toHaveText(`+${hidden}개`);
+    await expect(readOnlyMore).toHaveAttribute('aria-expanded', 'false');
+    await readOnlyMore.click();
+    await expect(readOnlyMore).toHaveAttribute('aria-expanded', 'true');
+    const values = summary.getByRole('list', {name:`${field} 선택 항목 3개`, exact:true});
+    await expect(values.getByRole('listitem')).toHaveText(['디자인', '개발', '마케팅']);
+    await expect(summary.getByRole('listbox', {name:field, exact:true})).toHaveCount(0);
+    if (!isMobile) {
+      const items = values.getByRole('listitem');
+      const start = await items.first().boundingBox();
+      const end = await items.last().boundingBox();
+      await page.mouse.move(start.x + 2, start.y + start.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(end.x + end.width - 2, end.y + end.height / 2, {steps:8});
+      await page.mouse.up();
+      await expect.poll(() => page.evaluate(() => getSelection().toString().replace(/\s+/g, ' ').trim())).toBe('디자인 개발 마케팅');
+    }
+    await page.keyboard.press('Escape');
+    await expect(values).toBeHidden();
+    await expect(readOnlyMore).toBeFocused();
+    await expect(readOnlyMore).toHaveAttribute('aria-expanded', 'false');
+    await expect(readOnlyTags.locator('.idsSelect-tag')).toHaveCount(visible);
   }
 });
 

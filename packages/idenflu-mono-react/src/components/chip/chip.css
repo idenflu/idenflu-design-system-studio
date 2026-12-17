@@ -102,6 +102,21 @@
   &:hover:enabled {
     background-color: color-mix(in srgb, currentColor 18%, transparent);
   }
+
+  /*
+   * 터치 환경에서는 아이콘과 칩 크기를 유지하고 누를 수 있는 영역만 칩 높이와 최소 24px 너비로 넓힌다.
+   * 넓힌 영역은 칩 안(끝 여백 포함)에 머물러 옆 칩이나 필드의 열기 영역과 겹치지 않는다.
+   */
+  @media (pointer: coarse) {
+    position: relative;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: calc((100% - var(--chip-min-height)) / 2);
+      inset-inline: calc((100% - max(24px, var(--chip-min-height))) / 2);
+    }
+  }
 }
 
 .idsChip-closable {

@@ -19,25 +19,36 @@ interface InlineSelectTagsProps {
   maxVisibleTags?: number | 'responsive';
   open: boolean;
   listId: string;
+  /** Read-only fields open this panel from the count to list every selected value. */
+  valuesOpen?: boolean;
+  valuesId?: string;
+  onValuesOpenChange?: (open: boolean) => void;
   onRemove: (value: string) => void;
   onOpen: () => void;
   onFocusControl: () => void;
 }
 
-export function InlineSelectTags({label, placeholder, options, size, disabled, readOnly, maxVisibleTags, open, listId, onRemove, onOpen, onFocusControl}: InlineSelectTagsProps) {
+export function InlineSelectTags({label, placeholder, options, size, disabled, readOnly, maxVisibleTags, open, listId, valuesOpen = false, valuesId, onValuesOpenChange, onRemove, onOpen, onFocusControl}: InlineSelectTagsProps) {
   const host = React.useRef<HTMLDivElement>(null);
   const measure = React.useRef<HTMLDivElement>(null);
   const focusControl = React.useRef(onFocusControl);
   focusControl.current = onFocusControl;
-  const limit = tagLimit(maxVisibleTags);
+  // Disabled tags cannot open a list, so they wrap and show every selected value instead of a count.
+  const limit = disabled ? Infinity : tagLimit(maxVisibleTags);
   const [fitted, setFitted] = React.useState(() => Math.min(options.length, limit));
-  const visibleCount = Math.min(fitted, options.length, limit);
+  const visibleCount = disabled ? options.length : Math.min(fitted, options.length, limit);
   const hiddenCount = options.length - visibleCount;
+  const valuesChange = React.useRef(onValuesOpenChange);
+  valuesChange.current = onValuesOpenChange;
+
+  React.useEffect(() => {
+    if (valuesOpen && !hiddenCount) valuesChange.current?.(false);
+  }, [valuesOpen, hiddenCount]);
 
   useClientLayoutEffect(() => {
     const element = host.current, metrics = measure.current;
     const win = element?.ownerDocument.defaultView;
-    if (!element || !metrics || !win) return;
+    if (disabled || !element || !metrics || !win) return;
     let active = true;
     const update = () => {
       if (!active) return;
@@ -75,7 +86,7 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
     win.addEventListener('resize', update);
     void element.ownerDocument.fonts?.ready.then(update);
     return () => { active = false; observer?.disconnect(); win.removeEventListener('resize', update); };
-  }, [options, limit]);
+  }, [options, limit, disabled]);
 
   const renderTag = (option: SelectOption, index?: number) => {
     const className = index === undefined ? "idsSelect-tagMetric" : "idsSelect-tag";
@@ -107,16 +118,30 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
     const className = measuring ? "idsSelect-moreMetric" : "idsSelect-more";
     const metric = measuring ? "" : undefined;
     const content = `+${count}개`;
+    const name = `${label} 선택 항목 ${count}개 더 보기`;
 
+    // The read-only count is a disclosure button: it lists the values without opening the combobox.
     return readOnly ? (
-      <Badge className={className} size={size} data-more-metric={metric}>{content}</Badge>
+      <button
+        className={className}
+        type="button"
+        data-size={size}
+        disabled={measuring}
+        data-more-metric={metric}
+        aria-label={measuring ? undefined : name}
+        aria-expanded={measuring ? undefined : valuesOpen}
+        aria-controls={measuring ? undefined : valuesId}
+        onClick={measuring ? undefined : () => onValuesOpenChange?.(!valuesOpen)}
+      >
+        {content}
+      </button>
     ) : (
       <button
         className={className}
         type="button"
         disabled={measuring || disabled}
         data-more-metric={metric}
-        aria-label={`${label} 선택 항목 ${count}개 더 보기`}
+        aria-label={name}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}

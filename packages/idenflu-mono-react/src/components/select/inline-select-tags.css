@@ -96,14 +96,49 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
   }
 }
 
-.idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:disabled)
-  :is(.idsSelect-placeholder, .idsSelect-tag, .idsSelect-more) {
-  color: var(--text-disabled);
+/* 비활성 태그는 목록을 열 수 없으므로 개수로 줄이지 않고 줄바꿈해 모든 선택값을 표시한다. */
+.idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:disabled) {
+  height: auto;
+  min-height: var(--select-height);
+
+  & :is(.idsSelect-placeholder, .idsSelect-tag, .idsSelect-more) {
+    color: var(--text-disabled);
+  }
+
+  & > .idsSelect-tags {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: calc(var(--select-height) - 2px);
+
+    & .idsSelect-tagContent {
+      white-space: normal;
+    }
+
+    & .idsSelect-tag.idsBadge-root {
+      height: auto;
+      min-height: var(--badge-height);
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
 }
 
-.idsSelect-root[data-readonly]:not(:has(> .idsSelect-native:disabled))
-  :is(.idsSelect-placeholder, .idsSelect-tag, .idsSelect-more) {
-  color: var(--select-disabled-text);
+.idsSelect-root[data-readonly]:not(:has(> .idsSelect-native:disabled)) {
+  & :is(.idsSelect-tag, .idsSelect-more) {
+    color: var(--select-readonly-text);
+  }
+
+  & .idsSelect-placeholder {
+    color: var(--select-disabled-text);
+  }
+
+  /* 읽기 전용 개수 버튼은 같은 크기의 배지 태그와 높이와 글자 크기를 맞춘다. */
+  & button:is(.idsSelect-more, .idsSelect-moreMetric) {
+    height: var(--badge-height);
+    padding-inline: var(--badge-padding-inline);
+    font-size: var(--badge-font-size);
+    line-height: var(--badge-line-height);
+  }
 }
 
 .idsSelect-metrics {
