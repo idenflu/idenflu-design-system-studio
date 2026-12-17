@@ -12,7 +12,7 @@
 }
 .react-studio-code:focus-visible {
   outline: none;
-  box-shadow: inset 0 0 0 2px var(--focus-on-light);
+  box-shadow: inset 0 0 0 2px var(--focus);
 }
 .react-studio-code pre {
   font: 13px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;

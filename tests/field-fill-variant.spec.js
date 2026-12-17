@@ -134,8 +134,8 @@ test('fill surfaces follow the hover, focus and error contract without overlappi
       const focused = await paint(box);
       expect(focused.background, `${kind.name} ${state} focus background`).toBe(color['surface-raised']);
       expect(ring(focused, kind), `${kind.name} ${state} focus ring`).toMatch(/ 0px 0px 0px 2px inset$/);
-      // Select keeps its existing trigger ring color; the field rings use --focus.
-      if (kind.role !== 'combobox') expect(ring(focused, kind)).toBe(`${color.focus} 0px 0px 0px 2px inset`);
+      // #44: Select triggers share the field ring color --focus.
+      expect(ring(focused, kind), `${kind.name} ${state} focus ring color`).toBe(`${color.focus} 0px 0px 0px 2px inset`);
       expect([focused.width, focused.height]).toEqual([resting.width, resting.height]);
       // Hover must not cover the focus ring.
       await hover(page, box);

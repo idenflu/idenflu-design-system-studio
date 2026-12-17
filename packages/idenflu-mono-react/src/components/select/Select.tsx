@@ -31,6 +31,27 @@ export interface SelectOption {
   icon?: React.ReactNode;
 }
 
+/**
+ * Classes added to Select's inner elements after the package classes.
+ * className keeps targeting the selection wrapper below the label.
+ */
+export interface SelectClassNames {
+  /** Outer field with the label, selection area and messages. */
+  root?: string;
+  /** Visible label element. */
+  label?: string;
+  /** Visible input box: the trigger button, the SearchSelect search group or the inline tag box. */
+  trigger?: string;
+  /** Option list popup, including the read-only list of all inline tags. */
+  popup?: string;
+  /** Each option in the list. */
+  option?: string;
+  /** helperText message below the field. */
+  helperText?: string;
+  /** error or required message below the field. */
+  error?: string;
+}
+
 interface SelectShared {
   options: readonly SelectOption[];
   label: string;
@@ -40,7 +61,10 @@ interface SelectShared {
   disabled?: boolean;
   readOnly?: boolean;
   placeholder?: string;
+  /** Added to the selection wrapper (idsSelect-root) below the label. */
   className?: string;
+  /** Classes for inner elements. Supported keys: root, label, trigger, popup, option, helperText, error. */
+  classNames?: SelectClassNames;
   size?: Size;
   required?: boolean;
   helperText?: React.ReactNode;
@@ -100,6 +124,7 @@ const SelectCore = ({
   readOnly,
   placeholder = "선택하세요",
   className,
+  classNames,
   size: sizeProp,
   required,
   helperText,
@@ -414,6 +439,9 @@ const SelectCore = ({
     else if (optionBounds.bottom > listBounds.bottom)
       list.scrollTop += optionBounds.bottom - listBounds.bottom;
   }, [open, activeIndex, id]);
+  const triggerClass = classNames?.trigger ? ` ${classNames.trigger}` : "";
+  const popupClass = classNames?.popup ? ` ${classNames.popup}` : "";
+  const optionClass = classNames?.option ? ` ${classNames.option}` : "";
   const popup = (
     <PopupLayer
       open={open}
@@ -423,7 +451,7 @@ const SelectCore = ({
       matchAnchorWidth
       onAnchorHidden={closeMenu}
       strategy={popupStrategy}
-      className="idsSelect-popup"
+      className={`idsSelect-popup${popupClass}`}
       data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
     >
       {multiple && searchable && (
@@ -491,7 +519,7 @@ const SelectCore = ({
             <li
               key={option.value}
               id={`${id}-option-${index}`}
-              className="idsSelect-option"
+              className={`idsSelect-option${optionClass}`}
               data-active={active === option.value ? "" : undefined}
               role="option"
               aria-selected={isSelected}
@@ -546,9 +574,16 @@ const SelectCore = ({
   );
   return (
     <div
-      className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}`}
+      className={`idsSelect-field${hideLabel ? " idsField-labelHidden" : ""}${
+        classNames?.root ? ` ${classNames.root}` : ""
+      }`}
     >
-      <label className="idsField-label" htmlFor={`${id}-trigger`}>
+      <label
+        className={`idsField-label${
+          classNames?.label ? ` ${classNames.label}` : ""
+        }`}
+        htmlFor={`${id}-trigger`}
+      >
         {label}
         {required && !hideLabel && <RequiredMark />}
       </label>
@@ -603,7 +638,10 @@ const SelectCore = ({
             ))}
         </select>
         {searchable && !multiple ? (
-          <div className="idsField-group idsSelect-searchControl" ref={control}>
+          <div
+            className={`idsField-group idsSelect-searchControl${triggerClass}`}
+            ref={control}
+          >
             {prefix}
             <input
               id={`${id}-trigger`}
@@ -653,7 +691,7 @@ const SelectCore = ({
           </div>
         ) : multiple && presentation === "inline" ? (
           <div
-            className="idsSelect-inlineControl"
+            className={`idsSelect-inlineControl${triggerClass}`}
             ref={control}
             onMouseDown={(event) => {
               // Read-only tags stay selectable text; only editable fields keep focus on the trigger.
@@ -740,7 +778,7 @@ const SelectCore = ({
             id={`${id}-trigger`}
             ref={trigger}
             type="button"
-            className="idsSelect-trigger"
+            className={`idsSelect-trigger${triggerClass}`}
             role="combobox"
             aria-label={`${label}: ${selectedLabels.join(", ") || placeholder}`}
             aria-haspopup="listbox"
@@ -783,7 +821,7 @@ const SelectCore = ({
             matchAnchorWidth
             onAnchorHidden={closeValues}
             strategy={popupStrategy}
-            className="idsSelect-popup idsSelect-valuesPopup"
+            className={`idsSelect-popup idsSelect-valuesPopup${popupClass}`}
             id={valuesId}
             data-popup-strategy={popupStrategy === "fixed" ? "fixed" : undefined}
           >
@@ -821,14 +859,21 @@ const SelectCore = ({
         )}
       </div>
       {helperText != null && (
-        <p id={`${id}-help`} className="idsField-helper">
+        <p
+          id={`${id}-help`}
+          className={`idsField-helper${
+            classNames?.helperText ? ` ${classNames.helperText}` : ""
+          }`}
+        >
           {helperText}
         </p>
       )}
       {message != null && (
         <p
           id={`${id}-error`}
-          className="idsField-helper idsField-error"
+          className={`idsField-helper idsField-error${
+            classNames?.error ? ` ${classNames.error}` : ""
+          }`}
           role={error == null && requiredInvalid ? "alert" : undefined}
         >
           {message}

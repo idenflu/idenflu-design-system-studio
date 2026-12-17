@@ -29,7 +29,7 @@
     & > .idsCodeBlock-copy {
       flex-shrink: 0;
       font-size: var(--font-size-caption);
-      --button-text: var(--text-secondary);
+      --_button-text: var(--button-text, var(--text-secondary));
     }
   }
 

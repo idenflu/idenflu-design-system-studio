@@ -40,6 +40,7 @@
 | --- | --- |
 | [아이콘 확장 근거](research/icon-research.md) | 공식 자료·선정 판단·도형 변경의 근거 |
 | [React 문서 전환](migrations/react-studio.md) | 이전 구현 제거·현재 진입점·전환 범위 |
+| [CSS 변수 전환](migrations/css-variables.md) | 대체한 CSS 변수의 새 이름·화면 조정 CSS 복사 변경·새 스타일 API |
 | [변경 이력](../CHANGELOG.md) | 버전별 사용자 영향과 호환성 변경 |
 
 ## 문서를 추가하거나 수정할 때

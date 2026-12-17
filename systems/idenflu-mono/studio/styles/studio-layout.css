@@ -129,7 +129,7 @@
   flex: 0 0 88px;
   height: 46px;
   border: 1px solid transparent;
-  border-radius: var(--radius-control);
+  border-radius: var(--control-radius);
 }
 .swatch-primary {
   background: var(--primary);
@@ -1511,7 +1511,7 @@ caption.sr-only {
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  border-radius: var(--control-radius);
   background: var(--field-background);
   color: var(--text-secondary);
   font: inherit;
@@ -1522,14 +1522,14 @@ caption.sr-only {
   padding: 0 var(--control-px);
   border: 0;
   border-right: 1px solid var(--border);
-  border-radius: var(--radius-control);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text);
   font: inherit;
   cursor: pointer;
 }
 .form-pattern-upload:focus-visible {
-  outline: 2px solid var(--focus-on-light);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 .form-pattern-upload:disabled {
@@ -1740,7 +1740,7 @@ img[src*="/icons/"] {
   min-width: 0;
 }
 .data-state-panel {
-  border-radius: var(--radius-control);
+  border-radius: var(--control-radius);
   padding: var(--space-06);
   border: 1px solid var(--border);
   background: var(--surface);

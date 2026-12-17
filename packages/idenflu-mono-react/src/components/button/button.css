@@ -40,42 +40,52 @@
 /* Color */
 
 /*
- * default fills use --button-bg*. outline and ghost keep --button-text and
- * show a tint of the same color: --button-tint-hover, then a stronger
- * --button-tint-pressed. The pressed label moves to --button-text-pressed
+ * Public --button-* tokens are never declared by the package. Each color class
+ * resolves them on the button itself into private --_button-* values, so an
+ * app value on any ancestor or on the button wins over these defaults.
+ *
+ * default fills use --_button-bg*. outline and ghost keep --_button-text and
+ * show a tint of the same color: --_button-tint-hover, then a stronger
+ * --_button-tint-pressed. The pressed label moves to --_button-text-pressed
  * when the stronger tint would drop it below 4.5:1.
  */
 .idsButton-primary {
-  --button-text: var(--primary);
-  --button-text-pressed: var(--primary-pressed);
-  --button-bg: var(--primary);
-  --button-bg-hover: var(--primary-hover);
-  --button-bg-pressed: var(--primary-pressed);
-  --button-tint-hover: var(--primary-lightest);
-  --button-tint-pressed: var(--primary-lighter);
-  --button-border: var(--border-accent);
+  --_button-text: var(--button-text, var(--primary));
+  --_button-text-pressed: var(
+    --button-text-pressed,
+    var(--button-text, var(--primary-pressed))
+  );
+  --_button-bg: var(--button-bg, var(--primary));
+  --_button-bg-hover: var(--button-bg-hover, var(--primary-hover));
+  --_button-bg-pressed: var(--button-bg-pressed, var(--primary-pressed));
+  --_button-tint-hover: var(--button-tint-hover, var(--primary-lightest));
+  --_button-tint-pressed: var(--button-tint-pressed, var(--primary-lighter));
+  --_button-border: var(--button-border, var(--border-accent));
 }
 
 .idsButton-secondary {
-  --button-text: var(--text);
-  --button-text-pressed: var(--button-text);
-  --button-bg: var(--secondary);
-  --button-bg-hover: var(--secondary-hover);
-  --button-bg-pressed: var(--secondary-pressed);
-  --button-tint-hover: var(--control-bg-hover);
-  --button-tint-pressed: var(--control-bg-pressed);
-  --button-border: var(--control-border);
+  --_button-text: var(--button-text, var(--text));
+  --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
+  --_button-bg: var(--button-bg, var(--secondary));
+  --_button-bg-hover: var(--button-bg-hover, var(--secondary-hover));
+  --_button-bg-pressed: var(--button-bg-pressed, var(--secondary-pressed));
+  --_button-tint-hover: var(--button-tint-hover, var(--control-bg-hover));
+  --_button-tint-pressed: var(--button-tint-pressed, var(--control-bg-pressed));
+  --_button-border: var(--button-border, var(--control-border));
 }
 
 .idsButton-danger {
-  --button-text: var(--danger);
-  --button-text-pressed: var(--danger-pressed);
-  --button-bg: var(--danger);
-  --button-bg-hover: var(--danger-hover);
-  --button-bg-pressed: var(--danger-pressed);
-  --button-tint-hover: var(--danger-lightest);
-  --button-tint-pressed: var(--danger-lighter);
-  --button-border: var(--border-danger);
+  --_button-text: var(--button-text, var(--danger));
+  --_button-text-pressed: var(
+    --button-text-pressed,
+    var(--button-text, var(--danger-pressed))
+  );
+  --_button-bg: var(--button-bg, var(--danger));
+  --_button-bg-hover: var(--button-bg-hover, var(--danger-hover));
+  --_button-bg-pressed: var(--button-bg-pressed, var(--danger-pressed));
+  --_button-tint-hover: var(--button-tint-hover, var(--danger-lightest));
+  --_button-tint-pressed: var(--button-tint-pressed, var(--danger-lighter));
+  --_button-border: var(--button-border, var(--border-danger));
 }
 
 /*
@@ -84,33 +94,33 @@
  * lighter steps, and the light accent label already reads on the pressed tint.
  */
 :where(:root[data-theme="dark"]) .idsButton-primary {
-  --button-text-pressed: var(--button-text);
-  --button-bg-hover: color-mix(in srgb, var(--primary) 80%, var(--color-white));
-  --button-bg-pressed: color-mix(
-    in srgb,
-    var(--primary) 65%,
-    var(--color-white)
+  --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
+  --_button-bg-hover: var(
+    --button-bg-hover,
+    color-mix(in srgb, var(--primary) 80%, var(--color-white))
   );
-  --button-tint-hover: color-mix(
-    in srgb,
-    var(--primary-lightest) 75%,
-    var(--primary-lighter)
+  --_button-bg-pressed: var(
+    --button-bg-pressed,
+    color-mix(in srgb, var(--primary) 65%, var(--color-white))
+  );
+  --_button-tint-hover: var(
+    --button-tint-hover,
+    color-mix(in srgb, var(--primary-lightest) 75%, var(--primary-lighter))
   );
 }
 
 :where(:root[data-theme="dark"]) .idsButton-danger {
-  --button-text-pressed: var(--button-text);
-  --button-tint-hover: color-mix(
-    in srgb,
-    var(--danger-lightest) 70%,
-    var(--danger-lighter)
+  --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
+  --_button-tint-hover: var(
+    --button-tint-hover,
+    color-mix(in srgb, var(--danger-lightest) 70%, var(--danger-lighter))
   );
 }
 
 /*
  * The dark danger fill darkens when pressed, so its label turns white to keep
  * 4.5:1. The low specificity lets rules that recolor the fill and
- * --text-on-color together keep their own pair.
+ * --text-on-color together keep their own pair, and --button-text still wins.
  */
 :where(:root[data-theme="dark"])
   .idsButton-danger:where(.idsButton-default):active:not(:disabled) {
@@ -119,22 +129,35 @@
 
 /* Variant */
 
+/* Filled labels read --button-text first, then the on-color of the fill. */
 .idsButton-default {
-  background: var(--button-bg);
-  color: var(--text-on-color);
+  --_button-label: var(--button-text, var(--text-on-color));
+
+  background: var(--_button-bg);
+  color: var(--_button-label);
 
   &:is(.idsButton-secondary) {
-    color: var(--button-text);
+    --_button-label: var(--_button-text);
+  }
+
+  /*
+   * Inverse spinners read --text-on-color for their marks. On a fill they
+   * follow the current label instead, including --button-text and the pressed
+   * label. Other content keeps the inherited --text-on-color.
+   */
+  & :where(.idsSpinner-inverse, .idsNovaSpinner-inverse) {
+    --text-on-color: currentColor;
   }
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: var(--button-bg-hover);
+      background: var(--_button-bg-hover);
     }
   }
 
   &:active:not(:disabled) {
-    background: var(--button-bg-pressed);
+    background: var(--_button-bg-pressed);
+    color: var(--button-text-pressed, var(--_button-label));
   }
 
   &:disabled {
@@ -144,18 +167,18 @@
 
 .idsButton-outline {
   background: transparent;
-  box-shadow: inset 0 0 0 1px var(--button-border);
-  color: var(--button-text);
+  box-shadow: inset 0 0 0 1px var(--_button-border);
+  color: var(--_button-text);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: var(--button-tint-hover);
+      background: var(--_button-tint-hover);
     }
   }
 
   &:active:not(:disabled) {
-    background: var(--button-tint-pressed);
-    color: var(--button-text-pressed);
+    background: var(--_button-tint-pressed);
+    color: var(--_button-text-pressed);
   }
 
   &:disabled {
@@ -166,21 +189,21 @@
 /* Ghost uses the outline tints at 72% so it stays quieter on any surface. */
 .idsButton-ghost {
   background: transparent;
-  color: var(--button-text);
+  color: var(--_button-text);
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled) {
-      background: color-mix(in srgb, var(--button-tint-hover) 72%, transparent);
+      background: color-mix(in srgb, var(--_button-tint-hover) 72%, transparent);
     }
   }
 
   &:active:not(:disabled) {
     background: color-mix(
       in srgb,
-      var(--button-tint-pressed) 72%,
+      var(--_button-tint-pressed) 72%,
       transparent
     );
-    color: var(--button-text-pressed);
+    color: var(--_button-text-pressed);
   }
 
   &:disabled {

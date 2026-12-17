@@ -9,7 +9,7 @@
 .idsList-root {
   &.idsList-scrollable:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--focus-on-light, var(--primary));
+    box-shadow: inset 0 0 0 2px var(--focus);
   }
 }
 

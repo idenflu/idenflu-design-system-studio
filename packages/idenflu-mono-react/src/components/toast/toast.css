@@ -48,7 +48,7 @@
   }
 
   & > .idsToast-dismiss {
-    --button-text: var(--text-secondary);
+    --_button-text: var(--button-text, var(--text-secondary));
 
     flex: none;
   }
@@ -131,10 +131,10 @@
   & > .idsToast-dismiss,
   & > .idsToast-action .idsButton-ghost {
     /* Filled toasts mark hover with an outline or underline, not a button tint. */
-    --button-text: var(--toast-fill-text);
-    --button-text-pressed: var(--toast-fill-text);
-    --button-tint-hover: transparent;
-    --button-tint-pressed: transparent;
+    --_button-text: var(--button-text, var(--toast-fill-text));
+    --_button-text-pressed: var(--button-text-pressed, var(--_button-text));
+    --_button-tint-hover: var(--button-tint-hover, transparent);
+    --_button-tint-pressed: var(--button-tint-pressed, transparent);
 
     &:focus-visible {
       outline: 2px solid var(--toast-focus, currentColor);

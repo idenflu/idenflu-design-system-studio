@@ -50,22 +50,47 @@ import '@idenflu/mono-react/styles.css';
 
 문서 스튜디오의 레이아웃과 예시 CSS, 워크스페이스 로고 등 샘플 에셋은 패키지에 포함하지 않습니다. 패키지 에셋은 `packages/idenflu-mono-react/assets/`의 폰트·아이콘과 해당 라이선스만 복사합니다.
 
-스타일의 색상·크기는 `--font-size-base`, `--line-height-base`, `--space-unit`, `--control-base-height`, `--radius-control` CSS 변수로 조정할 수 있습니다. 다크 테마는 문서 루트에 `data-theme="dark"`를 설정합니다.
+### 스타일 조정
 
-앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다.
+앱의 재정의 CSS는 패키지 스타일을 모두 불러온 뒤에 적용합니다. 다크 테마는 문서 루트에 `data-theme="dark"`를 설정합니다. 패키지는 공개 CSS 변수를 기본값과 함께 읽기만 하므로 `:root`에 지정하면 앱 전체, 상위 요소에 지정하면 그 영역, `className`에 지정하면 해당 컴포넌트에만 적용됩니다. `!important`나 내부 클래스 선택자는 필요하지 않습니다.
 
 ```tsx
 import '@idenflu/mono-react/styles.css';
-import './theme.css';
+import './overrides.css';
 ```
 
 ```css
-/* theme.css */
+/* overrides.css */
 :root {
-  --control-base-height: 36px;
-  --radius-control: 4px;
+  --control-radius: 4px; /* Button·TextField·Select 등 컨트롤 모서리 */
+  --focus: #6d28d9;      /* 키보드 포커스 링 */
+}
+
+:root[data-theme="dark"] {
+  --focus: #c4b5fd;
+}
+
+.compactFilter {
+  --control-base-height: 32px; /* 이 영역의 md 높이 */
+}
+
+.brandButton {
+  --button-bg: #6d28d9;
+  --button-bg-hover: #5b21b6;
+  --button-bg-pressed: #4c1d95;
+  --button-text: #ffffff;
 }
 ```
+
+공통 변수 `--control-radius`, `--focus`, `--control-base-height`, `--font-size-base`, `--line-height-base`, `--space-unit`과 컴포넌트 변수 `--button-*`, 필드 변수 `--field-*`를 제공합니다. `TextField`와 `Select`·`SearchSelect`·`MultiSelect`는 내부 요소에 클래스를 추가하는 `classNames`를 지원합니다. `TextField`의 `className`은 입력, `containerClassName`은 바깥 요소, `Select`의 `className`은 선택 영역 래퍼에 그대로 적용합니다.
+
+```tsx
+// options는 { value, label } 배열입니다.
+<TextField label="이름" classNames={{ root: 'custom-root', input: 'custom-input' }} />
+<Select label="팀" options={options} classNames={{ trigger: 'custom-trigger', option: 'custom-option' }} />
+```
+
+변수별 기본값과 상태별 적용 범위, `classNames` 키는 [테마와 스타일 조정](https://github.com/idenflu/idenflu-design-system-studio/blob/main/docs/guides/consumer-guide.md#테마와-스타일-조정)을 확인합니다. `--radius-control`, `--focus-on-light` 등 이전 이름은 제거했습니다. [CSS 변수 전환](https://github.com/idenflu/idenflu-design-system-studio/blob/main/docs/migrations/css-variables.md)에서 새 이름을 확인하세요.
 
 ## 컴포넌트
 

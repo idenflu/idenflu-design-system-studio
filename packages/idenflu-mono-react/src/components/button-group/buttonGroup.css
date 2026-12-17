@@ -9,7 +9,7 @@
     padding: 0 var(--control-padding-inline);
     border-radius: 0;
     background: var(--surface-raised);
-    color: var(--button-text);
+    color: var(--_button-text);
 
     &:not(:last-child) {
       border-inline-end: 1px solid var(--border);

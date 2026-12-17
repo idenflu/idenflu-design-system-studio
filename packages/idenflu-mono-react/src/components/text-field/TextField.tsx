@@ -7,6 +7,23 @@ import { type Size, type Alignment } from "../../shared/types";
 import { Icon } from "../icon/Icon";
 import { useInputClear } from "./useInputClear";
 
+/**
+ * Classes added to TextField's inner elements after the package classes.
+ * Keys that share an element with an existing prop are applied together.
+ */
+export interface TextFieldClassNames {
+  /** Outer field with the label, input and messages. Same element as containerClassName. */
+  root?: string;
+  /** Visible label element. */
+  label?: string;
+  /** The native input. Same element as className. */
+  input?: string;
+  /** helperText message below the input. */
+  helperText?: string;
+  /** error message below the input. */
+  error?: string;
+}
+
 export interface TextFieldProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> {
   label: React.ReactNode;
@@ -27,7 +44,10 @@ export interface TextFieldProps
   size?: Size;
   /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
   variant?: "default" | "fill";
+  /** Added to the outer field container. className stays on the input. */
   containerClassName?: string;
+  /** Classes for inner elements. Supported keys: root, label, input, helperText, error. */
+  classNames?: TextFieldClassNames;
 }
 
 const rootClasses = cva("idsField-root", {
@@ -66,6 +86,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       variant = "default",
       containerClassName,
       className,
+      classNames,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
       ...props
@@ -121,11 +142,16 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
           hideLabel,
           alignment,
           variant,
-          className: containerClassName,
+          className: [containerClassName, classNames?.root],
         })}
         data-size={effectiveLabelPosition === "left" ? size : undefined}
       >
-        <label className="idsField-label" htmlFor={inputId}>
+        <label
+          className={`idsField-label${
+            classNames?.label ? ` ${classNames.label}` : ""
+          }`}
+          htmlFor={inputId}
+        >
           {label}
           {required && !hideLabel && <RequiredMark />}
         </label>
@@ -151,7 +177,9 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               id={inputId}
               aria-invalid={error != null ? true : ariaInvalid}
               aria-describedby={described}
-              className={classes("idsField-input", className)}
+              className={`idsField-input${className ? ` ${className}` : ""}${
+                classNames?.input ? ` ${classNames.input}` : ""
+              }`}
             />
             {suffix && (
               <span
@@ -198,9 +226,25 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
               </button>
             )}
           </div>
-          {helperText && <p id={helperId} className="idsField-helper">{helperText}</p>}
+          {helperText && (
+            <p
+              id={helperId}
+              className={`idsField-helper${
+                classNames?.helperText ? ` ${classNames.helperText}` : ""
+              }`}
+            >
+              {helperText}
+            </p>
+          )}
           {error && (
-            <p id={errorId} className="idsField-helper idsField-error">{error}</p>
+            <p
+              id={errorId}
+              className={`idsField-helper idsField-error${
+                classNames?.error ? ` ${classNames.error}` : ""
+              }`}
+            >
+              {error}
+            </p>
           )}
         </div>
       </div>

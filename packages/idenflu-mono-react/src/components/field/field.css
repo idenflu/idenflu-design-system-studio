@@ -10,17 +10,22 @@
   min-width: 0;
 }
 
+/*
+ * Public --field-* tokens are read here and never declared by the package, so
+ * a value on any ancestor or on the field root reaches the input. Focus, error,
+ * disabled and read-only states keep their shared tokens.
+ */
 .idsField-group {
-  --field-group-ring: var(--field-group-focus, var(--focus, var(--primary)));
+  --_field-ring: var(--focus);
 
   position: relative;
   display: flex;
   align-items: stretch;
   min-width: 0;
   height: var(--control-height, var(--control-base-height));
-  border: 1px solid var(--control-border);
-  border-radius: var(--field-group-radius, var(--control-radius));
-  background: var(--field-group-background, var(--surface-raised));
+  border: 1px solid var(--field-border, var(--control-border));
+  border-radius: var(--control-radius);
+  background: var(--field-bg, var(--surface-raised));
   transition: border-color 120ms ease-in-out, box-shadow 120ms ease-in-out;
 
   /* Input 스타일 초기화 */
@@ -47,7 +52,7 @@
           ),
         :focus-within
       ) {
-      border-color: var(--control-border-hover);
+      border-color: var(--field-border-hover, var(--control-border-hover));
     }
   }
 
@@ -66,13 +71,13 @@
       inset: -1px;
       z-index: var(--z-focus, 1);
       border-radius: inherit;
-      box-shadow: inset 0 0 0 2px var(--field-group-ring);
+      box-shadow: inset 0 0 0 2px var(--_field-ring);
       pointer-events: none;
     }
   }
 
   &:has(> .idsField-input[aria-invalid="true"]) {
-    --field-group-ring: var(--border-danger);
+    --_field-ring: var(--border-danger);
     border-color: var(--border-danger);
   }
 
@@ -102,10 +107,10 @@
   width: 100%;
   height: var(--control-height);
   padding: 0 var(--control-padding-inline);
-  background: var(--surface-raised);
-  border: 1px solid var(--control-border);
+  background: var(--field-bg, var(--surface-raised));
+  border: 1px solid var(--field-border, var(--control-border));
   border-radius: var(--control-radius);
-  color: var(--text);
+  color: var(--field-text, var(--text));
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   transition: border-color 120ms ease-in-out, box-shadow 120ms ease-in-out;
@@ -127,7 +132,7 @@
 
   @media (hover: hover) and (pointer: fine) {
     &:hover:not(:disabled, [readonly], :focus-visible, [aria-invalid="true"]) {
-      border-color: var(--control-border-hover);
+      border-color: var(--field-border-hover, var(--control-border-hover));
     }
   }
 
@@ -164,11 +169,11 @@
   :where(& > .idsField-body > .idsControl:not(.idsField-group)) > .idsField-input,
   :where(& > .idsField-body) > .idsField-group {
     border-color: transparent;
-    background: var(--surface);
+    background: var(--field-fill-bg, var(--surface));
 
     &:focus-visible:not([readonly]),
     &:has(> .idsField-input:focus:not([readonly])) {
-      background: var(--surface-raised);
+      background: var(--field-bg, var(--surface-raised));
     }
 
     /* 증감 버튼만 비활성일 때는 필드 배경을 유지한다. */
@@ -192,16 +197,16 @@
 }
 
 .idsField-action {
-  --field-action-size: calc(
+  --_field-action-size: calc(
     var(--control-height, var(--control-base-height)) - 2px
   );
 
-  flex: 0 0 var(--field-action-size);
+  flex: 0 0 var(--_field-action-size);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: var(--field-action-size);
-  height: var(--field-action-size);
+  width: var(--_field-action-size);
+  height: var(--_field-action-size);
   margin: 0;
   padding: 0;
   border: 0;
@@ -219,7 +224,7 @@
 
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--focus-on-light, var(--primary));
+    box-shadow: inset 0 0 0 2px var(--focus);
   }
 
   &:disabled {

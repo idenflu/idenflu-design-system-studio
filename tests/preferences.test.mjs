@@ -175,14 +175,15 @@ test('successful updates apply CSS, persist exact state and return exportable cu
     '--badge-base-line-height': '26px',
     '--space-unit': '5px',
     '--control-base-height': '44px',
-    '--radius-control': '6px',
-    // Button, Chip and Badge read --control-radius; Select and Pagination prefer --radius-control.
+    // #44: every package control, including Select and Pagination, reads only --control-radius.
     '--control-radius': '6px',
   };
   for (const [property, value] of Object.entries(expectedProperties)) {
     assert.equal(app.styles.get(property), value);
     assert(app.api.cssText().includes(`${property}: ${value};`));
   }
+  assert.equal(app.styles.has('--radius-control'), false, 'the replaced radius name is not applied');
+  assert.doesNotMatch(app.api.cssText(), /--radius-control/, 'the copied CSS has no replaced radius alias');
   assert.deepEqual(JSON.parse(app.storage.get(storageKey)), { ...custom, defaultsVersion: 2 });
   assert.deepEqual(app.events.at(-1), { type: 'preferenceschange', detail: { values: custom, saved: true, reason: 'set' } });
   assert.equal(app.styles.get('--unrelated-property'), 'keep');
@@ -506,22 +507,27 @@ function ruleBlocks(css) {
 const buttonRule = (css, theme, color) => ruleBlocks(css).find(({selectors}) => selectors.includes(`:root[data-theme="${theme}"] .idsButton-default.idsButton-${color}`))?.values;
 function assertReadableButtonRule(rule, label) {
   assert(rule, `${label} rule exists`);
-  assert.match(rule['--text-on-color'], /^#(?:000000|ffffff)$/, `${label} label color`);
+  assert.match(rule['--button-text'], /^#(?:000000|ffffff)$/, `${label} label color`);
+  assert.equal(rule['--text-on-color'], undefined, `${label} uses the public Button label token`);
   for (const property of ['--button-bg', '--button-bg-hover', '--button-bg-pressed']) {
     assert.match(rule[property], /^#[0-9a-f]{6}$/, `${label} ${property}`);
-    const ratio = measuredContrast(rule[property], rule['--text-on-color']);
+    const ratio = measuredContrast(rule[property], rule['--button-text']);
     assert(ratio >= 4.5, `${label} ${property}: ${ratio.toFixed(4)}:1`);
   }
 }
 
-test('Button styles still read the variables that generated preference rules override', async () => {
+// #44: generated rules set public tokens. button.css reads them first and only declares private --_button-* values.
+test('Button styles still read the public tokens that generated preference rules override', async () => {
   const css = await readFile(new URL('../packages/idenflu-mono-react/src/components/button/button.css', import.meta.url), 'utf8');
-  assert.match(css, /\.idsButton-primary \{[^}]*--button-bg: var\(--primary\);/);
-  assert.match(css, /\.idsButton-danger \{[^}]*--button-bg: var\(--danger\);/);
-  assert.match(css, /\.idsButton-default \{\s*background: var\(--button-bg\);\s*color: var\(--text-on-color\);/);
-  assert.match(css, /&:hover:not\(:disabled\) \{\s*background: var\(--button-bg-hover\);/);
-  assert.match(css, /&:active:not\(:disabled\) \{\s*background: var\(--button-bg-pressed\);/);
+  assert.match(css, /\.idsButton-primary \{[^}]*--_button-bg: var\(--button-bg, var\(--primary\)\);/);
+  assert.match(css, /\.idsButton-primary \{[^}]*--_button-bg-hover: var\(--button-bg-hover, var\(--primary-hover\)\);/);
+  assert.match(css, /\.idsButton-primary \{[^}]*--_button-bg-pressed: var\(--button-bg-pressed, var\(--primary-pressed\)\);/);
+  assert.match(css, /\.idsButton-danger \{[^}]*--_button-bg: var\(--button-bg, var\(--danger\)\);/);
+  assert.match(css, /\.idsButton-default \{\s*--_button-label: var\(--button-text, var\(--text-on-color\)\);\s*background: var\(--_button-bg\);\s*color: var\(--_button-label\);/);
+  assert.match(css, /&:hover:not\(:disabled\) \{\s*background: var\(--_button-bg-hover\);/);
+  assert.match(css, /&:active:not\(:disabled\) \{\s*background: var\(--_button-bg-pressed\);/);
   assert.match(css, /border-radius: var\(--control-radius\);/);
+  assert.doesNotMatch(css, /(?:^|[\s{;])--button-(?:bg|bg-hover|bg-pressed|text)\s*:/m, 'the package never declares the public Button tokens');
 });
 
 test('Primary and Control Primary edits fill package Buttons with readable labels in every state', () => {
@@ -534,7 +540,7 @@ test('Primary and Control Primary edits fill package Buttons with readable label
       const primaryOnly = buttonRule(app.rules, theme, 'primary');
       assertReadableButtonRule(primaryOnly, `${theme} primary ${color}`);
       assert.equal(primaryOnly['--button-bg'], color, 'Buttons follow Primary while Control Primary is not customized');
-      assert.equal(app.styles.get('--text-on-primary'), primaryOnly['--text-on-color'], 'Studio examples share the Button label color');
+      assert.equal(app.styles.get('--text-on-primary'), primaryOnly['--button-text'], 'Studio examples share the Button label color');
       assert.equal(buttonRule(app.rules, other, 'primary'), undefined, 'the other theme keeps package colors');
       app.api.set({colors:{[theme]:{'--primary-control':'#c00098'}}});
       const control = buttonRule(app.rules, theme, 'primary');
@@ -548,7 +554,7 @@ test('Primary and Control Primary edits fill package Buttons with readable label
   const consumer = engine();
   consumer.api.set({colors:{light:{'--primary':'#ffffff'}}});
   assert.match(consumer.rules, /:root:not\(\[data-theme\]\) \.idsButton-default\.idsButton-primary,\n:root\[data-theme="light"\] \.idsButton-default\.idsButton-primary \{/);
-  assert.equal(buttonRule(consumer.rules, 'light', 'primary')['--text-on-color'], '#000000', 'a white Primary gets dark Button text');
+  assert.equal(buttonRule(consumer.rules, 'light', 'primary')['--button-text'], '#000000', 'a white Primary gets dark Button text');
 });
 
 test('Danger edits scope accessible filled Button colors while keeping the chosen status color', () => {
@@ -559,7 +565,7 @@ test('Danger edits scope accessible filled Button colors while keeping the chose
     const rule = buttonRule(app.rules, theme, 'danger');
     assertReadableButtonRule(rule, `${theme} danger ${danger}`);
     assert.equal(rule['--button-bg'], app.styles.get('--danger-control'));
-    assert.equal(rule['--text-on-color'], app.styles.get('--text-on-danger'));
+    assert.equal(rule['--button-text'], app.styles.get('--text-on-danger'));
     assert.equal(app.styles.get('--danger'), danger, 'status text keeps the chosen color');
     assert.equal(buttonRule(app.rules, theme, 'primary'), undefined, 'primary Buttons keep package colors');
   }
@@ -628,6 +634,39 @@ test('scoped Button rules match the copied CSS, hydrate, synchronize, reset and 
   assert.equal(app.rules, '');
   assert.equal(app.head.length, 1, 'reset reuses the owned style element');
   assert.doesNotMatch(app.api.cssText(), /idsButton|--control-radius: 12px/);
+});
+
+// #44: Button, TextField and Select all draw keyboard focus with --focus. A custom Primary
+// moves it in the edited theme only; reset and forced colors leave the package value.
+test('a custom Primary moves the shared --focus in each theme, resets and pauses in forced colors', () => {
+  const block = (css, selector) => ruleBlocks(css).find(({selectors}) => selectors.includes(selector))?.values;
+  for (const theme of ['light', 'dark']) {
+    const other = theme === 'light' ? 'dark' : 'light';
+    const scope = theme === 'light' ? ':root:not([data-theme])' : ':root[data-theme="dark"]';
+    const otherScope = other === 'light' ? ':root:not([data-theme])' : ':root[data-theme="dark"]';
+    const app = engine();
+    app.theme(theme);
+    app.api.set({colors:{[theme]:{'--primary':'#6d28d9'}}});
+    assert.equal(app.styles.get('--focus'), 'var(--primary)', `${theme} focus follows Primary on screen`);
+    assert.equal(app.styles.has('--focus-on-light'), false, `${theme} does not apply the replaced focus name`);
+    const css = app.api.cssText();
+    assert.doesNotMatch(css, /--focus-on-light/, 'the copied CSS has no replaced focus alias');
+    assert.equal(block(css, scope)['--focus'], 'var(--primary)', `${theme} copied CSS moves --focus`);
+    assert.equal(block(css, scope)['--primary'], '#6d28d9');
+    assert.equal(block(css, otherScope), undefined, `${other} keeps the package focus`);
+    app.theme(other);
+    assert.equal(app.styles.has('--focus'), false, `switching to ${other} restores the package focus`);
+    app.theme(theme);
+    assert.equal(app.styles.get('--focus'), 'var(--primary)');
+    app.api.reset();
+    assert.equal(app.styles.has('--focus'), false, 'reset removes the focus override');
+    assert.doesNotMatch(app.api.cssText(), /--focus:/);
+    const record = JSON.stringify({ ...defaults, colors:{[theme]:{'--primary':'#6d28d9'}}, defaultsVersion:2 });
+    const forced = engine({stored:record, forced:true});
+    forced.theme(theme);
+    assert.equal(forced.styles.has('--focus'), false, 'system colors keep Highlight in forced-colors mode');
+    assert.match(forced.api.cssText(), /--focus: var\(--primary\);/, 'export keeps the saved focus');
+  }
 });
 
 test('code highlighting validates values, persists off and restores the Studio palette', () => {

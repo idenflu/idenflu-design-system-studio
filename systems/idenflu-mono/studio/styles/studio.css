@@ -11,7 +11,7 @@
   --control-gap: 6px;
   --font-size-body: 14px;
   --line-height-control: 20px;
-  --radius-control: 0px;
+  --control-radius: 0px;
 }
 .react-studio .docs-topbar .idsIconButton-root {
   flex: 0 0 32px;
@@ -623,7 +623,7 @@
 }
 .form-pattern-preview pre:focus-visible,
 .field-binding-output:focus-visible {
-  outline: 2px solid var(--focus-on-light);
+  outline: 2px solid var(--focus);
   outline-offset: -2px;
 }
 .react-datetime-usage .idsTabs-list {

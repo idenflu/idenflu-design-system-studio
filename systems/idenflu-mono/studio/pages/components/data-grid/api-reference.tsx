@@ -415,11 +415,11 @@ const filters: DataGridFilters = {
       <div className="studio-grid-reference-group"><h3>사용하는 CSS 토큰</h3>
         <DetailTable title="데이터그리드 CSS 토큰" rows={[
           ['--data-grid-header-height', '헤더 높이와 필터 행의 sticky 시작 위치입니다. 기본 48px, compact 40px이며 실제 헤더 높이를 바꿀 때 이 값도 함께 맞춥니다.'],
-          ['--field-background / --surface', '그리드·본문·고정 셀의 배경 / 헤더·필터 행의 배경입니다.'],
-          ['--border / --divider / --radius-control', '바깥 테두리·행과 헤더 경계 / 고정 열과 선택 도구 구분선 / 모서리 반경입니다.'],
+          ['--surface-raised / --surface', '그리드·본문·고정 셀의 배경 / 헤더·필터 행의 배경입니다.'],
+          ['--border / --border-subtle / --control-radius', '바깥 테두리·행과 헤더 경계 / 고정 열과 선택 도구 구분선 / 모서리 반경입니다.'],
           ['--text / --text-secondary / --text-muted', '기본 글자 / 보조 안내와 편집 아이콘 / 숫자 필터 구분선 등의 색입니다.'],
-          ['--selected-surface / --surface-hover', '선택 행 / 선택하지 않은 행의 hover 배경입니다. 고정 셀까지 같은 배경을 적용합니다.'],
-          ['--primary / --focus-on-light / --danger-text', '활성 정렬·너비 핸들 / 키보드 포커스 / 편집 검증 오류의 색입니다.'],
+          ['--surface-selected / --surface-hover', '선택 행 / 선택하지 않은 행의 hover 배경입니다. 고정 셀까지 같은 배경을 적용합니다.'],
+          ['--primary / --focus / --text-danger', '활성 정렬·너비 핸들 / 키보드 포커스 / 편집 검증 오류의 색입니다.'],
           ['--font-size-body / --line-height-body / --font-size-caption', '기본 글자 크기·줄 높이와 보조 안내·편집 오류의 글자 크기입니다.'],
           ['--space-01 ~ --space-04 / --space-08','도구 간격, 툴바·푸터·필터·선택 셀의 여백, 빈 상태 안내의 여백에 사용합니다.'],
           ['--icon-size / --control-height', '밀도 아이콘 크기 / 편집 저장·취소 버튼의 높이입니다.'],

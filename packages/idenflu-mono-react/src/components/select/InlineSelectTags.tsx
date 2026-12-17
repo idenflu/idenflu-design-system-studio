@@ -75,7 +75,7 @@ export function InlineSelectTags({label, placeholder, options, size, disabled, r
       const focused = element.ownerDocument.activeElement as HTMLElement | null;
       const index = focused?.getAttribute('data-selected-tag-index');
       if (element.contains(focused) && ((index != null && Number(index) >= count) || (focused?.matches('button.idsSelect-more') && count === options.length))) focusControl.current();
-      element.style.setProperty('--select-more-width', `${moreWidth}px`);
+      element.style.setProperty('--_select-more-width', `${moreWidth}px`);
       setFitted(previous => previous === count ? previous : count);
     };
     update();

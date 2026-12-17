@@ -45,7 +45,6 @@
   --icon-size: 16px;
   --range-thumb-width: 12px;
   --range-thumb-height: 20px;
-  --radius-control: 0px;
   --control-radius: 0px;
   position: fixed;
   z-index: calc(var(--z-sidebar) + 1);
@@ -92,7 +91,7 @@
 #studio-preferences-preview h3 { margin: 0; font-size: var(--font-size-title); line-height: var(--line-height-title); font-weight: 600; }
 #studio-preferences-preview p { margin: 0; font-size: inherit; line-height: inherit; }
 #studio-preferences-preview .field-label { margin: 0; line-height: inherit; }
-#studio-preferences-preview .idsTextField-input, #studio-preferences-preview .button { min-width: 0; max-width: 100%; border-radius: var(--radius-control); font-size: var(--font-size-body); line-height: var(--line-height-control); }
+#studio-preferences-preview .idsTextField-input, #studio-preferences-preview .button { min-width: 0; max-width: 100%; border-radius: var(--control-radius); font-size: var(--font-size-body); line-height: var(--line-height-control); }
 #studio-preferences-preview .button { justify-self: start; width: auto; }
 #studio-preview-feedback:empty { display: none; }
 #studio-preview-feedback { color: var(--text-secondary); }
@@ -109,7 +108,6 @@
   --control-gap: 6px;
   --font-size-body: 14px;
   --line-height-control: 20px;
-  --radius-control: 0px;
   --control-radius: 0px;
 }
 .docs-topbar .idsIconButton-root { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 7px; }
@@ -162,19 +160,17 @@
   --primary-control-hover: var(--color-blue-600);
   --primary-control-pressed: var(--color-blue-700);
   --text-on-primary: var(--color-white);
-  --focus-on-light: var(--color-blue-450);
+  /* The dialog keeps the package focus color while a custom Primary is previewed. */
+  --focus: var(--primary);
   --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
   --field-background: var(--canvas);
 }
-/* Generated Button colors target public classes, so restore the dialog's own primary actions. */
+/* Generated Button tokens target public classes. initial drops them, so the dialog's own primary actions use package defaults. */
 #studio-settings-dialog .idsButton-default.idsButton-primary {
-  --button-bg: var(--primary);
-  --button-bg-hover: var(--primary-hover);
-  --button-bg-pressed: var(--primary-pressed);
-  --text-on-color: var(--color-white);
-}
-:root[data-theme="dark"] #studio-settings-dialog .idsButton-default.idsButton-primary {
-  --text-on-color: var(--color-neutral-900);
+  --button-bg: initial;
+  --button-bg-hover: initial;
+  --button-bg-pressed: initial;
+  --button-text: initial;
 }
 :root[data-theme="dark"] #studio-settings-dialog {
   --canvas: var(--color-neutral-900);
@@ -197,7 +193,7 @@
   --primary-control: var(--color-blue-300);
   --primary-control-hover: var(--color-blue-350);
   --primary-control-pressed: var(--color-blue-400);
-  --focus-on-light: var(--color-blue-250);
+  --focus: var(--primary);
   --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
 }
 .studio-preferences-theme-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
@@ -221,7 +217,7 @@
   .studio-preferences-color-inputs .idsIconButton-root { width: 24px; }
 }
 @media (forced-colors: active) {
-  :root #studio-settings-dialog, :root[data-theme="dark"] #studio-settings-dialog { --canvas: Canvas; --surface: Canvas; --field-background: Canvas; --text: CanvasText; --text-secondary: CanvasText; --border: CanvasText; --divider: CanvasText; --primary: LinkText; --primary-control: Highlight; --text-on-primary: HighlightText; --focus-on-light: Highlight; }
+  :root #studio-settings-dialog, :root[data-theme="dark"] #studio-settings-dialog { --canvas: Canvas; --surface: Canvas; --field-background: Canvas; --text: CanvasText; --text-secondary: CanvasText; --border: CanvasText; --divider: CanvasText; --primary: LinkText; --primary-control: Highlight; --text-on-primary: HighlightText; --focus: Highlight; }
 }
 
 .studio-preferences-contrast:not(:empty) { margin-top: 12px; padding: 12px; border: 1px solid var(--border); color: var(--text); background: var(--surface); font-size: 12px; line-height: 18px; }

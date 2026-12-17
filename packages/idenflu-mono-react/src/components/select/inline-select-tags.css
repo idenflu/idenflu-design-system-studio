@@ -5,12 +5,12 @@
   align-items: center;
   gap: var(--space-01);
   min-width: 0;
-  height: calc(var(--select-height) - 2px);
+  height: calc(var(--_select-height) - 2px);
   padding: var(--multi-tag-padding-y, var(--space-01)) calc(var(--space-unit) * 1.5);
   overflow: hidden;
 
   &[data-overflow] > .idsSelect-tag {
-    max-width: calc(100% - var(--select-more-width, 48px) - var(--space-01));
+    max-width: calc(100% - var(--_select-more-width, 48px) - var(--space-01));
   }
 }
 
@@ -73,7 +73,7 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
   height: var(--multi-chip-height, 24px);
   padding: 0 var(--space-02);
   border: 1px solid var(--divider, var(--border-subtle));
-  border-radius: var(--select-radius);
+  border-radius: var(--control-radius);
   background: var(--surface);
   color: var(--text-secondary);
   font-size: var(--font-size-body);
@@ -92,14 +92,14 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
 
   &:focus-visible {
     outline: none;
-    box-shadow: inset 0 0 0 2px var(--focus-on-light, var(--primary));
+    box-shadow: inset 0 0 0 2px var(--focus);
   }
 }
 
 /* 비활성 태그는 목록을 열 수 없으므로 개수로 줄이지 않고 줄바꿈해 모든 선택값을 표시한다. */
 .idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:disabled) {
   height: auto;
-  min-height: var(--select-height);
+  min-height: var(--_select-height);
 
   & :is(.idsSelect-placeholder, .idsSelect-tag, .idsSelect-more) {
     color: var(--text-disabled);
@@ -108,7 +108,7 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
   & > .idsSelect-tags {
     flex-wrap: wrap;
     height: auto;
-    min-height: calc(var(--select-height) - 2px);
+    min-height: calc(var(--_select-height) - 2px);
 
     & .idsSelect-tagContent {
       white-space: normal;
@@ -125,11 +125,11 @@ button:is(.idsSelect-more, .idsSelect-moreMetric) {
 
 .idsSelect-root[data-readonly]:not(:has(> .idsSelect-native:disabled)) {
   & :is(.idsSelect-tag, .idsSelect-more) {
-    color: var(--select-readonly-text);
+    color: var(--text-readonly);
   }
 
   & .idsSelect-placeholder {
-    color: var(--select-disabled-text);
+    color: var(--text-disabled);
   }
 
   /* 읽기 전용 개수 버튼은 같은 크기의 배지 태그와 높이와 글자 크기를 맞춘다. */

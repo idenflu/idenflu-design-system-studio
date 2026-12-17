@@ -69,6 +69,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "SelectClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -159,6 +163,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "classNames": {
+        "type": "SelectClassNames | undefined",
+        "optional": true
+      },
       "defaultValue": {
         "type": "string | undefined",
         "optional": true
@@ -247,6 +255,10 @@
       },
       "className": {
         "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "SelectClassNames | undefined",
         "optional": true
       },
       "clearable": {
@@ -2097,8 +2109,20 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "classNames": {
+        "type": "TextFieldClassNames | undefined",
+        "optional": true
+      },
       "clearable": {
         "type": "boolean | undefined",
+        "optional": true
+      },
+      "containerClassName": {
+        "type": "string | undefined",
         "optional": true
       },
       "defaultValue": {

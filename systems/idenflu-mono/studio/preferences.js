@@ -26,9 +26,8 @@
     badgeLineHeight: "--badge-base-line-height",
     spacing: "--space-unit",
     controlHeight: "--control-base-height",
-    radius: "--radius-control",
-    // Package controls read --control-radius; Select and Pagination also honor --radius-control.
-    controlRadius: "--control-radius",
+    // Every package control reads the single public radius token.
+    radius: "--control-radius",
     fontFamily: "--font-family-body",
   };
   const keys = Object.keys(ranges);
@@ -76,7 +75,6 @@
   function cssValues() {
     return [
       ...keys.map((key) => [properties[key], `${key === "spacing" ? Number((4 * values.spacing / 100).toFixed(2)) : values[key]}px`]),
-      [properties.controlRadius, `${values.radius}px`],
       [properties.badgeFontSize, `${values.fontSize}px`],
       [properties.badgeLineHeight, `${values.lineHeight}px`],
       [properties.fontFamily, font(values.fontFamily).family],
@@ -116,7 +114,8 @@
     if (overrides["--primary"]) {
       put("--primary-hover", mix("--primary", 85, "var(--text)"));
       put("--primary-pressed", mix("--primary", 70, "var(--text)"));
-      put("--focus-on-light", "var(--primary)");
+      // Every package control draws keyboard focus with --focus, so it follows a custom Primary in each theme.
+      put("--focus", "var(--primary)");
       put("--selection-background", mix("--primary", 20, "var(--canvas)"));
       put("--selected-surface", mix("--primary", 14, "var(--canvas)"));
     }
@@ -184,8 +183,8 @@
     }
     return [...result];
   }
-  // Package Buttons draw their fill from --button-bg* and their label from --text-on-color.
-  // Scope both to the public Button classes so badges, chips and toasts keep the shared foreground.
+  // Package Buttons read the public --button-bg* and --button-text tokens.
+  // Scope them to the public Button classes so badges, chips and toasts keep the shared foreground.
   // A customized Danger also routes its readable --danger-text to the danger Badge and field errors,
   // and gives the filled danger Badge an on-color readable on that Danger.
   function componentRules(theme) {
@@ -195,7 +194,7 @@
       ["--button-bg", background],
       ["--button-bg-hover", derived.get(`${token}-hover`)],
       ["--button-bg-pressed", derived.get(`${token}-pressed`)],
-      ["--text-on-color", derived.get(foreground)],
+      ["--button-text", derived.get(foreground)],
     ]];
     const rules = [];
     const primary = overrides["--primary-control"] || overrides["--primary"];

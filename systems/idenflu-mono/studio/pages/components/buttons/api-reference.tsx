@@ -1,6 +1,6 @@
 import { Section } from "../../../components/Section";
 import { publicAPINote, type APIPropertyRow } from "../../../public-api";
-import { ReferenceTable } from "../field-api-table";
+import { ReferenceTable, type Row } from "../field-api-table";
 
 const buttonProps: readonly APIPropertyRow[] = [
   [
@@ -57,6 +57,52 @@ const buttonProps: readonly APIPropertyRow[] = [
   ],
 ];
 
+// Public tokens are read with color-specific fallbacks; the package never declares them.
+const buttonTokens: readonly Row[] = [
+  [
+    "--button-bg / --button-bg-hover / --button-bg-pressed",
+    "CSS 변수",
+    "color별 채움색",
+    "default의 기본·호버·눌림 배경입니다. primary는 --primary·--primary-hover·--primary-pressed를 기본값으로 사용하며 다크 테마의 호버·눌림은 채움색을 밝게 섞습니다. 세 상태를 함께 지정하세요. 비활성 default는 --disabled 배경을, outline·ghost는 투명한 배경을 유지합니다.",
+  ],
+  [
+    "--button-text",
+    "CSS 변수",
+    "--text-on-color · color별 글자색",
+    "모든 variant의 레이블 색입니다. default는 --text-on-color(secondary는 --text), outline·ghost는 color의 글자색이 기본값입니다. 채움 버튼 안의 inverse Spinner도 이 색을 따릅니다. 비활성은 모든 variant에서 --text-disabled를 유지합니다.",
+  ],
+  [
+    "--button-text-pressed",
+    "CSS 변수",
+    "--button-text",
+    "눌린 레이블 색입니다. 생략하면 --button-text를, 둘 다 없으면 color의 눌림 글자색을 사용합니다.",
+  ],
+  [
+    "--button-border",
+    "CSS 변수",
+    "--border-accent / --control-border / --border-danger",
+    "outline의 테두리입니다. 비활성은 --border-disabled를 유지합니다.",
+  ],
+  [
+    "--button-tint-hover / --button-tint-pressed",
+    "CSS 변수",
+    "color별 옅은 배경",
+    "outline의 호버·눌림 배경입니다. ghost는 같은 값을 72% 농도로 표시합니다.",
+  ],
+  [
+    "--control-radius / --focus",
+    "공통 CSS 변수",
+    "0 / 테마별 Blue",
+    "TextField·Select와 같은 모서리 반경과 키보드 포커스 링 색입니다. 포커스 링 안쪽에는 --canvas 선을 표시합니다.",
+  ],
+  [
+    "적용 위치",
+    "상속 범위",
+    "—",
+    "className으로 버튼 하나에, 상위 요소에 지정하면 그 영역의 Button·IconButton에 적용합니다. ButtonGroup 안의 버튼은 그룹 배경을 사용하며 --button-text만 따릅니다.",
+  ],
+];
+
 export const ButtonAPIReference = () => {
   return (
     <Section
@@ -70,6 +116,7 @@ export const ButtonAPIReference = () => {
         contracts="Button"
         rows={buttonProps}
       />
+      <ReferenceTable label="Button 스타일 토큰" rows={buttonTokens} />
     </Section>
   );
 };

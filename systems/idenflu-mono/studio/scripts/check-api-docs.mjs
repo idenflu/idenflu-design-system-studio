@@ -100,7 +100,7 @@ const contracts = {
   Pagination: "Pick<ComponentProps<typeof Mono.Pagination>, 'page' | 'pageCount' | 'onPageChange' | 'previousLabel' | 'nextLabel' | 'pageLabel' | 'aria-label'>",
   Tabs: "Pick<ComponentProps<typeof Mono.Tabs>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'onTabClose' | 'orientation'>",
   TabOption: "Pick<Mono.TabOption, 'value' | 'label' | 'content' | 'disabled' | 'closable' | 'closeLabel'>",
-  TextField: "Pick<ComponentProps<typeof Mono.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant'>",
+  TextField: "Pick<ComponentProps<typeof Mono.TextField>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'type' | 'hideLabel' | 'clearable' | 'action' | 'prefix' | 'suffix' | 'prefixDecorative' | 'suffixDecorative' | 'variant' | 'className' | 'containerClassName' | 'classNames'>",
   TextArea: "Pick<ComponentProps<typeof Mono.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant'>",
   Toast: "Pick<ComponentProps<typeof Mono.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'role'>",
   Tooltip: "Pick<ComponentProps<typeof Mono.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay'>",

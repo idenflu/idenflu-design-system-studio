@@ -1,19 +1,12 @@
+/*
+ * Select reads the same public field tokens as TextField. Size values come
+ * from the control root; colors, radius and focus are resolved on the element
+ * that draws them, so a token on classNames.trigger or classNames.popup wins.
+ */
 .idsSelect-root {
-  --select-height: var(--control-height, var(--control-base-height));
-  --select-padding: var(
-    --control-padding-inline,
-    var(--control-px, var(--space-03))
-  );
-  --select-background: var(--field-background, var(--surface-raised));
-  --select-border: var(--border-control, var(--control-border));
-  --select-hover-border: var(
-    --border-control-hover,
-    var(--control-border-hover)
-  );
-  --select-radius: var(--radius-control, var(--control-radius));
-  --select-focus: var(--focus-on-light, var(--primary));
-  --select-disabled-text: var(--disabled-text, var(--text-disabled));
-  --select-readonly-text: var(--text-readonly);
+  --_select-height: var(--control-height, var(--control-base-height));
+  /* Select without size has no data-size, so the shared md padding is the default. */
+  --_select-padding: var(--control-padding-inline, var(--space-03));
 
   position: relative;
   min-width: 0;
@@ -46,7 +39,7 @@
             [aria-invalid="true"]
           )
       ) {
-      border-color: var(--select-hover-border);
+      border-color: var(--_select-hover-border);
     }
   }
 
@@ -71,11 +64,11 @@
         .idsSelect-searchInput,
         .idsSelect-inlineTrigger
       ) {
-      color: var(--select-readonly-text);
+      color: var(--text-readonly);
     }
 
     & .idsSelect-searchInput::placeholder {
-      color: var(--select-disabled-text);
+      color: var(--text-disabled);
     }
 
     /* 읽기 전용 값은 트리거 버튼 안에서도 드래그로 선택해 복사할 수 있게 한다. */
@@ -105,28 +98,35 @@
 
 .idsSelect-trigger,
 .idsSelect-inlineControl {
+  --_select-border: var(--field-border, var(--control-border));
+  --_select-hover-border: var(
+    --field-border-hover,
+    var(--control-border-hover)
+  );
+  --_select-focus: var(--focus);
+
   display: flex;
   align-items: center;
   min-width: 0;
-  height: var(--select-height);
-  border: 1px solid var(--select-border);
-  border-radius: var(--select-radius);
-  background: var(--select-background);
+  height: var(--_select-height);
+  border: 1px solid var(--_select-border);
+  border-radius: var(--control-radius);
+  background: var(--field-bg, var(--surface-raised));
   transition: border-color var(--motion-fast, 120ms) var(--motion-easing, ease);
 }
 
 .idsSelect-trigger[aria-invalid="true"],
 .idsSelect-inlineControl:has(> .idsSelect-inlineTrigger[aria-invalid="true"]) {
-  --select-border: var(--border-danger);
-  --select-focus: var(--border-danger);
+  --_select-border: var(--border-danger);
+  --_select-focus: var(--border-danger);
 }
 
 .idsSelect-trigger {
   justify-content: space-between;
   gap: var(--space-03);
   width: 100%;
-  padding: 0 var(--select-padding);
-  color: var(--text);
+  padding: 0 var(--_select-padding);
+  color: var(--field-text, var(--text));
   font: inherit;
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
@@ -142,7 +142,13 @@
   &[aria-expanded="true"]:focus {
     outline: none;
     border-color: transparent;
-    box-shadow: inset 0 0 0 2px var(--select-focus);
+    box-shadow: inset 0 0 0 2px var(--_select-focus);
+
+    /* Forced colors drop box-shadow, so the ring becomes a system outline like fields. */
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 }
 
@@ -154,19 +160,24 @@
   &:has(> .idsSelect-inlineTrigger:focus) {
     border-color: transparent;
 
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
+
     &::after {
       content: "";
       position: absolute;
       inset: -1px;
       z-index: 1;
       border-radius: inherit;
-      box-shadow: inset 0 0 0 2px var(--select-focus);
+      box-shadow: inset 0 0 0 2px var(--_select-focus);
       pointer-events: none;
     }
   }
 
   & > .idsSelect-prefixIcon {
-    margin-inline-start: var(--select-padding);
+    margin-inline-start: var(--_select-padding);
   }
 
   & > .idsSelect-inlineTrigger:focus-visible {
@@ -186,21 +197,27 @@
   }
 }
 
-/* 입력 영역만 채우고 팝업의 검색창과 목록은 기본 스타일을 유지한다. */
+/*
+ * 입력 영역만 채우고 팝업의 검색창과 목록은 기본 스타일을 유지한다.
+ * :where로 낮춘 테두리는 기본 규칙보다 뒤에서, 오류 규칙보다 약하게 적용한다.
+ */
+:where(.idsSelect-fill) > :is(.idsSelect-trigger, .idsSelect-inlineControl) {
+  --_select-border: transparent;
+}
+
 .idsSelect-fill {
-  --select-border: transparent;
-
-  & > .idsSelect-popup {
-    --select-border: var(--border-control, var(--control-border));
-  }
-
   &
     > :is(
       .idsSelect-trigger,
       .idsSelect-searchControl,
       .idsSelect-inlineControl
     ) {
-    background: var(--surface);
+    background: var(--field-fill-bg, var(--surface));
+  }
+
+  /* The search group draws the shared field border; hover, focus and error rules still win. */
+  & > .idsSelect-searchControl {
+    border-color: transparent;
   }
 
   & > .idsSelect-trigger:disabled,
@@ -223,7 +240,7 @@
     & > .idsSelect-trigger:is(:focus-visible, [aria-expanded="true"]:focus),
     & > .idsSelect-searchControl:has(> .idsField-input:focus),
     & > .idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:focus) {
-      background: var(--surface-raised);
+      background: var(--field-bg, var(--surface-raised));
     }
   }
 
@@ -233,18 +250,14 @@
       :focus-within,
       :has(> .idsSelect-inlineTrigger:is(:disabled, [aria-invalid="true"]))
     ) {
-    border-color: var(--select-hover-border);
+    border-color: var(--_select-hover-border);
   }
 }
 
+/* Search groups use the shared field border, background, radius and focus ring. */
 .idsSelect-searchControl,
 .idsSelect-popupSearch {
-  --control-border: var(--select-border);
-  --control-border-hover: var(--select-hover-border);
-  --control-padding-inline: var(--select-padding);
-  --field-group-background: var(--select-background);
-  --field-group-radius: var(--select-radius);
-  --field-group-focus: var(--select-focus);
+  --control-padding-inline: var(--_select-padding);
 
   & > .idsField-input {
     min-width: 0;
@@ -282,8 +295,9 @@
   max-width: min(320px, var(--popup-available-width, calc(100vw - 24px)));
   padding: 0;
   border: 1px solid var(--border);
-  border-radius: var(--select-radius);
-  background: var(--select-background);
+  border-radius: var(--control-radius);
+  /* The list is a raised surface; --field-bg only fills the input area. */
+  background: var(--surface-raised);
 
   &[data-popup-layer]:not([hidden]) {
     display: flex;
@@ -302,13 +316,13 @@
 }
 
 .idsSelect-search > .idsSelect-popup {
-  top: calc(var(--select-height) + 6px);
+  top: calc(var(--_select-height) + 6px);
 }
 
 .idsSelect-popupSearch {
   gap: var(--space-02);
   margin: var(--space-02);
-  padding-inline-start: var(--select-padding);
+  padding-inline-start: var(--_select-padding);
 
   & ~ .idsSelect-options {
     max-height: 224px;
@@ -364,7 +378,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-02);
-  padding: var(--space-02) var(--select-padding);
+  padding: var(--space-02) var(--_select-padding);
   color: var(--text);
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
@@ -380,8 +394,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-02);
-  min-height: var(--select-height);
-  padding: var(--space-02) var(--select-padding);
+  min-height: var(--_select-height);
+  padding: var(--space-02) var(--_select-padding);
   color: var(--text);
   cursor: pointer;
 
@@ -390,7 +404,7 @@
     color: var(--primary);
 
     :where(.idsSelect-options[aria-multiselectable="true"]) & {
-      --select-option-hover-bg: var(--surface-selected-hover);
+      --_select-option-hover-bg: var(--surface-selected-hover);
     }
 
     & .idsSelect-optionCheck {
@@ -409,7 +423,7 @@
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: var(--select-option-hover-bg, var(--surface-hover));
+        background: var(--_select-option-hover-bg, var(--surface-hover));
       }
     }
 
@@ -419,7 +433,7 @@
   }
 
   &[aria-disabled="true"] {
-    color: var(--select-disabled-text);
+    color: var(--text-disabled);
     cursor: not-allowed;
 
     & .idsSelect-optionDescription {
@@ -506,7 +520,7 @@
 
 .idsSelect-empty {
   margin: 0;
-  padding: calc(var(--space-unit) * 2.5) var(--select-padding);
+  padding: calc(var(--space-unit) * 2.5) var(--_select-padding);
   color: var(--text-secondary);
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);

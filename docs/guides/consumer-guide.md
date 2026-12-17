@@ -66,11 +66,139 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
 
 외부 `error`는 부모가 관리합니다. 입력값을 수정하거나 폼을 초기화할 때 부모의 오류 상태도 함께 갱신하세요. 선택 컴포넌트는 외부 오류 메시지를 우선 표시하고, 외부 오류가 없으면 기존 `required` 검증 안내를 사용합니다. 제출 가능 여부는 앱의 검증 로직과 네이티브 `required` 조건이 결정합니다. 컴포넌트 화면의 **Select → 도움말과 오류 연결**에서 검증·초기화·포커스 이동 예제를 확인할 수 있습니다.
 
-## 테마와 크기 조정
+## 테마와 스타일 조정
 
-다크 테마는 문서 루트에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다.
+앱 CSS는 패키지 스타일 다음에 불러옵니다. 패키지 규칙과 우선순위가 같으면 뒤에 불러온 앱 규칙이 적용되므로 `!important`나 `.ids*` 내부 클래스 선택자가 필요하지 않습니다. `normalize.css`를 사용한다면 `styles.css`보다 먼저 불러옵니다.
 
-문서 상단 **화면 조정 → CSS 복사**로 현재 설정의 CSS 변수를 가져와 패키지 스타일 뒤에 적용할 수 있습니다.
+```tsx
+import '@idenflu/mono-react/styles.css';
+import './overrides.css'; // 앱 CSS는 항상 마지막
+```
+
+다크 테마는 문서 루트에 `data-theme="dark"`를 지정합니다. 앱이 테마 선택과 저장을 관리하며 CSS는 함께 배포하는 폰트·아이콘을 상대 경로로 참조합니다. 테마마다 다른 값은 `:root[data-theme="dark"]`에 지정합니다.
+
+### 적용 범위
+
+공개 CSS 변수는 CSS 상속을 따릅니다. 패키지는 아래 표의 공개 변수를 컴포넌트 요소에 선언하지 않고 기본값과 함께 읽기만 합니다. 따라서 가장 가까운 요소에 지정한 값이 적용되고, 지정한 범위 밖의 컴포넌트는 영향을 받지 않습니다.
+
+| 범위 | 지정 위치 | 예 |
+| --- | --- | --- |
+| 앱 전체 | `:root`, `:root[data-theme="dark"]` | 모서리·포커스 색 통일 |
+| 특정 영역 | 상위 요소의 클래스 | 필터 영역의 컨트롤 높이 축소 |
+| 개별 컴포넌트 | `className`, `containerClassName`, `classNames.root` | 강조 버튼 하나의 배경 |
+| 내부 요소 | `classNames`의 각 키 | Select 트리거만 다른 모서리 |
+
+```css
+/* overrides.css: styles.css 다음에 불러옵니다. */
+:root {
+  --control-radius: 4px;
+  --focus: #6d28d9;
+}
+
+:root[data-theme="dark"] {
+  --focus: #c4b5fd;
+}
+
+/* 영역: 이 요소 안의 컨트롤만 바뀝니다. */
+.compactFilter {
+  --control-base-height: 32px;
+}
+
+/* 개별 Button: <Button className="brandButton"> */
+.brandButton {
+  --button-bg: #6d28d9;
+  --button-bg-hover: #5b21b6;
+  --button-bg-pressed: #4c1d95;
+  --button-text: #ffffff;
+}
+
+/* 필드: <TextField classNames={{ root: 'noteField' }}> */
+.noteField {
+  --field-bg: #f5f3ff;
+  --field-border: #8b5cf6;
+  --field-border-hover: #6d28d9;
+}
+
+/* 내부 요소: <Select classNames={{ trigger: 'teamTrigger' }}> */
+.teamTrigger {
+  --control-radius: 12px;
+}
+```
+
+### 공통 변수
+
+| 변수 | 기본값 | 적용 대상 |
+| --- | --- | --- |
+| `--control-radius` | `0` | Button·IconButton·ButtonGroup, TextField·TextArea·NumberField, Select 계열과 팝업, 날짜·시간 선택, Pagination의 모서리 |
+| `--focus` | 라이트 `#1062D3`, 다크 `#7FABEE` | 위 컨트롤과 Tree·Table·List의 키보드 포커스 링. 오류 상태의 입력은 `--border-danger` 링을 유지합니다. |
+| `--control-base-height` | `36px` | `md` 높이. `sm`은 4px 낮고 `lg`는 4px 높습니다. 컴포넌트 루트나 상위 영역에 지정합니다. |
+| `--font-size-base` · `--line-height-base` · `--space-unit` · `--font-family-body` | `1rem` · `1.5` · `0.25rem` · Pretendard | 글자 크기·행간·간격 단위·글꼴 |
+
+포커스 링은 `:focus-visible`일 때 표시합니다. Button은 채움색과 링이 같아도 구분되도록 링 안쪽에 `--canvas` 색 선을 그립니다. 강제 색상 모드에서는 Button·TextField·Select 계열 모두 `--focus` 대신 시스템 `Highlight` 색의 2px 외곽선을 표시합니다.
+
+### Button 변수
+
+| 변수 | 기본값 | 적용 상태 |
+| --- | --- | --- |
+| `--button-bg` | `color`별 채움색: `--primary` · `--secondary` · `--danger` | `variant="default"`의 기본 배경 |
+| `--button-bg-hover` · `--button-bg-pressed` | `color`별 호버·눌림 채움색 | default의 호버·눌림 배경. 다크 테마 primary는 채움색을 밝게 섞은 값을 사용합니다. |
+| `--button-text` | default는 `--text-on-color`(secondary는 `--text`), outline·ghost는 `color`의 글자색 | 모든 variant의 레이블. 채움 버튼 안의 inverse `Spinner`도 레이블 색을 따릅니다. |
+| `--button-text-pressed` | `--button-text`, 없으면 `color`의 눌림 글자색 | 눌린 레이블 |
+| `--button-border` | `--border-accent` · `--control-border` · `--border-danger` | outline 테두리 |
+| `--button-tint-hover` · `--button-tint-pressed` | `color`별 옅은 배경 | outline의 호버·눌림 배경. ghost는 72% 농도로 표시합니다. |
+
+`--button-bg`만 바꾸면 호버·눌림은 `color`의 기본값을 유지하므로 세 값을 함께 지정합니다. 상위 영역에 지정하면 영역 안의 모든 `color`와 `IconButton`에 적용되므로, 특정 버튼만 바꿀 때는 `className`에 지정합니다. 비활성 버튼은 변수와 관계없이 모든 variant의 레이블을 `--text-disabled`로 표시합니다. 배경은 default만 `--disabled`이고 outline·ghost는 투명하며, 테두리는 outline만 `--border-disabled`로 표시합니다. `ButtonGroup` 안의 버튼은 그룹 배경을 사용하며 `--button-text`만 따릅니다.
+
+### 필드 변수
+
+TextField·TextArea·NumberField, Select·SearchSelect·MultiSelect, 날짜·시간 선택의 입력 영역이 같은 변수를 읽습니다.
+
+| 변수 | 기본값 | 적용 상태 |
+| --- | --- | --- |
+| `--field-bg` | `--surface-raised` | 기본형의 입력 영역 배경. `variant="fill"`은 포커스할 때 이 배경을 사용합니다. Select 옵션 목록 팝업 전체의 배경은 `--surface-raised`를 유지하고, 팝업 안 검색창의 입력 영역에만 적용합니다. |
+| `--field-fill-bg` | `--surface` | `variant="fill"`의 기본·호버 배경 |
+| `--field-border` | `--control-border` | 기본형의 기본 테두리. fill은 기본 테두리가 투명합니다. |
+| `--field-border-hover` | `--control-border-hover` | 호버 테두리(기본형·fill) |
+| `--field-text` | `--text` | 입력값과 Select 선택값의 글자색 |
+| `--field-label-width` | `120px` | `labelPosition="left"`의 라벨 열 너비 |
+
+포커스하면 테두리 대신 `--focus` 링을 표시합니다. 오류는 `--border-danger`, 비활성은 `--surface-disabled`·`--border-disabled`·`--text-disabled`, 읽기 전용 값은 `--text-readonly`를 유지해 상태를 구분합니다. 앞뒤 내용이나 지우기·비밀번호 버튼이 있는 TextField는 입력을 감싼 그룹이 테두리와 배경을 그립니다. 필드 변수는 `containerClassName`·`classNames.root`나 상위 영역에 지정합니다.
+
+### `classNames`
+
+`classNames`는 기본 클래스 뒤에 앱 클래스를 추가합니다. 기존 `className`·`containerClassName`의 적용 위치는 바뀌지 않으며, 같은 요소에 `classNames`를 함께 지정하면 두 클래스를 모두 적용합니다. 지원하지 않는 키는 TypeScript에서 오류로 표시합니다. 외형과 동작은 `variant`, `color`, `size` 같은 속성으로 지정합니다.
+
+| 컴포넌트 | 키 | 적용 요소 |
+| --- | --- | --- |
+| `TextField` | `root` | 라벨·입력·문구를 감싼 바깥 요소. `containerClassName`과 같은 요소입니다. |
+| | `label` | 라벨 |
+| | `input` | 실제 `input`. `className`과 같은 요소입니다. |
+| | `helperText` · `error` | 입력 아래의 도움말 · 오류 문구 |
+| `Select`, `SearchSelect`, `MultiSelect` | `root` | 라벨·선택 영역·문구를 감싼 바깥 요소. `className`은 계속 라벨 아래의 선택 영역 래퍼(`idsSelect-root`)에 적용합니다. |
+| | `label` | 라벨 |
+| | `trigger` | 보이는 입력 상자. Select·MultiSelect는 트리거 버튼, SearchSelect는 검색 입력 그룹, 태그형 MultiSelect는 태그 입력 상자입니다. |
+| | `popup` | 옵션 목록 팝업. 읽기 전용 태그의 전체 값 팝업에도 적용합니다. |
+| | `option` | 각 옵션 |
+| | `helperText` · `error` | 필드 아래의 도움말 · 오류 문구 |
+
+```tsx
+<TextField
+  label="이름"
+  classNames={{ root: 'custom-root', label: 'custom-label', input: 'custom-input', helperText: 'custom-helper' }}
+/>
+
+<Select
+  label="팀"
+  options={options}
+  classNames={{ root: 'custom-root', trigger: 'custom-trigger', popup: 'custom-popup', option: 'custom-option' }}
+/>
+```
+
+`classNames.trigger`나 `classNames.popup`에 지정한 CSS 변수는 그 요소와 하위 요소에 상속되고, 같은 Select의 다른 부분에는 적용되지 않습니다. `trigger`에 지정한 `--control-radius`·`--focus`·`--field-*`는 입력 상자와 그 안에서 같은 변수를 읽는 검색 입력에 적용됩니다. `popup`에 지정하면 `--control-radius`는 팝업 모서리와 팝업 안 검색창에, `--field-*`·`--focus`는 팝업 안 검색창에 적용되고, `--focus`는 선택 값 목록의 포커스 표시에도 적용됩니다. `popup`의 `--field-bg`는 팝업 전체 배경을 바꾸지 않습니다. 팝업 배경은 `--surface-raised`를 유지합니다. 크기 변수 `--control-base-height`는 컴포넌트 루트에서 계산하므로 `classNames.root`나 상위 영역에 지정합니다. `--_`로 시작하는 변수와 `.ids*` 클래스의 내부 구조는 구현용이며 공개 계약이 아닙니다.
+
+### 화면 조정 CSS 복사
+
+문서 상단 **화면 조정 → CSS 복사**는 위 표와 같은 변수로 현재 설정을 내보냅니다. 모서리는 `--control-radius`, Primary를 바꾼 테마의 포커스는 `--focus`, 채움 버튼은 `--button-bg`·`--button-bg-hover`·`--button-bg-pressed`·`--button-text`를 사용합니다. 복사한 CSS를 패키지 스타일 뒤에 적용합니다.
 
 ```css
 :root {
@@ -78,11 +206,11 @@ HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습
   --line-height-base: 24px;
   --space-unit: 5px;
   --control-base-height: 42px;
-  --radius-control: 4px;
+  --control-radius: 4px;
 }
 ```
 
-문서의 화면 조정 UI와 개인 저장값은 재사용 React 컴포넌트 패키지에 포함되지 않습니다. 실제 데이터 조회·서버 저장·파일 전송·예약 동작은 앱에서 연결합니다.
+이전 변수 이름에서 옮기는 방법은 [CSS 변수 전환](../migrations/css-variables.md)을 확인합니다. 문서의 화면 조정 UI와 개인 저장값은 재사용 React 컴포넌트 패키지에 포함되지 않습니다. 실제 데이터 조회·서버 저장·파일 전송·예약 동작은 앱에서 연결합니다.
 
 ## 스타일 적용 범위
 

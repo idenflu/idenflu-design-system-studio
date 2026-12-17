@@ -13,14 +13,15 @@ const contrast = (a, b) => {
 };
 
 // Each row names the box that draws the field surface and the package values it reads for read-only text and its normal background.
+// #44: grouped fields and SearchSelect read the public --field-bg token with the package default.
 // Issue #31: read-only text uses its own readable token (4.5:1 on the field) instead of the disabled color.
 for (const [route, label, container, textColor, background] of [
   ['text-fields', '읽기 전용', '.idsField-input', 'var(--text-readonly)', 'var(--surface-raised)'],
-  ['number-fields', '읽기 전용', '.idsField-group', 'var(--text-readonly)', 'var(--field-group-background, var(--surface-raised))'],
+  ['number-fields', '읽기 전용', '.idsField-group', 'var(--text-readonly)', 'var(--field-bg, var(--surface-raised))'],
   ['date-picker', '읽기 전용 날짜', '.idsDatePicker-group', 'var(--text-readonly)', 'var(--surface-raised)'],
   ['time-picker', '읽기 전용 시간', '.idsDatePicker-group', 'var(--text-readonly)', 'var(--surface-raised)'],
   ['datetime-picker', '읽기 전용 일시', '.idsDatePicker-group', 'var(--text-readonly)', 'var(--surface-raised)'],
-  ['select', '읽기 전용 검색 선택', '.idsSelect-searchControl', 'var(--text-readonly)', 'var(--field-background, var(--surface-raised))'],
+  ['select', '읽기 전용 검색 선택', '.idsSelect-searchControl', 'var(--text-readonly)', 'var(--field-bg, var(--surface-raised))'],
 ]) {
   test(`read-only ${route} keeps its normal background and readable text @mobile @theme`, async ({ page }) => {
     await page.goto(`/systems/idenflu-mono/index.html#/components/${route}`);
