@@ -197,38 +197,50 @@ const measuredRgbContrast = (first, second) => {
   return (high + 0.05) / (low + 0.05);
 };
 
+// Applies the copied CSS after only the public stylesheet and samples real pointer states of package Buttons.
 async function exportedButtonColors(page) {
-  return page.evaluate(async (packageStyleLinks) => {
+  await page.evaluate(async (packageStyleLinks) => {
+    document.getElementById('exported-buttons')?.remove();
     const frame = document.createElement('iframe');
+    frame.id = 'exported-buttons';
+    frame.style.cssText = 'position:fixed; top:0; left:0; z-index:2147483647; width:480px; height:160px; border:0; background:#fff';
     const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
     const theme = document.documentElement.dataset.theme;
-    frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} button { transition: none !important; }</style></head><body><button class="button" id="primary">확인</button><button class="button button--danger" id="danger">삭제</button></body></html>`;
+    const button = (color, label) => `<button type="button" id="${color}" class="idsControl idsButton-root idsButton-default idsButton-${color}" data-size="md">${label}</button>`;
+    frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} button { transition: none !important; }</style></head><body style="margin:16px">${button('primary', '확인')} ${button('danger', '삭제')}</body></html>`;
     document.body.append(frame);
     await loaded;
-    const samples = [];
-    for (const name of ['primary', 'danger']) {
-      const button = frame.contentDocument.getElementById(name);
-      const original = button.className;
-      for (const state of ['', 'is-hovered', 'is-pressed']) {
-        button.className = `${original} ${state}`;
-        const styles = frame.contentWindow.getComputedStyle(button);
-        samples.push({ name, state: state || 'normal', text: styles.color, background: styles.backgroundColor });
-      }
-    }
-    frame.remove();
-    return samples;
   }, packageStyleLinks);
+  const frame = page.frameLocator('#exported-buttons');
+  const samples = [];
+  for (const name of ['primary', 'danger']) {
+    const button = frame.locator(`#${name}`);
+    const sample = async state => samples.push({ name, state, ...await button.evaluate(element => {
+      const styles = getComputedStyle(element);
+      return { text: styles.color, background: styles.backgroundColor };
+    }) });
+    await page.mouse.move(470, 150);
+    await sample('normal');
+    await button.hover();
+    await sample('hover');
+    await page.mouse.down();
+    await sample('pressed');
+    await page.mouse.up();
+  }
+  await page.evaluate(() => document.getElementById('exported-buttons').remove());
+  return samples;
 }
 
 test('edited primary and default dark Danger colors export readable real button styles in every state', async ({ page }) => {
   await selectTheme(page, '다크');
   // Saving the visible default danger swatch previously made danger buttons unreadable.
   const defaultDanger = await tokenValue(page, '--danger');
-  expect(defaultDanger).toBe('#f2a3a7');
+  expect(defaultDanger).toMatch(/^#[0-9a-f]{6}$/);
   await changeHex(page, 'Danger', defaultDanger);
   for (const primary of ['#ffeb3b', '#ffffff', '#000000', '#777777']) {
     await changeHex(page, 'Control Primary', primary);
     const samples = await exportedButtonColors(page);
+    expect(samples.find(sample => sample.name === 'primary' && sample.state === 'normal').background).toBe(rgb(primary));
     for (const sample of samples) {
       expect(measuredRgbContrast(sample.text, sample.background), `${primary} ${sample.name} ${sample.state}`).toBeGreaterThanOrEqual(4.5);
     }
@@ -267,24 +279,25 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
       const frame = document.createElement('iframe');
       const loaded = new Promise(resolve => frame.addEventListener('load', resolve, {once:true}));
       const theme = document.documentElement.dataset.theme;
+      const marks = '<span class="idsSpinner-mark"></span>'.repeat(3);
       const spinners = `
-        <span data-kind="ring" class="spinner spinner--inverse"></span>
-        <span data-kind="dots" class="spinner-dots spinner--inverse"><span></span><span></span><span></span></span>
-        <span data-kind="bars" class="spinner-bars spinner--inverse"><span></span><span></span><span></span></span>
-        <svg data-kind="nova" class="idsNovaSpinner-root idsNovaSpinner-inverse" viewBox="0 0 24 24"><path class="idsNovaSpinner-facet" d="M2 2H22V22Z" /></svg>`;
+        <span data-kind="ring" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-ring"></span>
+        <span data-kind="dots" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-dots">${marks}</span>
+        <span data-kind="bars" class="idsSpinner-root idsSpinner-sm idsSpinner-inverse idsSpinner-bars">${marks}</span>
+        <span data-kind="nova" class="idsNovaSpinner-root idsNovaSpinner-mark idsNovaSpinner-inverse" style="--nova-spinner-size:18px"><svg class="idsNovaSpinner-icon" viewBox="0 0 108 108"><path class="idsNovaSpinner-facet" d="M0 10.6667L21.25 0V85.3333L0 96V10.6667Z" fill="#6393E1" /></svg></span>`;
       frame.srcdoc = `<html data-theme="${theme}"><head>${packageStyleLinks}<style>${window.IdenfluPreferences.cssText()} * { animation:none !important; transition:none !important; }</style></head><body>
-        <div id="canvas" style="background:var(--canvas)"><span id="badge" class="idsBadge-root idsBadge-danger idsBadge-default">오류</span><p id="helper" class="component-helper is-error">입력 오류</p><p id="field" class="field-error">필수 항목</p></div>
-        <div id="inverse" style="background:var(--inverse-canvas)">${spinners}</div>
-        <button id="button" class="button">처리 중 ${spinners}</button>
+        <div id="canvas" style="background:var(--canvas)"><span id="badge" class="idsBadge-root idsBadge-danger idsBadge-default">오류</span><span id="fill" class="idsBadge-root idsBadge-danger idsBadge-fill">오류</span><p id="field" class="idsField-helper idsField-error">필수 항목</p></div>
+        <div id="inverse" style="background:var(--canvas-inverse)">${spinners}</div>
+        <button id="button" type="button" class="idsControl idsButton-root idsButton-default idsButton-primary" data-size="md">처리 중 ${spinners}</button>
       </body></html>`;
       document.body.append(frame);
       await loaded;
       const doc = frame.contentDocument;
       const style = element => frame.contentWindow.getComputedStyle(element);
       const canvas = style(doc.getElementById('canvas')).backgroundColor;
-      const result = ['badge','helper','field'].map(name => {
+      const result = ['badge','fill','field'].map(name => {
         const element = doc.getElementById(name), appearance = style(element);
-        return {name, kind:'text', foreground:appearance.color, background:name === 'badge' ? appearance.backgroundColor : canvas};
+        return {name, kind:'text', foreground:appearance.color, background:name === 'field' ? canvas : appearance.backgroundColor};
       });
       for (const container of ['inverse','button']) {
         const stage = doc.getElementById(container), background = style(stage).backgroundColor;
@@ -297,6 +310,12 @@ test('danger text consumers and inverse spinners retain contrast after a bright 
       frame.remove();
       return result;
     }, packageStyleLinks);
+    expect(samples.find(sample => sample.name === 'button ring').background).toBe(rgb('#ffeb3b'));
+    // The chosen status color stays exact while its text consumers use the corrected --danger-text.
+    expect(await tokenValue(page, '--danger')).toBe('#f2a3a7');
+    expect(samples.find(sample => sample.name === 'badge').foreground).toBe(rgb(await tokenValue(page, '--danger-text')));
+    // The filled Badge keeps the chosen Danger as its fill, so only its on-color may move.
+    expect(samples.find(sample => sample.name === 'fill').background).toBe(rgb('#f2a3a7'));
     for (const sample of samples) {
       expect(measuredRgbContrast(sample.foreground,sample.background), `${theme} ${sample.name}`).toBeGreaterThanOrEqual(sample.kind === 'text' ? 4.5 : 3);
     }
@@ -337,4 +356,42 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     expect(await input.evaluate(node=>getComputedStyle(node).boxShadow)).toContain(sample.tokens['--focus-on-light']);
     if(theme==='light') await openSettings(page);
   }
+});
+
+test('Control Primary starts valid, follows Primary and with radius reaches rendered Buttons until reset', async ({ page }) => {
+  const control = hexField(page, 'Control Primary');
+  const save = page.getByRole('button', { name: '저장하기', exact: true });
+  const close = page.locator('#studio-settings-dialog').getByRole('button', { name: '닫기', exact: true });
+  const primary = await tokenValue(page, '--primary');
+  expect(primary).toMatch(/^#[0-9a-f]{6}$/);
+  await expect(control).toHaveValue(primary);
+  await expect(control).toHaveAttribute('aria-invalid', 'false');
+  await expect(page.getByLabel('Control Primary 색상 선택', { exact: true })).toHaveValue(primary);
+  await expect(save).toHaveCSS('background-color', rgb(primary));
+
+  // A bright Primary moves the Button fill and its automatically corrected label together.
+  await changeHex(page, 'Primary', '#ffffff');
+  await expect(control).toHaveValue('#ffffff');
+  await expect(control).toHaveAttribute('aria-invalid', 'false');
+  await expect(save).toHaveCSS('background-color', rgb('#ffffff'));
+  await expect(save).toHaveCSS('color', rgb('#000000'));
+  await changeHex(page, 'Control Primary', '#c00098');
+  await expect(save).toHaveCSS('background-color', rgb('#c00098'));
+  const label = await save.evaluate(element => getComputedStyle(element).color);
+  expect(measuredRgbContrast(label, rgb('#c00098'))).toBeGreaterThanOrEqual(4.5);
+  await expect(close).toHaveCSS('background-color', rgb(primary));
+
+  await page.locator('#react-pref-radius').fill('12');
+  await expect(save).toHaveCSS('border-top-left-radius', '12px');
+  await expect(close).toHaveCSS('border-top-left-radius', '0px');
+  await page.reload();
+  await expect(page.locator('[data-route="foundations/colors"]')).toBeVisible();
+  await expect(save).toHaveCSS('border-top-left-radius', '12px');
+  await expect(save).toHaveCSS('background-color', rgb('#c00098'));
+  await openSettings(page);
+  await expect(control).toHaveValue('#c00098');
+  await page.getByRole('button', { name: '초기화', exact: true }).click();
+  await expect(save).toHaveCSS('border-top-left-radius', '0px');
+  await expect(save).toHaveCSS('background-color', rgb(primary));
+  await expect(control).toHaveValue(primary);
 });

@@ -367,8 +367,8 @@
 }
 .react-studio-inverse {
   padding: var(--space-05);
-  background: var(--inverse-canvas);
-  color: var(--inverse-text);
+  background: var(--canvas-inverse);
+  color: var(--text-inverse);
 }
 .react-studio-nova-stage {
   display: flex;
@@ -386,10 +386,12 @@
 .react-studio-nova-surface {
   background: var(--surface);
 }
+/* Follows the filled primary Button, including Control Primary and its readable label color. */
 .react-studio-nova-inverse {
+  --spinner-inverse-color: var(--text-on-primary, var(--text-on-color));
   background: var(--primary-control, var(--primary));
   border-color: var(--primary-control, var(--primary));
-  color: var(--text-on-color);
+  color: var(--text-on-primary, var(--text-on-color));
 }
 .react-studio-section .type-specimen {
   font-size: calc(var(--font-size-base) + 82px);

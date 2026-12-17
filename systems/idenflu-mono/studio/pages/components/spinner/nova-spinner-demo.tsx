@@ -23,7 +23,7 @@ export function NovaSpinnerDemos() {
         <div className="react-studio-example"><h3 className="react-studio-example-title">Neutral</h3><div className="react-studio-row"><NovaSpinner size={40} variant="neutral" label="NOVA 파일 준비 중" /><span>파일을 준비하는 중</span></div></div>
         <div className="react-studio-example react-studio-nova-inverse"><h3 className="react-studio-example-title">Inverse</h3><div className="react-studio-row"><NovaSpinner size={40} variant="inverse" label="NOVA 동기화 중" /><span>동기화하는 중</span></div></div>
       </Grid>
-      <div className="spinner-button-examples"><Button className="spinner-button-primary" disabled={pending} aria-busy={pending} onClick={() => { setMessage(''); setPending(true); }}>{pending && <NovaSpinner size={18} appearance="mark" variant="inverse" aria-hidden="true" />}{pending ? '처리 중' : '예제 작업 시작'}</Button></div>
+      <div className="spinner-button-examples"><Button disabled={pending} aria-busy={pending} onClick={() => { setMessage(''); setPending(true); }}>{pending && <NovaSpinner size={18} appearance="mark" variant="neutral" aria-hidden="true" />}{pending ? '처리 중' : '예제 작업 시작'}</Button></div>
       <p role="status" className="component-helper">{message}</p>
     </Section>
   </>;

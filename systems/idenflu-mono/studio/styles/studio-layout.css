@@ -1283,35 +1283,12 @@
   align-items: center;
   gap: var(--space-02);
 }
-.spinner-usage--dark {
-  border-color: var(--text);
-  background: var(--inverse-canvas);
-  color: var(--inverse-text);
-}
-.spinner-usage--dark .spinner-usage-label {
-  color: var(--inverse-text);
-  opacity: 0.8;
-}
-.spinner-usage--dark .idsSpinner-inverse {
-  --spinner-color: var(--inverse-text);
-  --spinner-track: color-mix(in srgb, var(--inverse-text) 30%, transparent);
-}
+/* Spinner examples use the package colors and disabled Button states as copied. */
 .spinner-button-examples {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-02);
   margin-top: var(--space-06);
-}
-.spinner-button-examples
-  .button:disabled
-  :is(.idsSpinner-ring, .idsSpinner-dual):not(.idsSpinner-inverse) {
-  --spinner-color: var(--disabled-text);
-}
-.spinner-button-examples .spinner-button-primary:disabled {
-  background: var(--primary-control);
-  color: var(--text-on-primary);
-  box-shadow: none;
-  opacity: 0.8;
 }
 @media (max-width: 600px) {
   .spinner-demo-grid {

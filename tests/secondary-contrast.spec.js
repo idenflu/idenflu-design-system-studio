@@ -1,0 +1,138 @@
+const { test, expect } = require('@playwright/test');
+const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
+
+// Same public entry as package-style-contracts: only dist/styles.css, without Studio preferences or user colors.
+const addPublicStyles = page => page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+
+// The page draws the theme canvas and text the way a consumer would. Motion is removed so states are sampled at their final colors.
+async function mount(page, testInfo, content) {
+  await page.goto('/');
+  await page.setContent(`<!doctype html><html lang="ko"><head><style>
+    *, *::before, *::after { transition:none !important; animation:none !important; }
+    #cases { display:grid; justify-items:start; gap:12px; padding:16px; background:var(--canvas); color:var(--text); }
+  </style></head><body><main id="cases">${renderToStaticMarkup(h(React.Fragment, null, ...content))}</main></body></html>`);
+  await addPublicStyles(page);
+  const theme = testInfo.project.use.colorScheme;
+  await page.locator('html').evaluate((element, value) => { element.dataset.theme = value; }, theme);
+  const canvas = await page.locator('html').evaluate(root => getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
+  expect(canvas, 'the public stylesheet supplies the theme canvas').toBe(theme === 'dark' ? '#1d1d1d' : '#ffffff');
+  return theme;
+}
+
+// Runs in the page: composites every background layer under the element, then the foreground over that result.
+function sampleColors(element, part) {
+  const parse = value => {
+    const numbers = value.match(/-?\d*\.?\d+(?:e-?\d+)?/gi);
+    if (!/^(rgba?\(|color\(srgb )/.test(value) || !numbers) throw new Error(`Unsupported color: ${value}`);
+    const scale = value.startsWith('color(') ? 255 : 1;
+    return [...numbers.slice(0, 3).map(channel => Number(channel) * scale), numbers[3] === undefined ? 1 : Number(numbers[3])];
+  };
+  const over = (top, bottom) => top.slice(0, 3).map((channel, index) => channel * top[3] + bottom[index] * (1 - top[3]));
+  const layers = [];
+  for (let node = element; node; node = node.parentElement) layers.unshift(parse(getComputedStyle(node).backgroundColor));
+  const background = layers.reduce((base, layer) => over(layer, base), [255, 255, 255]);
+  const foreground = part === 'icon' ? getComputedStyle(element.querySelector('svg path')).stroke : getComputedStyle(element).color;
+  return {foreground:over(parse(foreground), background), background};
+}
+
+const luminance = channels => channels.map(channel => channel / 255)
+  .map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4)
+  .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+const contrast = (first, second) => {
+  const [high, low] = [luminance(first), luminance(second)].sort((a, b) => b - a);
+  return (high + 0.05) / (low + 0.05);
+};
+
+// Text needs 4.5:1 and icons 3:1, so a foreground that collapses into its background is reported with its label.
+function contrastLog() {
+  const results = [];
+  return {
+    async measure(locator, label, {part = 'text', min = part === 'icon' ? 3 : 4.5} = {}) {
+      const {foreground, background} = await locator.evaluate(sampleColors, part);
+      results.push({label, ratio:Number(contrast(foreground, background).toFixed(2)), min});
+    },
+    failures: () => results.filter(({ratio, min}) => ratio < min),
+    count: () => results.length,
+  };
+}
+
+const chipColors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
+
+test('secondary Button, Chip states and closable remove icons keep their foreground apart from the background', {tag:'@theme'}, async ({page}, testInfo) => {
+  const theme = await mount(page, testInfo, [
+    h(C.Button, {key:'button', color:'secondary'}, '취소'),
+    ...chipColors.flatMap(color => [
+      h(C.Chip, {key:`${color}-rest`, color, 'data-case':`chip ${color}`}, '필터'),
+      h(C.Chip, {key:`${color}-pressed`, color, 'aria-pressed':true, 'data-case':`chip ${color} pressed`}, '필터'),
+      h(C.Chip, {key:`${color}-closable`, color, closable:true, removeLabel:`${color} 필터 제거`}, '필터'),
+    ]),
+  ]);
+  const log = contrastLog();
+
+  const button = page.getByRole('button', {name:'취소', exact:true});
+  await expect(button).toHaveClass(/\bidsButton-secondary\b/);
+  await log.measure(button, 'secondary Button');
+  await button.hover();
+  await log.measure(button, 'secondary Button hover');
+  await page.mouse.down();
+  await log.measure(button, 'secondary Button pressed');
+  await page.mouse.up();
+  await page.mouse.move(0, 0);
+
+  for (const color of chipColors) {
+    const pressed = page.locator(`[data-case="chip ${color} pressed"]`);
+    await expect(pressed).toHaveAttribute('aria-pressed', 'true');
+    await log.measure(page.locator(`[data-case="chip ${color}"]`), `${color} Chip`);
+    await log.measure(pressed, `${color} Chip pressed`);
+    const remove = page.getByRole('button', {name:`${color} 필터 제거`, exact:true});
+    await log.measure(remove, `${color} closable Chip remove icon`, {part:'icon'});
+    await remove.hover();
+    await log.measure(remove, `${color} closable Chip remove icon hover`, {part:'icon'});
+    await page.mouse.move(0, 0);
+  }
+
+  expect(log.count()).toBe(3 + chipColors.length * 4);
+  expect(log.failures(), `${theme} pairs below their minimum contrast`).toEqual([]);
+});
+
+const severities = ['info', 'success', 'warning', 'danger'];
+const badgeColors = ['neutral', 'primary', 'success', 'warning', 'danger'];
+
+test('Alert, Badge and Avatar text stays readable in each default theme', {tag:'@theme'}, async ({page}, testInfo) => {
+  const theme = await mount(page, testInfo, [
+    ...severities.flatMap(severity => ['default', 'outline'].map(variant =>
+      h(C.Alert, {key:`${severity}-${variant}`, severity, variant, 'data-case':`alert ${severity} ${variant}`},
+        '연결 상태를 확인했습니다.',
+        h(C.AlertTitle, null, '저장하지 못했습니다'),
+        h(C.AlertDescription, null, '입력 내용을 확인해주세요.')))),
+    ...badgeColors.flatMap(color => ['default', 'fill'].map(variant =>
+      h(C.Badge, {key:`${color}-${variant}`, color, variant, 'data-case':`badge ${color} ${variant}`}, '상태'))),
+    ...['primary', 'neutral'].map(color => h(C.Avatar, {key:color, color, 'data-case':`avatar ${color}`}, '김')),
+  ]);
+  const log = contrastLog();
+
+  for (const severity of severities) {
+    const fill = page.locator(`[data-case="alert ${severity} default"]`);
+    const outline = page.locator(`[data-case="alert ${severity} outline"]`);
+    await expect(outline).toHaveClass(/\bidsAlert-outline\b/);
+    await log.measure(fill.locator('.idsAlert-body'), `${severity} Alert fill body`);
+    await log.measure(fill.locator('.idsAlert-description'), `${severity} Alert fill description`);
+    await log.measure(fill.locator('.idsAlert-title'), `${severity} Alert fill title`);
+    await log.measure(outline.locator('.idsAlert-title'), `${severity} Alert outline title`);
+  }
+  for (const color of badgeColors) {
+    for (const variant of ['default', 'fill']) {
+      const badge = page.locator(`[data-case="badge ${color} ${variant}"]`);
+      await expect(badge).toHaveClass(new RegExp(`\\bidsBadge-${variant}\\b`));
+      await log.measure(badge, `${color} Badge ${variant}`);
+    }
+  }
+  for (const color of ['primary', 'neutral']) {
+    const avatar = page.locator(`[data-case="avatar ${color}"]`);
+    await expect(avatar).toHaveClass(new RegExp(`\\bidsAvatar-${color}\\b`));
+    await log.measure(avatar, `${color} Avatar initial`);
+  }
+
+  expect(log.count()).toBe(severities.length * 4 + badgeColors.length * 2 + 2);
+  expect(log.failures(), `${theme} pairs below their minimum contrast`).toEqual([]);
+});

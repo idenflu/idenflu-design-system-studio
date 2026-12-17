@@ -28,7 +28,10 @@ function usePalette() {
       const ratio = window.IdenfluPreferences.contrastRatio(styles.getPropertyValue(foreground).trim(),styles.getPropertyValue(background).trim());
       return ratio !== null && ratio < 4.5 ? [{label,ratio}] : [];
     });
-    return {warnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,styles.getPropertyValue(token).trim().toLowerCase()])) as Record<ColorToken,string>};
+    const value = (token:ColorToken) => styles.getPropertyValue(token).trim().toLowerCase();
+    // Control Primary follows Primary until customized, so its field always starts from the Button fill.
+    const current = (token:ColorToken) => token === '--primary-control' && !validColor(value(token)) ? value('--primary') : value(token);
+    return {warnings, forcedColors:window.matchMedia('(forced-colors: active)').matches, theme, colors:Object.fromEntries([...baseColors,...semanticColors].map(([token]) => [token,current(token)])) as Record<ColorToken,string>};
   };
   const [palette,setPalette] = React.useState(read);
   React.useEffect(() => {

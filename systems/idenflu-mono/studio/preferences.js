@@ -26,6 +26,8 @@
     spacing: "--space-unit",
     controlHeight: "--control-base-height",
     radius: "--radius-control",
+    // Package controls read --control-radius; Select and Pagination also honor --radius-control.
+    controlRadius: "--control-radius",
     fontFamily: "--font-family-body",
   };
   const keys = Object.keys(ranges);
@@ -72,6 +74,7 @@
   function cssValues() {
     return [
       ...keys.map((key) => [properties[key], `${key === "spacing" ? Number((4 * values.spacing / 100).toFixed(2)) : values[key]}px`]),
+      [properties.controlRadius, `${values.radius}px`],
       [properties.badgeFontSize, `${values.fontSize}px`],
       [properties.badgeLineHeight, `${values.lineHeight}px`],
       [properties.fontFamily, font(values.fontFamily).family],
@@ -100,9 +103,11 @@
     }
     return target;
   }
+  // Matches the package --canvas so derived status text is measured against the rendered page.
+  const themeCanvas = (theme, overrides) => overrides["--canvas"] || (theme === "dark" ? "#1d1d1d" : "#ffffff");
   function colorValues(theme) {
     const overrides = values.colors?.[theme] || {};
-    const defaultCanvas = theme === "dark" ? "#161616" : "#ffffff";
+    const defaultCanvas = themeCanvas(theme, {});
     const result = new Map(Object.entries(overrides));
     const mix = (token, amount, target) => `color-mix(in srgb, var(${token}) ${amount}%, ${target})`;
     const put = (token, value) => result.set(token, value);
@@ -123,8 +128,10 @@
       put(focusToken, foreground);
       return foreground;
     };
-    if (overrides["--primary-control"]) {
-      const foreground = buttonColors("--primary-control", overrides["--primary-control"], "--text-on-primary", "--focus-on-primary");
+    // Filled primary Buttons use Control Primary, or Primary while Control Primary follows it.
+    const controlBackground = overrides["--primary-control"] || overrides["--primary"];
+    if (controlBackground) {
+      const foreground = buttonColors("--primary-control", controlBackground, "--text-on-primary", "--focus-on-primary");
       put("--icon-on-primary-filter", foreground === "#ffffff" ? "brightness(0) invert(1)" : "brightness(0)");
     }
     if (overrides["--text-secondary"]) put("--text-muted", "var(--text-secondary)");
@@ -175,14 +182,62 @@
     }
     return [...result];
   }
+  // Package Buttons draw their fill from --button-bg* and their label from --text-on-color.
+  // Scope both to the public Button classes so badges, chips and toasts keep the shared foreground.
+  // A customized Danger also routes its readable --danger-text to the danger Badge and field errors,
+  // and gives the filled danger Badge an on-color readable on that Danger.
+  function componentRules(theme) {
+    const overrides = values.colors?.[theme] || {};
+    const derived = new Map(colorValues(theme));
+    const rule = (color, background, token, foreground) => [`.idsButton-default.idsButton-${color}`, [
+      ["--button-bg", background],
+      ["--button-bg-hover", derived.get(`${token}-hover`)],
+      ["--button-bg-pressed", derived.get(`${token}-pressed`)],
+      ["--text-on-color", derived.get(foreground)],
+    ]];
+    const rules = [];
+    const primary = overrides["--primary-control"] || overrides["--primary"];
+    if (primary) rules.push(rule("primary", primary, "--primary-control", "--text-on-primary"));
+    if (derived.has("--danger-control")) rules.push(rule("danger", derived.get("--danger-control"), "--danger-control", "--text-on-danger"));
+    if (derived.has("--danger-text")) {
+      // --danger-text is readable on the canvas and on this tint, so the Badge uses that tint as its surface.
+      const surface = blendColor(themeCanvas(theme, overrides), overrides["--danger"], 0.12);
+      rules.push([".idsBadge-default.idsBadge-danger", [["--badge-bg", surface], ["--badge-text", derived.get("--danger-text")]]]);
+      rules.push([".idsField-error", [["--text-danger", derived.get("--danger-text")]]]);
+      // The filled danger Badge keeps the chosen Danger fill and moves the package on-color only as far as it must.
+      const onColor = theme === "dark" ? "#1d1d1d" : "#ffffff";
+      rules.push([".idsBadge-fill.idsBadge-danger", [["--text-on-color", readableColor(onColor, [overrides["--danger"]])]]]);
+    }
+    return rules;
+  }
+  const themeSelectors = Object.freeze({ light: [":root:not([data-theme])", ':root[data-theme="light"]'], dark: [':root[data-theme="dark"]'] });
+  const block = (selector, entries) => `${selector} {\n${entries.map(([property, value]) => `  ${property}: ${value};`).join("\n")}\n}`;
+  function ruleText() {
+    return themes.flatMap(theme => componentRules(theme).map(([selector, entries]) =>
+      block(themeSelectors[theme].map(scope => `${scope} ${selector}`).join(",\n"), entries))).join("\n\n");
+  }
+  let ruleSheet = null;
+  function applyRules(text) {
+    if (!ruleSheet) {
+      if (!text) return;
+      ruleSheet = document.createElement("style");
+      ruleSheet.id = "idenflu-preferences-rules";
+      (document.head || root).append(ruleSheet);
+    }
+    ruleSheet.textContent = text;
+  }
   function applyColors() {
     appliedColors.forEach(property => root.style.removeProperty(property));
     appliedColors.clear();
-    if (forcedColors?.matches) return;
+    if (forcedColors?.matches) {
+      applyRules("");
+      return;
+    }
     colorValues(root.dataset.theme === "dark" ? "dark" : "light").forEach(([property, value]) => {
       root.style.setProperty(property, value);
       appliedColors.add(property);
     });
+    applyRules(ruleText());
   }
   function apply() {
     cssValues().forEach(([property, value]) => root.style.setProperty(property, value));
@@ -230,11 +285,10 @@
     return get();
   }
   function cssText() {
-    const block = (selector, entries) => `${selector} {\n${entries.map(([property, value]) => `  ${property}: ${value};`).join("\n")}\n}`;
     return [block(":root", cssValues()), ...themes.map(theme => {
       const entries = colorValues(theme);
-      return entries.length ? block(theme === "light" ? ':root:not([data-theme]),\n:root[data-theme="light"]' : ':root[data-theme="dark"]', entries) : "";
-    }).filter(Boolean)].join("\n\n");
+      return entries.length ? block(themeSelectors[theme].join(",\n"), entries) : "";
+    }), ruleText()].filter(Boolean).join("\n\n");
   }
 
   window.IdenfluPreferences = Object.freeze({ get, set, reset, cssText, defaults, ranges, fonts, contrastRatio });

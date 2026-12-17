@@ -9,13 +9,15 @@ const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36
 const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard' };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-function engine({ stored, values = new Map(), blocked = {} } = {}) {
+function engine({ stored, values = new Map(), blocked = {}, forced = false } = {}) {
   const storage = new Map(values);
   if (stored !== undefined) storage.set(storageKey, stored);
   const styles = new Map([['--unrelated-property', 'keep']]);
   const events = [];
   const listeners = new Map();
   const calls = [];
+  // Scoped component rules live in a style element appended to the document head.
+  const head = [];
   const localStorage = {
     getItem(key) {
       calls.push(['getItem', key]);
@@ -38,13 +40,17 @@ function engine({ stored, values = new Map(), blocked = {} } = {}) {
       setProperty(name, value) { styles.set(name, value); },
       removeProperty(name) { styles.delete(name); },
     } },
+    head: { append(node) { head.push(node); } },
+    createElement(tagName) { return { tagName: tagName.toUpperCase(), id: '', textContent: '' }; },
     dispatchEvent(event) { events.push({ type: event.type, detail: plain(event.detail) }); return true; },
   };
+  const forcedColors = { matches: forced, addEventListener() {} };
   const window = {
     addEventListener(type, listener) {
       if (!listeners.has(type)) listeners.set(type, []);
       listeners.get(type).push(listener);
     },
+    matchMedia(query) { return query === '(forced-colors: active)' ? forcedColors : { matches: false, addEventListener() {} }; },
   };
   class CustomEvent {
     constructor(type, options) { this.type = type; this.detail = options.detail; }
@@ -59,7 +65,8 @@ function engine({ stored, values = new Map(), blocked = {} } = {}) {
   run();
   return {
     get api() { return window.IdenfluPreferences; },
-    styles, storage, events, calls, run,
+    get rules() { return head.map(node => node.textContent).join(''); },
+    head, styles, storage, events, calls, run,
     theme(theme) { document.documentElement.dataset.theme = theme; themeObserver(); },
     storageEvent(event) { (listeners.get('storage') || []).forEach((listener) => listener(event)); },
   };
@@ -72,6 +79,7 @@ test('preference engine starts with defaults, returns copies and initializes onc
   copy.fontSize = -100;
   assert.deepEqual(plain(app.api.get()), defaults);
   assert.deepEqual([...app.styles], [['--unrelated-property', 'keep']]);
+  assert.equal(app.head.length, 0, 'default preferences do not inject component rules');
   assert.deepEqual(app.events, [{ type: 'preferenceschange', detail: { values: defaults, saved: false, reason: 'load' } }]);
   const original = app.api;
   app.run();
@@ -168,6 +176,8 @@ test('successful updates apply CSS, persist exact state and return exportable cu
     '--space-unit': '5px',
     '--control-base-height': '44px',
     '--radius-control': '6px',
+    // Button, Chip and Badge read --control-radius; Select and Pagination prefer --radius-control.
+    '--control-radius': '6px',
   };
   for (const [property, value] of Object.entries(expectedProperties)) {
     assert.equal(app.styles.get(property), value);
@@ -365,7 +375,8 @@ test('danger foregrounds remain readable against custom light and dark canvas an
 });
 
 test('status edits use the layered theme canvas when no canvas override is saved', () => {
-  for (const [theme, canvas] of [['light', '#ffffff'], ['dark', '#161616']]) {
+  // The package canvas: #ffffff in light and neutral-900 (#1d1d1d) in dark.
+  for (const [theme, canvas] of [['light', '#ffffff'], ['dark', '#1d1d1d']]) {
     const app = engine();
     app.theme(theme);
     for (const danger of ['#737373', '#777777', '#888888', '#f2a3a7']) {
@@ -483,4 +494,138 @@ test('selected chip contrast tokens hydrate, export, synchronize and reset with 
   app.api.reset();
   for (const role of chipRoles) assert.equal(app.styles.has(chipProperty(role)),false);
   assert.doesNotMatch(app.api.cssText(),/--chip-.*-selected-text/);
+});
+
+// Generated Button rules use the public classes and the variables button.css reads.
+function ruleBlocks(css) {
+  return [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].map(([, selector, body]) => ({
+    selectors: selector.trim().split(/,\s*/),
+    values: Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()])),
+  }));
+}
+const buttonRule = (css, theme, color) => ruleBlocks(css).find(({selectors}) => selectors.includes(`:root[data-theme="${theme}"] .idsButton-default.idsButton-${color}`))?.values;
+function assertReadableButtonRule(rule, label) {
+  assert(rule, `${label} rule exists`);
+  assert.match(rule['--text-on-color'], /^#(?:000000|ffffff)$/, `${label} label color`);
+  for (const property of ['--button-bg', '--button-bg-hover', '--button-bg-pressed']) {
+    assert.match(rule[property], /^#[0-9a-f]{6}$/, `${label} ${property}`);
+    const ratio = measuredContrast(rule[property], rule['--text-on-color']);
+    assert(ratio >= 4.5, `${label} ${property}: ${ratio.toFixed(4)}:1`);
+  }
+}
+
+test('Button styles still read the variables that generated preference rules override', async () => {
+  const css = await readFile(new URL('../packages/idenflu-mono-react/src/components/button/button.css', import.meta.url), 'utf8');
+  assert.match(css, /\.idsButton-primary \{[^}]*--button-bg: var\(--primary\);/);
+  assert.match(css, /\.idsButton-danger \{[^}]*--button-bg: var\(--danger\);/);
+  assert.match(css, /\.idsButton-default \{\s*background: var\(--button-bg\);\s*color: var\(--text-on-color\);/);
+  assert.match(css, /&:hover:not\(:disabled\) \{\s*background: var\(--button-bg-hover\);/);
+  assert.match(css, /&:active:not\(:disabled\) \{\s*background: var\(--button-bg-pressed\);/);
+  assert.match(css, /border-radius: var\(--control-radius\);/);
+});
+
+test('Primary and Control Primary edits fill package Buttons with readable labels in every state', () => {
+  for (const theme of ['light', 'dark']) {
+    const other = theme === 'light' ? 'dark' : 'light';
+    for (const color of ['#c00098', '#ffeb3b', '#ffffff', '#000000', '#777777', '#747474', '#4263cc', '#f2a3a7']) {
+      const app = engine();
+      app.theme(theme);
+      app.api.set({colors:{[theme]:{'--primary':color}}});
+      const primaryOnly = buttonRule(app.rules, theme, 'primary');
+      assertReadableButtonRule(primaryOnly, `${theme} primary ${color}`);
+      assert.equal(primaryOnly['--button-bg'], color, 'Buttons follow Primary while Control Primary is not customized');
+      assert.equal(app.styles.get('--text-on-primary'), primaryOnly['--text-on-color'], 'Studio examples share the Button label color');
+      assert.equal(buttonRule(app.rules, other, 'primary'), undefined, 'the other theme keeps package colors');
+      app.api.set({colors:{[theme]:{'--primary-control':'#c00098'}}});
+      const control = buttonRule(app.rules, theme, 'primary');
+      assertReadableButtonRule(control, `${theme} control over ${color}`);
+      assert.equal(control['--button-bg'], '#c00098', 'Control Primary takes precedence for filled Buttons');
+      assert.equal(app.styles.get('--primary'), color, 'links and selection keep Primary');
+      app.api.set({colors:{[theme]:{'--primary-control':null}}});
+      assert.equal(buttonRule(app.rules, theme, 'primary')['--button-bg'], color);
+    }
+  }
+  const consumer = engine();
+  consumer.api.set({colors:{light:{'--primary':'#ffffff'}}});
+  assert.match(consumer.rules, /:root:not\(\[data-theme\]\) \.idsButton-default\.idsButton-primary,\n:root\[data-theme="light"\] \.idsButton-default\.idsButton-primary \{/);
+  assert.equal(buttonRule(consumer.rules, 'light', 'primary')['--text-on-color'], '#000000', 'a white Primary gets dark Button text');
+});
+
+test('Danger edits scope accessible filled Button colors while keeping the chosen status color', () => {
+  for (const [theme, danger] of [['light', '#f2a3a7'], ['light', '#ffeb3b'], ['dark', '#e69389'], ['dark', '#000000']]) {
+    const app = engine();
+    app.theme(theme);
+    app.api.set({colors:{[theme]:{'--danger':danger}}});
+    const rule = buttonRule(app.rules, theme, 'danger');
+    assertReadableButtonRule(rule, `${theme} danger ${danger}`);
+    assert.equal(rule['--button-bg'], app.styles.get('--danger-control'));
+    assert.equal(rule['--text-on-color'], app.styles.get('--text-on-danger'));
+    assert.equal(app.styles.get('--danger'), danger, 'status text keeps the chosen color');
+    assert.equal(buttonRule(app.rules, theme, 'primary'), undefined, 'primary Buttons keep package colors');
+  }
+});
+
+const themedRule = (css, theme, selector) => ruleBlocks(css).find(({selectors}) => selectors.includes(`:root[data-theme="${theme}"] ${selector}`))?.values;
+test('a customized Danger routes readable status text to the danger Badge and field errors only', () => {
+  const untouched = engine();
+  untouched.api.set({colors:{light:{'--primary':'#2255aa'}}});
+  assert.doesNotMatch(untouched.rules, /idsBadge|idsField/, 'package status colors stay in place until Danger changes');
+  for (const [theme, canvas] of [['light', null], ['light', '#fffdf5'], ['dark', null], ['dark', '#101010']]) {
+    for (const danger of ['#f2a3a7', '#ffffff', '#000000', '#ffeb3b', '#777777']) {
+      const app = engine();
+      app.theme(theme);
+      app.api.set({colors:{[theme]:{'--danger':danger, ...(canvas ? {'--canvas':canvas} : {})}}});
+      const page = canvas || (theme === 'dark' ? '#1d1d1d' : '#ffffff');
+      const label = `${theme} ${danger} on ${page}`;
+      const badge = themedRule(app.rules, theme, '.idsBadge-default.idsBadge-danger');
+      const error = themedRule(app.rules, theme, '.idsField-error');
+      assert.equal(badge['--badge-text'], app.styles.get('--danger-text'), label);
+      assert.equal(error['--text-danger'], app.styles.get('--danger-text'), label);
+      assert(measuredContrast(badge['--badge-text'], badge['--badge-bg']) >= 4.5, `${label} badge`);
+      assert(measuredContrast(error['--text-danger'], page) >= 4.5, `${label} field error`);
+      const fill = themedRule(app.rules, theme, '.idsBadge-fill.idsBadge-danger');
+      assert.deepEqual(Object.keys(fill), ['--text-on-color'], `${label} fill keeps the chosen Danger background`);
+      assert(measuredContrast(fill['--text-on-color'], danger) >= 4.5, `${label} fill badge`);
+      assert.equal(app.styles.get('--danger'), danger, 'the chosen status color stays exact');
+    }
+  }
+  const app = engine();
+  app.api.set({colors:{light:{'--danger':'#f2a3a7'}}});
+  assert.match(app.api.cssText(), /:root\[data-theme="light"\] \.idsBadge-default\.idsBadge-danger \{/);
+  // White on the bright Danger is replaced, while a Danger that already suits white keeps the package on-color.
+  assert.notEqual(themedRule(app.rules, 'light', '.idsBadge-fill.idsBadge-danger')['--text-on-color'], '#ffffff');
+  app.api.set({colors:{light:{'--danger':'#aa2724'}}});
+  assert.equal(themedRule(app.rules, 'light', '.idsBadge-fill.idsBadge-danger')['--text-on-color'], '#ffffff');
+  app.api.set({colors:{light:{'--danger':null}}});
+  assert.doesNotMatch(app.rules, /idsBadge|idsField/);
+});
+
+test('scoped Button rules match the copied CSS, hydrate, synchronize, reset and pause in forced colors', () => {
+  const app = engine();
+  app.api.set({radius:12, colors:{light:{'--primary-control':'#ffeb3b'}, dark:{'--danger':'#f2a3a7', '--primary':'#000000'}}});
+  const rules = app.rules;
+  assert.equal(app.head.length, 1);
+  assert.equal(app.head[0].tagName, 'STYLE');
+  assert(app.api.cssText().endsWith(rules), 'CSS copy includes the rules applied on screen');
+  assert.match(app.api.cssText(), /--control-radius: 12px;/);
+  assertReadableButtonRule(buttonRule(rules, 'light', 'primary'), 'light control');
+  assertReadableButtonRule(buttonRule(rules, 'dark', 'primary'), 'dark primary');
+  assertReadableButtonRule(buttonRule(rules, 'dark', 'danger'), 'dark danger');
+  app.theme('dark');
+  assert.equal(app.rules, rules, 'theme-scoped rules do not depend on the active theme');
+  const record = app.storage.get(storageKey);
+  const hydrated = engine({stored:record});
+  assert.equal(hydrated.rules, rules);
+  hydrated.storageEvent({key:storageKey, newValue:null});
+  assert.equal(hydrated.rules, '');
+  hydrated.storageEvent({key:storageKey, newValue:record});
+  assert.equal(hydrated.rules, rules);
+  const forced = engine({stored:record, forced:true});
+  assert.equal(forced.rules, '', 'system colors win in forced-colors mode');
+  assert.deepEqual([...forced.styles].filter(([name]) => !/^--(?:font|line|badge|space|control|radius)/.test(name)), [['--unrelated-property', 'keep']]);
+  assert.match(forced.api.cssText(), /\.idsButton-default\.idsButton-primary/, 'export keeps the saved colors');
+  app.api.reset();
+  assert.equal(app.rules, '');
+  assert.equal(app.head.length, 1, 'reset reuses the owned style element');
+  assert.doesNotMatch(app.api.cssText(), /idsButton|--control-radius: 12px/);
 });

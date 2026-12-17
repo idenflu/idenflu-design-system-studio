@@ -74,31 +74,31 @@ export function SpinnerDemos() {
           <div className="react-studio-example react-studio-stack">
             <h3 className="react-studio-example-title">Primary</h3>
             <div className="react-studio-row" role="status">
-              <Spinner size="sm" aria-hidden="true" />
+              <Spinner size="sm" color="primary" aria-hidden="true" />
               불러오는 중
             </div>
           </div>
           <div className="react-studio-example react-studio-stack">
             <h3 className="react-studio-example-title">Neutral</h3>
             <div className="react-studio-row" role="status">
-              <Spinner size="sm" variant="ring" aria-hidden="true" />
+              <Spinner size="sm" color="neutral" variant="ring" aria-hidden="true" />
               동기화 중
             </div>
           </div>
-          <div className="react-studio-example react-studio-stack react-studio-inverse spinner-usage--dark">
+          <div className="react-studio-example react-studio-stack react-studio-inverse">
             <h3 className="react-studio-example-title">Inverse</h3>
             <div className="react-studio-row" role="status">
-              <Spinner size="sm" variant="bars" aria-hidden="true" />
+              <Spinner size="sm" color="inverse" variant="bars" aria-hidden="true" />
               불러오는 중
             </div>
           </div>
         </div>
         <div className="spinner-button-examples">
           <Button variant="outline" disabled>
-            <Spinner size="sm" aria-hidden="true" /> 불러오는 중
+            <Spinner size="sm" color="neutral" aria-hidden="true" /> 불러오는 중
           </Button>
-          <Button className="spinner-button-primary" disabled>
-            <Spinner size="sm" variant="bars" aria-hidden="true" /> 저장 중
+          <Button disabled>
+            <Spinner size="sm" color="neutral" variant="bars" aria-hidden="true" /> 저장 중
           </Button>
         </div>
         <ExampleSource id="doc-components-spinner-section-6" code={usage} />
@@ -108,12 +108,19 @@ export function SpinnerDemos() {
   );
 }
 
-export const usage = `import { NovaSpinner, Spinner } from '@idenflu/mono-react';
+export const usage = `import { Button, NovaSpinner, Spinner } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
 
 export function SpinnerExample() {
-  return <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-    <Spinner size="sm" variant="ring" label="목록을 불러오는 중" />
+  return <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 24 }}>
+    <Spinner size="sm" color="primary" variant="ring" label="목록을 불러오는 중" />
+    <Spinner size="sm" color="neutral" variant="ring" label="동기화 중" />
+    <span style={{ display: 'inline-flex', padding: 12, background: 'var(--canvas-inverse)' }}>
+      <Spinner size="sm" color="inverse" variant="bars" label="반전 배경에서 불러오는 중" />
+    </span>
+    <Button disabled>
+      <Spinner size="sm" color="neutral" variant="bars" aria-hidden="true" /> 저장 중
+    </Button>
     <NovaSpinner size={64} label="프로젝트를 준비하는 중" />
     <NovaSpinner size={40} appearance="mark" variant="neutral" />
   </div>;

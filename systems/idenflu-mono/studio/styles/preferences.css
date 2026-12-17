@@ -1,5 +1,12 @@
 /* Keep the settings controls steady while the surrounding design changes. */
 :root { --studio-settings-width:440px; }
+/* Control Primary follows the package --primary until it is customized; Studio examples read these aliases. */
+:root {
+  --primary-control: var(--primary);
+  --primary-control-hover: var(--primary-hover);
+  --primary-control-pressed: var(--primary-pressed);
+  --text-on-primary: var(--text-on-color);
+}
 @media (min-width:1200px) {
   :root[data-studio-settings-open] body { padding-inline-end:var(--studio-settings-width); }
   :root[data-studio-settings-open] .layout-floating-settings { right:calc(var(--studio-settings-width) + var(--space-06) + var(--ids-scroll-lock-right, 0px)); }
@@ -39,6 +46,7 @@
   --range-thumb-width: 12px;
   --range-thumb-height: 20px;
   --radius-control: 0px;
+  --control-radius: 0px;
   position: fixed;
   z-index: calc(var(--z-sidebar) + 1);
   inset: 0 0 0 auto;
@@ -102,6 +110,7 @@
   --font-size-body: 14px;
   --line-height-control: 20px;
   --radius-control: 0px;
+  --control-radius: 0px;
 }
 .docs-topbar .idsIconButton-root { flex: 0 0 32px; width: 32px; height: 32px; min-height: 32px; padding: 7px; }
 .docs-topbar-tools { gap: 12px; }
@@ -145,6 +154,10 @@
   --border-control-hover: var(--border-hover);
   --divider: var(--color-neutral-150);
   --primary: var(--color-blue-500);
+  --primary-hover: var(--color-blue-600);
+  --primary-pressed: var(--color-blue-700);
+  --text-accent: var(--primary);
+  --border-accent: var(--primary);
   --primary-control: var(--color-blue-500);
   --primary-control-hover: var(--color-blue-600);
   --primary-control-pressed: var(--color-blue-700);
@@ -152,6 +165,16 @@
   --focus-on-light: var(--color-blue-450);
   --info-surface: color-mix(in srgb, var(--primary) 12%, var(--canvas));
   --field-background: var(--canvas);
+}
+/* Generated Button colors target public classes, so restore the dialog's own primary actions. */
+#studio-settings-dialog .idsButton-default.idsButton-primary {
+  --button-bg: var(--primary);
+  --button-bg-hover: var(--primary-hover);
+  --button-bg-pressed: var(--primary-pressed);
+  --text-on-color: var(--color-white);
+}
+:root[data-theme="dark"] #studio-settings-dialog .idsButton-default.idsButton-primary {
+  --text-on-color: var(--color-neutral-900);
 }
 :root[data-theme="dark"] #studio-settings-dialog {
   --canvas: var(--color-neutral-900);
@@ -168,6 +191,9 @@
   --border-control-hover: var(--border-hover);
   --divider: var(--color-neutral-750);
   --primary: var(--color-blue-300);
+  --primary-hover: var(--color-blue-300);
+  --primary-pressed: var(--color-blue-400);
+  --surface-selected: var(--color-blue-900);
   --primary-control: var(--color-blue-300);
   --primary-control-hover: var(--color-blue-350);
   --primary-control-pressed: var(--color-blue-400);
