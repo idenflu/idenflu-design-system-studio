@@ -12,6 +12,20 @@ export function documentHref(path:string, section?:string) {
   return `#/${path}${query}`;
 }
 
+/**
+ * Numbered section IDs stay stable for shared links. When an explicit ID already uses
+ * a generated name, such as an example kept at its old address, that element keeps
+ * the name and the colliding heading gets a suffix instead of renumbering every later
+ * section.
+ */
+export function uniqueSectionId(candidate:string, heading:unknown, root:{getElementById(id:string):unknown}) {
+  let id = candidate;
+  for (let suffix = 2; root.getElementById(id) && root.getElementById(id) !== heading; suffix += 1) {
+    id = `${candidate}-${suffix}`;
+  }
+  return id;
+}
+
 export type DocumentSection = {id:string; title:string};
 export function groupDocumentSections(sections:DocumentSection[]) {
   const groups = [

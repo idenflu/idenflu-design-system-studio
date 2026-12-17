@@ -2,78 +2,192 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { readTokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
+import { componentStyles, readTokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
+import { updateStudioGuide } from './sync-studio-guide.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const start = '<!-- generated:token-colors:start -->';
-const end = '<!-- generated:token-colors:end -->';
-const roles = [
+const packageRoot = resolve(root, 'packages/idenflu-mono-react');
+
+// Colors an app receives from @idenflu/mono-react/styles.css. This table comes first.
+const styleMarkers = ['<!-- generated:style-colors:start -->', '<!-- generated:style-colors:end -->'];
+export const styleRoles = [
   ['--canvas', '페이지 배경'],
+  ['--canvas-inverse', '반전 배경'],
   ['--surface-raised', '카드·패널·입력 배경'],
   ['--surface', '보조 영역'],
   ['--surface-hover', '중립 영역 호버'],
   ['--surface-pressed', '중립 영역 눌림'],
+  ['--surface-selected', '선택 항목 배경'],
+  ['--surface-disabled', '비활성 컨트롤 배경'],
   ['--text', '본문·제목'],
   ['--text-secondary', '보조 문구'],
   ['--text-muted', '부가 문구'],
+  ['--text-readonly', '읽기 전용 값'],
+  ['--text-disabled', '비활성 문구'],
+  ['--text-danger', '오류·위험 문구'],
+  ['--text-inverse', '반전 배경의 문구'],
   ['--border', '카드·패널의 구조 경계'],
   ['--border-subtle', '약한 경계'],
-  ['--divider', '내부 구분선'],
-  ['--border-control', '입력창·체크박스·라디오 경계'],
-  ['--border-control-hover', '입력 경계 호버'],
-  ['--primary', '링크·선택·포커스'],
-  ['--primary-control', '주요 버튼 배경'],
+  ['--border-disabled', '비활성 컨트롤 경계'],
+  ['--control-border', '입력창 경계'],
+  ['--control-border-hover', '입력 경계 호버'],
+  ['--primary', '링크·선택·주요 버튼 배경'],
+  ['--focus', '키보드 포커스'],
 ];
 
-/** Resolve static color aliases in package stylesheet order. */
-export function renderTokenColorTable(css) {
-  const base = new Map(), dark = new Map();
+// Values of the separately published tokens.css, scheduled for removal. Its :root
+// rules override the styles.css defaults in apps that still import it.
+const compatibilityMarkers = ['<!-- generated:token-colors:start -->', '<!-- generated:token-colors:end -->'];
+export const compatibilityRoles = [
+  ['--canvas'],
+  ['--surface-raised'],
+  ['--surface'],
+  ['--surface-hover'],
+  ['--surface-pressed'],
+  ['--text'],
+  ['--text-secondary'],
+  ['--text-muted'],
+  ['--border'],
+  ['--border-subtle'],
+  ['--divider'],
+  ['--border-control', '--control-border'],
+  ['--border-control-hover', '--control-border-hover'],
+  ['--primary'],
+  ['--primary-control', '--primary'],
+];
+
+const themes = ['light', 'dark'];
+const rootSelectors = new Map([
+  [':root', { themes, specificity: 10 }],
+  [':where(:root)', { themes, specificity: 0 }],
+  [':root[data-theme="dark"]', { themes: ['dark'], specificity: 20 }],
+  [':where(:root[data-theme="dark"])', { themes: ['dark'], specificity: 0 }],
+]);
+
+/**
+ * Collect custom properties from top-level root rules and apply the cascade per theme:
+ * a :where() default loses to :root, and a later rule wins at equal specificity.
+ */
+export function rootTokens(css) {
   const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
-  for (const match of source.matchAll(/^(:root(?:\[data-theme="dark"\])?)\s*\{([^}]*)\}/gm)) {
-    const target = match[1] === ':root' ? base : dark;
-    for (const declaration of match[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
-      target.set(declaration[1], declaration[2].trim());
+  const winners = { light: new Map(), dark: new Map() };
+  let order = 0;
+  for (const match of source.matchAll(/^([^{}\n]+?)\s*\{([^{}]*)\}/gm)) {
+    const selectors = match[1].split(',').map(selector => selector.trim());
+    for (const selector of selectors) {
+      const rule = rootSelectors.get(selector);
+      if (!rule) continue;
+      for (const declaration of match[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+        order += 1;
+        for (const theme of rule.themes) {
+          const current = winners[theme].get(declaration[1]);
+          if (!current || rule.specificity >= current.specificity) {
+            winners[theme].set(declaration[1], { value: declaration[2].trim(), specificity: rule.specificity, order });
+          }
+        }
+      }
     }
   }
-  const themes = [base, new Map([...base, ...dark])];
-  const color = (tokens, name, visited = new Set()) => {
-    if (visited.has(name)) throw new Error(`순환 토큰 참조: ${name}`);
-    const value = tokens.get(name);
-    if (value === undefined) throw new Error(`문서 색상 토큰이 없습니다: ${name}`);
-    const alias = value.match(/^var\((--[\w-]+)\)$/);
-    if (alias) return color(tokens, alias[1], new Set([...visited, name]));
-    if (!/^#[\da-f]{6}$/i.test(value)) throw new Error(`문서 색상 토큰 형식을 확인하세요: ${name} = ${value}`);
-    return value.toUpperCase();
-  };
+  return Object.fromEntries(themes.map(theme => [theme, new Map([...winners[theme]].map(([name, entry]) => [name, entry.value]))]));
+}
+
+/** Resolve a static color through var() aliases, or undefined when the theme omits it. */
+export function resolveColor(tokens, name, visited = new Set()) {
+  if (visited.has(name)) throw new Error(`순환 토큰 참조: ${name}`);
+  const value = tokens.get(name);
+  if (value === undefined) return undefined;
+  const alias = value.match(/^var\((--[\w-]+)\)$/);
+  if (alias) {
+    const resolved = resolveColor(tokens, alias[1], new Set([...visited, name]));
+    if (resolved === undefined) throw new Error(`문서 색상 토큰이 없습니다: ${alias[1]}`);
+    return resolved;
+  }
+  if (!/^#[\da-f]{6}$/i.test(value)) throw new Error(`문서 색상 토큰 형식을 확인하세요: ${name} = ${value}`);
+  return value.toUpperCase();
+}
+
+const requiredColor = (tokens, name) => {
+  const value = resolveColor(tokens, name);
+  if (value === undefined) throw new Error(`문서 색상 토큰이 없습니다: ${name}`);
+  return value;
+};
+
+/** The first table: styles.css, the stylesheet every installation imports. */
+export function renderStyleColorTable(css) {
+  const tokens = rootTokens(css);
   return [
     '| 토큰 | Light | Dark | 용도 |',
     '| --- | --- | --- | --- |',
-    ...roles.map(([name, description]) => `| \`${name}\` | \`${color(themes[0], name)}\` | \`${color(themes[1], name)}\` | ${description} |`),
+    ...styleRoles.map(([name, description]) =>
+      `| \`${name}\` | \`${requiredColor(tokens.light, name)}\` | \`${requiredColor(tokens.dark, name)}\` | ${description} |`),
   ].join('\n');
 }
 
-/** Replace only the owned table so handwritten API examples remain untouched. */
-export function syncTokenDocumentation(css, markdown) {
+/** The compatibility table: tokens.css values and where they differ from styles.css. */
+export function renderTokenColorTable(tokenCss, styleCss) {
+  const legacy = rootTokens(tokenCss), current = rootTokens(styleCss);
+  const difference = (name, publicName) => {
+    const changed = themes.flatMap(theme => {
+      const value = resolveColor(current[theme], publicName);
+      const label = theme === 'light' ? 'Light' : 'Dark';
+      if (value === undefined) return [`${label} 정의 없음`];
+      return value === requiredColor(legacy[theme], name) ? [] : [`${label} \`${value}\``];
+    });
+    const prefix = publicName === name ? '' : `\`${publicName}\` `;
+    return changed.length ? `${prefix}${changed.join(' · ')}` : `${prefix}같음`;
+  };
+  return [
+    '| 토큰 | Light | Dark | styles.css 기본값과 차이 |',
+    '| --- | --- | --- | --- |',
+    ...compatibilityRoles.map(([name, publicName = name]) =>
+      `| \`${name}\` | \`${requiredColor(legacy.light, name)}\` | \`${requiredColor(legacy.dark, name)}\` | ${difference(name, publicName)} |`),
+  ].join('\n');
+}
+
+function replaceBlock(markdown, [start, end], content) {
   const first = markdown.indexOf(start), last = markdown.indexOf(end);
   if (first < 0 || last < first || markdown.indexOf(start, first + start.length) >= 0 || markdown.indexOf(end, last + end.length) >= 0) {
     throw new Error('색상 문서의 생성 구간 마커를 확인하세요.');
   }
-  return `${markdown.slice(0, first + start.length)}\n${renderTokenColorTable(css)}\n${markdown.slice(last)}`;
+  return `${markdown.slice(0, first + start.length)}\n${content}\n${markdown.slice(last)}`;
 }
 
-export function checkTokenDocumentation(css, markdown) {
-  if (syncTokenDocumentation(css, markdown) !== markdown) {
-    throw new Error('색상 문서가 코어 토큰과 다릅니다. npm run docs:tokens를 실행하세요.');
+/** Replace only the owned tables so handwritten API examples remain untouched. */
+export function syncTokenDocumentation({ styleCss, tokenCss }, markdown) {
+  const withStyles = replaceBlock(markdown, styleMarkers, renderStyleColorTable(styleCss));
+  return replaceBlock(withStyles, compatibilityMarkers, renderTokenColorTable(tokenCss, styleCss));
+}
+
+export function checkTokenDocumentation(sources, markdown) {
+  if (syncTokenDocumentation(sources, markdown) !== markdown) {
+    throw new Error('색상 문서가 공개 스타일 또는 호환 토큰과 다릅니다. npm run docs:tokens를 실행하세요.');
   }
 }
 
+/** Root tokens of the styles.css inputs, in bundle order. Component rules are excluded. */
+export async function readPublicStyleTokens(packageDirectory = packageRoot) {
+  const inputs = componentStyles.filter(path => path.startsWith('src/styles/'));
+  return (await Promise.all(inputs.map(path => readFile(resolve(packageDirectory, path), 'utf8')))).join('\n');
+}
+
+export async function readColorSources(packageDirectory = packageRoot) {
+  return {
+    styleCss: await readPublicStyleTokens(packageDirectory),
+    // Only this documentation table reads the deprecated artifact, to show its compatibility values.
+    tokenCss: await readTokenStyles(packageDirectory),
+  };
+}
+
+/** Generated reference values: color tables and the Studio guide's document count. */
 async function main() {
-  const css = await readTokenStyles(resolve(root, 'packages/idenflu-mono-react'));
+  const check = process.argv.includes('--check');
+  const sources = await readColorSources();
   const path = resolve(root, 'docs/reference/react-components.md');
   const markdown = await readFile(path, 'utf8');
-  if (process.argv.includes('--check')) checkTokenDocumentation(css, markdown);
-  else await writeFile(path, syncTokenDocumentation(css, markdown));
-  console.log(`코어 토큰 색상 문서를 ${process.argv.includes('--check') ? '확인' : '갱신'}했습니다.`);
+  if (check) checkTokenDocumentation(sources, markdown);
+  else await writeFile(path, syncTokenDocumentation(sources, markdown));
+  await updateStudioGuide({ check });
+  console.log(`공개 스타일·호환 토큰 색상과 Studio 문서 수를 ${check ? '확인' : '갱신'}했습니다.`);
 }
 
 if (process.argv[1] && realpathSync(resolve(process.argv[1])) === realpathSync(fileURLToPath(import.meta.url))) {

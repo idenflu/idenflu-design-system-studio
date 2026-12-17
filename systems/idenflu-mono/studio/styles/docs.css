@@ -3,6 +3,8 @@
   --sidebar-width: 248px;
   --z-backdrop: 45;
   --z-sidebar: 50;
+  /* Above the sidebar; the skip link is inert while an example is wide. */
+  --z-expanded-example: 55;
   --z-skip-link: 60;
   --icon-filter: none;
   --font-family-body: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI",
@@ -31,8 +33,22 @@
   text-decoration: none;
 }
 
+/*
+ * Section targets and the sticky contents start below the sticky header. The shell
+ * measures the header into --docs-topbar-height, so larger type, line height and
+ * spacing preferences move the anchor with it. The fallbacks match the default header.
+ */
 .docs-layout {
+  --docs-anchor-gap: calc(var(--space-08) + var(--space-01));
+  --docs-anchor-offset: calc(
+    var(--docs-topbar-height, 64px) + var(--docs-anchor-gap)
+  );
   min-height: 100vh;
+}
+@media (max-width: 900px) {
+  .docs-layout {
+    --docs-anchor-gap: var(--space-03);
+  }
 }
 .sidebar {
   position: fixed;
@@ -735,12 +751,12 @@
     grid-area: 1 / 2 / -1 / 3;
     align-self: start;
     position: sticky;
-    top: 100px;
+    top: var(--docs-anchor-offset);
     display: flex;
     flex-direction: column;
     gap: var(--space-04);
     /* Leave room for the footer at the end of the sticky container. */
-    max-height: calc(100dvh - 100px - var(--space-05) - var(--space-07) - var(--line-height-caption) - 1px);
+    max-height: calc(100dvh - var(--docs-anchor-offset) - var(--space-05) - var(--space-07) - var(--line-height-caption) - 1px);
   }
   .docs-toc > p {
     font-size: max(12px, calc(var(--font-size-base) - 1px));
@@ -879,8 +895,9 @@
     SFMono-Regular, Consolas, monospace;
   tab-size: 2;
 }
+/* The contents highlight reads this value back, so both use the same anchor line. */
 .route-view :is(h2, [data-document-section]) {
-  scroll-margin-top: 100px;
+  scroll-margin-top: var(--docs-anchor-offset);
 }
 @media (max-width: 600px) {
   .guide-facts > div {

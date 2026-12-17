@@ -1,4 +1,5 @@
 import { ExampleSource } from "../../../components/ExampleSource";
+import { ExpandableExample } from "../../../components/ExpandableExample";
 import * as React from 'react';
 import { Badge, CodeBlock, DataGrid, Progress, Segmented, Select, type DataGridCellEdit, type DataGridColumn, type DataGridSort } from '@idenflu/mono-react';
 import { Section } from '../../../components/Section';
@@ -101,12 +102,15 @@ export function DataGridDemos() {
   return <>
     <Section title="프로젝트 데이터그리드" description={`${projects.length}개 프로젝트에서 검색·열별 필터·정렬·선택·페이지 이동을 함께 사용합니다. 프로젝트 이름은 가로 스크롤 중에도 고정됩니다.`}>
 
-      <DataGrid label="프로젝트 데이터그리드" rows={projects} columns={projectColumns}
-        getRowId={row=>row.id} getRowLabel={row=>row.name} selectable
-        selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
-        searchLabel="프로젝트 검색" defaultPageSize={5} pageSizeOptions={[5,10,20,50,100]}
-        sortModel={sortModel} onSortModelChange={setSortModel}
-        exportable exportFormats={['csv','xlsx']} exportFileName="idenflu-projects.csv" maxHeight={480} />
+      <ExpandableExample label="프로젝트 데이터그리드">
+        <DataGrid label="프로젝트 데이터그리드" rows={projects} columns={projectColumns}
+          getRowId={row=>row.id} getRowLabel={row=>row.name} selectable
+          selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
+          searchLabel="프로젝트 검색" defaultPageSize={5} pageSizeOptions={[5,10,20,50,100]}
+          sortModel={sortModel} onSortModelChange={setSortModel}
+          exportable exportFormats={['csv','xlsx']} exportFileName="idenflu-projects.csv" maxHeight={480} />
+      </ExpandableExample>
+      <p className="react-studio-caption">넓게 보기는 문서 위에 예제만 화면 너비로 펼쳐 여러 열을 함께 비교합니다. 검색어·정렬·선택과 가로 스크롤 위치를 유지하며 닫기 또는 Esc로 원래 위치에 돌아옵니다.</p>
       <p className="react-studio-caption">상단의 행 간격 아이콘으로 밀도를 전환합니다. Shift+클릭으로 정렬 조건을 추가하고, 열 경계는 드래그하거나 방향키로 조절합니다.</p>
       <p role="status" className="component-helper">정렬: {sortModel.length ? sortModel.map((sort,index)=>`${index+1}. ${projectColumns.find(column=>column.id===sort.columnId)?.header} ${sort.direction === 'asc' ? '오름차순' : '내림차순'}`).join(' · ') : '원래 순서'}</p>
       <p className="react-studio-caption">행 또는 체크박스를 클릭해 선택합니다. 전체 선택은 현재 페이지에 적용하며 다른 페이지와 검색 결과에서도 선택을 유지합니다. CSV와 Excel(.xlsx)은 표시 중인 열을 사용하며 검색 결과 전체와 선택한 행을 구분해 내려받습니다. Excel 버튼에는 엑셀 아이콘을 사용합니다.</p>
@@ -151,15 +155,17 @@ export function DataGridDemos() {
         const count=Number(value);setVirtualCount(count);
         setVirtualRows(current=>current.length >= count ? current : [...current,...Array.from({length:count-current.length},(_,index)=>virtualProject(current.length+index))]);
       }} options={[{value:'100',label:'100개'},{value:'1000',label:'1,000개'},{value:'10000',label:'10,000개'},{value:'50000',label:'50,000개'}]} /></div>
-      <DataGrid label="대용량 데이터그리드" rows={largeRows} columns={virtualColumns}
-        getRowId={row=>row.id} getRowLabel={row=>row.name}
-        virtualized={{estimateRowHeight:virtualDensity === 'compact' ? 61 : 73,overscan:8}} maxHeight={420} density={virtualDensity} onDensityChange={setVirtualDensity}
-        selectable selectedRowIds={virtualSelected} onSelectedRowIdsChange={setVirtualSelected}
-        searchLabel="대용량 데이터 검색" exportable exportFormats={['csv','xlsx']} exportFileName="idenflu-virtual-projects.csv"
-        onCellEdit={({rowId,value})=>{
-          setVirtualRows(current=>current.map(row=>row.id === rowId ? {...row,name:value.trim()} : row));
-          setVirtualNotice(`${rowId}의 프로젝트 이름을 변경했습니다.`);
-        }} />
+      <ExpandableExample label="대용량 데이터그리드">
+        <DataGrid label="대용량 데이터그리드" rows={largeRows} columns={virtualColumns}
+          getRowId={row=>row.id} getRowLabel={row=>row.name}
+          virtualized={{estimateRowHeight:virtualDensity === 'compact' ? 61 : 73,overscan:8}} maxHeight={420} density={virtualDensity} onDensityChange={setVirtualDensity}
+          selectable selectedRowIds={virtualSelected} onSelectedRowIdsChange={setVirtualSelected}
+          searchLabel="대용량 데이터 검색" exportable exportFormats={['csv','xlsx']} exportFileName="idenflu-virtual-projects.csv"
+          onCellEdit={({rowId,value})=>{
+            setVirtualRows(current=>current.map(row=>row.id === rowId ? {...row,name:value.trim()} : row));
+            setVirtualNotice(`${rowId}의 프로젝트 이름을 변경했습니다.`);
+          }} />
+      </ExpandableExample>
       <p role="status" className="component-helper">{virtualNotice}</p>
       <p className="react-studio-caption">가상 스크롤의 전체 선택은 검색 결과 전체에 적용합니다. CSV와 Excel(.xlsx)도 화면 밖의 결과를 포함합니다. 행의 높이는 실제 콘텐츠에 맞춰 측정하며 검색·정렬은 전달한 데이터 전체를 브라우저에서 처리합니다.</p>
     </Section>

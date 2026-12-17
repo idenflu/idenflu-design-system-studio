@@ -9,11 +9,13 @@ import {
 } from "@idenflu/mono-react";
 import { StudioSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
+import { holdInert } from "./inert";
 import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
 import {
   documentHref,
   parseDocumentHash,
+  uniqueSectionId,
   type DocumentSection,
 } from "./document-routes";
 
@@ -215,6 +217,10 @@ export function DocumentShell({
     currentGroups(current.group)
   );
   const [toc, setToc] = React.useState<DocumentSection[]>([]);
+  const layout = React.useRef<HTMLDivElement>(null),
+    topbar = React.useRef<HTMLElement>(null),
+    // The last section opened from the contents or a link, until the reader scrolls.
+    alignTarget = React.useRef<HTMLElement | null>(null);
   const sidebar = React.useRef<HTMLElement>(null),
     surface = React.useRef<HTMLDivElement>(null),
     search = React.useRef<HTMLInputElement>(null),
@@ -244,6 +250,7 @@ export function DocumentShell({
     setMenuOpen(false);
   };
   const focusHeading = () => {
+    alignTarget.current = null;
     const heading = surface.current?.querySelector<HTMLElement>("h1");
     heading?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
@@ -260,8 +267,50 @@ export function DocumentShell({
     const focusTarget = heading || target;
     focusTarget.tabIndex = -1;
     focusTarget.focus({ preventScroll: true });
+    // scroll-margin-top follows the measured header, see --docs-anchor-offset.
     focusTarget.scrollIntoView({ block: "start" });
+    alignTarget.current = focusTarget;
   };
+
+  // Measure the sticky header so section anchors and the sticky contents start
+  // below it at every width and with larger type, line height or spacing.
+  React.useLayoutEffect(() => {
+    const header = topbar.current,
+      root = layout.current;
+    if (!header || !root) return;
+    let height = -1;
+    const measure = () => {
+      const next = Math.ceil(header.getBoundingClientRect().height);
+      if (next === height) return;
+      height = next;
+      root.style.setProperty("--docs-topbar-height", `${next}px`);
+      // The header can grow after a jump, for example when the breadcrumb wraps once
+      // fonts load. Keep the section that was just opened below it.
+      const target = alignTarget.current;
+      if (
+        target?.isConnected &&
+        target === document.activeElement &&
+        target.getBoundingClientRect().top < next
+      )
+        target.scrollIntoView({ block: "start" });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(header);
+    // Any reader input ends the alignment so it never pulls the page back.
+    const release = () => {
+      alignTarget.current = null;
+    };
+    const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
+    for (const type of events)
+      window.addEventListener(type, release, { capture: true, passive: true });
+    return () => {
+      observer.disconnect();
+      for (const type of events)
+        window.removeEventListener(type, release, { capture: true });
+      root.style.removeProperty("--docs-topbar-height");
+    };
+  }, []);
   const isStandardClick = (event: React.MouseEvent) =>
     event.button === 0 &&
     !event.metaKey &&
@@ -277,7 +326,8 @@ export function DocumentShell({
 
   React.useLayoutEffect(() => {
     const open = mobile && menuOpen;
-    if (sidebar.current) sidebar.current.inert = mobile && !open;
+    const releaseSidebar =
+      mobile && !open && sidebar.current ? holdInert(sidebar.current) : undefined;
     if (surface.current) surface.current.inert = open;
     document.body.classList.toggle("sidebar-open", open);
     if (open) search.current?.focus();
@@ -286,12 +336,15 @@ export function DocumentShell({
     wasOpen.current = open;
     if (!mobile && menuOpen) setMenuOpen(false);
     return () => {
+      releaseSidebar?.();
       document.body.classList.remove("sidebar-open");
     };
   }, [mobile, menuOpen]);
 
   React.useEffect(() => {
     const keyboard = (event: KeyboardEvent) => {
+      // A wide example covering the document makes the header inert; keep it closed.
+      if (!menuOpen && topbar.current?.closest("[inert]")) return;
       if (
         event.key === "/" &&
         !event.ctrlKey &&
@@ -370,10 +423,14 @@ export function DocumentShell({
           !heading.hasAttribute("data-unnumbered")
         ) {
           sectionIndex += 1;
-          heading.id ||= `doc-${current.route.replace(
-            /\//g,
-            "-"
-          )}-section-${sectionIndex}`;
+          heading.id ||= uniqueSectionId(
+            `doc-${current.route.replace(
+              /\//g,
+              "-"
+            )}-section-${sectionIndex}`,
+            heading,
+            document
+          );
         }
         return { id: heading.id, title: heading.textContent || "" };
       })
@@ -456,7 +513,7 @@ export function DocumentShell({
     ? [...new Set(shown.flatMap((item) => currentGroups(item.group)))]
     : expanded;
   return (
-    <div className="docs-layout react-studio">
+    <div className="docs-layout react-studio" ref={layout}>
       <a
         className="skip-link"
         href="#main"
@@ -577,7 +634,7 @@ export function DocumentShell({
         onClick={() => closeMenu()}
       />
       <div className="docs-main" id="docs-main" ref={surface}>
-        <header className="docs-topbar">
+        <header className="docs-topbar" ref={topbar}>
           <div className="mobile-brand">
             <a
               href="#/overview"

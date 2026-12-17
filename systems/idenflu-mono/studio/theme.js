@@ -13,7 +13,7 @@
 
   function updateMeta() {
     const canvas = getComputedStyle(root).getPropertyValue("--canvas").trim();
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", canvas || (root.dataset.theme === "dark" ? "#161616" : "#ffffff"));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", canvas || (root.dataset.theme === "dark" ? "#1d1d1d" : "#ffffff"));
   }
 
   function apply() {

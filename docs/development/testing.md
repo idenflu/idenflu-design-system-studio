@@ -37,7 +37,7 @@ npm run test:react-compat -- --react=19.2.0
 
 패키지 배포 파일의 목록만 확인하려면 `npm pack ./packages/idenflu-mono-react --dry-run`을 사용합니다.
 
-`npm run check`에는 패키지 CSS 입력 누락·중복, 스튜디오 없이 사용하는 토큰·에셋 경로 검사와 색상 토큰·참조 문서 기본값 표의 일치 검사가 포함됩니다. 색상 표 동기화만 제거 예정 산출물인 `packages/idenflu-mono-react/src/styles/tokens.css`를 읽습니다. 이 파일은 컴포넌트 개발 참조가 아닙니다. 기본 색상 표를 바꾼 뒤에는 `npm run docs:tokens`로 문서 표를 갱신합니다. `npm run check:tokens`로 이 항목만 확인할 수 있습니다. 참조 제외 기준은 [deprecated 스타일](deprecated-styles.md)입니다.
+`npm run check`에는 패키지 CSS 입력 누락·중복, 스튜디오 없이 사용하는 토큰·에셋 경로 검사와 생성 문서의 일치 검사가 포함됩니다. React 참조의 첫 색상 표는 `styles.css`의 색상 입력(`packages/idenflu-mono-react/src/styles/`)에서, 호환 표는 제거 예정 산출물인 `packages/idenflu-mono-react/src/styles/tokens.css`에서 생성합니다. 호환 표 생성만 `tokens.css`를 읽으며 이 파일은 컴포넌트 개발 참조가 아닙니다. Studio 사용 안내의 문서 수와 분류별 수는 `routes.json`에서 생성합니다. 색상이나 문서 경로를 바꾼 뒤에는 `npm run docs:tokens`로 생성 구간을 갱신하고, `npm run check:tokens`로 이 항목만 확인할 수 있습니다. `tests/token-docs.spec.js`는 빌드한 `styles.css`만 불러온 화면과 `tokens.css`를 함께 불러온 화면에서 두 테마의 계산값을 각 표와 비교합니다. 참조 제외 기준은 [deprecated 스타일](deprecated-styles.md)입니다.
 
 공개 API 문서는 빌드한 `packages/idenflu-mono-react/dist/index.d.ts`에서 추출한 타입과 실제 Studio 속성 표를 비교합니다. 현재 선택·숫자·날짜·시간·일시 입력과 DataGrid 관련 타입을 검사합니다. API 변경 후에는 React 패키지를 빌드하고 `npm run docs:api`로 생성 자료를 갱신한 뒤 문서 표의 설명·기본값과 변경 내용을 검토합니다. `npm run check:api`는 소스와 공개 선언의 일치, 생성 자료의 최신 여부와 문서 속성·타입·필수 여부·누락을 검사합니다. 기본값·동작 설명은 수기로 관리하며 자동 검증 대상이 아닙니다. 문서 전체 타입 검사는 루트의 `npm run studio:check`로 실행합니다. 문서 검사 도구와 복사 예제 생성기는 `systems/idenflu-mono/studio/scripts/`에서 관리합니다.
 
@@ -47,7 +47,7 @@ npm run test:react-compat -- --react=19.2.0
 
 전체 경로·제목·넘침 검사는 기본 브라우저 검사에, 설정 저장·초기화는 `preferences.spec.js`에 모읍니다. 입력 경계값과 정렬·필터의 조합은 단위 테스트에서 자세히 검사하고, 브라우저에서는 대표 사용자 흐름과 실제 레이아웃·키보드 동작을 확인합니다.
 
-문서 탐색은 `#/components/data-grid?section=data-grid-props-title`처럼 문서와 섹션이 함께 있는 주소를 검사합니다. 목차 클릭·새 탭·직접 열기·새로고침·뒤로/앞으로 이동에서 제목 포커스와 문서 상태를 확인하고, 모바일에서는 기본 접힘과 키보드 탐색을 확인합니다. 없는 문서는 요청 주소에서 안내하고, 없는 섹션은 해당 문서를 계속 사용할 수 있어야 합니다.
+문서 탐색은 `#/components/data-grid?section=data-grid-props-title`처럼 문서와 섹션이 함께 있는 주소를 검사합니다. `document-navigation.spec.cjs`는 모든 문서의 목차 대상이 하나뿐인지, 화면 조정을 키운 320px·태블릿에서도 이동한 제목이 고정 헤더 아래에 보이는지, 첫 Tab의 본문 바로가기와 시각적으로 숨긴 표 설명을 검사합니다. 목차 클릭·새 탭·직접 열기·새로고침·뒤로/앞으로 이동에서 제목 포커스와 문서 상태를 확인하고, 모바일에서는 기본 접힘과 키보드 탐색을 확인합니다. 없는 문서는 요청 주소에서 안내하고, 없는 섹션은 해당 문서를 계속 사용할 수 있어야 합니다.
 
 ## 브라우저 엔진과 React 호환성
 

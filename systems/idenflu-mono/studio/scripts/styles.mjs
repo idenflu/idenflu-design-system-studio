@@ -11,6 +11,7 @@ export const documentStyles = [
   'layout-inspection-dialogs.css',
   '../components/section.css',
   '../components/code-example.css',
+  '../components/expandable-example.css',
 ];
 
 export const componentStyleFiles = ['styles.css'];

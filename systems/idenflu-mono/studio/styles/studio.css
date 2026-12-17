@@ -1054,7 +1054,7 @@
   font-size: var(--font-size-caption);
 }
 .studio-grid-reference {
-  scroll-margin-top: 96px;
+  scroll-margin-top: var(--docs-anchor-offset);
 }
 .studio-grid-reference .react-studio-demo {
   grid-template-columns: minmax(0, 1fr);

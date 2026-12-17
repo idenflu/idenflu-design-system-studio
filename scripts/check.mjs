@@ -3,9 +3,9 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { documentStyles } from './styles.mjs';
-import { checkTokenDocumentation } from './sync-token-docs.mjs';
+import { checkTokenDocumentation, readColorSources } from './sync-token-docs.mjs';
+import { checkStudioGuide } from './sync-studio-guide.mjs';
 import { checkPackageStyles, checkStyleAssets, checkStyleTokens } from '../packages/idenflu-mono-react/scripts/check-styles.mjs';
-import { readTokenStyles } from '../packages/idenflu-mono-react/scripts/styles.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const system = resolve(root, 'systems/idenflu-mono');
@@ -30,7 +30,7 @@ const packageSheets = await checkPackageStyles();
 const cssPaths = documentStyles.map(file => resolve(studio, 'styles', file)).concat(resolve(studio, 'styles/studio.css'));
 const documentSheets = await Promise.all(cssPaths.map(async file => ({ file, text: await readFile(file, 'utf8') })));
 checkTokenDocumentation(
-  await readTokenStyles(packageRoot),
+  await readColorSources(packageRoot),
   await readFile(resolve(root, 'docs/reference/react-components.md'), 'utf8'),
 );
 for (const sheet of documentSheets) await checkStyleAssets([sheet], dirname(sheet.file));
@@ -41,6 +41,7 @@ for (const item of routes) {
   if (!item.route || !item.title || !item.group || !item.description) throw new Error(`Incomplete route: ${item.route}`);
   if (/^patterns\/(layout|page)\//.test(item.route)) throw new Error(`Excluded pattern: ${item.route}`);
 }
+checkStudioGuide(routes, await readFile(resolve(root, 'docs/guides/studio-guide.md'), 'utf8'));
 let scripts = 0;
 for (const directory of [studio, resolve(studio, 'scripts'), resolve(studio, 'tests'), resolve(root, 'tests'), resolve(root, 'scripts')]) {
   for (const file of await readdir(directory)) if (/\.(?:m?js)$/.test(file)) { execFileSync(process.execPath, ['--check', resolve(directory, file)]); scripts++; }

@@ -5,14 +5,14 @@ React 문서는 `/systems/idenflu-mono/index.html`에서 제공하며, 문서 �
 ## 현재 제공 범위
 
 - Overview 1개와 Foundations 5개
-- 컴포넌트 29개 분류: DataGrid·TimePicker·Divider와 NOVA 스피너 포함
+- 컴포넌트 문서: DataGrid·TimePicker·Divider와 NOVA 스피너 포함
 - Patterns의 Layout 개요 1개, Form 8개, 데이터 상태와 빈 상태
 - 사이드바·탑바·푸터·검색·목차·이전 다음 탐색
 - 모바일 메뉴의 포커스 관리와 Escape·배경 클릭 닫기
 - 테마와 화면 조정의 실시간 반영·저장·복원·CSS 복사
 - 기본·의미 색상 11개 조정과 테마별 저장·개별 초기화
 
-총 46개 문서이며 [routes.json](../../systems/idenflu-mono/studio/routes.json)이 메타데이터와 메뉴 순서의 기준입니다. 문서 생성 시 원본 HTML이나 바닐라 문서 스크립트를 읽지 않습니다.
+[routes.json](../../systems/idenflu-mono/studio/routes.json)이 메타데이터와 메뉴 순서의 기준이며, 현재 문서 수는 [Studio 사용 안내](../guides/studio-guide.md#제공-범위)에서 이 목록으로 생성합니다. 문서 생성 시 원본 HTML이나 바닐라 문서 스크립트를 읽지 않습니다.
 
 Layout 개요의 링크는 `?layout=sidebar`의 별도 워크스페이스 샘플을 엽니다. 샘플에는 트리·카테고리 메뉴, 동적 탭, 프로젝트·멤버·역할 관리와 설정 화면이 있습니다. 독립된 Page 문서 분류는 제공하지 않습니다.
 

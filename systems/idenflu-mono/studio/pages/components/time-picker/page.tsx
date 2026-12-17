@@ -92,7 +92,8 @@ export function TimePickerDemos() {
         ['Tab / Escape','시간 선택 패널','Tab으로 시·분·초·취소·확인을 탐색합니다. Escape로 취소하면 선택 버튼으로 돌아갑니다.'],
       ]} />
     </Section>
-    <Section title="스타일" description="size와 className으로 크기와 배치를 정하고, 기존 입력·팝업·목록의 디자인 토큰을 공유합니다.">
+    {/* The React example keeps doc-components-time-picker-section-11 for shared links. */}
+    <Section id="time-picker-style" title="스타일" description="size와 className으로 크기와 배치를 정하고, 기존 입력·팝업·목록의 디자인 토큰을 공유합니다.">
       <ReferenceTable label="Time picker 스타일" rows={[
         ['.idsTimePicker-root / .idsField-group / .idsTimePicker-popup','CSS 선택자','루트, 필드 그룹, 팝업을 조정합니다. 팝업의 기본 너비는 280px이며 화면 안으로 제한합니다.'],
         ['--control-height / --control-padding-inline','공유 크기 토큰','입력 높이와 좌우 여백입니다. SM·MD·LG를 먼저 적용하세요.'],

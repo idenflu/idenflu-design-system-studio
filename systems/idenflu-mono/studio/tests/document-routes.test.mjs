@@ -6,7 +6,7 @@ const ts=requirePackage('typescript');
 
 const source = await readFile(new URL('../document-routes.ts', import.meta.url), 'utf8');
 const {outputText} = ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.ESNext}});
-const {documentHref, parseDocumentHash, groupDocumentSections} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+const {documentHref, parseDocumentHash, groupDocumentSections, uniqueSectionId} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
 
 test('document links round-trip the route and encoded section without losing either', () => {
   for (const section of ['data-grid-props-title', '한글 제목 / A&B?']) {
@@ -35,4 +35,19 @@ test('long document contents group examples, API, usage guidance and complete co
     {title:'예제', sections:[sections[0]]}, {title:'API', sections:sections.slice(1, 3)},
     {title:'사용 기준', sections:[sections[3]]}, {title:'코드', sections:[sections[4]]},
   ]);
+});
+
+test('generated section IDs skip an ID that an explicit target already uses', () => {
+  const example = {id:'doc-components-time-picker-section-11'};
+  const heading = {};
+  const elements = new Map([[example.id, example]]);
+  const root = {getElementById:id => elements.get(id) ?? null};
+  // The explicit example keeps its shared address and the colliding heading gets a suffix.
+  assert.equal(uniqueSectionId('doc-components-time-picker-section-11', heading, root), 'doc-components-time-picker-section-11-2');
+  elements.set('doc-components-time-picker-section-11-2', {});
+  assert.equal(uniqueSectionId('doc-components-time-picker-section-11', heading, root), 'doc-components-time-picker-section-11-3');
+  // Free numbers and the heading's own ID stay as they are, so later sections keep their numbers.
+  assert.equal(uniqueSectionId('doc-components-time-picker-section-12', heading, root), 'doc-components-time-picker-section-12');
+  elements.set('doc-components-time-picker-section-12', heading);
+  assert.equal(uniqueSectionId('doc-components-time-picker-section-12', heading, root), 'doc-components-time-picker-section-12');
 });

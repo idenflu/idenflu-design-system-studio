@@ -33,4 +33,4 @@
 - [프로젝트 적용](../guides/consumer-guide.md)
 - [패키지 README](../../packages/idenflu-mono-react/README.md)
 
-색상 표 동기화 도구만 `tokens.css`를 읽습니다. 기본 색상 표를 갱신할 때는 `npm run docs:tokens`를 사용합니다. 컴포넌트 구현을 위해 이 파일을 열지 않습니다.
+React 참조의 기본 색상 표는 `styles.css`의 색상 입력에서 생성합니다. 색상 표 동기화 도구는 별도 호환 표를 만들 때만 `tokens.css`를 읽으며, 두 표는 `npm run docs:tokens`로 갱신합니다. 컴포넌트 구현을 위해 이 파일을 열지 않습니다.

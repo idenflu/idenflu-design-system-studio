@@ -35,29 +35,64 @@
 
 텍스트·배경·일반 보더는 라이트·다크 모두 중립 회색을 사용합니다. 블루는 주요 동작·링크·선택·포커스·Info에 사용합니다.
 
-아래 기본값은 별도로 배포하는 `tokens.css`에서 생성합니다. 토큰 변경 후 `npm run docs:tokens`로 갱신하며 `npm run check`가 최신 여부를 확인합니다.
+### styles.css 기본값
 
-<!-- generated:token-colors:start -->
+`@idenflu/mono-react/styles.css`만 불러온 앱에서 루트 요소가 계산하는 값입니다. Dark는 루트에 `data-theme="dark"`를 지정한 값입니다. 공개 스타일의 색상 입력에서 생성하므로 색상을 바꾼 뒤 `npm run docs:tokens`로 갱신하며, `npm run check`가 최신 여부를 확인합니다.
+
+<!-- generated:style-colors:start -->
 | 토큰 | Light | Dark | 용도 |
 | --- | --- | --- | --- |
-| `--canvas` | `#FFFFFF` | `#161616` | 페이지 배경 |
-| `--surface-raised` | `#FFFFFF` | `#222222` | 카드·패널·입력 배경 |
-| `--surface` | `#F5F5F5` | `#262626` | 보조 영역 |
-| `--surface-hover` | `#EDEDED` | `#2E2E2E` | 중립 영역 호버 |
-| `--surface-pressed` | `#E4E4E4` | `#383838` | 중립 영역 눌림 |
-| `--text` | `#1C1C1C` | `#EDEDED` | 본문·제목 |
-| `--text-secondary` | `#606060` | `#A6A6A6` | 보조 문구 |
-| `--text-muted` | `#6E6E6E` | `#949494` | 부가 문구 |
-| `--border` | `#E0E0E0` | `#393939` | 카드·패널의 구조 경계 |
-| `--border-subtle` | `#E6E6E6` | `#333333` | 약한 경계 |
-| `--divider` | `#E6E6E6` | `#333333` | 내부 구분선 |
-| `--border-control` | `#C6C6C6` | `#737373` | 입력창·체크박스·라디오 경계 |
-| `--border-control-hover` | `#999999` | `#999999` | 입력 경계 호버 |
-| `--primary` | `#1062D3` | `#7FB3FD` | 링크·선택·포커스 |
-| `--primary-control` | `#2466C8` | `#3B6CAE` | 주요 버튼 배경 |
+| `--canvas` | `#FFFFFF` | `#1D1D1D` | 페이지 배경 |
+| `--canvas-inverse` | `#1C1C1C` | `#E8E8E8` | 반전 배경 |
+| `--surface-raised` | `#FFFFFF` | `#292929` | 카드·패널·입력 배경 |
+| `--surface` | `#F5F5F5` | `#292929` | 보조 영역 |
+| `--surface-hover` | `#E8E8E8` | `#353535` | 중립 영역 호버 |
+| `--surface-pressed` | `#DCDCDC` | `#424242` | 중립 영역 눌림 |
+| `--surface-selected` | `#E5EFFF` | `#041F49` | 선택 항목 배경 |
+| `--surface-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 배경 |
+| `--text` | `#1C1C1C` | `#E8E8E8` | 본문·제목 |
+| `--text-secondary` | `#5D5D5D` | `#9F9F9F` | 보조 문구 |
+| `--text-muted` | `#6B6B6B` | `#939393` | 부가 문구 |
+| `--text-readonly` | `#5D5D5D` | `#ABABAB` | 읽기 전용 값 |
+| `--text-disabled` | `#888888` | `#888888` | 비활성 문구 |
+| `--text-danger` | `#C1332F` | `#E69389` | 오류·위험 문구 |
+| `--text-inverse` | `#FFFFFF` | `#1D1D1D` | 반전 배경의 문구 |
+| `--border` | `#CFCFCF` | `#4F4F4F` | 카드·패널의 구조 경계 |
+| `--border-subtle` | `#DCDCDC` | `#353535` | 약한 경계 |
+| `--border-disabled` | `#E8E8E8` | `#353535` | 비활성 컨트롤 경계 |
+| `--control-border` | `#B7B7B7` | `#6B6B6B` | 입력창 경계 |
+| `--control-border-hover` | `#939393` | `#939393` | 입력 경계 호버 |
+| `--primary` | `#1062D3` | `#7FABEE` | 링크·선택·주요 버튼 배경 |
+| `--focus` | `#1062D3` | `#7FABEE` | 키보드 포커스 |
+<!-- generated:style-colors:end -->
+
+`--border`는 카드·패널의 구조 경계, `--border-subtle`은 약한 경계입니다. 입력창은 더 선명한 `--control-border`를 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--control-border-hover`를 사용하고 포커스·오류 표시는 유지합니다. 주요 버튼은 `--primary`로 채웁니다. 반전 영역은 `--canvas-inverse` 배경에 `--text-inverse` 글자를 함께 사용합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
+
+### tokens.css 호환 값
+
+제거 예정인 `@idenflu/mono-react/tokens.css`를 함께 불러온 기존 앱에서는 이 파일의 `:root` 선언이 위 기본값보다 우선합니다. 새 앱에서는 불러오지 않습니다. 공개 경로는 제거 전까지 유지하며 대상과 전환 기준은 [deprecated 스타일](../development/deprecated-styles.md)에서 확인합니다. 마지막 열은 같은 역할의 `styles.css` 변수가 다른 값을 쓰는 테마와 그 값을 표시합니다.
+
+<!-- generated:token-colors:start -->
+| 토큰 | Light | Dark | styles.css 기본값과 차이 |
+| --- | --- | --- | --- |
+| `--canvas` | `#FFFFFF` | `#161616` | Dark `#1D1D1D` |
+| `--surface-raised` | `#FFFFFF` | `#222222` | Dark `#292929` |
+| `--surface` | `#F5F5F5` | `#262626` | Dark `#292929` |
+| `--surface-hover` | `#EDEDED` | `#2E2E2E` | Light `#E8E8E8` · Dark `#353535` |
+| `--surface-pressed` | `#E4E4E4` | `#383838` | Light `#DCDCDC` · Dark `#424242` |
+| `--text` | `#1C1C1C` | `#EDEDED` | Dark `#E8E8E8` |
+| `--text-secondary` | `#606060` | `#A6A6A6` | Light `#5D5D5D` · Dark `#9F9F9F` |
+| `--text-muted` | `#6E6E6E` | `#949494` | Light `#6B6B6B` · Dark `#939393` |
+| `--border` | `#E0E0E0` | `#393939` | Light `#CFCFCF` · Dark `#4F4F4F` |
+| `--border-subtle` | `#E6E6E6` | `#333333` | Light `#DCDCDC` · Dark `#353535` |
+| `--divider` | `#E6E6E6` | `#333333` | Light 정의 없음 · Dark `#424242` |
+| `--border-control` | `#C6C6C6` | `#737373` | `--control-border` Light `#B7B7B7` · Dark `#6B6B6B` |
+| `--border-control-hover` | `#999999` | `#999999` | `--control-border-hover` Light `#939393` · Dark `#939393` |
+| `--primary` | `#1062D3` | `#7FB3FD` | Dark `#7FABEE` |
+| `--primary-control` | `#2466C8` | `#3B6CAE` | `--primary` Light `#1062D3` · Dark `#7FABEE` |
 <!-- generated:token-colors:end -->
 
-`--border`는 카드·패널의 구조 경계, `--border-subtle`·`--divider`는 약한 경계와 내부 구분선입니다. 입력창·체크박스·라디오는 더 선명한 `--border-control`을 사용하며 구조선과 독립적으로 조정합니다. 입력 경계 호버는 `--border-control-hover`를 사용하고 포커스·오류 표시는 유지합니다. 화면 조정의 Border 변경은 구조선에 적용되며 입력 경계는 코어 기본값을 유지합니다. 라이트에서는 캔버스와 카드가 흰색을 공유하고, 다크에서는 배경 명도 차이로 영역을 구분합니다.
+`--border-control`·`--border-control-hover`·`--primary-control`은 `tokens.css`에만 있습니다. 새 스타일에서는 각각 `--control-border`·`--control-border-hover`·`--primary`를 사용합니다. `--divider`는 `styles.css`에서 다크 테마에만 정의합니다.
 
 키보드 포커스는 `--focus`로 표시합니다. `styles.css`는 라이트에서 Blue 500(`#1062D3`)을, 다크에서는 어두운 입력 배경과 3:1 이상 대비되도록 Blue 300(`#7FABEE`)을 사용합니다. 채움색이 포커스 링과 같을 수 있는 `Button`, 선택된 `Chip`, 달력의 선택일은 링 안쪽에 `--canvas` 색의 1px 선을 두어 링과 채움을 구분합니다. 오류 상태의 입력은 포커스 중에도 `--border-danger`로 표시합니다.
 
@@ -662,7 +697,7 @@ function ProjectForm() {
   value={teams} onValueChange={setTeams} maxVisibleTags={2} />
 ```
 
-태그형 `MultiSelect`는 입력 영역의 빈 공간·플레이스홀더·프리픽스 아이콘을 클릭해도 옵션을 엽니다. `searchable`이면 팝업 검색창에, 검색이 없으면 콤보박스 버튼에 포커스합니다. 열린 상태에서 빈 공간을 다시 눌러도 검색어와 옵션 목록을 유지합니다. 태그의 X 버튼은 해당 값만 제거합니다. 태그 라벨을 눌러도 선택값이나 목록 상태가 바뀌지 않습니다. X 버튼과 전체 지우기 버튼은 닫힌 목록을 열지 않습니다. 읽기 전용 태그와 축약 개수는 Badge로 표시합니다. 화살표 버튼은 열기·닫기, 키보드는 방향키·Enter·Escape를 지원하며, `disabled`에서는 빈 공간도 반응하지 않습니다.
+태그형 `MultiSelect`는 입력 영역의 빈 공간·플레이스홀더·프리픽스 아이콘을 클릭해도 옵션을 엽니다. `searchable`이면 팝업 검색창에, 검색이 없으면 콤보박스 버튼에 포커스합니다. 열린 상태에서 빈 공간을 다시 눌러도 검색어와 옵션 목록을 유지합니다. 태그의 X 버튼은 해당 값만 제거합니다. 태그 라벨을 눌러도 선택값이나 목록 상태가 바뀌지 않습니다. X 버튼과 전체 지우기 버튼은 닫힌 목록을 열지 않습니다. 읽기 전용 태그는 Badge로 표시합니다. 읽기 전용에서 +N개로 줄인 개수는 `{label} 선택 항목 N개 더 보기`라는 이름의 별도 버튼입니다. 누르면 편집용 옵션 목록은 열지 않고 선택한 항목을 모두 보여 주는 읽기 전용 목록을 열며, 이 목록에서는 값을 추가하거나 삭제할 수 없습니다. Escape를 누르면 목록을 닫고 개수 버튼으로 포커스가 돌아갑니다. `disabled`에서는 개수로 줄이지 않고 선택값을 모두 줄바꿈해 표시합니다. 화살표 버튼은 열기·닫기, 키보드는 방향키·Enter·Escape를 지원하며, `disabled`에서는 빈 공간도 반응하지 않습니다.
 
 ```tsx
 import { Icon, Select } from '@idenflu/mono-react';
