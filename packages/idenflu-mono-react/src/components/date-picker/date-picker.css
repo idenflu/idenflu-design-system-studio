@@ -134,6 +134,11 @@
   &[aria-pressed="true"] {
     background: var(--primary);
     color: var(--text-on-color);
+
+    /* 포커스 outline과 같은 색의 채움 사이에 캔버스 선을 둡니다. */
+    &:not([data-preview-end]):focus-visible {
+      box-shadow: inset 0 0 0 3px var(--canvas);
+    }
   }
 
   &[aria-current="date"]:not([aria-pressed="true"]) {

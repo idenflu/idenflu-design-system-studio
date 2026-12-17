@@ -186,7 +186,8 @@
   --border-dark: var(--color-neutral-300);
   --divider: var(--color-neutral-750);
 
-  /* Focus */
+  /* Focus moves to Blue 300 so the ring keeps 3:1 against the dark raised surface. */
+  --focus: var(--color-blue-300);
   --focus-on-danger: var(--color-red-200);
 
   /* Primary actions */

@@ -367,6 +367,10 @@ test('neutral themes keep readable text, soft field boundaries and blue focus at
     await input.focus();
     // The ring transitions in from transparent, so wait for the settled 2px --focus ring.
     await expect(input).toHaveCSS('box-shadow',`${sample.tokens['--focus']} 0px 0px 0px 2px inset`);
+    // The dark ring previously sank into the dark input at 2.57:1, so measure the painted ring against the input itself.
+    const painted=await input.evaluate(element=>({ring:getComputedStyle(element).boxShadow.match(/^rgba?\([^)]*\)/)[0],background:getComputedStyle(element).backgroundColor}));
+    expect(painted.background,`${theme} input background is opaque`).toMatch(/^rgb\(/);
+    expect(measuredRgbContrast(painted.ring,painted.background),`${theme} focus ring on the input`).toBeGreaterThanOrEqual(3);
     if(theme==='light') await openSettings(page);
   }
 });
