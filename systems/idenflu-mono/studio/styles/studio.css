@@ -1,6 +1,10 @@
 .react-studio-menu-button {
   display: none;
 }
+/* Links that use the Button appearance keep anchor navigation without the default underline. */
+.studio-button-link {
+  text-decoration: none;
+}
 .react-studio .docs-topbar {
   --control-height: 32px;
   --control-px: 8px;
@@ -111,7 +115,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) 40px;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-04);
   padding: var(--space-03) var(--space-06);
   border-top: 1px solid var(--divider);
   background: var(--surface);
@@ -180,7 +184,7 @@
   }
   .react-studio-progress-controls {
     grid-template-columns: auto minmax(0, 1fr) 32px;
-    gap: var(--space-2);
+    gap: var(--space-02);
     padding-inline: var(--space-04);
   }
   .react-studio-progress-thickness-row {
@@ -805,7 +809,7 @@
 .react-studio-size {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-04);
   flex-wrap: wrap;
 }
 .react-studio-note {
@@ -924,10 +928,12 @@
   }
   .react-studio-menu-button {
     display: inline-flex;
+    flex: none;
     min-height: 32px;
     padding: 6px 8px;
     font-size: 14px;
     line-height: 20px;
+    white-space: nowrap;
   }
   .react-studio .topbar-gallery {
     display: inline-grid;
@@ -1106,7 +1112,7 @@
 }
 .studio-grid-reference-notes {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-02);
   color: var(--text-secondary);
 }
 .studio-grid-reference-notes dt {

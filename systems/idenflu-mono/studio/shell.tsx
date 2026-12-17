@@ -597,16 +597,18 @@ export function DocumentShell({
             </a>
             <StudioSettings tooltipPosition="bottom" />
             <ThemeControl tooltipPosition="bottom" />
-            <button
+            <Button
               ref={menuButton}
-              className="button button--outline button-inline react-studio-menu-button"
-              type="button"
+              className="react-studio-menu-button"
+              variant="outline"
+              color="secondary"
+              size="sm"
               aria-controls="sidebar"
               aria-expanded={mobile && menuOpen}
               onClick={() => setMenuOpen(true)}
             >
               메뉴
-            </button>
+            </Button>
           </div>
         </header>
         <main

@@ -144,7 +144,7 @@
   margin-bottom: var(--space-10);
 }
 .doc-kicker {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-03);
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
@@ -187,7 +187,7 @@
   max-width: 680px;
 }
 .route-selection .switch-examples {
-  margin-top: var(--space-7);
+  margin-top: var(--space-07);
 }
 .route-tabs .idsTabs-root {
   max-width: 800px;
@@ -219,10 +219,10 @@
   margin-top: 0;
 }
 .route-profile .preference-row {
-  margin-top: var(--space-8);
+  margin-top: var(--space-08);
 }
 .route-overlays .overlay-result {
-  margin-top: var(--space-5);
+  margin-top: var(--space-05);
 }
 .states-layout {
   display: grid;
@@ -234,23 +234,23 @@
   margin-top: 0;
 }
 .states-layout h3 {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-03);
 }
 .states-layout .button-grid {
-  gap: calc(var(--space-unit) * 3.5) var(--space-5);
+  gap: calc(var(--space-unit) * 3.5) var(--space-05);
 }
 .states-layout .input-example + .input-example {
   margin-top: calc(var(--space-unit) * 3.5);
 }
 .route-colors .palette h3 {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--space-05);
   font-size: var(--font-size-title);
   line-height: var(--line-height-title);
 }
 .route-colors .palette-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8);
+  gap: var(--space-08);
   max-width: 800px;
 }
 .route-colors .palette-list li {
@@ -259,12 +259,12 @@
 .route-colors .color-swatch {
   width: 100%;
   height: 112px;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-03);
 }
 .route-colors .palette-list li > div {
   display: flex;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-03);
 }
 .typography-layout {
   display: grid;
@@ -371,7 +371,7 @@
   margin-top: var(--space-10);
 }
 .overview-start > h2 {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--space-02);
   font-size: var(--font-size-heading);
   line-height: var(--line-height-heading);
   font-weight: 600;
@@ -475,20 +475,20 @@
     --sidebar-width: 224px;
   }
   .sidebar-brand {
-    padding-inline: var(--space-5);
+    padding-inline: var(--space-05);
   }
   .docs-topbar {
-    padding-inline: var(--space-8);
+    padding-inline: var(--space-08);
   }
   .docs-content {
-    padding: var(--space-10) var(--space-8) 0;
+    padding: var(--space-10) var(--space-08) 0;
   }
   .docs-footer {
-    margin-inline: var(--space-8);
+    margin-inline: var(--space-08);
   }
   .route-overview .hero {
     grid-template-columns: 1fr;
-    gap: var(--space-6);
+    gap: var(--space-06);
   }
   .route-overview .hero h1 {
     font-size: calc(var(--font-size-base) + 50px);
@@ -498,14 +498,14 @@
     max-width: 480px;
   }
   .typography-layout {
-    gap: var(--space-8);
+    gap: var(--space-08);
   }
   .states-layout {
-    gap: var(--space-8);
+    gap: var(--space-08);
   }
   .overview-links {
     grid-template-columns: 1fr;
-    gap: var(--space-6);
+    gap: var(--space-06);
   }
 }
 @media (max-width: 900px) {
@@ -522,7 +522,7 @@
     transform: translateX(0);
   }
   .sidebar-brand {
-    padding: var(--space-6) var(--space-5) var(--space-5);
+    padding: var(--space-06) var(--space-05) var(--space-05);
   }
   .sidebar-brand .wordmark {
     font-size: calc(var(--font-size-base) + 3px);
@@ -538,14 +538,14 @@
   }
   .docs-topbar {
     display: block;
-    padding-block: var(--space-4) var(--space-3);
+    padding-block: var(--space-04) var(--space-03);
   }
   .mobile-brand {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-5);
-    margin-bottom: var(--space-3);
+    gap: var(--space-05);
+    margin-bottom: var(--space-03);
   }
   .mobile-brand > a {
     font-size: calc(var(--font-size-base) + 3px);
@@ -563,13 +563,13 @@
 }
 @media (max-width: 600px) {
   .docs-topbar {
-    padding-inline: var(--space-6);
+    padding-inline: var(--space-06);
   }
   .docs-content {
-    padding: var(--space-8) var(--space-6) 0;
+    padding: var(--space-08) var(--space-06) 0;
   }
   .doc-heading {
-    margin-bottom: var(--space-8);
+    margin-bottom: var(--space-08);
   }
   .doc-heading h1 {
     font-size: calc(var(--font-size-base) + 18px);
@@ -578,11 +578,11 @@
     overflow-wrap: anywhere;
   }
   .doc-description {
-    margin-top: var(--space-3);
+    margin-top: var(--space-03);
   }
   .route-overview .hero {
-    gap: var(--space-5);
-    padding-bottom: var(--space-7);
+    gap: var(--space-05);
+    padding-bottom: var(--space-07);
   }
   .route-overview .hero h1 {
     font-size: clamp(44px, 12vw, 64px);
@@ -590,18 +590,18 @@
   }
   .overview-facts {
     grid-template-columns: 1fr 1fr;
-    gap: var(--space-6) var(--space-4);
-    padding-block: var(--space-6);
+    gap: var(--space-06) var(--space-04);
+    padding-block: var(--space-06);
   }
   .overview-start {
-    margin-top: var(--space-8);
+    margin-top: var(--space-08);
   }
   .overview-start > h2 {
     font-size: calc(var(--font-size-base) + 8px);
     line-height: calc(var(--line-height-base) + 8px);
   }
   .route-colors .palette-list {
-    gap: var(--space-6) var(--space-4);
+    gap: var(--space-06) var(--space-04);
   }
   .route-colors .color-swatch {
     height: 88px;
@@ -613,15 +613,15 @@
   .typography-layout,
   .states-layout {
     grid-template-columns: 1fr;
-    gap: var(--space-8);
+    gap: var(--space-08);
   }
   .typography-layout .type-specimen {
-    margin-top: var(--space-3);
+    margin-top: var(--space-03);
     font-size: calc(var(--font-size-base) + 90px);
     line-height: calc(var(--line-height-base) + 94px);
   }
   .route-selection .selection-grid {
-    gap: var(--space-5);
+    gap: var(--space-05);
   }
   .page-pagination {
     margin-top: var(--space-10);
@@ -633,6 +633,15 @@
     gap: var(--space-01) var(--space-06);
     margin-inline: var(--space-06);
     padding-block: var(--space-04) var(--space-06);
+  }
+}
+/* The narrowest phones share the topbar's 16px inset so size comparisons fit without scrolling. */
+@media (max-width: 340px) {
+  .docs-content {
+    padding-inline: var(--space-04);
+  }
+  .docs-footer {
+    margin-inline: var(--space-04);
   }
 }
 
@@ -765,7 +774,7 @@
   display: grid;
   grid-template-columns: 112px minmax(0, 1fr);
   gap: var(--space-04);
-  padding-block: var(--space-3);
+  padding-block: var(--space-03);
   border-bottom: 1px solid var(--border);
 }
 .guide-facts dt {

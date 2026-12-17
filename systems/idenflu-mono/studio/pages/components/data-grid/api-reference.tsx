@@ -421,7 +421,7 @@ const filters: DataGridFilters = {
           ['--selected-surface / --surface-hover', '선택 행 / 선택하지 않은 행의 hover 배경입니다. 고정 셀까지 같은 배경을 적용합니다.'],
           ['--primary / --focus-on-light / --danger-text', '활성 정렬·너비 핸들 / 키보드 포커스 / 편집 검증 오류의 색입니다.'],
           ['--font-size-body / --line-height-body / --font-size-caption', '기본 글자 크기·줄 높이와 보조 안내·편집 오류의 글자 크기입니다.'],
-          ['--space-1 ~ --space-4 / --space-8', '도구 간격, 툴바·푸터·필터·선택 셀의 여백, 빈 상태 안내의 여백에 사용합니다.'],
+          ['--space-01 ~ --space-04 / --space-08','도구 간격, 툴바·푸터·필터·선택 셀의 여백, 빈 상태 안내의 여백에 사용합니다.'],
           ['--icon-size / --control-height', '밀도 아이콘 크기 / 편집 저장·취소 버튼의 높이입니다.'],
         ]} />
       </div>

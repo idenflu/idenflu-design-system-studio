@@ -113,7 +113,7 @@ export function SizeDemos() {
               <div
                 style={{
                   minHeight:
-                    "calc(var(--size-lg-height) + var(--line-height-control) + var(--space-2))",
+                    "calc(var(--size-lg-height) + var(--line-height-control) + var(--space-02))",
                 }}
               >
                 <TextField
@@ -125,7 +125,7 @@ export function SizeDemos() {
               <div
                 style={{
                   minHeight:
-                    "calc(var(--size-lg-height) + var(--line-height-control) + var(--space-2))",
+                    "calc(var(--size-lg-height) + var(--line-height-control) + var(--space-02))",
                 }}
               >
                 <Select

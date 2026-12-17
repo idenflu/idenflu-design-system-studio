@@ -10,17 +10,17 @@ function ProjectInfoBox() {
     aria-label="프로젝트 정보"
     display="flex"
     flexDirection="column"
-    gap="var(--space-2)"
-    padding="var(--space-4)"
-    pt="var(--space-2)"
+    gap="var(--space-02)"
+    padding="var(--space-04)"
+    pt="var(--space-02)"
     pb={12}
-    pr="var(--space-3)"
+    pr="var(--space-03)"
     pl={20}
     margin={4}
     mt={8}
     mb={16}
     ml={6}
-    mr="var(--space-2)"
+    mr="var(--space-02)"
     backgroundColor="var(--surface-raised)"
     border="1px solid var(--border)"
   >

@@ -54,13 +54,13 @@ export function AvatarDemos() {
         description="크기별 이니셜과 사용자를 지정하지 않은 기본 아이콘을 비교합니다."
       >
         <AvatarExamples shape="square" />
-        <ExampleSource id="doc-components-avatar-section-4" code={usage} />
       </Section>
       <Section
         title="원형 아바타"
-        description="같은 크기와 색상을 원형으로 사용할 수 있습니다."
+        description='variant="circle"을 지정하면 같은 크기와 색상을 원형으로 사용할 수 있습니다.'
       >
         <AvatarExamples shape="circle" />
+        <ExampleSource id="doc-components-avatar-section-4" code={usage} />
       </Section>
       <Section
         title="아바타 그룹"
@@ -118,5 +118,5 @@ export const usage = `import { Avatar } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
 
 export function AvatarExample() {
-  return <Avatar size="md" shape="circle" role="img" aria-label="김민수">김</Avatar>;
+  return <Avatar size="md" variant="circle" role="img" aria-label="김민수">김</Avatar>;
 }`;

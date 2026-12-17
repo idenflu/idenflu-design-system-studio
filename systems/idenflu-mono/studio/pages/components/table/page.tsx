@@ -285,7 +285,7 @@ function FillHeightTableDemo() {
           display: "flex",
           flexDirection: "column",
           height: "min(300px, 60vh)",
-          gap: "var(--space-3)",
+          gap: "var(--space-03)",
         }}
       >
         <div className="react-studio-table-toolbar">

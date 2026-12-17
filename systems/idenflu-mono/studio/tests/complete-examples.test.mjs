@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {requirePackage,packageRoot,publicAliases} from '../scripts/runtime.mjs';
 import {createCompleteExamples,completeExampleEntries} from '../scripts/complete-examples.mjs';
 import {checkCompleteExamples} from '../scripts/check-complete-examples.mjs';
+import {collectInlineExamples} from '../scripts/inline-examples.mjs';
 
 const {build}=requirePackage('esbuild');
 const {JSDOM}=requirePackage('jsdom');
@@ -19,8 +20,8 @@ const {createRoot}=requirePackage('react-dom/client');
 const examples=await createCompleteExamples();
 const temporary=await mkdtemp(join(tmpdir(),'mono-studio-copied-examples-'));
 const components=new Map();
-for(const [route,code] of Object.entries(examples)) {
-  const filename=join(temporary,route.replaceAll('/','-')+'.mjs');
+async function compile(route,code) {
+  const filename=join(temporary,route.replaceAll(/[/:]/g,'-')+'.mjs');
   const executable=code.replace(/^import '@idenflu\/mono-react\/[^']+\.css';$/gm,'');
   const result=await build({
     stdin:{contents:executable,loader:'tsx',resolveDir:temporary},
@@ -33,15 +34,16 @@ for(const [route,code] of Object.entries(examples)) {
     }}],
   });
   await writeFile(filename,result.outputFiles[0].text);
-  const module=await import(pathToFileURL(filename).href);
-  components.set(route,module[completeExampleEntries[route][2]]);
+  return import(pathToFileURL(filename).href);
 }
+for(const [route,code] of Object.entries(examples)) components.set(route,(await compile(route,code))[completeExampleEntries[route][2]]);
+const inlineExamples=await collectInlineExamples();
 after(async()=>{await rm(temporary,{recursive:true,force:true});dom.window.close();});
 
-async function mount(route) {
+async function mount(route,component=components.get(route)) {
   const container=document.createElement('div');document.body.append(container);
   const reactRoot=createRoot(container);
-  await React.act(async()=>reactRoot.render(React.createElement(components.get(route))));
+  await React.act(async()=>reactRoot.render(React.createElement(component)));
   return {container,async dispose(){await React.act(async()=>reactRoot.unmount());container.remove();}};
 }
 async function click(node) {assert.ok(node);await React.act(async()=>node.click());}
@@ -59,6 +61,38 @@ test('all complete examples typecheck against public package declarations and ha
     assert.match(code,/const exampleStyles/);
   }
   assert.throws(()=>checkCompleteExamples({'broken':'export function Broken() { return <MissingComponent />; }'}),/MissingComponent/);
+});
+
+test('inline copy examples in Studio pages typecheck against public package declarations',async()=>{
+  const entries=Object.entries(inlineExamples);
+  assert.ok(entries.length>=30,`인라인 복사 예제 ${entries.length}개`);
+  assert.equal(checkCompleteExamples(inlineExamples),entries.length);
+  for(const [source,code] of entries) assert.doesNotMatch(code,/from\s+['"]\./,source);
+  // Template substitutions are resolved, so the checked code is the copied code.
+  const codeBlock=entries.find(([source])=>source.startsWith('pages/components/code-block/'));
+  assert.match(codeBlock[1],/code=\{"\{\\"targets\\"/);
+  // An unknown prop such as the former Avatar shape fails the check.
+  const avatar=entries.find(([source])=>source.startsWith('pages/components/avatar/'))[1];
+  assert.match(avatar,/<Avatar size="md" variant="circle"/);
+  assert.throws(()=>checkCompleteExamples({'avatar-shape':avatar.replace('variant="circle"','shape="circle"')}),/shape/);
+});
+
+test('inline example collection fails on substitutions it cannot resolve',async()=>{
+  const folder=await mkdtemp(join(tmpdir(),'mono-studio-inline-examples-'));
+  try {
+    await writeFile(join(folder,'page.tsx'),"const label = String(Date.now());\nexport const code = `import { Button } from '@idenflu/mono-react';\nexport function Example() { return <Button>${label}</Button>; }`;\n");
+    // The error names the unresolved expression where it is declared.
+    await assert.rejects(collectInlineExamples(folder),/: page\.tsx:1 String\(Date\.now\(\)\)$/);
+  }finally{await rm(folder,{recursive:true,force:true});}
+});
+
+test('copied Avatar example renders the circle variant',async()=>{
+  const [source,code]=Object.entries(inlineExamples).find(([key])=>key.startsWith('pages/components/avatar/'));
+  const f=await mount(source,(await compile(source,code)).AvatarExample);try {
+    const avatar=f.container.querySelector('[role="img"][aria-label="김민수"]');
+    assert.ok(avatar.classList.contains('idsAvatar-circle'));
+    assert.equal(avatar.hasAttribute('shape'),false);
+  }finally{await f.dispose();}
 });
 
 test('every copied example mounts using only the package and its included local styles',async()=>{

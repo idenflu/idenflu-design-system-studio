@@ -6,6 +6,7 @@ import { componentStyleFiles, documentStyles } from './styles.mjs';
 import { browserAliases, packageModules, packageRequire, packageRoot, studioRoot as studio } from './runtime.mjs';
 import { createCompleteExamples } from './complete-examples.mjs';
 import { checkCompleteExamples } from './check-complete-examples.mjs';
+import { collectInlineExamples } from './inline-examples.mjs';
 const { build } = packageRequire('esbuild');
 const { JSDOM } = packageRequire('jsdom');
 const system = resolve(studio, '..');
@@ -45,7 +46,8 @@ export async function buildStudio(destination = resolve(system, 'docs-dist'), { 
   sprite.window.close();
   await writeFile(resolve(metadata, 'sprite-icons.json'), JSON.stringify(spriteIcons, null, 2));
   const examples=await createCompleteExamples();
-  checkCompleteExamples(examples);
+  // Inline copy code in pages is checked with the generated examples against the public types.
+  checkCompleteExamples({ ...examples, ...await collectInlineExamples() });
   await writeFile(resolve(metadata, 'complete-examples.json'), JSON.stringify(examples, null, 2));
   const result = await build({
     entryPoints: [resolve(studio, 'app.tsx')], outfile: 'app.js', bundle: true, write: false,

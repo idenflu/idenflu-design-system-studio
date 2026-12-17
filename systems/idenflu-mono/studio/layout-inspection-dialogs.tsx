@@ -140,6 +140,7 @@ export function InspectionEditor({
         if (!value) onClose();
       }}
       variant="divided"
+      size="md"
       className="inspection-editor"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-description`}

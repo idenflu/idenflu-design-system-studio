@@ -1,6 +1,7 @@
 import { ExampleSource } from "../../../components/ExampleSource";
 import { Grid, Badge, Card, CardTitle, CardDescription, CardLabel, CardFooter, Icon } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
+import { ButtonLink } from "../../../components/ButtonLink";
 import { APIReference } from "./api-reference";
 
 export function CardDemos() {
@@ -53,12 +54,9 @@ export function CardDemos() {
             자주 쓰는 UI 요소와 사용 예시를 확인합니다.
           </CardDescription>
           <CardFooter>
-            <a
-              className="button button--outline button-inline"
-              href="#/components/buttons"
-            >
+            <ButtonLink variant="outline" href="#/components/buttons">
               컴포넌트 보기 <Icon name="arrow-right" />
-            </a>
+            </ButtonLink>
           </CardFooter>
         </Card>
       </Section>

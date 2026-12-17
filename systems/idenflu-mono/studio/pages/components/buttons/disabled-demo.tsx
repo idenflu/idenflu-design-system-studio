@@ -45,7 +45,12 @@ export const ButtonDisabledDemos = () => {
       title="비활성 상태"
       description="버튼 유형을 구분할 수 있도록 채움·테두리·텍스트의 형태를 유지합니다. 비활성 버튼은 클릭과 키보드 포커스에서 제외하며 hover·눌림 효과를 적용하지 않습니다."
     >
-      <Grid display="grid" gridTemplateColumns="repeat(3, 1fr)" gap={4}>
+      {/* Fit columns to the document width so narrow screens stack the variants instead of squeezing their buttons. */}
+      <Grid
+        display="grid"
+        gridTemplateColumns="repeat(auto-fit, minmax(min(100%, 256px), 1fr))"
+        gap={4}
+      >
         {variants.map(({ value, label, description, color }) => (
           <Box
             key={value}
@@ -59,7 +64,7 @@ export const ButtonDisabledDemos = () => {
             border="1px solid var(--border-subtle)"
           >
             <h3 className="react-studio-example-title">{label}</h3>
-            <Box display="flex" gap={12}>
+            <Box display="flex" flexWrap="wrap" alignItems="center" gap={12}>
               <Button
                 variant={value}
                 color={color}

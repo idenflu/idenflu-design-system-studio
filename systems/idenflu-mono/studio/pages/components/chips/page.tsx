@@ -228,7 +228,7 @@ export function ChipDemos() {
           <div
             className="react-studio-row"
             style={{
-              padding: "var(--space-2)",
+              padding: "var(--space-02)",
               border: "1px solid var(--control-border)",
               borderRadius: "var(--control-radius)",
               background: "var(--field-background)",

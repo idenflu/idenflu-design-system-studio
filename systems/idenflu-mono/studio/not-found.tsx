@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { ButtonLink } from './components/ButtonLink';
 
 // Rendered inside the document shell when the hash names no document; the shell heading carries the title.
 export function DocumentNotFound() {
@@ -10,9 +11,9 @@ export function DocumentNotFound() {
       <li>왼쪽 메뉴나 문서 검색(<kbd>/</kbd>)으로 문서를 찾을 수 있습니다.</li>
     </ul>
     <div className="studio-not-found-links">
-      <a className="button button-inline" href="#/overview">Overview</a>
-      <a className="button button--outline button-inline" href="#/components/buttons">컴포넌트</a>
-      <a className="button button--outline button-inline" href="#/patterns/form/basic">패턴</a>
+      <ButtonLink href="#/overview">Overview</ButtonLink>
+      <ButtonLink variant="outline" href="#/components/buttons">컴포넌트</ButtonLink>
+      <ButtonLink variant="outline" href="#/patterns/form/basic">패턴</ButtonLink>
     </div>
   </section>;
 }
@@ -32,8 +33,8 @@ export function LayoutNotFound({layout}: {layout:string}) {
         {layouts.map(item => <li key={item.value}><a href={`?layout=${item.value}`}><strong>{item.value}</strong><span>{item.title} · {item.description}</span></a></li>)}
       </ul>
       <div className="studio-not-found-links">
-        <a className="button button--outline button-inline" href="./index.html#/overview">문서로 이동</a>
-        <a className="button button--outline button-inline" href="./index.html#/patterns/layout">Layout 패턴 문서</a>
+        <ButtonLink variant="outline" href="./index.html#/overview">문서로 이동</ButtonLink>
+        <ButtonLink variant="outline" href="./index.html#/patterns/layout">Layout 패턴 문서</ButtonLink>
       </div>
     </section>
   </main>;

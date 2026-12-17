@@ -53,12 +53,14 @@ export const ButtonGroupDemos = () => {
         title="크기"
         description="ButtonGroup의 size로 버튼 높이, 좌우 여백, 아이콘 크기를 함께 조정합니다. 그룹에 지정한 크기가 개별 버튼의 size보다 우선합니다."
       >
-        <Box display="flex" gap={12}>
+        {/* Wrap sizes onto the next line on narrow screens; each group keeps its own width so labels stay on one line. */}
+        <Box display="flex" flexWrap="wrap" rowGap={16} columnGap={12}>
           {sizes.map((size) => (
             <Box
               display="flex"
               flexDirection="column"
               justifyContent="center"
+              flexShrink={0}
               gap={8}
               key={size}
             >

@@ -46,13 +46,13 @@ export const usage = `import { Divider } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
 
 export function DividerExample() {
-  return <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+  return <div style={{ display: 'grid', gap: 'var(--space-04)' }}>
     <p>프로젝트 정보</p>
     <Divider />
     <p>공유 설정</p>
     <Divider align="start" label="추가 정보" />
     <Divider variant="dashed" decorative />
-    <div style={{ display: 'flex', gap: 'var(--space-4)' }}>
+    <div style={{ display: 'flex', gap: 'var(--space-04)' }}>
       <span>디자인 팀</span>
       <Divider orientation="vertical" />
       <span>문서 3개</span>
