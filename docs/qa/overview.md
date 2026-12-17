@@ -6,6 +6,8 @@
 
 | 범위 | 검사 위치 |
 | --- | --- |
+| main 핵심 브라우저 검사 | [Chromium 핵심 검사 설정](../../playwright.smoke.config.cjs), `npm run test:smoke` |
+| 게시용 격리 빌드와 동일 파일의 React 18·19 설치 검증 | [격리 빌드](../../scripts/test-package-isolation.mjs), `npm run test:package-isolation -- --release` |
 | 설정 값·저장·복원·색상 파생과 결정적 빌드 | [루트 Node 검사](../../tests/) |
 | 컴포넌트 값·이벤트·폼 초기화·다중 인스턴스·정리 | [React 단위 검사](../../packages/idenflu-mono-react/tests/) |
 | 문서·업무 예제·복사 코드의 상태와 계약 | [Studio Node 검사](../../systems/idenflu-mono/studio/tests/), `npm run test:studio` |

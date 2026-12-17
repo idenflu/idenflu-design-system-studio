@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -13,17 +14,15 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const consumerStyles = ['normalize.css', 'tokens.css', 'base.css', 'styles.css', 'fields.css', 'theme.css'];
 const styleImports = consumerStyles.map(name => `import '@idenflu/mono-react/${name}';`).join('\n');
 
-export async function verifyInstalledPackage({ reactVersion, build = false, saveTarball } = {}) {
-  const metadata = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
-  const version = reactVersion ?? metadata.devDependencies.react;
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('React 버전은 18.3.1처럼 지정하세요.');
+export async function verifyInstalledPackage({ reactVersions, packFrom = packageRoot, build = false, saveTarball } = {}) {
+  const metadata = JSON.parse(await readFile(join(packFrom, 'package.json'), 'utf8'));
+  const versions = reactVersions ?? [metadata.devDependencies.react];
+  if (!versions.length || versions.some(version => !/^\d+\.\d+\.\d+$/.test(version))) throw new Error('React 버전은 18.3.1처럼 지정하세요.');
   const temporary = await realpath(await mkdtemp(join(tmpdir(), 'mono-react-package-')));
-  const consumer = join(temporary, 'consumer');
-  await mkdir(consumer);
   const env = { ...process.env, NODE_ENV: 'development', npm_config_cache: join(temporary, '.npm-cache'), npm_config_registry: 'https://registry.npmjs.org' };
   // Do not let an inherited NODE_PATH resolve the workspace's React or runtime dependencies.
   delete env.NODE_PATH;
-  const run = (command, args, { cwd = consumer, capture = false } = {}) => {
+  const run = (command, args, { cwd, capture = false }) => {
     const result = spawnSync(command, args, { cwd, env, encoding: 'utf8', maxBuffer: 10 * 1024 * 1024, timeout: 300_000 });
     if (!capture && result.stdout) process.stdout.write(result.stdout);
     if (result.stderr) process.stderr.write(result.stderr);
@@ -32,47 +31,66 @@ export async function verifyInstalledPackage({ reactVersion, build = false, save
     return result.stdout;
   };
   try {
-    if (build) run(process.execPath, [join(packageRoot, 'scripts/build.mjs')], { cwd: packageRoot });
-    const [packed] = JSON.parse(run(npm, ['pack', '--json', '--ignore-scripts', '--pack-destination', temporary], { cwd: packageRoot, capture: true }));
+    if (build) run(process.execPath, [join(packFrom, 'scripts/build.mjs')], { cwd: packFrom });
+    const [packed] = JSON.parse(run(npm, ['pack', '--json', '--ignore-scripts', '--pack-destination', temporary], { cwd: packFrom, capture: true }));
+    assert.equal(packed.version, metadata.version);
+    assert.equal(packed.name, metadata.name);
     for (const name of [...consumerStyles, 'reset.css']) {
       assert.ok(packed.files.some(file => file.path === `dist/${name}`), `tarball includes ${name}`);
     }
     assert.ok(packed.files.every(file => !/^(?:src|studio|node_modules)\//.test(file.path)), 'tarball excludes implementation and Studio sources');
-    const typeMajor = version.split('.')[0];
-    await writeFile(join(consumer, 'package.json'), JSON.stringify({
-      private: true,
-      type: 'module',
-      dependencies: { '@idenflu/mono-react': `file:${join(temporary, packed.filename)}`, react: version, 'react-dom': version },
-      devDependencies: { '@types/react': `^${typeMajor}.0.0`, '@types/react-dom': `^${typeMajor}.0.0` },
-    }, null, 2));
-    // npm installs the actual release tarball and all runtime dependencies. Nothing
-    // is copied into node_modules or resolved through a workspace alias.
-    run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false']);
-    run(npm, ['ls', '--all']);
-    const installed = join(consumer, 'node_modules/@idenflu/mono-react');
-    assert.equal((await lstat(installed)).isSymbolicLink(), false, 'package installation is not a workspace symlink');
-    assert.equal(await realpath(installed), installed);
-
-    const fixture = join(consumer, 'package-consumer.fixture.cjs');
-    await cp(join(packageRoot, 'tests/package-consumer.fixture.cjs'), fixture);
-    for (const format of ['esm', 'cjs']) run(process.execPath, [fixture, `--format=${format}`]);
-    await verifyConsumerTypes(consumer, run);
-    await verifyConsumerBundle(consumer);
-
-    const hydrationFixture = join(consumer, 'ssr-hydration.fixture.cjs');
-    await cp(join(packageRoot, 'tests/ssr-hydration.fixture.cjs'), hydrationFixture);
-    for (const format of ['esm', 'cjs']) {
-      const shared = [`--format=${format}`, `--markup=${join(consumer, `${format}-ssr.html`)}`, `--jsdom-from=${join(packageRoot, 'package.json')}`];
-      // Server and hydration run in independent processes so browser feature
-      // detection and useLayoutEffect decisions cannot leak between modes.
-      run(process.execPath, [hydrationFixture, '--mode=ssr', ...shared]);
-      run(process.execPath, [hydrationFixture, '--mode=hydrate', ...shared]);
+    // Pack once. Every React version installs these exact bytes in its own project.
+    const archive = join(temporary, packed.filename);
+    for (const version of versions) {
+      const consumer = join(temporary, 'consumer-' + version);
+      await mkdir(consumer);
+      await verifyConsumer(consumer, archive, packed.version, version, (command, args) => run(command, args, { cwd: consumer }));
     }
-    if (saveTarball) await copyFile(join(temporary, packed.filename), saveTarball);
-    console.log(`React ${version}: 실제 tarball 설치, ESM/CJS, 타입, CSS·자산 번들, SSR/hydration 통과`);
+    const digest = createHash('sha512').update(await readFile(archive)).digest('base64');
+    assert.equal('sha512-' + digest, packed.integrity, 'the tested archive must match npm pack');
+    if (saveTarball) await copyFile(archive, saveTarball);
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }
+}
+
+async function verifyConsumer(consumer, archive, packageVersion, version, run) {
+  const typeMajor = version.split('.')[0];
+  await writeFile(join(consumer, 'package.json'), JSON.stringify({
+    private: true,
+    type: 'module',
+    dependencies: { '@idenflu/mono-react': `file:${archive}`, react: version, 'react-dom': version },
+    devDependencies: { '@types/react': `^${typeMajor}.0.0`, '@types/react-dom': `^${typeMajor}.0.0` },
+  }, null, 2));
+  // npm installs the actual release tarball and all runtime dependencies. Nothing
+  // is copied into node_modules or resolved through a workspace alias.
+  run(npm, ['install', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false']);
+  run(npm, ['ls', '--all']);
+  const installed = join(consumer, 'node_modules/@idenflu/mono-react');
+  assert.equal((await lstat(installed)).isSymbolicLink(), false, 'package installation is not a workspace symlink');
+  assert.equal(await realpath(installed), installed);
+  const installedVersion = async name =>
+    JSON.parse(await readFile(join(consumer, 'node_modules', name, 'package.json'), 'utf8')).version;
+  assert.equal(await installedVersion('@idenflu/mono-react'), packageVersion);
+  assert.equal(await installedVersion('react'), version);
+  assert.equal(await installedVersion('react-dom'), version);
+
+  const fixture = join(consumer, 'package-consumer.fixture.cjs');
+  await cp(join(packageRoot, 'tests/package-consumer.fixture.cjs'), fixture);
+  for (const format of ['esm', 'cjs']) run(process.execPath, [fixture, `--format=${format}`]);
+  await verifyConsumerTypes(consumer, run);
+  await verifyConsumerBundle(consumer);
+
+  const hydrationFixture = join(consumer, 'ssr-hydration.fixture.cjs');
+  await cp(join(packageRoot, 'tests/ssr-hydration.fixture.cjs'), hydrationFixture);
+  for (const format of ['esm', 'cjs']) {
+    const shared = [`--format=${format}`, `--markup=${join(consumer, `${format}-ssr.html`)}`, `--jsdom-from=${join(packageRoot, 'package.json')}`];
+    // Server and hydration run in independent processes so browser feature
+    // detection and useLayoutEffect decisions cannot leak between modes.
+    run(process.execPath, [hydrationFixture, '--mode=ssr', ...shared]);
+    run(process.execPath, [hydrationFixture, '--mode=hydrate', ...shared]);
+  }
+  console.log(`React ${version}: 실제 tarball 설치, ESM/CJS, 타입, CSS·자산 번들, SSR/hydration 통과`);
 }
 
 async function verifyConsumerTypes(consumer, run) {

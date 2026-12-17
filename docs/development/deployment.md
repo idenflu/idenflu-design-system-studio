@@ -49,11 +49,10 @@ git switch dev
 
 ## React 패키지 게시
 
-루트와 `packages/idenflu-mono-react/`의 의존성을 설치하고 [전체 검사](testing.md)를 통과한 뒤 패키지 구성을 확인합니다.
+로컬에서 게시 전 설치 검사를 재현하려면 루트와 `packages/idenflu-mono-react/`의 의존성을 설치한 뒤 다음 명령을 사용합니다. 정식 게시에는 [대상 커밋의 품질 검사](testing.md#품질-ci) 결과를 사용합니다.
 
 ```sh
-npm pack ./packages/idenflu-mono-react --dry-run
-npm run test:package
+npm run test:package-isolation -- --release
 ```
 
 빌드 결과에 ESM·CommonJS, TypeScript 선언, 개별 React 아이콘과 참조하는 에셋 및 에셋 라이선스가 포함됩니다. CSS는 `styles.css`와 `normalize.css`를 공개 경로로 제공합니다. `base.css`, `tokens.css`, `fields.css`, `theme.css`, `reset.css`는 `styles.css`에 합치지 않는 제거 예정 산출물로 같은 공개 경로에 따로 복사합니다. 개발 시 참조 대상은 [deprecated 스타일](deprecated-styles.md)을 따릅니다. 에셋은 `packages/idenflu-mono-react/assets/`에서 복사합니다.
@@ -68,7 +67,9 @@ npm run test:package
 
 이후에는 `release`의 `release.json`과 직전 태그 `mono-react-vX.Y.Z`, 레지스트리 버전 및 패키지의 SHA-512를 대조합니다. 이전 원본 SHA 이후부터 이번 실행의 `main` SHA까지 일반 커밋을 수집합니다. `feat`, `fix`, `docs` 및 기타 변경을 분류하고 `!` 또는 본문의 `BREAKING CHANGE`를 호환성 변경에 표시합니다.
 
-임시 작업 디렉터리에서 대상 소스의 의존성을 유지하며 루트와 React 패키지의 `package.json` 및 `package-lock.json`을 갱신합니다. 이전 누적 변경 이력에 새 버전을 추가합니다. `check:changelog`, 타입, 빌드, 단위·격리 검사와 패키징을 거쳐 실제 배포 파일을 임시 앱에 설치하고 ESM·CJS·타입·CSS·에셋·SSR·hydration을 검증합니다.
+임시 작업 디렉터리에서 대상 소스의 의존성을 유지하며 루트와 React 패키지의 `package.json` 및 `package-lock.json`을 갱신합니다. 이전 누적 변경 이력에 새 버전을 추가합니다. `check:changelog`로 변경 이력을 확인합니다. 원본 커밋에서 통과한 타입·단위·브라우저 검사 결과는 재사용합니다.
+
+문서와 예제가 없는 임시 폴더에서 새 버전으로 빌드하고 `npm pack`으로 파일 하나를 만듭니다. 같은 파일을 React 18.3.1과 19.2.0 임시 앱에 각각 설치하고 ESM·CJS·타입·CSS·에셋·SSR·hydration을 검증합니다. 두 앱에서 설치한 버전과 검증 후 파일의 SHA-512를 확인한 뒤에만 게시 단계로 진행합니다.
 
 CI가 원격 브랜치를 재확인한 후 준비 커밋을 `release`에만 올립니다. 검증한 파일을 그대로 게시하고 레지스트리의 버전과 해시를 다시 확인합니다. 태그는 준비 커밋을 가리킵니다. 같은 변경 이력으로 GitHub Release를 만들고, KST 게시일·원본 SHA·게시 커밋·실행 링크를 후속 커밋에 기록합니다. `main`과 `dev`는 변경하지 않습니다.
 

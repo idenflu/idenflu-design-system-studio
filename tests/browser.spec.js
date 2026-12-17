@@ -83,7 +83,7 @@ test('tooltip delays pointer enter and leave and cancels pending actions', async
   await expect(tooltip).toBeHidden();
 });
 
-test('built React documentation works without the legacy HTML runtime', async ({ page }) => {
+test('built React documentation works without the legacy HTML runtime', {tag:'@smoke'}, async ({ page }) => {
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/dist/systems/idenflu-mono/index.html#/components/select');
@@ -126,8 +126,27 @@ for (const prefix of ['', '/dist']) {
   });
 }
 
+test('built Studio switches theme and restores it on reload', {tag:'@smoke'}, async ({page}) => {
+  await page.goto('/dist/systems/idenflu-mono/index.html#/components/buttons');
+  const root = page.locator('html');
+  const canvas = () => root.evaluate(node => getComputedStyle(node).getPropertyValue('--canvas').trim());
+  await expect(root).toHaveAttribute('data-theme', 'light');
+  const light = await canvas();
+  expect(light).toBeTruthy();
+  await page.getByRole('button', {name:'다크 모드로 전환'}).click();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(canvas).toMatch(/^#[\da-f]{6}$/i);
+  const dark = await canvas();
+  expect(dark).not.toBe(light);
+  await page.reload();
+  await expect(page.getByRole('button', {name:'라이트 모드로 전환'})).toBeVisible();
+  await expect(root).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(canvas).toBe(dark);
+});
+
 for (const prefix of ['', '/dist']) {
-  test(`root gallery opens the current mono components (${prefix || 'dev'})`, {tag:'@mobile'}, async ({page,isMobile}) => {
+  const tags = prefix ? ['@mobile', '@smoke', '@smokeMobile'] : ['@mobile'];
+  test(`root gallery opens the current mono components (${prefix || 'dev'})`, {tag:tags}, async ({page,isMobile}) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${prefix}/index.html`);
@@ -145,6 +164,11 @@ for (const prefix of ['', '/dist']) {
       await expect(page.locator(`[data-route="${route}"]`)).toBeVisible();
       await expect(page.getByRole('heading', {level:1})).toHaveText(title);
       await expect(page.getByRole('heading', {level:1})).toBeFocused();
+      if (isMobile) {
+        await expect(page.getByRole('dialog', {name:'문서 메뉴'})).toBeHidden();
+        await expect.poll(() => page.evaluate(() =>
+          document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+      }
     }
     expect(errors).toEqual([]);
   });

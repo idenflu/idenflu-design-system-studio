@@ -113,7 +113,7 @@ export async function runRelease({ git, services, repo, sha, ref, bump, run, fir
       commit = candidate.commit;
       const verified = git.readState(commit);
       requireThat(verified.status === 'ready' && verified.integrity === state.integrity, '게시 후보 검증 실패');
-      log('버전·변경 이력, 빌드, 단위·격리 검사와 임시 앱 설치 통과');
+      log('버전·변경 이력, 격리 빌드와 React 18·19 앱 설치 검증 통과');
       ensureAvailable(services.registry(), previous, version);
       checkBranches(git, main, tip);
       requireThat(!git.tag(tag), '검증 중 태그가 생성되었습니다.');

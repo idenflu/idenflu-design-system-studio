@@ -99,7 +99,7 @@ test('split styles preserve type defaults, theme tokens and forced-color overrid
   ]);
 });
 
-test('Button fits its content unless fullWidth is set', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
+test('Button fits its content unless fullWidth is set', {tag:['@theme','@mobile','@smoke']}, async ({page}, testInfo) => {
   const layouts = ['grid', 'flex'].map(display => h(C.Box, {
     key:display, 'data-case':display, display, flexDirection:'column', gap:8,
   },
@@ -291,7 +291,7 @@ test('Tree styles its branches and item states with the public stylesheet', {tag
   await expect(tree.locator('.idsTree-summary[aria-disabled="true"]')).toBeFocused();
 });
 
-test('Select uses shared sizes and styles its states with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('Select uses shared sizes and styles its states with the public stylesheet', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   const options = [{value:'one', label:'디자인'}];
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.Select, {options, label:'담당 팀', size:'sm', className:'team-select', error:'팀을 선택하세요', popupStrategy:'fixed'}),
@@ -479,7 +479,7 @@ test('FileUpload styles its controls and states with the public stylesheet', {ta
   await expect(error).toHaveCount(0);
 });
 
-test('DropdownMenu styles and navigates items with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('DropdownMenu styles and navigates items with only the public stylesheet', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   await mount(page, testInfo, '<div id="dropdown-fixture"></div>', addPublicStyles);
   await page.locator('head').evaluate(head => {
     const viewport = head.ownerDocument.createElement('meta');
@@ -1350,7 +1350,7 @@ test('NumberField metadata need no Studio typography or reset', {tag:['@theme','
   await expect(page.locator('.data-state')).toHaveCSS('row-gap','16px');
 });
 
-test('TextField and NumberField share input alignment and grouped control styles', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('TextField and NumberField share input alignment and grouped control styles', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   const markup = renderToStaticMarkup(h(React.Fragment, null,
     h(C.NumberField, {label:'기본값', defaultValue:'12'}),
     h(C.NumberField, {label:'시작 정렬', defaultValue:'12', alignment:'start', size:'sm', prefix:'약', suffix:'이상', unit:'명'}),
@@ -1494,7 +1494,7 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   expect(scroll.drawer).toBe(0);
 });
 
-test('Dialog and Drawer direct headers align copy and the close button with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('Dialog and Drawer direct headers align copy and the close button with only the public stylesheet', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   await mount(page, testInfo, '<div id="dialog-header-fixture"></div>', addPublicStyles);
   await page.locator('head').evaluate(head => {
     const viewport = head.ownerDocument.createElement('meta');
@@ -2325,7 +2325,7 @@ test('bounded tables keep the vertical scrollbar between the header and footer',
   await expect(firstCell).toHaveCSS('border-bottom-color', sectionColor);
 });
 
-test('DataGrid uses independent control sizes and semantic slots with only public styles', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('DataGrid uses independent control sizes and semantic slots with only public styles', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   const columns = [
     {id:'name',header:'이름',accessor:row=>row.name,pinned:'start',filter:'text',editable:true,width:160},
     {id:'amount',header:'수량',accessor:row=>row.amount,filter:'number',width:180},
@@ -2404,7 +2404,7 @@ test('virtualized DataGrid fills a tall flex parent and can scroll to the final 
   }).toBe(1);
 });
 
-test('Popover styles and restores focus with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+test('Popover styles and restores focus with only the public stylesheet', {tag:['@theme','@mobile','@smoke']}, async ({page},testInfo) => {
   await mount(page, testInfo, '<div id="popover-fixture"></div>', addPublicStyles);
   await page.locator('head').evaluate(head => {
     const viewport = head.ownerDocument.createElement('meta');

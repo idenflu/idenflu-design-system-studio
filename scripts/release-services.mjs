@@ -23,11 +23,7 @@ export function validatePackage(folder, archive) {
   });
   npm(folder, ['run', 'check:changelog']);
   npm(component, ['ci']);
-  npm(component, ['run', 'typecheck']);
-  npm(component, ['test']); // Builds before testing.
-  npm(folder, ['run', 'test:package-isolation']);
-  npm(component, ['pack', '--dry-run', '--ignore-scripts']);
-  npm(folder, ['run', 'test:package', '--', '--skip-build'], { RELEASE_TARBALL: archive });
+  npm(folder, ['run', 'test:package-isolation', '--', '--release'], { RELEASE_TARBALL: archive });
 }
 
 export function githubServices(repo, token) {

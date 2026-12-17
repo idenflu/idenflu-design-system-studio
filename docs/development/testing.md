@@ -2,7 +2,7 @@
 
 [로컬 개발 안내](local-development.md)에 따라 루트와 React 패키지 의존성을 설치합니다. 아래 명령은 저장소 루트에서 실행합니다.
 
-## 전체 검사
+## 로컬 전체 검사
 
 ```sh
 npm run check
@@ -71,14 +71,25 @@ npm run test:visual -- --update-snapshots
 
 ## 품질 CI
 
-품질 CI는 패키지·기본 브라우저·Studio·브라우저 엔진·React 호환성 검사를 독립 작업으로 실행합니다. 패키지 검사는 문서 없는 격리 실행과 실제 tarball 설치를 확인합니다. 문서 검사는 공개 API 표·복사 예제·문서 타입·업무 샘플을 별도로 확인합니다. Studio의 전체 테스트를 4개 shard로 나누어 동시에 검사하고 각 shard는 worker 2개를 사용합니다. 브라우저 엔진 작업은 3개 엔진의 핵심 계약을, React 작업은 18.3.1·19.2.0 matrix의 SSR·hydration을 확인합니다. CI에서는 문서를 미리 빌드한 뒤 파일 감시가 없는 정적 서버를 사용합니다. 같은 브랜치에 새 커밋을 푸시하면 이전 품질 검사를 취소합니다.
+[Design system quality](../../.github/workflows/quality.yml)는 `main` 푸시와 `main`에서의 수동 실행에 같은 핵심 검사를 적용합니다. 작업은 `verify` 하나이며 새 커밋이 도착하면 이전 실행을 취소합니다. `dev` 푸시와 PR에서는 자동 실행하지 않습니다.
 
-로컬에서 Studio 분할 실행을 확인하려면 아래 명령의 `1`을 `1`~`4`로 바꿔 각 shard를 실행합니다.
+- 저장소 정적 검사, React 타입, 루트·React·Studio 단위 검사, Studio 빌드·타입과 API 표 검사를 실행합니다. 패키지 단위 검사는 사이트 빌드가 생성한 공개 패키지로 `test:unit`을 실행합니다.
+- Chromium에서 배포본의 문서 검색, Select 조작, 테마 전환·복원, 320px 메뉴와 가로 넘침을 검사합니다. 공개 스타일의 Button, TextField·NumberField, Select, DropdownMenu, Dialog·Drawer, DataGrid, Popover도 확인합니다.
+- [핵심 검사 설정](../../playwright.smoke.config.cjs)은 `@smoke`를 데스크톱에서, `@smokeMobile`을 320px에서 실행합니다. 실패 시 브라우저 보고서와 추적 파일을 7일간 보관합니다.
+- 전체 Studio 회귀, 다크·모바일 전체 검사, Firefox·WebKit은 로컬 검사로 유지합니다. 별도 전체 검사 워크플로나 정기 실행은 없습니다.
+
+저장소 루트에서 CI의 핵심 브라우저 검사를 재현할 수 있습니다. 빌드된 파일을 제공하는 정적 서버가 자동으로 실행됩니다.
 
 ```sh
-npx playwright test --config systems/idenflu-mono/studio/playwright.config.cjs --shard=1/4 --workers=2
+npm run build
+npx playwright install --only-shell chromium
+npm run test:smoke
 ```
 
-[품질 워크플로](../../.github/workflows/quality.yml)는 `main` 푸시와 수동 실행을 지원하며 실제 작업은 `main`에서만 실행합니다. `dev` 푸시·PR에는 자동 Actions를 실행하지 않습니다.
+[Publish React package](../../.github/workflows/publish-react.yml)는 대상 `main` 커밋의 품질 검사 성공을 확인합니다. 버전이 반영된 패키지를 문서가 없는 임시 폴더에서 빌드하고 한 번만 포장합니다. 같은 파일을 React 18.3.1과 19.2.0 앱에 각각 설치해 두 검사 모두 통과한 파일만 게시합니다. 로컬에서는 아래 명령으로 현재 작업본의 격리 빌드와 두 버전의 설치 검사를 실행할 수 있습니다. 버전 변경과 게시는 수행하지 않습니다.
+
+```sh
+npm run test:package-isolation -- --release
+```
 
 검사 책임·변경별 확인 사항·검증 기록은 [QA 안내](../qa/overview.md), 일시 선택기 재현 명령은 [Datetime picker QA](../qa/datetime-picker.md)에서 관리합니다.

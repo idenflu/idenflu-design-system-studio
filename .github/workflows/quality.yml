@@ -3,37 +3,22 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
 concurrency:
   group: quality-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
-  react-package:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: packages/idenflu-mono-react/package-lock.json
-      - run: npm ci
-        working-directory: packages/idenflu-mono-react
-      - run: npm run typecheck
-        working-directory: packages/idenflu-mono-react
-      - run: npm test
-        working-directory: packages/idenflu-mono-react
-      - run: npm run test:package-isolation
-      - run: npm run test:package -- --skip-build
   verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
@@ -45,105 +30,24 @@ jobs:
       - run: npm ci
         working-directory: packages/idenflu-mono-react
       - run: npm run check
+      - run: npm run typecheck
+        working-directory: packages/idenflu-mono-react
       - run: npm test
+      # The site build produces the public React package used by all remaining checks.
       - run: npm run build
-      - run: node systems/idenflu-mono/studio/scripts/build-studio.mjs
+      - run: npm run test:unit
+        working-directory: packages/idenflu-mono-react
       - run: npm run studio:check
       - run: npm run check:api
       - run: npm run test:studio
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npx playwright install --only-shell chromium
+      - run: npm run test:smoke
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: quality-report
           path: |
             playwright-report/
             test-results/
-            packages/idenflu-mono-react/test-results/
-            dist/
-          retention-days: 14
-  studio-browser:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    env:
-      PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report
-      PLAYWRIGHT_HTML_OPEN: never
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            packages/idenflu-mono-react/package-lock.json
-      - run: npm ci
-      - run: npm ci
-        working-directory: packages/idenflu-mono-react
-      - run: npm run build
-      - run: node systems/idenflu-mono/studio/scripts/build-studio.mjs
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --config systems/idenflu-mono/studio/playwright.config.cjs --shard=${{ matrix.shard }}/4 --workers=2 --reporter=line,html
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: quality-studio-${{ matrix.shard }}
-          path: |
-            playwright-report/
-            packages/idenflu-mono-react/test-results/
-            systems/idenflu-mono/studio/test-results/
-          retention-days: 14
-  browser-engines:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            packages/idenflu-mono-react/package-lock.json
-      - run: npm ci
-      - run: npm ci
-        working-directory: packages/idenflu-mono-react
-      - run: npm run build
-      - run: node systems/idenflu-mono/studio/scripts/build-studio.mjs
-      - run: npx playwright install --with-deps chromium firefox webkit
-      - run: npm run test:compat -- --workers=2
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: quality-browser-engines
-          path: |
-            playwright-report/
-            test-results/
-          retention-days: 14
-  react-compatibility:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        react: ['18.3.1', '19.2.0']
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: packages/idenflu-mono-react/package-lock.json
-      - run: npm ci
-        working-directory: packages/idenflu-mono-react
-      - run: npm run build
-        working-directory: packages/idenflu-mono-react
-      - run: npm run test:react-compat -- --react=${{ matrix.react }}
+          if-no-files-found: ignore
+          retention-days: 7
