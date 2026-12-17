@@ -25,6 +25,7 @@
 .idsTree-item {
   display: flex;
   align-items: center;
+  box-sizing: border-box;
   width: 100%;
   min-height: var(--control-height);
   padding: var(--space-02) var(--space-03);

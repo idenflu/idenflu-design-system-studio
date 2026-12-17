@@ -97,7 +97,7 @@ const rootClasses = cva("idsField-root", {
   variants: {
     labelPosition: {
       top: null,
-      left: "idsField-horizontal",
+      left: "idsField-horizontal idsControl",
     },
     alignment: {
       start: "idsField-alignStart",

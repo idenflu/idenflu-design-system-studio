@@ -26,8 +26,9 @@
   border-radius: 2px;
   padding-block: var(--space-01);
   padding-inline: calc(var(--space-unit) * 2.5);
+  /* The surface keeps one dark value in both themes, so its text does too. */
   background: var(--color-neutral-800);
-  color: var(--text-inverse);
+  color: var(--color-white);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
   pointer-events: auto;

@@ -13,13 +13,14 @@
 }
 
 .idsCard-title {
+  margin: 0;
   font-size: var(--font-size-title);
   line-height: var(--line-height-title);
   font-weight: var(--font-weight-semibold);
 }
 
 .idsCard-description {
-  margin-top: var(--space-02);
+  margin: var(--space-02) 0 0;
   color: var(--text-secondary);
 }
 

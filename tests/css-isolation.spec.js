@@ -23,6 +23,16 @@ async function hostMetrics(page) {
     }));
   });
 }
+function packageFont(page) {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.fontFamily = 'var(--font-family-body)';
+    document.getElementById('components').append(probe);
+    const font = getComputedStyle(probe).fontFamily;
+    probe.remove();
+    return font;
+  });
+}
 
 test('component CSS preserves the host page and native controls in both themes', async ({ page }) => {
   await setup(page);
@@ -43,13 +53,26 @@ test('React components keep their geometry without the optional document reset',
     React.createElement(Card, null, React.createElement(CardTitle, null, '카드 제목'), React.createElement(CardDescription, null, '카드 본문')),
     React.createElement(Tabs, { label: '컴포넌트 탭', items: [{ value: 'one', label: '첫 탭', content: '탭 내용' }, { value: 'two', label: '둘째 탭', content: '둘째 내용' }] }),
   ));
-  await page.locator('#components').evaluate((element, html) => { element.innerHTML = html; }, markup);
+  const container = page.locator('#components');
+  await container.evaluate((element, html) => { element.innerHTML = html; }, markup);
   await addPackageStyles(page);
-  await expect(page.locator('#components .button')).toHaveCSS('font-size', '14px');
-  await expect(page.locator('#components .button')).toHaveCSS('box-sizing', 'border-box');
-  await expect(page.locator('#components .idsTextField-input')).toHaveCSS('height', '36px');
-  await expect(page.locator('#components .idsTextField-input')).toHaveCSS('width', '240px');
-  await expect(page.locator('#components .idsTabs-list')).toHaveCSS('display', 'flex');
+  const font = await packageFont(page);
+  expect(font).toMatch(/Pretendard/);
+  const button = container.getByRole('button', { name: '컴포넌트 버튼', exact: true });
+  const input = container.getByRole('textbox', { name: '컴포넌트 입력' });
+  const tab = container.getByRole('tab', { name: '첫 탭' });
+  await expect(button).toHaveClass(/\bidsButton-root\b/);
+  await expect(button).toHaveCSS('font-size', '14px');
+  await expect(button).toHaveCSS('box-sizing', 'border-box');
+  await expect(input).toHaveClass(/\bidsField-input\b/);
+  await expect(input).toHaveCSS('box-sizing', 'border-box');
+  // Border and padding stay inside the control height and the 240px host column.
+  const field = await input.boundingBox();
+  expect(field.width).toBeCloseTo(240, 0);
+  expect(field.height).toBeCloseTo(36, 0);
+  await expect(container.getByRole('tablist', { name: '컴포넌트 탭' })).toHaveCSS('display', 'flex');
+  // Native controls do not inherit fonts, so each component sets the package font itself.
+  for (const target of [button, input, tab]) await expect(target).toHaveCSS('font-family', font);
   expect(await hostMetrics(page)).toEqual(before);
 });
 
@@ -69,7 +92,7 @@ test('Chip keeps its size and typography without the optional document reset', a
   await expect(chips.nth(2)).toHaveCSS('height', '28px');
 });
 
-test('Chip hover shows a border on enabled unpressed actions and a background only on the remove icon', { tag: '@theme' }, async ({ page }, testInfo) => {
+test('Chip hover shows a border on enabled unpressed actions and a background only on the remove button', { tag: '@theme' }, async ({ page }, testInfo) => {
   const { Chip } = require('../packages/idenflu-mono-react/dist/index.cjs');
   const colors = ['neutral', 'primary', 'secondary', 'success', 'warning', 'danger'];
   await setup(page);
@@ -117,26 +140,29 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
   await label.hover();
   expect(await appearance(labelChip)).toEqual(beforeLabelHover);
   const transparent = 'rgba(0, 0, 0, 0)';
+  await expect(button('프로젝트 제거')).toHaveCSS('background-color', transparent);
   await expect(button('프로젝트 제거').locator('svg')).toHaveCSS('background-color', transparent);
 
+  // The round remove button is the hover target; the chip and the icon itself keep their colors.
   for (const name of ['프로젝트 제거', '선택 프로젝트 제거']) {
     await page.mouse.move(0, 0);
     const remove = button(name);
     const icon = remove.locator('svg');
     const chip = remove.locator('..');
     const before = await appearance(chip);
-    await expect(icon).toHaveCSS('background-color', transparent);
+    await expect(remove).toHaveCSS('background-color', transparent);
     const tint = await remove.evaluate(element => {
       const probe = document.createElement('span');
-      probe.style.backgroundColor = 'color-mix(in srgb, currentColor 12%, transparent)';
+      probe.style.backgroundColor = 'color-mix(in srgb, currentColor 18%, transparent)';
       element.append(probe);
       const background = getComputedStyle(probe).backgroundColor;
       probe.remove();
       return background;
     });
-    await remove.hover({ position: { x: 1, y: 4 } });
-    await expect(icon).toHaveCSS('background-color', tint);
-    await expect(remove).toHaveCSS('background-color', transparent);
+    expect(tint).not.toBe(transparent);
+    await remove.hover();
+    await expect(remove).toHaveCSS('background-color', tint);
+    await expect(icon).toHaveCSS('background-color', transparent);
     expect(await appearance(chip)).toEqual(before);
   }
 
@@ -148,7 +174,9 @@ test('Chip hover shows a border on enabled unpressed actions and a background on
     expect(await appearance(chip)).toEqual(before);
   }
   const disabledRemove = button('비활성 제거');
+  await expect(disabledRemove).toBeDisabled();
   await disabledRemove.hover();
+  await expect(disabledRemove).toHaveCSS('background-color', transparent);
   await expect(disabledRemove.locator('svg')).toHaveCSS('background-color', transparent);
 });
 
@@ -186,9 +214,12 @@ test('pressed styles apply to ordinary Chip buttons while closable Chip keeps it
   await expect(closable.locator('[aria-pressed]')).toHaveCount(0);
   await expect(closable).toHaveCSS('background-color', await tokenColor('--primary-lightest'));
   await expect(remove.locator('svg')).toHaveCSS('stroke', await tokenColor('--primary'));
+  // Disabled wins over pressed so an unavailable selection does not look active.
   const disabled = container.getByRole('button', {name:'비활성', exact:true});
   await expect(disabled).toBeDisabled();
-  await expect(disabled).toHaveCSS('background-color', await tokenColor('--surface'));
+  await expect(disabled).toHaveAttribute('aria-pressed', 'true');
+  await expect(disabled).toHaveCSS('background-color', await tokenColor('--surface-disabled'));
+  await expect(disabled).toHaveCSS('color', await tokenColor('--text-disabled'));
 });
 
 test('document reset is an explicit opt-in for applications adopting the whole system', async ({ page }) => {
@@ -279,7 +310,7 @@ test('Tabs use shared control sizing and orientation styles with only package CS
     const color = getComputedStyle(probe).color;
     probe.remove();
     return color;
-  });
+  }, token);
   const horizontal = container.locator('.idsTabs-horizontal');
   const vertical = container.locator('.idsTabs-vertical');
   const list = horizontal.getByRole('tablist');

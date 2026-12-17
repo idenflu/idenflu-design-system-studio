@@ -36,15 +36,23 @@ test('card parts use the public stylesheet and radius respects defaults and over
   await expect(page.locator('#string')).toHaveCSS('border-radius', '16px');
   await expect(page.locator('#style')).toHaveCSS('border-radius', '3px');
   const title = card.getByRole('heading', { level: 2, name: 'Title', exact: true });
+  const description = card.locator('.idsCard-description');
   await expect(title).toHaveClass('idsCard-title');
-  await expect(title).toHaveCSS('margin-top', '12px');
+  // Card parts own their spacing, so browser and host heading or paragraph margins do not leak in.
+  await expect(title).toHaveCSS('margin-top', '0px');
+  await expect(title).toHaveCSS('margin-bottom', '0px');
+  await expect(description).toHaveCSS('margin-top', '8px');
+  await expect(description).toHaveCSS('margin-bottom', '0px');
+  const titleBox = await title.boundingBox();
+  const descriptionBox = await description.boundingBox();
+  expect(descriptionBox.y - (titleBox.y + titleBox.height)).toBeCloseTo(8, 0);
+  // Content placed inside the card keeps the host's own element styles.
   await expect(card.locator('#nested-title')).toHaveCSS('margin-top', '4px');
   await expect(card.locator('#nested-text')).toHaveCSS('margin-top', '4px');
-  await expect(card.locator('.idsCard-description')).toHaveCSS('margin-top', '8px');
   await expect(card.locator('.custom-label')).toHaveClass('idsCard-label custom-label');
   const footer = card.locator('.idsCard-footer');
   await expect(footer).toHaveCSS('display', 'flex');
-  await expect(footer).toHaveCSS('margin-top', '28px');
+  await expect(footer).toHaveCSS('margin-top', '24px');
   if (isMobile) {
     const start = await footer.locator('#footer-start').boundingBox();
     const end = await footer.locator('#footer-end').boundingBox();

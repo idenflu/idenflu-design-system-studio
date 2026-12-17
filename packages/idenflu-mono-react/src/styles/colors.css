@@ -84,7 +84,8 @@
   /* Text */
   --text: var(--color-ink);
   --text-secondary: var(--color-neutral-650);
-  --text-muted: var(--color-neutral-550);
+  /* Muted text stays at 4.5:1 on the canvas and on the neutral surface. */
+  --text-muted: var(--color-neutral-600);
   --text-inverse: var(--color-white);
   --text-on-color: var(--color-white);
   --text-disabled: var(--color-neutral-500);
@@ -178,7 +179,9 @@
 
   /* Borders and dividers */
   --border: var(--color-neutral-700);
-  --border-hover: var(--color-neutral-750);
+  /* Control boundaries move away from the dark canvas like the light scale, and hover moves further. */
+  --border-strong: var(--color-neutral-600);
+  --border-hover: var(--color-neutral-450);
   --border-subtle: var(--color-neutral-800);
   --border-dark: var(--color-neutral-300);
   --divider: var(--color-neutral-750);

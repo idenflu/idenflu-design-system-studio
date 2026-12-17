@@ -21,6 +21,12 @@
   &:focus-visible {
     box-shadow: inset 0 0 0 2px var(--focus);
     outline: none;
+
+    /* 고대비 모드 */
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
   }
 
   &:where(button):hover:enabled:not([aria-pressed="true"]) {
@@ -35,6 +41,16 @@
     &:is(.idsChip-neutral) {
       --chip-border: var(--primary);
       --chip-text: var(--primary);
+    }
+
+    /* 고대비 모드: 시스템 색이 배경을 덮어도 선택 상태를 구분합니다. */
+    @media (forced-colors: active) {
+      &:enabled {
+        forced-color-adjust: none;
+        background: Highlight;
+        box-shadow: none;
+        color: HighlightText;
+      }
     }
   }
 

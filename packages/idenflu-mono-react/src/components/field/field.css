@@ -35,6 +35,7 @@
 
     &:focus {
       box-shadow: none;
+      outline: none;
     }
   }
 
@@ -53,6 +54,11 @@
   &:has(> .idsField-input:focus) {
     border-color: transparent;
     outline: none;
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
 
     &::after {
       content: "";
@@ -111,6 +117,11 @@
     border-color: transparent;
     box-shadow: inset 0 0 0 2px var(--focus);
     outline: none;
+
+    @media (forced-colors: active) {
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+    }
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -201,7 +212,7 @@
 }
 
 .idsField-helper {
-  margin-block-start: var(--space-01);
+  margin-block: var(--space-01) 0;
   color: var(--text-secondary);
   font-size: var(--font-size-caption);
   line-height: var(--line-height-caption);
@@ -241,14 +252,21 @@
   margin: -1px;
 }
 
+/* Narrow screens keep the top label layout. */
 .idsField-horizontal {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-03);
+  @media (width > 600px) {
+    display: grid;
+    grid-template-columns: minmax(0, var(--field-label-width, 120px)) minmax(
+        0,
+        1fr
+      );
+    align-items: start;
+    column-gap: var(--space-04);
 
-  & > .idsField-label {
-    margin: 0;
-    padding-block-start: max(0px, calc((var(--control-height) - 1lh) / 2));
+    & > .idsField-label {
+      margin: 0;
+      padding-block-start: max(0px, calc((var(--control-height) - 1lh) / 2));
+    }
   }
 }
 
@@ -257,16 +275,4 @@
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-regular);
   margin-inline-start: var(--space-01);
-}
-
-@media (width > 600px) {
-  .idsField-labelLeft {
-    display: grid;
-    grid-template-columns: minmax(0, var(--field-label-width, 120px)) minmax(
-        0,
-        1fr
-      );
-    align-items: start;
-    column-gap: var(--space-04);
-  }
 }

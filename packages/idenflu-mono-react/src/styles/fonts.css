@@ -42,10 +42,14 @@
     format("woff2");
 }
 
-:root {
-  font-family: Pretendard Variable, Wanted Sans Variable, -apple-system,
+/* The document only receives the variable, so host text keeps its own font.
+   Component roots read it in shared.css; app :root rules override it. */
+:where(:root) {
+  --font-family-body: Pretendard Variable, Wanted Sans Variable, -apple-system,
     BlinkMacSystemFont, "Segoe UI";
+}
 
+:root {
   --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;

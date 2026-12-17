@@ -15,18 +15,76 @@ async function mount(page, testInfo, content, applyStyles = addPackageStyles) {
   </style></head><body><p id="host">기존 앱 본문</p><main id="cases">${content}</main></body></html>`);
   await applyStyles(page);
   await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
+  await settleFonts(page);
+}
+
+// Text metrics change when the package font replaces its fallback, so measure after the used faces load.
+function settleFonts(page) {
+  return page.evaluate(async () => {
+    document.body.getBoundingClientRect();
+    await document.fonts.ready;
+  });
 }
 
 test('split styles preserve type defaults, theme tokens and forced-color overrides', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
-  const markup = renderToStaticMarkup(h(C.TextField, {label:'프로젝트 이름', error:'필수 입력'}));
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    h(C.TextField, {label:'프로젝트 이름', error:'필수 입력'}),
+    h(C.Button, null, '저장'),
+    ...['ring', 'dual', 'dots', 'bars'].map(variant => h(C.Spinner, {key:variant, variant, label:`${variant} 로딩`})),
+  ));
   await mount(page, testInfo, markup);
 
-  await expect(page.getByRole('textbox', {name:'프로젝트 이름'})).toHaveCSS('line-height', '20px');
+  const input = page.getByRole('textbox', {name:'프로젝트 이름'});
+  await expect(input).toHaveCSS('line-height', '20px');
   const canvas = () => page.locator('html').evaluate(root =>
     getComputedStyle(root).getPropertyValue('--canvas').trim().toLowerCase());
   expect(await canvas()).toBe(testInfo.project.use.colorScheme === 'dark' ? '#1d1d1d' : '#ffffff');
+
+  // Forced colors replace the theme with system colors. styles.css alone must keep
+  // fields readable, focus visible and every Spinner indicator distinct from the canvas.
   await page.emulateMedia({ forcedColors: 'active' });
-  expect(await canvas()).toBe('canvas');
+  const system = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    probe.style.forcedColorAdjust = 'none';
+    document.body.append(probe);
+    const color = value => {
+      probe.style.color = value;
+      return getComputedStyle(probe).color;
+    };
+    const values = {canvas:color('Canvas'), text:color('CanvasText'), highlight:color('Highlight'), gray:color('GrayText')};
+    probe.remove();
+    return values;
+  });
+  expect(new Set(Object.values(system)).size).toBe(4);
+  await expect(input).toHaveCSS('background-color', system.canvas);
+  await expect(input).toHaveCSS('color', system.text);
+  await expect(input).toHaveCSS('border-top-color', system.text);
+  await expect(page.locator('.idsField-error')).toHaveCSS('color', system.text);
+
+  await page.keyboard.press('Tab');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveCSS('outline-style', 'solid');
+  await expect(input).toHaveCSS('outline-color', system.highlight);
+  await page.keyboard.press('Tab');
+  const button = page.getByRole('button', {name:'저장'});
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-style', 'solid');
+  await expect(button).toHaveCSS('outline-color', system.highlight);
+
+  const spinners = await page.locator('.idsSpinner-root').evaluateAll(elements => elements.map(element => {
+    const style = getComputedStyle(element);
+    return {
+      variant:[...element.classList].find(name => /^idsSpinner-(ring|dual|dots|bars)$/.test(name)),
+      borders:[style.borderTopColor, style.borderRightColor, style.borderBottomColor, style.borderLeftColor],
+      marks:[...element.querySelectorAll('.idsSpinner-mark')].map(mark => getComputedStyle(mark).backgroundColor),
+    };
+  }));
+  const transparent = 'rgba(0, 0, 0, 0)';
+  expect(spinners).toEqual([
+    {variant:'idsSpinner-ring', borders:[system.text, system.gray, system.gray, system.gray], marks:[]},
+    {variant:'idsSpinner-dual', borders:[system.text, transparent, system.text, transparent], marks:[]},
+    ...['dots', 'bars'].map(variant => ({variant:`idsSpinner-${variant}`, borders:expect.any(Array), marks:Array(3).fill(system.text)})),
+  ]);
 });
 
 test('Button fits its content unless fullWidth is set', {tag:['@theme','@mobile']}, async ({page}, testInfo) => {
@@ -73,7 +131,14 @@ test('IconButton shares Button sizing and states with the public stylesheet', {t
     await expect(button).toHaveClass(/\bcustom-icon-button\b/);
     await expect(button).toHaveCSS('width', dimension);
     await expect(button).toHaveCSS('height', dimension);
-    await expect(button.locator('.idsIconButton-content')).toHaveCSS('display', 'inline-flex');
+    // The content is a flex item of the inline-flex Button, so its inline-flex display computes to flex.
+    const content = button.locator('.idsIconButton-content');
+    await expect(content).toHaveCSS('display', 'flex');
+    await expect(content).toHaveCSS('align-items', 'center');
+    await expect(content).toHaveCSS('justify-content', 'center');
+    const [buttonBox, iconBox] = await Promise.all([button.boundingBox(), content.locator('.idsIcon-root').boundingBox()]);
+    expect(iconBox.x + iconBox.width / 2).toBeCloseTo(buttonBox.x + buttonBox.width / 2, 0);
+    expect(iconBox.y + iconBox.height / 2).toBeCloseTo(buttonBox.y + buttonBox.height / 2, 0);
   }
   await page.keyboard.press('Tab');
   const focused = page.getByRole('button', {name:'sm', exact:true});
@@ -498,6 +563,7 @@ test('Select and DropdownMenu rows reach the popup border while search keeps its
         const options = [{value:'design', label:'디자인'}, {value:'development', label:'개발'}, {value:'planning', label:'서비스 기획'}];
         createRoot(document.getElementById('popup-inset-fixture')).render(h(Fragment, null,
           h(Select, {label:'담당 팀', options, defaultValue:'design'}),
+          h('div', {style:{width:'240.5px'}}, h(Select, {label:'소수 폭 팀', options, defaultValue:'design'})),
           h(SearchSelect, {label:'검색 팀', options, defaultValue:'development'}),
           h(MultiSelect, {label:'체크 팀', options, searchable:true, defaultValue:['design']}),
           h(MultiSelect, {label:'태그 팀', options, searchable:true, presentation:'inline', defaultValue:['design']}),
@@ -530,17 +596,20 @@ test('Select and DropdownMenu rows reach the popup border while search keeps its
       const {top, right, bottom, left} = node.getBoundingClientRect();
       return {top, right, bottom, left};
     };
+    // client* values are rounded to integers, so derive the padding box from the fractional border box.
     const bounds = element.getBoundingClientRect();
+    const style = getComputedStyle(element);
     const inner = {
-      top:bounds.top + element.clientTop,
-      left:bounds.left + element.clientLeft,
-      right:bounds.left + element.clientLeft + element.clientWidth,
-      bottom:bounds.top + element.clientTop + element.clientHeight,
+      top:bounds.top + parseFloat(style.borderTopWidth),
+      left:bounds.left + parseFloat(style.borderLeftWidth),
+      right:bounds.right - parseFloat(style.borderRightWidth),
+      bottom:bounds.bottom - parseFloat(style.borderBottomWidth),
     };
     const search = element.querySelector('.idsSelect-popupSearch');
     const list = element.querySelector('.idsSelect-options');
     return {
-      padding:getComputedStyle(element).padding,
+      padding:style.padding,
+      width:bounds.width,
       inner,
       rows:[...element.querySelectorAll(rowSelector)].map(rect),
       separator:element.querySelector('[role="separator"]') && rect(element.querySelector('[role="separator"]')),
@@ -578,6 +647,18 @@ test('Select and DropdownMenu rows reach the popup border while search keeps its
   await expect(singlePopup.locator('.idsSelect-option[data-active]')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await page.keyboard.press('Escape');
   await expect(singlePopup).toBeHidden();
+
+  // A half-pixel anchor width gives the popup a fractional width on every platform.
+  await page.getByRole('combobox', {name:/^소수 폭 팀:/}).click();
+  const fractionalPopup = page.locator('.idsSelect-popup').filter({has:page.getByRole('listbox', {name:'소수 폭 팀', exact:true})});
+  await expect(fractionalPopup).toBeVisible();
+  const fractionalGeometry = await measure(fractionalPopup, '.idsSelect-option');
+  expect(fractionalGeometry.width % 1).toBeCloseTo(0.5, 2);
+  expect(fractionalGeometry.padding).toBe('0px');
+  expectRowsFill(fractionalGeometry);
+  expect(fractionalGeometry.horizontalOverflow).toBe(false);
+  await page.keyboard.press('Escape');
+  await expect(fractionalPopup).toBeHidden();
 
   const searchSelect = page.getByRole('combobox', {name:'검색 팀', exact:true});
   await searchSelect.click();
@@ -685,6 +766,8 @@ test('public component families own their typography and geometry without docume
     const probe=document.createElement('span');probe.style.fontFamily='var(--font-family-body)';document.body.append(probe);
     const font=getComputedStyle(probe).fontFamily;probe.remove();return font;
   });
+  // An undefined package font would make the probe inherit the host font and hide the check below.
+  expect(font).not.toBe('Georgia, serif');
   const broken = await page.evaluate(({cases,font}) => cases.flatMap(({name,selector}) => {
     const element = document.querySelector(`[data-case="${name}"] ${selector}`);
     if (!element) return [`${name}: missing root`];
@@ -906,15 +989,17 @@ test('Tooltip uses the public stylesheet for focus, spacing and inverse colors',
 
   const button = page.getByRole('button', {name:'도움말'});
   const tooltip = page.getByRole('tooltip', {includeHidden:true});
+  await expect(button).toBeVisible();
+  await settleFonts(page);
   await expect(button).toHaveAccessibleDescription('프로젝트 이름을 화면에 표시합니다.');
   await expect(tooltip).toBeHidden();
   await page.keyboard.press('Tab');
   await expect(button).toBeFocused();
   await expect(tooltip).toBeVisible();
-  await expect(tooltip).toHaveCSS('padding-top', '8px');
-  const dark = testInfo.project.use.colorScheme === 'dark';
-  await expect(tooltip).toHaveCSS('background-color', dark ? 'rgb(232, 232, 232)' : 'rgb(28, 28, 28)');
-  await expect(tooltip).toHaveCSS('color', dark ? 'rgb(29, 29, 29)' : 'rgb(255, 255, 255)');
+  await expect(tooltip).toHaveCSS('padding-top', '4px');
+  // The tooltip surface uses one dark value in both themes and keeps its text readable on it.
+  await expect(tooltip).toHaveCSS('background-color', 'rgb(53, 53, 53)');
+  await expect(tooltip).toHaveCSS('color', 'rgb(255, 255, 255)');
   const { gap, fits } = await tooltip.evaluate(element => {
     const bounds = element.getBoundingClientRect();
     return {
@@ -922,7 +1007,7 @@ test('Tooltip uses the public stylesheet for focus, spacing and inverse colors',
       fits: bounds.left >= 0 && bounds.right <= window.innerWidth && bounds.bottom <= window.innerHeight,
     };
   });
-  expect(gap).toBeCloseTo(8);
+  expect(gap).toBeCloseTo(4);
   expect(fits).toBe(true);
   await page.keyboard.press('Escape');
   await expect(tooltip).toBeHidden();
@@ -962,6 +1047,9 @@ for (const nativePopover of [true, false]) {
       write: false,
     });
     await page.addScriptTag({content:bundle.outputFiles[0].text});
+    // Tooltips measure themselves when shown, so load the package font the triggers render with first.
+    await expect(page.getByRole('button')).toHaveCount(4);
+    await settleFonts(page);
 
     for (const [position, opposite] of [['top','bottom'], ['bottom','top'], ['left','right'], ['right','left']]) {
       const button = page.getByRole('button', {name:position, exact:true});
@@ -981,7 +1069,8 @@ for (const nativePopover of [true, false]) {
       });
       const centered = await measure();
       const edge = position === 'top' || position === 'bottom';
-      expect(centered.gaps[position]).toBeCloseTo(8, 0);
+      // The trigger gap follows the tooltip's block padding (--space-01).
+      expect(centered.gaps[position]).toBeCloseTo(4, 0);
       expect(edge ? centered.horizontalCenter : centered.verticalCenter).toBeCloseTo(0, 0);
 
       await button.evaluate((element, side) => {
@@ -994,7 +1083,7 @@ for (const nativePopover of [true, false]) {
       await expect(tooltip).toHaveAttribute('data-side', opposite);
       const flipped = await measure();
       expect(flipped.fits).toBe(true);
-      expect(flipped.gaps[opposite]).toBeCloseTo(8, 0);
+      expect(flipped.gaps[opposite]).toBeCloseTo(4, 0);
       await page.keyboard.press('Escape');
       await expect(tooltip).toBeHidden();
     }
@@ -1121,8 +1210,17 @@ test('Alert severity, icons, outlines and actions work with the public styleshee
   const alert = page.locator('#with-action');
   const title = alert.getByRole('heading', {name:'저장 실패', level:2});
   await expect(title).toBeVisible();
-  const textColor = await page.locator('body').evaluate(body => getComputedStyle(body).color);
-  await expect(title).toHaveCSS('color', textColor);
+  // Titles take the severity's dark tone instead of the surrounding text color.
+  const titleColor = await alert.evaluate(element => {
+    const probe = element.ownerDocument.createElement('span');
+    probe.style.color = 'var(--danger-dark)';
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(title).toHaveCSS('color', titleColor);
+  await expect(title).not.toHaveCSS('color', await page.locator('body').evaluate(body => getComputedStyle(body).color));
   const retry = alert.getByRole('button', {name:'다시 시도'});
   const details = alert.getByRole('button', {name:'상세 보기'});
   await page.keyboard.press('Tab');
@@ -1216,9 +1314,12 @@ test('Toast adapts the action layout and keeps fill actions readable with only t
 test('NumberField metadata need no Studio typography or reset', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   await mount(page,testInfo,renderCases().markup);
   const number = page.locator('[data-case="number-field"]');
-  await expect(number.locator('.idsNumberField-helper')).toHaveCSS('font-size','12px');
-  await expect(number.locator('.idsNumberField-helper')).toHaveCSS('margin-bottom','0px');
-  const error = number.locator('.idsNumberField-error');
+  // NumberField renders its metadata and control with the shared Field slots.
+  const helper = number.locator('.idsField-helper:not(.idsField-error)');
+  await expect(helper).toHaveText('원 단위로 입력하세요.');
+  await expect(helper).toHaveCSS('font-size','12px');
+  await expect(helper).toHaveCSS('margin-bottom','0px');
+  const error = number.locator('.idsField-error');
   await expect(error).toBeVisible();
   const expected = await page.evaluate(() => {
     const probe=document.createElement('span'); probe.style.color='var(--text-danger)'; document.body.append(probe);
@@ -1230,7 +1331,7 @@ test('NumberField metadata need no Studio typography or reset', {tag:['@theme','
   });
   await expect(error).toHaveCSS('color',expected.text);
   await expect(error).toHaveCSS('font-size','12px');
-  const control = number.locator('.idsNumberField-control');
+  const control = number.locator('.idsField-group');
   await expect(control).toHaveCSS('border-top-color', expected.border);
   await number.getByRole('spinbutton').focus();
   await expect.poll(() => control.evaluate(element => getComputedStyle(element, '::after').boxShadow)).toContain(expected.border);
@@ -1292,12 +1393,12 @@ test('TextField and NumberField share responsive labels and keep messages under 
     head.append(viewport);
   });
 
-  const defaultField = page.locator('.idsNumberField-root').filter({hasText:'기본 라벨'});
+  const defaultField = page.locator('.idsField-root').filter({has:page.getByRole('spinbutton', {name:'기본 라벨', exact:true})});
   await expect(defaultField).toHaveCSS('display', 'block');
 
   for (const [name, role] of [['텍스트 라벨', 'textbox'], ['숫자 라벨', 'spinbutton']]) {
     const input = page.getByRole(role, {name, exact:true});
-    const field = page.locator('.idsField-labelLeft').filter({has:input});
+    const field = page.locator('.idsField-horizontal').filter({has:input});
     const body = field.locator(':scope > .idsField-body');
     const label = field.locator(':scope > .idsField-label');
     await expect(field).toHaveCSS('display', isMobile ? 'block' : 'grid');
@@ -1344,6 +1445,8 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   });
   await page.locator('dialog.idsDrawer-root.details').evaluate(element=>element.showModal());
   const drawer = page.getByRole('dialog', {name:'프로젝트 상세'});
+  // Measure the resting layout; the enter animation briefly translates the panel past the viewport edge.
+  await drawer.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
   const title = drawer.getByRole('heading', {name:'프로젝트 상세',level:3});
   await expect(title).toHaveClass(/\bidsDrawer-title details-title\b/);
   await expect(drawer.locator('.idsDrawer-actions')).toHaveCSS('display','flex');
@@ -1732,7 +1835,9 @@ test('disabled Select variants match TextField appearance', {tag:['@theme','@mob
     h(C.MultiSelect, {label:'읽기 전용 태그', options:[...options, {value:'two', label:'개발'}], defaultValue:['one','two'], readOnly:true, presentation:'inline', maxVisibleTags:1}),
   ));
   await mount(page, testInfo, markup, addPublicStyles);
-  const reference = await page.getByRole('textbox', {name:'텍스트 입력'}).evaluate(element => {
+  // Fields transition border colors from the UA defaults after the stylesheet loads; compare settled values.
+  const reference = await page.getByRole('textbox', {name:'텍스트 입력'}).evaluate(async element => {
+    await Promise.all(element.getAnimations().map(animation => animation.finished));
     const {backgroundColor, borderTopColor, color, cursor} = getComputedStyle(element);
     return {backgroundColor, borderTopColor, color, cursor};
   });
@@ -2323,7 +2428,12 @@ test('standalone calendar disabled days and controls inside Popover retain their
         h(Grid,{columns:2,gap:4},h(GridItem,null,'첫 열'),h(GridItem,null,'둘째 열'))
       ));`,resolveDir:resolve(__dirname,'..'),loader:'js'},
     bundle:true,write:false,platform:'browser',format:'iife',logLevel:'silent',
-    alias:{'@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js')},
+    // Resolve one React copy even when the repository root also installs React.
+    alias:{
+      '@idenflu/mono-react':resolve(__dirname,'../packages/idenflu-mono-react/dist/index.js'),
+      react:resolve(__dirname,'../packages/idenflu-mono-react/node_modules/react'),
+      'react-dom':resolve(__dirname,'../packages/idenflu-mono-react/node_modules/react-dom'),
+    },
     nodePaths:[resolve(__dirname,'../packages/idenflu-mono-react/node_modules')],
   });
   await page.addScriptTag({content:bundle.outputFiles[0].text});
@@ -2339,7 +2449,7 @@ test('standalone calendar disabled days and controls inside Popover retain their
   const allowed=page.getByRole('button',{name:'2026년 11월 13일',exact:true});
   await expect(blocked).toBeDisabled();
   const disabledColor=await page.evaluate(()=>{
-    const probe=document.createElement('span');probe.style.color='var(--disabled-text)';document.body.append(probe);
+    const probe=document.createElement('span');probe.style.color='var(--text-disabled)';document.body.append(probe);
     const color=getComputedStyle(probe).color;probe.remove();return color;
   });
   await expect(blocked).toHaveCSS('color',disabledColor);

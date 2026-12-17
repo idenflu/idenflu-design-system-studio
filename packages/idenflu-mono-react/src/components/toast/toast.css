@@ -95,25 +95,26 @@
 }
 
 /* Severity */
+/* --toast-on-<severity> overrides the fill text when an app customizes the status color. */
 
 .idsToast-info {
   --toast-accent: var(--info);
-  --toast-fill-text: var(--text-on-color);
+  --toast-fill-text: var(--toast-on-info, var(--text-on-color));
 }
 
 .idsToast-success {
   --toast-accent: var(--success);
-  --toast-fill-text: var(--text-on-color);
+  --toast-fill-text: var(--toast-on-success, var(--text-on-color));
 }
 
 .idsToast-warning {
   --toast-accent: var(--warning);
-  --toast-fill-text: var(--text-on-color);
+  --toast-fill-text: var(--toast-on-warning, var(--text-on-color));
 }
 
 .idsToast-danger {
   --toast-accent: var(--danger);
-  --toast-fill-text: var(--text-on-color);
+  --toast-fill-text: var(--toast-on-danger, var(--text-on-color));
 }
 
 /* Variant */

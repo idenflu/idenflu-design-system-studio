@@ -7,6 +7,61 @@
   --control-border-hover: var(--border-hover);
 }
 
+/* Public component roots own the package font and box model without document
+   CSS. Native buttons and inputs do not inherit fonts, so roots that render
+   them are listed directly. :where() keeps component and app rules in charge;
+   content passed into a component only inherits the root font. Layout
+   primitives (Box, Grid, GridItem) and Icon stay transparent. */
+:where(
+  .idsAccordion-root,
+  .idsAlert-root,
+  .idsAvatar-root,
+  .idsBadge-root,
+  .idsBadgeAnchor-root,
+  .idsButton-root,
+  .idsButtonGroup-root,
+  .idsCard-root,
+  .idsChip-root,
+  .idsCircleProgress-root,
+  .idsCodeBlock-root,
+  .idsDataGrid-root,
+  .idsDatePicker-body,
+  .idsDialog-root,
+  .idsDivider-root,
+  .idsDrawer-root,
+  .idsDropdownMenu-root,
+  .idsField-root,
+  .idsField-group,
+  .idsField-input,
+  .idsIconButton-root,
+  .idsList-root,
+  .idsNovaSpinner-root,
+  .idsPagination-root,
+  .idsPopover-root,
+  .idsProgress-root,
+  .idsSegmented-root,
+  .idsSegmentedProgress-root,
+  .idsSelect-field,
+  .idsSelect-root,
+  .idsSelectableList-root,
+  .idsSelection,
+  .idsSkeleton-root,
+  .idsSlider-root,
+  .idsSlides-root,
+  .idsSpinner-root,
+  .idsStepper-root,
+  .idsTable-root,
+  .idsTable-scroll,
+  .idsTabs-root,
+  .idsToast-root,
+  .idsTooltip-root,
+  .idsTree-root,
+  .data-state
+) {
+  box-sizing: border-box;
+  font-family: var(--font-family-body);
+}
+
 .idsControl[data-size="sm"] {
   --control-height: calc(var(--control-base-height, 36px) - 4px);
   --control-padding-inline: var(--space-02, 8px);
