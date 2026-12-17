@@ -1,6 +1,6 @@
 # 아이콘 확장 근거
 
-현재는 `icons.svg`를 단일 원본으로 하는 **Outline 173종**을 제공합니다.
+현재는 `icons.svg`를 단일 원본으로 하는 **Outline 205종**을 제공합니다.
 Filled와 기존 별칭은 제공하지 않습니다. 현재 사용법과 이름 정책은
 [아이콘 참조](../reference/icons.md), 형태 기준은
 [아이콘 디자인 원칙](../reference/icon-design-principles.md)을 따릅니다.

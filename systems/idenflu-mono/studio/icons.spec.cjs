@@ -1,5 +1,16 @@
 const {test,expect}=require('@playwright/test');
 const url='/systems/idenflu-mono/index.html#/foundations/icons';
+const equipmentIcons=['activity','agv','amr','conveyor','conveyor-belt','conveyor-chain','conveyor-curve','conveyor-junction','conveyor-roller','emergency-stop','factory','fault','gauge','gear','lift','motor','power','pressure','preventive-maintenance','pump','robot-arm','roller','sensor','sorter','thermometer','valve','vibration','wrench','zap'];
+const logisticsIcons=['agv','amr','barcode','cargo-container','conveyor','conveyor-belt','conveyor-chain','conveyor-curve','conveyor-junction','conveyor-roller','forklift','inbound','lift','outbound','package','packing','pallet','picking','platform-cart','qr-code','returns','scan-line','sorter','sorting','storage-rack','truck','warehouse'];
+const addedFacilityIcons={
+  parts:['motor','sensor','roller','gear','valve','pump'],
+  automation:['robot-arm','agv','amr','lift','sorter'],
+  conveyors:['conveyor-belt','conveyor-roller','conveyor-chain','conveyor-curve','conveyor-junction'],
+  equipment:['forklift','pallet','storage-rack','platform-cart','cargo-container'],
+  operations:['inbound','outbound','picking','sorting','packing','returns'],
+  maintenance:['emergency-stop','preventive-maintenance','fault','vibration','pressure'],
+};
+const catalogNames=page=>page.locator('.react-studio-icons button > span:nth-child(2)');
 
 test('workflow icons retain readable size previews and stay within narrow pages',{tag:['@mobile','@theme']},async({page})=>{
   await page.goto(url);
@@ -28,8 +39,12 @@ test('device and equipment icons render at every preview size and fill the equip
     for(const icon of rendered) {expect(icon.width).toBe(size);expect(icon.height).toBe(size);expect(icon.hasMask).toBe(true);expect(icon.ink).toBe(icon.color);}
   }
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
-  await page.getByRole('group',{name:'아이콘 분류',exact:true}).getByRole('button',{name:'설비·물류',exact:true}).click();
-  await expect(page.locator('.react-studio-icons button > span:nth-child(2)')).toHaveText(['conveyor','factory','gauge','package','power','thermometer','truck','warehouse','wrench','zap']);
+  const filters=page.getByRole('group',{name:'아이콘 분류',exact:true});
+  await expect(filters.getByRole('button',{name:'설비·물류',exact:true})).toHaveCount(0);
+  await filters.getByRole('button',{name:'설비',exact:true}).click();
+  await expect(page.locator('.react-studio-icons button > span:nth-child(2)')).toHaveText(equipmentIcons);
+  await filters.getByRole('button',{name:'물류',exact:true}).click();
+  await expect(page.locator('.react-studio-icons button > span:nth-child(2)')).toHaveText(logisticsIcons);
   await page.getByRole('group',{name:'아이콘 분류',exact:true}).getByRole('button',{name:'데이터·화면',exact:true}).click();
   await page.getByRole('searchbox',{name:'아이콘 검색',exact:true}).fill('list-');
   await expect(page.locator('.react-studio-icons button > span:nth-child(2)')).toHaveText(['list-checks','list-expand','list-fold']);
@@ -79,4 +94,118 @@ test('catalog searches names and both usage examples are available', {tag:['@mob
   await expect(examples.nth(0)).toContainText('<Icon name="save"');
   await expect(examples.nth(1)).toContainText('SaveIcon');
   expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+});
+
+test('equipment and logistics additions render 16px and 24px masks that stay distinct in both themes',{tag:['@mobile','@theme']},async({page})=>{
+  await page.goto(url);
+  const additions=page.locator('#icon-facility-logistics-additions');
+  for(const [group,names] of Object.entries(addedFacilityIcons)) {
+    await expect(additions.locator(`[data-icon-group="${group}"] li code`)).toHaveText(names);
+  }
+  const items=additions.locator('li[data-icon-name]');
+  await expect(items).toHaveCount(32);
+  const rendered=await items.evaluateAll(nodes=>nodes.map(node=>{
+    const icons=[...node.querySelectorAll('.idsIcon-root')].map(icon=>{const box=icon.getBoundingClientRect(),css=getComputedStyle(icon);return {width:box.width,height:box.height,mask:css.maskImage||css.webkitMaskImage,color:css.color,ink:css.backgroundColor};});
+    return {name:node.dataset.iconName,label:node.querySelector('.react-studio-caption')?.textContent.trim(),icons};
+  }));
+  const background=await page.locator('body').evaluate(node=>getComputedStyle(node).backgroundColor);
+  for(const item of rendered) {
+    expect(item.label,item.name).toBeTruthy();
+    expect(item.icons.map(icon=>[icon.width,icon.height]),item.name).toEqual([[16,16],[24,24]]);
+    for(const icon of item.icons) {expect(icon.mask,item.name).toContain('data:image/svg+xml');expect(icon.ink,item.name).toBe(icon.color);expect(icon.ink,item.name).not.toBe(background);}
+  }
+  // Pairs that are easy to confuse must not share a drawing.
+  const masks=Object.fromEntries(rendered.map(item=>[item.name,item.icons[0].mask]));
+  expect(new Set(Object.values(masks)).size).toBe(32);
+  const existing=await page.evaluate(()=>Object.fromEntries(['conveyor','package','gauge','settings','login','logout'].map(name=>{const probe=document.createElement('span');probe.className=`idsIcon-root icon-${name}`;document.body.append(probe);const mask=getComputedStyle(probe).maskImage;probe.remove();return [name,mask];})));
+  for(const [added,base] of [['conveyor-belt','conveyor'],['packing','package'],['pressure','gauge'],['gear','settings'],['inbound','login'],['outbound','logout']]) expect(masks[added],added).not.toBe(existing[base]);
+  const comparisons=page.locator('#icon-facility-logistics-comparisons');
+  for(const [label,names] of [['물품과 작업',['package','packing']],['화살표 방향',['inbound','outbound']],['주행 방식',['agv','amr']]]) {
+    await expect(comparisons.getByRole('region',{name:label,exact:true}).locator('code')).toHaveText(names);
+  }
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
+});
+
+test('catalog filters split equipment and logistics, find Korean words and list each icon once',{tag:['@mobile','@theme']},async({page})=>{
+  await page.goto(url);
+  const filters=page.getByRole('group',{name:'아이콘 분류',exact:true});
+  const search=page.getByRole('searchbox',{name:'아이콘 검색',exact:true});
+  const status=page.locator('.studio-icon-browser > [role="status"]');
+  const all=await catalogNames(page).allTextContents();
+  expect(all.length).toBe(205);
+  expect(new Set(all).size).toBe(all.length);
+  await expect(status).toContainText('전체 205개 중 205개');
+  for(const label of ['소통·미디어','물류']) {
+    await filters.getByRole('button',{name:label,exact:true}).click();
+    await expect(filters.getByRole('button',{name:label,exact:true})).toHaveAttribute('aria-pressed','true');
+    const names=await catalogNames(page).allTextContents();
+    for(const name of ['barcode','qr-code','scan-line']) expect(names,label).toContain(name);
+  }
+  await search.fill('바코드');
+  await expect(catalogNames(page)).toHaveText(['barcode']);
+  await filters.getByRole('button',{name:'설비',exact:true}).click();
+  await expect(page.locator('.react-studio-icons')).toHaveCount(0);
+  await page.getByRole('button',{name:'검색 초기화',exact:true}).click();
+  await expect(search).toHaveValue('');
+  await expect(filters.getByRole('button',{name:'전체',exact:true})).toHaveAttribute('aria-pressed','true');
+  for(const [query,names] of [
+    ['지게차',['forklift']],
+    ['입고',['inbound']],
+    ['출고',['outbound']],
+    ['무인 운반차',['agv']],
+    ['컨베이어',['conveyor','conveyor-belt','conveyor-chain','conveyor-curve','conveyor-junction','conveyor-roller']],
+    ['ForkliftIcon',['forklift']],
+    ['pin',['pin','pin-off']],
+  ]) {
+    await search.fill(query);
+    await expect(catalogNames(page),query).toHaveText(names);
+  }
+  await search.fill('지게차');
+  await expect(page.locator('.react-studio-icons li')).toContainText('지게차');
+  await expect(status).toContainText('전체 205개 중 1개');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
+});
+
+test('a selected logistics icon shows its Korean purpose and copies the usage code',{tag:'@mobile'},async({page,context})=>{
+  await context.grantPermissions(['clipboard-read','clipboard-write']);
+  await page.goto(url);
+  await page.getByRole('searchbox',{name:'아이콘 검색',exact:true}).fill('무인 운반차');
+  const card=page.getByRole('button',{name:'agv 사용 코드',exact:true});
+  await card.focus();await card.press('Enter');
+  const dialog=page.getByRole('dialog',{name:'아이콘 사용 코드'});
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('무인 운반차(AGV)');
+  await expect(dialog).toContainText('분류: 설비, 물류');
+  const code=dialog.getByRole('region',{name:'React 사용 예시 코드'});
+  await expect(code).toContainText('<AgvIcon size={24} />');
+  await expect(code).toContainText('<Icon name="agv" size={24} />');
+  await expect(code).toContainText('label="무인 운반차(AGV)"');
+  await dialog.getByRole('button',{name:'코드 복사',exact:true}).click();
+  await expect(dialog.getByRole('status').filter({hasText:'코드를 복사했습니다.'})).toBeVisible();
+  expect(await page.evaluate(()=>navigator.clipboard.readText())).toBe(await code.locator('code').textContent());
+  await dialog.getByRole('button',{name:'선택 닫기',exact:true}).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('equipment status changes keep the equipment icons and copy a complete example',{tag:['@mobile','@theme']},async({page})=>{
+  await page.goto(url);
+  const section=page.locator('#icon-facility-status');
+  const rows=section.locator('[data-equipment]');
+  await expect(rows).toHaveCount(3);
+  const kinds=['icon-conveyor-belt','icon-agv','icon-sorter'];
+  for(const [status,icon,badge] of [['고장','icon-fault','idsBadge-danger'],['예방 정비','icon-preventive-maintenance','idsBadge-warning'],['비상 정지','icon-emergency-stop','idsBadge-fill'],['가동','icon-activity','idsBadge-success']]) {
+    await section.getByRole('button',{name:status,exact:true}).click();
+    await expect(section.locator('p[role="status"]')).toHaveText(`3개 설비 · ${status}`);
+    for(let index=0;index<3;index++) {
+      const row=rows.nth(index);
+      await expect(row.locator('.react-studio-row .idsIcon-root')).toHaveClass(new RegExp(kinds[index]));
+      await expect(row.locator('.idsBadge-root')).toHaveText(status);
+      await expect(row.locator('.idsBadge-root')).toHaveClass(new RegExp(badge));
+      await expect(row.locator(`.idsBadge-root .${icon}`)).toHaveCount(1);
+    }
+  }
+  const code=section.getByRole('region',{name:'설비 상태 아이콘 예시 코드'});
+  await expect(code).toContainText("export function EquipmentStatusExample()");
+  await expect(code).toContainText('<Icon name="agv" size={20} />');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
 });

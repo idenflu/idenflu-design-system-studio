@@ -6,6 +6,7 @@ import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'esbuild';
 import * as icons from '../dist/icons/index.js';
+import { Icon } from '../dist/index.js';
 import { generateIcons } from '../scripts/generate-icons.mjs';
 
 const sprite = await readFile(new URL('../assets/icons/icons.svg', import.meta.url), 'utf8');
@@ -95,4 +96,50 @@ test('name-based icons and CSS masks cover the same final sprite symbols', async
     assert.equal(mask.querySelectorAll('*').length, symbol.querySelectorAll('*').length, symbol.id);
   }
   assert.doesNotMatch(css, /assets\/icons\//);
+});
+
+test('equipment and logistics icons are public by name and as components with readable small shapes', async () => {
+  const added = ['motor', 'sensor', 'roller', 'gear', 'valve', 'pump', 'robot-arm', 'agv', 'amr', 'lift', 'sorter',
+    'conveyor-belt', 'conveyor-roller', 'conveyor-chain', 'conveyor-curve', 'conveyor-junction',
+    'forklift', 'pallet', 'storage-rack', 'platform-cart', 'cargo-container',
+    'inbound', 'outbound', 'picking', 'sorting', 'packing', 'returns',
+    'emergency-stop', 'preventive-maintenance', 'fault', 'vibration', 'pressure'];
+  assert.equal(new Set(added).size, 32);
+  const symbols = new Map([...parse(sprite).documentElement.children].map(symbol => [symbol.id, symbol]));
+  const names = await readFile(new URL('../src/icons/icon-names.ts', import.meta.url), 'utf8');
+  const drawings = new Set();
+  // Existing names and public paths stay available next to the new detailed variants.
+  for (const name of ['conveyor', 'package', 'barcode', 'qr-code', 'scan-line', 'truck', 'warehouse', 'wrench']) {
+    assert.ok(symbols.has(name), name);
+    assert.ok(icons[nameOf(name)], name);
+  }
+  for (const name of added) {
+    const symbol = symbols.get(name);
+    assert.ok(symbol, name);
+    assert.ok(names.includes(JSON.stringify(name)), name);
+    const component = icons[nameOf(name)];
+    assert.ok(component, nameOf(name));
+    const decorative = parse(renderToStaticMarkup(React.createElement(component))).documentElement;
+    assert.equal(decorative.getAttribute('aria-hidden'), 'true', name);
+    assert.equal(decorative.getAttribute('width'), '16', name);
+    const labelled = parse(renderToStaticMarkup(React.createElement(component, { size: 24, label: name }))).documentElement;
+    assert.equal(labelled.getAttribute('role'), 'img', name);
+    assert.equal(labelled.getAttribute('aria-label'), name);
+    assert.equal(labelled.getAttribute('width'), '24', name);
+    const span = parse(`<root>${renderToStaticMarkup(React.createElement(Icon, { name, size: 24 }))}</root>`).documentElement.firstElementChild;
+    assert.equal(span.getAttribute('class'), `idsIcon-root idsIcon icon-${name}`);
+    assert.equal(span.getAttribute('aria-hidden'), 'true');
+    // A drawing must not reuse another icon's shapes, so similar pairs such as agv/amr stay distinct.
+    const drawing = symbol.innerHTML.replace(/\s+/g, ' ').trim();
+    assert.ok(!drawings.has(drawing), name);
+    drawings.add(drawing);
+    for (const node of symbol.querySelectorAll('*')) {
+      for (const attr of ['stroke-width']) if (node.hasAttribute(attr) && node.closest('mask') === null) assert.equal(node.getAttribute(attr), '1.5', `${name}: ${attr}`);
+      // Every drawing stays inside the 24×24 canvas including the 1.5px stroke.
+      for (const attr of ['x', 'cx']) if (node.hasAttribute(attr) && node.closest('mask') === null) assert.ok(Number(node.getAttribute(attr)) >= 0.75, `${name}: ${attr}`);
+    }
+  }
+  for (const [first, second] of [['agv', 'amr'], ['inbound', 'outbound'], ['conveyor-belt', 'conveyor-chain'], ['conveyor-belt', 'conveyor'], ['packing', 'package'], ['sorter', 'sorting']]) {
+    assert.notEqual(symbols.get(first).innerHTML.replace(/\s+/g, ''), symbols.get(second).innerHTML.replace(/\s+/g, ''), `${first}/${second}`);
+  }
 });

@@ -5,6 +5,7 @@ import { SaveIcon } from "@idenflu/mono-react/icons";
 import { IconExpansionDemos } from "./expansion-demos";
 import { StatusIconDemos } from "./status-demos";
 import { AccessIconDemos } from "./access-demos";
+import { FacilityLogisticsIconDemos } from "./facility-logistics-demos";
 
 export function IconDemos() {
   const [message, setMessage] = React.useState("");
@@ -106,6 +107,7 @@ export function IconDemos() {
           </span>
         </div>
       </Section>
+      <FacilityLogisticsIconDemos />
       <IconExpansionDemos />
       <StatusIconDemos />
       <AccessIconDemos />

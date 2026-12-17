@@ -5,6 +5,13 @@ import { Section } from "../../../components/Section";
 import { CodeContent } from "../../../usage-example";
 import spriteIcons from "../../../dist/sprite-icons.json";
 import { IconDemos } from "./demos";
+import {
+  allIconsCategory,
+  filterIcons,
+  iconCategoriesOf,
+  iconCategoryLabels,
+  iconDescriptions,
+} from "./icon-catalog";
 
 const iconUsage = `import { useState } from 'react';
 import { Badge, Button, Icon, IconButton, TextField } from '@idenflu/mono-react';
@@ -59,54 +66,14 @@ export function IconExample() {
   </>;
 }`;
 
-const iconCategories = [
-  {
-    label: "탐색·화살표",
-    pattern:
-      /^(arrow|keyboard|chevrons|home|menu|external-link|panel|search|zoom)/,
-  },
-  {
-    label: "파일·편집",
-    pattern:
-      /^(file|folder|clipboard|copy|edit|pen|save|trash|archive|attachment|upload|download|printer|undo|redo|crop|text|line-height)/,
-  },
-  {
-    label: "사용자·보안",
-    pattern: /^(user|shield|lock|unlock|key$|login|logout|hierarchy)/,
-  },
-  {
-    label: "데이터·화면",
-    pattern:
-      /^(chart|table|list|grid|columns|rows|dashboard|database|server|cloud|layers|trending|activity|sort|filter|sliders|settings|tree|maximize|minimize)/,
-  },
-  {
-    label: "소통·미디어",
-    pattern:
-      /^(bell|chat|message|mail|inbox|send|image|camera|video|mic|phone|smartphone|monitor|at-sign|qr-code|barcode|play|pause|heart|star|bookmark|share|link|plug|wifi|scan)/,
-  },
-  {
-    label: "설비·물류",
-    pattern:
-      /^(conveyor|wrench|factory|truck|package|warehouse|gauge|thermometer|zap|power)/,
-  },
-];
 function FoundationIcons() {
   const [query, setQuery] = React.useState("");
-  const [category, setCategory] = React.useState("전체");
+  const [category, setCategory] = React.useState(allIconsCategory);
   const [size, setSize] = React.useState("24");
   const [selected, setSelected] = React.useState<string | null>(null);
-  const term = query.trim().toLowerCase();
-  const categoryOf = (name: string) =>
-    iconCategories.find((item) => item.pattern.test(name))?.label ??
-    "상태·기타";
-  const visible = componentIcons.filter(
-    (item) =>
-      (category === "전체" || categoryOf(item.name) === category) &&
-      `${item.name} ${item.component} ${categoryOf(item.name)}`
-        .toLowerCase()
-        .includes(term)
-  );
+  const visible = filterIcons(componentIcons, category, query);
   const chosen = componentIcons.find((item) => item.name === selected);
+  const chosenDescription = chosen && iconDescriptions[chosen.name as IconName];
   return (
     <div className="studio-icon-browser">
       <div className="studio-icon-toolbar">
@@ -115,7 +82,7 @@ function FoundationIcons() {
           label="아이콘 검색"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="이름, 컴포넌트 또는 분류 검색"
+          placeholder="이름, 컴포넌트, 분류 또는 한글 용도 검색"
         />
         <Segmented
           label="목록 아이콘 크기"
@@ -132,7 +99,7 @@ function FoundationIcons() {
         role="group"
         aria-label="아이콘 분류"
       >
-        {["전체", ...iconCategories.map((item) => item.label), "상태·기타"].map(
+        {[allIconsCategory, ...iconCategoryLabels].map(
           (label) => (
             <Button
               key={label}
@@ -164,6 +131,7 @@ function FoundationIcons() {
             <div className="react-studio-row">
               <Icon name={chosen.name as IconName} size={Number(size)} />
               <strong>{chosen.name}</strong>
+              {chosenDescription && <span>{chosenDescription.label}</span>}
               <Button
                 size="sm"
                 variant="outline"
@@ -172,9 +140,12 @@ function FoundationIcons() {
                 선택 닫기
               </Button>
             </div>
+            <p className="react-studio-caption">
+              분류: {iconCategoriesOf(chosen.name).join(", ")}
+            </p>
             <CodeContent
               key={chosen.name}
-              code={`import { Icon } from '@idenflu/mono-react';\nimport { ${chosen.component} } from '@idenflu/mono-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />`}
+              code={`import { Icon } from '@idenflu/mono-react';\nimport { ${chosen.component} } from '@idenflu/mono-react/icons';\n\n<${chosen.component} size={${size}} />\n// name으로 사용\n<Icon name="${chosen.name}" size={${size}} />${chosenDescription ? `\n// 아이콘만으로 의미를 전달할 때\n<${chosen.component} size={${size}} label="${chosenDescription.label}" />` : ""}`}
             />
           </div>
         )}
@@ -193,6 +164,9 @@ function FoundationIcons() {
                 <Icon name={name as IconName} size={Number(size)} />
                 <span>{name}</span>
                 <small>{component}</small>
+                {iconDescriptions[name as IconName] && (
+                  <small>{iconDescriptions[name as IconName]?.label}</small>
+                )}
               </button>
             </li>
           ))}
@@ -220,7 +194,7 @@ export function IconsPage() {
     <>
       <Section
         title="아이콘 목록"
-        description="이름 또는 컴포넌트 이름으로 아이콘을 찾아보세요."
+        description="영문 이름, 컴포넌트 이름 또는 지게차·입고 같은 한글 용도로 찾아보세요. 설비와 물류에 함께 쓰는 아이콘은 두 분류에서 모두 표시하고, 전체 목록에서는 한 번만 표시합니다."
       >
         <FoundationIcons />
       </Section>
