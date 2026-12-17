@@ -4,6 +4,29 @@ const sample = '/systems/idenflu-mono/index.html?layout=sidebar';
 const tabList = page => page.getByRole('tablist', { name: '열린 업무 화면', exact: true });
 const scrollLeft = list => list.evaluate(element => element.scrollLeft);
 
+// scrollLeft moves at once, but the buttons follow the scroll event and a React render.
+// Wait until both buttons reflect the actual position before reading their state.
+async function settledScroll(list, moved = () => true) {
+  let state;
+  await expect.poll(async () => {
+    state = await list.evaluate(element => {
+      const button = label => element.ownerDocument.querySelector(`button[aria-label="${label}"]`);
+      const previous = button('이전 탭 보기'), next = button('다음 탭 보기');
+      const left = element.scrollLeft;
+      return {
+        left,
+        previous: !!previous && !previous.disabled,
+        next: !!next && !next.disabled,
+        canPrevious: left > 1,
+        canNext: left + element.clientWidth < element.scrollWidth - 1,
+        rendered: !!previous && !!next,
+      };
+    });
+    return state.rendered && state.previous === state.canPrevious && state.next === state.canNext && moved(state.left);
+  }).toBe(true);
+  return state;
+}
+
 async function expectSelectedTabInView(list) {
   await expect.poll(() => list.evaluate(element => {
     const selected = element.querySelector('[role="tab"][aria-selected="true"]');
@@ -29,10 +52,11 @@ test('workspace overflow controls scroll tabs without changing the selection', a
   await expect(page.getByRole('tab', { name: '버티컬 탭 설정', exact: true })).toHaveAttribute('aria-selected', 'true');
   await expectSelectedTabInView(list);
 
-  for (let i = 0; i < 10 && await previous.isEnabled(); i++) {
-    const before = await scrollLeft(list);
+  let state = await settledScroll(list);
+  for (let i = 0; i < 10 && state.previous; i++) {
+    const before = state.left;
     await previous.click();
-    await expect.poll(() => scrollLeft(list)).toBeLessThan(before);
+    state = await settledScroll(list, left => left < before);
   }
   await expect(previous).toBeDisabled();
   await expect(next).toBeEnabled();
@@ -54,12 +78,12 @@ test('workspace overflow controls scroll tabs without changing the selection', a
   await expect.poll(() => scrollLeft(list)).toBeLessThanOrEqual(1);
   const before = await scrollLeft(list);
   await next.click();
-  await expect.poll(() => scrollLeft(list)).toBeGreaterThan(before);
+  state = await settledScroll(list, left => left > before);
   await expect(page.getByRole('tab', { name: '버티컬 탭 설정', exact: true })).toHaveAttribute('aria-selected', 'true');
-  for (let i = 0; i < 10 && await next.isEnabled(); i++) {
-    const beforeNext = await scrollLeft(list);
+  for (let i = 0; i < 10 && state.next; i++) {
+    const beforeNext = state.left;
     await next.click();
-    await expect.poll(() => scrollLeft(list)).toBeGreaterThan(beforeNext);
+    state = await settledScroll(list, left => left > beforeNext);
   }
   await expect(next).toBeDisabled();
   await expect(previous).toBeEnabled();

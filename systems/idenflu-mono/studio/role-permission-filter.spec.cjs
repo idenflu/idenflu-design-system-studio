@@ -30,8 +30,8 @@ test('permission search matches names, descriptions and groups without changing 
   const rows=detail(page).locator('.layout-role-option');
   const groups=detail(page).locator('.layout-role-permission-group');
   const remove=detail(page).locator('.layout-role-header-actions').getByRole('button',{name:'역할 삭제',exact:true});
-  await expect(remove).toHaveClass(/button--outline/);
-  await expect(remove).toHaveClass(/button-color--danger/);
+  await expect(remove).toHaveClass(/\bidsButton-outline\b/);
+  await expect(remove).toHaveClass(/\bidsButton-danger\b/);
   await expect(rows).toHaveCount(9);
   await expect(results(page)).toHaveText('전체 9개');
   await search(page).fill('  초대  ');

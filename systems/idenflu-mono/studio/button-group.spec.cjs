@@ -9,8 +9,12 @@ test("Button Group has its own document in the Components navigation", async ({ 
   await expect(page).toHaveURL(/#\/components\/button-group$/);
   await expect(link).toHaveAttribute("aria-current", "page");
   await expect(page.getByRole("heading", { level: 1, name: "Button Group", exact: true })).toBeVisible();
-  await expect(page.getByRole("region", {name:"React 사용 예시 코드", exact:true})).toContainText(
-    '<ButtonGroup aria-label="파일 작업" size="md">'
+  const section = (name) => page.locator(".idenflu-mono-section").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  await expect(section("색상과 상태").getByRole("region", { name: "tsx 코드", exact: true })).toContainText(
+    '<ButtonGroup aria-label="파일 작업">'
+  );
+  await expect(section("크기").getByRole("region", { name: "tsx 코드", exact: true })).toContainText(
+    '<ButtonGroup aria-label="md 파일 작업" size="md">'
   );
 });
 
@@ -40,10 +44,13 @@ test("ButtonGroup size controls its buttons and takes precedence over a child si
     await expect(download).toHaveCSS("gap", `${dimensions.gap}px`);
     await expect(download.locator(".idsIcon-root")).toHaveCSS("width", iconWidth);
   }
-  for (const key of ["height", "padding", "gap"]) {
+  for (const key of ["height", "padding"]) {
     expect(metrics[0][key]).toBeLessThan(metrics[1][key]);
     expect(metrics[1][key]).toBeLessThan(metrics[2][key]);
   }
+  // Button keeps one icon-to-label gap (--space-02) at every size.
+  expect(new Set(metrics.map(({ gap }) => gap)).size).toBe(1);
+  expect(metrics[0].gap).toBeGreaterThan(0);
 
   const unsized = page.getByRole("group", { name: "파일 작업", exact: true });
   const copy = unsized.getByRole("button", { name: "복사" });
@@ -55,6 +62,8 @@ test("ButtonGroup size controls its buttons and takes precedence over a child si
 test("ButtonGroup shares outline and interaction styles across colors", {
   tag: ["@theme", "@mobile"],
 }, async ({ page, isMobile }) => {
+  const logs = [];
+  page.on("console", (message) => logs.push(message.text()));
   await page.goto("/systems/idenflu-mono/index.html#/components/button-group");
   const group = page.getByRole("group", { name: "파일 작업", exact: true });
   const copy = group.getByRole("button", { name: "복사" });
@@ -65,8 +74,8 @@ test("ButtonGroup shares outline and interaction styles across colors", {
     const probe = document.createElement("span");
     el.append(probe);
     const colors = Object.fromEntries(
-      ["primary", "text", "danger-text", "disabled-text", "border", "surface-raised",
-        "surface-hover", "surface-pressed", "focus-on-light"].map((token) => {
+      ["primary", "text", "danger", "text-disabled", "border", "surface-raised",
+        "surface-hover", "surface-pressed", "focus"].map((token) => {
         probe.style.color = `var(--${token})`;
         return [token, getComputedStyle(probe).color];
       })
@@ -78,12 +87,12 @@ test("ButtonGroup shares outline and interaction styles across colors", {
   await expect(group).toHaveCSS("border-top-color", colors.border);
   await expect(copy).toHaveCSS("color", colors.primary);
   await expect(download).toHaveCSS("color", colors.text);
-  await expect(remove).toHaveCSS("color", colors["danger-text"]);
+  await expect(remove).toHaveCSS("color", colors.danger);
   for (const [button, color] of [
     [copy, colors.primary],
     [download, colors.text],
-    [remove, colors["danger-text"]],
-    [restore, colors["disabled-text"]],
+    [remove, colors.danger],
+    [restore, colors["text-disabled"]],
   ]) {
     await expect(button.locator(".idsIcon-root")).toHaveCSS("background-color", color);
   }
@@ -93,7 +102,7 @@ test("ButtonGroup shares outline and interaction styles across colors", {
     await expect(button).toHaveCSS("box-shadow", "none");
   }
   await expect(restore).toBeDisabled();
-  await expect(restore).toHaveCSS("color", colors["disabled-text"]);
+  await expect(restore).toHaveCSS("color", colors["text-disabled"]);
   await expect(restore).toHaveCSS("border-inline-end-width", "0px");
   await expect(restore).toHaveCSS("box-shadow", "none");
   expect(await group.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
@@ -103,9 +112,9 @@ test("ButtonGroup shares outline and interaction styles across colors", {
   await download.focus();
   await page.keyboard.press("Tab");
   await expect(remove).toBeFocused();
-  await expect(remove).toHaveCSS("box-shadow", `${colors["focus-on-light"]} 0px 0px 0px 2px inset`);
+  await expect(remove).toHaveCSS("box-shadow", `${colors.focus} 0px 0px 0px 2px inset`);
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("status").filter({ hasText: "삭제를 선택했습니다." })).toBeVisible();
+  await expect.poll(() => logs).toContain("삭제를 선택했습니다.");
   await page.keyboard.press("Tab");
   await expect(restore).not.toBeFocused();
 

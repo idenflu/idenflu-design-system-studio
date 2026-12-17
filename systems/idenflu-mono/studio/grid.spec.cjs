@@ -108,7 +108,8 @@ test('Grid demos preserve form behavior, respond to controls and avoid horizonta
   await expect(section.getByText('프로젝트 이름을 입력해주세요.',{exact:true})).toBeVisible();
   await name.fill('Grid 예제 프로젝트');
   await section.getByRole('button',{name:'프로젝트 만들기',exact:true}).click();
-  await expect(section.getByRole('status')).toHaveText('프로젝트를 만들었습니다: Grid 예제 프로젝트');
+  // The form's result line; the section's CodeBlock has its own copy status.
+  await expect(section.locator('p[role="status"]')).toHaveText('프로젝트를 만들었습니다: Grid 예제 프로젝트');
   await section.getByRole('button',{name:'입력 초기화',exact:true}).click();
   await expect(name).toHaveValue('디자인 시스템 개선');
   await expect(team).toContainText('프로덕트 디자인');

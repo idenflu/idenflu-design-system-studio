@@ -5,7 +5,9 @@ test('time picker confirms hours and minutes explicitly and cancellation preserv
   await page.goto(route);
   await page.getByRole('button',{name:'시작 시간 선택 열기',exact:true}).click();
   const popup=page.getByRole('dialog',{name:'시작 시간 선택',exact:true});
-  await expect(popup.getByRole('button',{name:'취소',exact:true})).toHaveClass(/\bidsButton-outline\b/);
+  const cancel = popup.getByRole('button',{name:'취소',exact:true});
+  await expect(cancel).toHaveClass(/\bidsButton-ghost\b/);
+  await expect(cancel).toHaveClass(/\bidsButton-secondary\b/);
   await expect(popup.getByRole('button',{name:'확인',exact:true})).toHaveClass(/\bidsButton-default\b/);
   await popup.getByRole('listbox',{name:'시',exact:true}).getByRole('option',{name:'14',exact:true}).click();
   await popup.getByRole('listbox',{name:'분',exact:true}).getByRole('option',{name:'45',exact:true}).click();

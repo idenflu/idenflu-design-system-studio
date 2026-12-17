@@ -68,6 +68,9 @@ test.beforeAll(async () => {
   fixtureScript = fixture.outputFiles[0].text;
 });
 
+// Every Dialog variant keeps the same 30px viewport gutter: max-width: calc(100% - 60px).
+const gutter = 30;
+
 async function mountFixture(page) {
   await page.goto('/');
   await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -76,7 +79,7 @@ async function mountFixture(page) {
   await page.addScriptTag({ content: fixtureScript });
 }
 
-test('dialog presets and pixel widths fit the viewport with variant-specific margins', {tag:'@mobile'}, async ({page}) => {
+test('dialog presets and pixel widths fit the viewport with the shared margin', {tag:'@mobile'}, async ({page}) => {
   await mountFixture(page);
   const viewportWidth = page.viewportSize().width;
   for (const [label, size] of [['Small', 360], ['Medium', 640], ['Large', 800], ['Custom', 720], ['Divided custom', 720]]) {
@@ -90,8 +93,6 @@ test('dialog presets and pixel widths fit the viewport with variant-specific mar
     await page.keyboard.press('Tab');
     await expect(field).toBeFocused();
     const bounds = await dialog.boundingBox();
-    const mobileDivided = viewportWidth <= 600 && label === 'Divided custom';
-    const gutter = mobileDivided ? 16 : 24;
     expect(bounds.width).toBeCloseTo(Math.min(size, viewportWidth - gutter * 2), 0);
     expect(bounds.x).toBeGreaterThanOrEqual(gutter);
     expect(viewportWidth - bounds.x - bounds.width).toBeGreaterThanOrEqual(gutter);
@@ -104,7 +105,7 @@ test('unsized dialogs follow content width and wrap long text within viewport ma
   await mountFixture(page);
   const viewportWidth = page.viewportSize().width;
 
-  for (const [prefix, gutter] of [['', 24], ['Divided ', viewportWidth <= 600 ? 16 : 24]]) {
+  for (const prefix of ['', 'Divided ']) {
     const open = async label => {
       await page.getByRole('button', {name: label, exact: true}).click();
       const dialog = page.getByRole('dialog', {name: label, exact: true});
@@ -185,7 +186,7 @@ test('studio preview changes the open dialog width with each selection', {tag:'@
     await option.click();
     await expect(option).toHaveAttribute('aria-pressed', 'true');
     await expect(dialog.getByText(prop, {exact: true})).toBeVisible();
-    await expect(dialog).toHaveCSS('width', `${Math.min(width, viewportWidth - 48)}px`);
+    await expect(dialog).toHaveCSS('width', `${Math.min(width, viewportWidth - gutter * 2)}px`);
   }
 
   await auto.click();

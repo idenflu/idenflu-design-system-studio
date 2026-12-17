@@ -36,7 +36,7 @@ test('shared contents preserve document and section through new tabs, reload and
   const events = contents.locator('a[href$="section=data-grid-events-title"]');
   const propsSection = page.locator('section#data-grid-props');
   await expect(propsSection).toHaveAttribute('aria-labelledby', 'data-grid-props-title');
-  await expect(propsSection.locator(':scope > .react-studio-demo')).toHaveCSS('display', 'grid');
+  await expect(propsSection.locator(':scope > .idenflu-mono-section-content')).toHaveCSS('display', 'grid');
   await expect(page.locator('.studio-grid-reference-links')).toHaveCount(0);
   await expect(page.locator('.docs-toc-group > span')).toHaveText(['예제','API','사용 기준','코드']);
   await expect(props).toHaveAttribute('href', '#/components/data-grid?section=data-grid-props-title');
@@ -80,10 +80,18 @@ test('direct section links and missing targets keep document navigation usable',
   await expect(page).toHaveURL(/#\/overview$/);
 });
 
-test('Buttons links to the separate documents and old section links still reach their examples', {tag:'@mobile'}, async ({page}) => {
+test('Buttons links to the separate documents and old section links still reach their examples', {tag:'@mobile'}, async ({page,isMobile}) => {
   await page.goto(base + 'components/buttons');
-  await expect(page.getByRole('link', {name:'Segmented 예제'})).toHaveAttribute('href', '#/components/segmented');
-  await expect(page.getByRole('link', {name:'IconButton 예제'})).toHaveAttribute('href', '#/components/icon-button');
+  // Segmented and IconButton have their own documents, reached from the document navigation next to Buttons.
+  if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
+  const navigation = page.getByRole('navigation', {name:'문서 탐색', exact:true});
+  await expect(navigation.getByRole('link', {name:'Buttons',exact:true})).toHaveAttribute('aria-current', 'page');
+  await expect(navigation.getByRole('link', {name:'Segmented',exact:true})).toHaveAttribute('href', '#/components/segmented');
+  await expect(navigation.getByRole('link', {name:'IconButton',exact:true})).toHaveAttribute('href', '#/components/icon-button');
+  if (isMobile) {
+    await page.keyboard.press('Escape');
+    await expect(navigation).toBeHidden();
+  }
   await expect(page.getByRole('heading', {name:'선택형 버튼',exact:true})).toHaveCount(0);
   await expect(page.getByRole('heading', {name:'아이콘 전용 버튼',exact:true})).toHaveCount(0);
   const links = [
@@ -108,7 +116,7 @@ test('mobile contents start collapsed and support keyboard section navigation', 
   const details = page.locator('.docs-toc');
   const summary = details.locator(':scope > summary');
   await expect(details).not.toHaveAttribute('open');
-  const firstExample = page.locator('.route-view .react-studio-section').first();
+  const firstExample = page.locator('.route-view .idenflu-mono-section').first();
   expect(await firstExample.evaluate(element => element.getBoundingClientRect().top)).toBeLessThan(500);
   await summary.focus();
   await summary.press('Enter');

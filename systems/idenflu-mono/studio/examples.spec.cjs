@@ -119,13 +119,18 @@ test('Divider is discoverable in Korean and its examples fit the viewport', {tag
 
 test('save example prevents duplicate clicks and reports completion', async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/buttons');
-  await page.getByRole('button', {name:'저장하기', exact:true}).click();
   const saving = page.getByRole('button', {name:'저장하기', exact:true});
+  await saving.click();
+  // The example shows progress on the button itself: it keeps its name, ignores clicks and marks itself busy.
   await expect(saving).toBeDisabled();
   await expect(saving).toHaveAttribute('aria-busy', 'true');
-  await expect(page.getByText('변경사항을 저장하는 중입니다.', {exact:true})).toBeVisible();
-  await expect(page.getByText('변경사항을 저장했습니다.', {exact:true})).toBeVisible();
-  await expect(page.getByRole('button', {name:'저장하기', exact:true})).toBeEnabled();
+  await expect(saving.locator('.idsButton-spinner')).toBeVisible();
+  await saving.dispatchEvent('click');
+  await expect(saving).toHaveAttribute('aria-busy', 'true');
+  // Completion restores the same button for the next save.
+  await expect(saving).toBeEnabled();
+  await expect(saving).not.toHaveAttribute('aria-busy', 'true');
+  await expect(saving.locator('.idsButton-spinner')).toHaveCount(0);
 });
 
 test('required team selection validates, submits and resets', async ({ page }) => {
@@ -162,9 +167,13 @@ test('select examples show option descriptions and decorative icons while choosi
   await iconSelect.press('ArrowDown');
   await iconSelect.press('Enter');
   await expect(iconSelect).toContainText('격자 보기');
-  const tag = page.getByRole('button', {name:'격자 보기 제거'});
+  await expect(iconSelect.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
+  // MultiSelect tags show the same decorative icon next to the label; the remove button is separate.
+  const icons = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {name:'아이콘이 있는 옵션', exact:true})});
+  const tag = icons.locator('.idsSelect-tag').filter({hasText:'격자 보기'});
   await expect(tag.locator('.idsSelect-optionIcon')).toHaveAttribute('aria-hidden', 'true');
-  await tag.click();
+  await expect(tag.locator('.idsSelect-optionIcon .icon-grid')).toBeVisible();
+  await tag.getByRole('button', {name:'격자 보기 제거', exact:true}).click();
   await expect(tag).toHaveCount(0);
 });
 
@@ -424,7 +433,8 @@ test('file example rejects unsupported types and displays removable PDF selectio
   await upload.setInputFiles({name:'guide.pdf', mimeType:'application/pdf', buffer:Buffer.alloc(2048)});
   await expect(page.getByRole('alert')).toHaveCount(0);
   await expect(page.locator('.idsFileUpload-result')).toContainText('guide.pdf');
-  const feedback = page.locator('.react-studio-section').filter({has:page.getByRole('heading', {name:'파일 선택', exact:true})}).getByRole('status');
+  // The example's feedback line; the section's CodeBlock has its own copy status.
+  const feedback = page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading', {name:'파일 선택', exact:true})}).locator('p[role="status"]');
   await expect(feedback).toContainText('크기: 2.0 KB');
   await page.locator('.idsFileUpload-result').getByRole('button', {name:'guide.pdf 제거', exact:true}).click();
   await expect(page.locator('.idsFileUpload-result')).toHaveCount(0);

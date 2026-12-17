@@ -35,30 +35,38 @@ test('solid badges stay readable, distinct and unclipped across themes and mobil
 test('BadgeAnchor overlays dots and counts while the icon button handles focus and activation', { tag: ['@theme', '@mobile'] }, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/badge');
   const section = page.locator('#badge-anchor');
+  // The studio demo anchors each badge on the whole IconButton: the dot sits 2px inside
+  // the top-right corner ({ top: 2, right: 2 }) and the count sticks out 2px ({ top: -2, right: -2 }).
   const alerts = section.getByRole('button', { name: '알림, 읽지 않은 알림 있음', exact: true });
+  const alertAnchor = section.locator('.idsBadgeAnchor-root').filter({ has: page.getByRole('button', { name: /^알림, 읽지 않은 알림/ }) });
   await alerts.scrollIntoViewIfNeeded();
-  const dot = alerts.locator('.idsBadge-dot');
+  const dot = alertAnchor.locator('.idsBadge-dot');
   await expect(dot).toBeVisible();
-  const bellBox = await alerts.locator('.idsBadgeAnchor-root').boundingBox();
+  await expect(dot).toHaveAttribute('aria-hidden', 'true');
+  const bellBox = await alertAnchor.boundingBox();
+  const alertsBox = await alerts.boundingBox();
+  expect(bellBox).toEqual(alertsBox);
   const dotBox = await dot.boundingBox();
   expect(dotBox.width).toBe(6);
   expect(dotBox.height).toBe(6);
-  expect(dotBox.y).toBeCloseTo(bellBox.y - 2);
-  expect(dotBox.x + dotBox.width).toBeCloseTo(bellBox.x + bellBox.width + 2);
+  expect(dotBox.y).toBeCloseTo(bellBox.y + 2);
+  expect(dotBox.x + dotBox.width).toBeCloseTo(bellBox.x + bellBox.width - 2);
 
   const countButton = section.getByRole('button', { name: /배송 알림/ });
-  const count = countButton.locator('.idsBadge-rounded');
-  const anchorBox = await countButton.locator('.idsBadgeAnchor-root').boundingBox();
+  const countAnchor = section.locator('.idsBadgeAnchor-root').filter({ has: page.getByRole('button', { name: /배송 알림/ }) });
+  const count = countAnchor.locator('.idsBadge-rounded');
+  const anchorBox = await countAnchor.boundingBox();
   await expect(count).toHaveText('3');
+  await expect(count).toHaveAttribute('aria-hidden', 'true');
   const single = await count.boundingBox();
   expect(single.width).toBe(single.height);
-  expect(single.y + single.height).toBeCloseTo(anchorBox.y + anchorBox.height + 4);
-  expect(single.x + single.width).toBeCloseTo(anchorBox.x + anchorBox.width + 8);
+  expect(single.y).toBeCloseTo(anchorBox.y - 2);
+  expect(single.x + single.width).toBeCloseTo(anchorBox.x + anchorBox.width + 2);
 
   await page.mouse.click(dotBox.x + dotBox.width / 2, dotBox.y + dotBox.height / 2);
   const readAlerts = section.getByRole('button', { name: '알림, 읽지 않은 알림 없음', exact: true });
   await expect(readAlerts).toBeFocused();
-  await expect(readAlerts.locator('.idsBadge-dot')).toHaveCount(0);
+  await expect(alertAnchor.locator('.idsBadge-dot')).toHaveCount(0);
 
   await page.keyboard.press('Tab');
   await expect(countButton).toBeFocused();

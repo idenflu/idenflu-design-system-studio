@@ -6,7 +6,9 @@ test('datetime selection stays pending until confirmation and cancel restores th
   const result = page.getByRole('status').filter({ hasText: '확정된 일시:' });
   await field.getByRole('button', { name: '날짜 및 시간 선택 열기' }).click();
   const dialog = page.getByRole('dialog', { name: '날짜 및 시간 선택', exact: true });
-  await expect(dialog.getByRole('button', { name: '취소', exact: true })).toHaveClass(/\bidsButton-outline\b/);
+  const cancel = dialog.getByRole('button', { name: '취소', exact: true });
+  await expect(cancel).toHaveClass(/\bidsButton-ghost\b/);
+  await expect(cancel).toHaveClass(/\bidsButton-secondary\b/);
   await expect(dialog.getByRole('button', { name: '확인', exact: true })).toHaveClass(/\bidsButton-default\b/);
   await dialog.getByRole('button', { name: '2026년 11월 13일', exact: true }).click();
   await expect(dialog).toBeVisible();

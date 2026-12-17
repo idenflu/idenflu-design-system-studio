@@ -1,6 +1,14 @@
 const { test, expect } = require('@playwright/test');
+const { packageStyleLinks } = require('../../../tests/package-styles.cjs');
+const { createRequire } = require('node:module');
+const { resolve } = require('node:path');
 
-test('Segmented has its own document with working selection and disabled options', {tag:'@mobile'}, async ({page, isMobile}) => {
+const packageRoot = resolve(__dirname, '../../../packages/idenflu-mono-react');
+const { build } = createRequire(resolve(packageRoot, 'package.json'))('esbuild');
+
+test('Segmented has its own document with working selection', {tag:'@mobile'}, async ({page, isMobile}) => {
+  const logs = [];
+  page.on('console', message => logs.push(message.text()));
   await page.goto('/systems/idenflu-mono/index.html#/components/buttons');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const menu = page.getByRole('navigation', {name:'문서 탐색'});
@@ -11,8 +19,65 @@ test('Segmented has its own document with working selection and disabled options
   await expect(views.getByRole('button', {name:'목록'})).toHaveAttribute('aria-pressed', 'true');
   await views.getByRole('button', {name:'격자'}).click();
   await expect(views.getByRole('button', {name:'격자'})).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('status').filter({hasText:'격자 보기를 선택했습니다.'})).toBeVisible();
+  await expect(views.getByRole('button', {name:'목록'})).toHaveAttribute('aria-pressed', 'false');
+  // The demo reports onValueChange through the console instead of a status message.
+  await expect.poll(() => logs).toContain('격자 보기를 선택했습니다.');
   await expect(page.getByRole('group', {name:'조회 기간'}).getByRole('button', {name:'주간'})).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByRole('group', {name:'비활성 보기 방식'}).getByRole('button', {name:'목록'})).toBeDisabled();
-  await expect(page.getByRole('region', {name:'React 사용 예시 코드'})).toContainText('<Segmented');
+  const options = page.locator('#segmented-options');
+  await expect(options.getByRole('region', {name:'tsx 코드', exact:true})).toContainText('<Segmented');
+});
+
+test('Segmented disables the whole group or single options and submits the selected value', {tag:'@mobile'}, async ({page}) => {
+  // The studio no longer shows disabled examples, so check the documented disabled and name props with the public component.
+  const fixture = await build({
+    stdin: {
+      resolveDir: packageRoot,
+      loader: 'tsx',
+      contents: `
+        import * as React from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Segmented } from './src';
+
+        const views = [{ value: 'list', label: '목록' }, { value: 'grid', label: '격자' }];
+        createRoot(document.getElementById('fixture')).render(
+          <form aria-label="보기 설정">
+            <Segmented label="비활성 보기 방식" name="view" disabled options={views} defaultValue="grid" />
+            <Segmented label="조회 기간" name="period" options={[
+              { value: 'day', label: '일간', disabled: true },
+              { value: 'week', label: '주간' },
+              { value: 'month', label: '월간' },
+            ]} />
+          </form>
+        );
+      `,
+    },
+    bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020',
+  });
+  await page.goto('/');
+  await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1">
+    ${packageStyleLinks}</head><body><div id="fixture"></div></body></html>`);
+  await page.addScriptTag({ content: fixture.outputFiles[0].text });
+  const values = () => page.getByRole('form', {name:'보기 설정'}).evaluate(form => Object.fromEntries(new FormData(form)));
+
+  const disabledGroup = page.getByRole('group', {name:'비활성 보기 방식', exact:true});
+  await expect(disabledGroup.getByRole('button')).toHaveCount(2);
+  for (const button of await disabledGroup.getByRole('button').all()) await expect(button).toBeDisabled();
+  await disabledGroup.getByRole('button', {name:'목록'}).click({force:true});
+  await expect(disabledGroup.getByRole('button', {name:'격자'})).toHaveAttribute('aria-pressed', 'true');
+
+  const period = page.getByRole('group', {name:'조회 기간', exact:true});
+  const day = period.getByRole('button', {name:'일간'});
+  await expect(day).toBeDisabled();
+  await expect(period.getByRole('button', {name:'주간'})).toHaveAttribute('aria-pressed', 'true');
+  expect(await values()).toEqual({period:'week'});
+
+  await page.keyboard.press('Tab');
+  await expect(period.getByRole('button', {name:'주간'})).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(period.getByRole('button', {name:'월간'})).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(period.getByRole('button', {name:'월간'})).toHaveAttribute('aria-pressed', 'true');
+  await day.click({force:true});
+  await expect(day).toHaveAttribute('aria-pressed', 'false');
+  expect(await values()).toEqual({period:'month'});
 });

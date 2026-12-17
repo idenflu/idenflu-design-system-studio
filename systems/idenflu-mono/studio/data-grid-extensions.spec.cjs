@@ -61,7 +61,8 @@ test('custom actions add projects, complete selected rows and reset local data, 
   await page.goto(route);
   const section = sectionFor(page), grid = gridFor(page), builtIn = builtInGridFor(page);
   const rows = grid.locator('tbody tr[data-grid-row-id]');
-  const notice = section.locator(':scope > .react-studio-demo > p[role="status"]');
+  // The demo's own status line, not the DataGrid or CodeBlock live regions nested inside the section.
+  const notice = section.locator(':scope > .idenflu-mono-section-content > p[role="status"]');
   const add = grid.getByRole('button', {name:'프로젝트 추가',exact:true});
   const complete = grid.getByRole('button', {name:'선택 완료 처리',exact:true});
   const search = grid.getByRole('searchbox', {name:searchName,exact:true});
@@ -111,7 +112,8 @@ test('the extension code is readable, keyboard reachable and scrolls inside a na
   const code = section.getByRole('region', {name:'확장 슬롯과 상태 연결 예제',exact:true});
   await code.scrollIntoViewIfNeeded();
   await expect(code).toBeVisible();
-  const source = code.locator('pre > code');
+  // CodeBlock exposes its <pre> as the labelled region.
+  const source = code.locator(':scope > code');
   for (const text of ['export function ToolbarExtensionGrid','toolbarActions','selectionActions','onSelectedRowIdsChange','setRows','setSelectedRowIds','setQuery']) {
     await expect(source).toContainText(text);
   }

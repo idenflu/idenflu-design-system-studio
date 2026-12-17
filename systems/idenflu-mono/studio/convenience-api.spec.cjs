@@ -75,8 +75,8 @@ test('hidden toolbar labels stay accessible and all filters work with the keyboa
 test('Select, SearchSelect and MultiSelect compare visible labels with hidden labels without changing keyboard selection', async ({ page }) => {
   await page.goto(route('select'));
   const section = page.locator('#select-hide-label-compare');
-  await expect(section.locator('label.field-label')).toHaveCount(6);
-  await expect(section.locator('label.field-label.sr-only')).toHaveCount(3);
+  await expect(section.locator('label.idsField-label')).toHaveCount(6);
+  await expect(section.locator('.idsField-labelHidden > label.idsField-label')).toHaveCount(3);
   const select = section.getByRole('combobox', { name: /^담당 팀:/ }).nth(1);
   const search = section.getByRole('combobox', { name: '팀 검색', exact: true }).nth(1);
   const multiple = section.getByRole('combobox', { name: /^참여 팀:/ }).nth(1);

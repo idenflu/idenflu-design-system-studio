@@ -1,6 +1,6 @@
 const {test, expect} = require('@playwright/test');
 const url = '/systems/idenflu-mono/index.html#/components/chips';
-const section = (page, title) => page.locator('.react-studio-section').filter({has:page.getByRole('heading',{name:title,exact:true,level:2})});
+const section = (page, title) => page.locator('.idenflu-mono-section').filter({has:page.getByRole('heading',{name:title,exact:true,level:2})});
 
 test('sort chips switch the single active option with the keyboard', {tag:'@mobile'}, async ({page}) => {
   await page.goto(url);
@@ -100,10 +100,13 @@ test('chip sizes and longest labels fit mobile at the largest preferences', {tag
   const heights = () => sizeChips.evaluateAll(chips => chips.map(chip => chip.getBoundingClientRect().height));
   expect(await heights()).toEqual([20,24,28]);
   const remove = page.getByRole('button', {name:'홍길동 제거', exact:true});
+  // The remove button is a 4px-smaller circle inside the md chip: 24px chip, 20px button.
   await expect(remove.locator('..')).toHaveCSS('height','24px');
-  await expect(remove).toHaveCSS('width','24px');
+  await expect(remove).toHaveCSS('width','20px');
+  await expect(remove).toHaveCSS('height','20px');
   await page.evaluate(() => window.IdenfluPreferences.set({fontSize:18,lineHeight:32,spacing:150,controlHeight:48,radius:12}));
   expect(await heights()).toEqual([20,24,28]);
+  await expect(remove).toHaveCSS('width','20px');
   const input = page.getByRole('textbox', {name:'수신자', exact:true});
   await input.fill('아주긴수신자이름'.repeat(5));
   await input.press('Enter');
@@ -178,10 +181,17 @@ test('chip focus and selected colors respect forced-color system settings', asyn
   await page.goto(url);
   await page.evaluate(() => window.IdenfluPreferences.set({colors:{light:{'--primary':'#ffeb3b'}}}));
   await page.emulateMedia({forcedColors:'active'});
-  const chip = section(page,'색상').getByRole('group', {name:'primary 칩 예제'}).getByRole('button', {name:'토글'});
+  const card = section(page,'색상').getByRole('group', {name:'primary 칩 예제'});
+  const chip = card.getByRole('button', {name:'토글'});
   await chip.press('Space');
   await expect(chip).toHaveAttribute('aria-pressed','true');
   const appearance = await selectedChipAppearance(chip);
+  const normal = await selectedChipAppearance(card.getByRole('button', {name:'일반'}));
+  const fixed = await selectedChipAppearance(card.getByRole('button', {name:'Pressed', exact:true}));
+  // System colors must not erase the selected state: pressed chips stay distinct from unpressed ones.
+  expect(appearance.background).not.toBe(normal.background);
+  expect(appearance.background).toBe(fixed.background);
+  expect(appearance.foreground).toBe(fixed.foreground);
   expect(appearance.outlineStyle).not.toBe('none');
   expect(appearance.outlineWidth).toBeGreaterThanOrEqual(2);
   expect(chipContrast(appearance.foreground,appearance.background)).toBeGreaterThanOrEqual(4.5);
