@@ -9,6 +9,7 @@
 - Studio 문서에 스크롤 위치를 표시하는 우측 고정 목차를 추가했습니다. 1280px 미만에서는 제목 아래에서 목차를 펼칠 수 있습니다.
 - `CodeBlock`에서 27개 언어와 형식의 구문을 강조합니다. `highlight`는 `"default"`, `"subtle"`, `"vivid"`, `false`를 지원합니다. 패키지 기본값은 `"default"`이며 Mono 문서에서는 화면 조정에서 기본 스타일인 Subtle을 변경할 수 있습니다.
 - `TextField`, `TextArea`, `NumberField`, `Select`에 `variant="fill"`을 추가했습니다. 배경을 채우고 마우스를 올리면 테두리를 표시합니다. 속성을 생략하거나 `"default"`로 지정하면 기존 스타일을 유지합니다.
+- `SearchSelect`, `MultiSelect`, `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`, `DateTimeRangePicker`에서도 `variant="fill"`을 사용할 수 있습니다. 입력 영역과 열기 버튼만 채우며 범위 입력은 구분 기호까지 한 배경으로 표시합니다. 팝업 목록, 달력, 시간 패널은 기존 스타일을 유지합니다.
 
 ### 수정
 

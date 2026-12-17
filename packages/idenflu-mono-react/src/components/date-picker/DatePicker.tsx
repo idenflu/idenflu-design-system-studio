@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cva } from "class-variance-authority";
 import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
@@ -16,6 +17,8 @@ export interface DatePickerProps extends BaseField {
   onValueChange?: (value: DateValue) => void;
   min?: string;
   max?: string;
+  /** Field style. fill gives the input and calendar button a filled background with a transparent border until hover or focus. The calendar keeps its style. Defaults to "default". */
+  variant?: "default" | "fill";
 }
 
 export interface DateRangePickerProps extends BaseField {
@@ -27,7 +30,15 @@ export interface DateRangePickerProps extends BaseField {
   startLabel?: string;
   endLabel?: string;
   /** Ref to the end input; the standard ref points to the start input. */ endInputRef?: React.Ref<HTMLInputElement>;
+  /** Field style. fill gives the start and end inputs, separator and calendar button one filled background with a transparent border until hover or focus. The calendar keeps its style. Defaults to "default". */
+  variant?: "default" | "fill";
 }
+
+const rootClasses = cva("idsField-root idsDatePicker-root", {
+  variants: {
+    variant: { default: null, fill: "idsField-fill" },
+  },
+});
 
 function makeDate(year: number, month: number, day: number) {
   const d = new Date(2000, 0, 1, 12);
@@ -83,6 +94,7 @@ type DateWidgetProps = BaseField & {
   endLabel?: string;
   inputRef?: React.Ref<HTMLInputElement>;
   endInputRef?: React.Ref<HTMLInputElement>;
+  variant?: "default" | "fill";
 };
 
 function DateWidget({
@@ -108,6 +120,7 @@ function DateWidget({
   endLabel = "종료일",
   inputRef,
   endInputRef,
+  variant = "default",
 }: DateWidgetProps) {
   const uid = React.useId(),
     base = id || `date-${uid}`;
@@ -489,14 +502,7 @@ function DateWidget({
     </button>
   );
   return (
-    <div
-      className={
-        className
-          ? `idsField-root idsDatePicker-root ${className}`
-          : "idsField-root idsDatePicker-root"
-      }
-      data-size={size}
-    >
+    <div className={rootClasses({ variant, className })} data-size={size}>
       {range ? (
         <span className="idsField-label" id={`${base}-label`}>
           {label}

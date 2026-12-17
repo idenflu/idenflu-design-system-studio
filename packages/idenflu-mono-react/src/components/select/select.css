@@ -174,26 +174,54 @@
   }
 }
 
-/* 트리거만 채우고 목록 배경은 유지한다. */
+/* 입력 영역만 채우고 팝업의 검색창과 목록은 기본 스타일을 유지한다. */
 .idsSelect-fill {
   --select-border: transparent;
 
-  & > .idsSelect-trigger {
+  & > .idsSelect-popup {
+    --select-border: var(--border-control, var(--control-border));
+  }
+
+  &
+    > :is(
+      .idsSelect-trigger,
+      .idsSelect-searchControl,
+      .idsSelect-inlineControl
+    ) {
     background: var(--surface);
+  }
 
-    &:disabled {
-      border-color: transparent;
-      background: var(--field-fill-disabled-background, var(--surface-disabled));
+  & > .idsSelect-trigger:disabled,
+  & > .idsSelect-searchControl:has(> .idsField-input:disabled),
+  & > .idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:disabled) {
+    border-color: transparent;
+    background: var(--field-fill-disabled-background, var(--surface-disabled));
 
-      & .idsSelect-optionIcon {
-        color: var(--text-disabled);
-      }
+    & .idsSelect-optionIcon {
+      color: var(--text-disabled);
     }
   }
 
-  &:not([data-readonly])
-    > .idsSelect-trigger:is(:focus-visible, [aria-expanded="true"]:focus) {
-    background: var(--surface-raised);
+  & > .idsSelect-searchControl > .idsField-input:disabled::placeholder {
+    color: var(--text-disabled);
+  }
+
+  /* 포커스 링이 보이는 조건과 같을 때만 배경을 올린다. */
+  &:not([data-readonly]) {
+    & > .idsSelect-trigger:is(:focus-visible, [aria-expanded="true"]:focus),
+    & > .idsSelect-searchControl:has(> .idsField-input:focus),
+    & > .idsSelect-inlineControl:has(> .idsSelect-inlineTrigger:focus) {
+      background: var(--surface-raised);
+    }
+  }
+
+  /* 태그 측정용 비활성 버튼과 관계없이 트리거 상태로 호버를 판단한다. */
+  &:not([data-readonly], .idsSelect-open)
+    > .idsSelect-inlineControl:hover:not(
+      :focus-within,
+      :has(> .idsSelect-inlineTrigger:is(:disabled, [aria-invalid="true"]))
+    ) {
+    border-color: var(--select-hover-border);
   }
 }
 

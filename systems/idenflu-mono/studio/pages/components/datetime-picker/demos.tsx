@@ -3,6 +3,7 @@ import { Grid, DateTimePicker, DateTimeRangePicker } from '@idenflu/mono-react';
 import { Section } from '../../../components/Section';
 import {DateTimeAPIReference} from './api-reference';
 import {TemporalFieldFormExample} from '../../../temporal-field-form-example';
+import { DateTimeVariantDemo } from './variant-demo';
 
 const sizes = ['sm', 'md', 'lg'] as const;
 const displayValue = (value: string | null) => value ? value.replace('T', ' ') : '선택하지 않음';
@@ -59,6 +60,7 @@ export function DateTimeDemos() {
         </div>)}
       </div>
     </Section>
+    <DateTimeVariantDemo />
     <TemporalFieldFormExample kind="datetime" />
     <DateTimeAPIReference />
   </>;

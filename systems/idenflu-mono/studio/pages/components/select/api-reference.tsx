@@ -27,11 +27,9 @@ export function SelectAPIReference() {return <>
       ['prefixIcon','undefined','값 앞의 장식 아이콘입니다. 입력값이나 제출값에 포함하지 않습니다.'],
       ['checkbox','true','옵션 텍스트 앞에 Checkbox를 표시합니다. false로 지정하면 선택된 옵션에 체크 아이콘을 표시합니다.'],
       ['popupStrategy','최상위 레이어','기본 및 fixed는 화면 경계를 기준으로 팝업을 배치합니다. absolute를 지정하면 필드 기준으로 배치합니다.'],
+      ['variant',"'default'",'입력 영역의 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. Select·MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역에 적용합니다. 옵션 목록·팝업 검색창 스타일과 포커스 이동·키보드 조작은 같습니다.'],
       ['className','undefined','idsSelect-root 래퍼에 추가합니다. 라벨은 이 래퍼 밖에 있습니다.'],
       ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error나 내부 필수 오류가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
-    ]} />
-    <ReferenceTable label="Select 추가 속성" contracts="Select" rows={[
-      ['variant',"'default'",'트리거 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. 목록을 열고 닫을 때의 포커스 표시·키보드 조작과 팝업 목록 스타일은 같습니다. SearchSelect와 MultiSelect는 지원하지 않습니다.'],
     ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[
       ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자를 구분하지 않는 부분 일치입니다.'],

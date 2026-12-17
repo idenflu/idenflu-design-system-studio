@@ -180,8 +180,10 @@
     background: transparent;
   }
 
+  /* 날짜·시간 선택은 본문이 컨트롤이고 입력 그룹이 그 바로 아래에 있다. */
   & > .idsTextArea-input:disabled::placeholder,
-  & > .idsField-body > .idsControl > .idsField-input:disabled::placeholder {
+  & > .idsField-body > .idsControl > .idsField-input:disabled::placeholder,
+  & > .idsField-body > .idsField-group > .idsField-input:disabled::placeholder {
     color: var(--text-disabled);
   }
 }

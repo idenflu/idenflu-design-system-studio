@@ -1,4 +1,4 @@
-import { CodeBlock, Grid, Icon, Select } from "@idenflu/mono-react";
+import { CodeBlock, Grid, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 
 const variants = [
@@ -24,7 +24,21 @@ const scopeOptions = [
   { value: "private", label: "비공개" },
 ];
 
-const code = `import { Icon, Select } from '@idenflu/mono-react';
+const teamOptions = [
+  { value: "design", label: "디자인" },
+  { value: "development", label: "개발" },
+  { value: "marketing", label: "마케팅" },
+  { value: "operations", label: "운영" },
+];
+
+const statusOptions = [
+  { value: "draft", label: "작성 중" },
+  { value: "review", label: "검토 중" },
+  { value: "published", label: "게시됨" },
+  { value: "archived", label: "보관됨" },
+];
+
+const code = `import { Icon, MultiSelect, SearchSelect, Select } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
 
 const sortOptions = [
@@ -33,9 +47,22 @@ const sortOptions = [
   { value: 'updated', label: '수정일순' },
 ];
 
+const teamOptions = [
+  { value: 'design', label: '디자인' },
+  { value: 'development', label: '개발' },
+  { value: 'marketing', label: '마케팅' },
+  { value: 'operations', label: '운영' },
+];
+
 export function FillSelectExample() {
-  return <Select label="정렬 기준 · 채움" variant="fill" options={sortOptions}
-    defaultValue="latest" prefixIcon={<Icon name="list" />} />;
+  return <>
+    <Select label="정렬 기준 · 채움" variant="fill" options={sortOptions}
+      defaultValue="latest" prefixIcon={<Icon name="list" />} />
+    <SearchSelect label="담당 팀 찾기 · 채움" variant="fill" options={teamOptions}
+      placeholder="팀 이름 검색" prefixIcon={<Icon name="search" />} />
+    <MultiSelect label="협업 팀 · 채움" variant="fill" options={teamOptions}
+      defaultValue={['design', 'development']} presentation="inline" searchable clearable />
+  </>;
 }`;
 
 export function SelectVariantDemo() {
@@ -43,7 +70,7 @@ export function SelectVariantDemo() {
     <Section
       id="select-variant"
       title="기본과 채움 스타일"
-      description={'variant="fill"은 Select 트리거에만 적용합니다. 키보드 조작과 팝업 목록의 스타일은 기본과 같습니다. SearchSelect와 MultiSelect는 기본 스타일을 유지합니다.'}
+      description={'variant="fill"은 입력 영역에만 적용합니다. Select와 MultiSelect는 트리거, SearchSelect는 아이콘을 포함한 검색 입력, 태그형 MultiSelect는 태그와 지우기·열기 버튼을 감싼 영역을 채웁니다. 옵션 목록과 팝업 검색창, 키보드 조작은 기본과 같습니다.'}
     >
       <Grid
         columns={{ base: 1, sm: 2 }}
@@ -88,6 +115,45 @@ export function SelectVariantDemo() {
               options={sortOptions}
               defaultValue="latest"
               prefixIcon={<Icon name="grid" />}
+              disabled
+            />
+            <SearchSelect
+              label={`담당 팀 찾기 · ${suffix}`}
+              variant={variant}
+              options={teamOptions}
+              placeholder="팀 이름 검색"
+              prefixIcon={<Icon name="search" />}
+            />
+            <SearchSelect
+              label={`검수 팀 · ${suffix}`}
+              variant={variant}
+              options={teamOptions}
+              placeholder="팀 이름 검색"
+              error="검수 팀을 선택해주세요."
+            />
+            <MultiSelect
+              label={`문서 상태 · ${suffix}`}
+              variant={variant}
+              options={statusOptions}
+              defaultValue={["draft", "review"]}
+              searchable
+              clearable
+            />
+            <MultiSelect
+              label={`협업 팀 · ${suffix}`}
+              variant={variant}
+              options={teamOptions}
+              defaultValue={["design", "development"]}
+              presentation="inline"
+              searchable
+              clearable
+            />
+            <MultiSelect
+              label={`공유 대상 · ${suffix}`}
+              variant={variant}
+              options={teamOptions}
+              defaultValue={["marketing"]}
+              presentation="inline"
               disabled
             />
           </div>

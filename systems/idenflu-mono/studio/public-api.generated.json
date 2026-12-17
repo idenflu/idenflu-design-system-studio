@@ -226,6 +226,10 @@
       "value": {
         "type": "string | undefined",
         "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
       }
     },
     "MultiSelect": {
@@ -331,6 +335,10 @@
       },
       "value": {
         "type": "readonly string[] | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },
@@ -542,6 +550,10 @@
       "value": {
         "type": "DateValue | undefined",
         "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
       }
     },
     "DateRangePicker": {
@@ -627,6 +639,10 @@
       },
       "value": {
         "type": "DateRangeValue | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },
@@ -714,6 +730,10 @@
       "value": {
         "type": "TimeValue | undefined",
         "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
       }
     },
     "DateTimePicker": {
@@ -799,6 +819,10 @@
       },
       "value": {
         "type": "DateTimeValue | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },
@@ -897,6 +921,10 @@
       },
       "value": {
         "type": "DateTimeRangeValue | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },

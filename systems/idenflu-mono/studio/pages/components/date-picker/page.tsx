@@ -3,6 +3,7 @@ import completeExamples from "../../../dist/complete-examples.json";
 import { DatePickerAPIReference } from "./api-reference";
 import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
+import { DatePickerVariantDemo } from "./variant-demo";
 import { Grid, DatePicker, DateRangePicker } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
@@ -107,6 +108,7 @@ export function DateDemos() {
           ))}
         </Grid>
       </Section>
+      <DatePickerVariantDemo />
       <Section
         id="date-binding"
         title="값 바인딩과 폼 제출"

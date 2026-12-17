@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cva } from "class-variance-authority";
 import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
@@ -27,6 +28,8 @@ type BaseProps = {
   secondStep?: number;
   "aria-describedby"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  /** Field style. fill gives the inputs and popup button one filled background with a transparent border until hover or focus. A range includes its separator. The calendar and time panel keep their style. Defaults to "default". */
+  variant?: "default" | "fill";
 };
 export interface DateTimePickerProps extends BaseProps {
   value?: DateTimeValue;
@@ -129,6 +132,12 @@ type WidgetProps = BaseProps & {
   endInputRef?: React.Ref<HTMLInputElement>;
 };
 
+const rootClasses = cva("idsField-root idsDateTimePicker-root", {
+  variants: {
+    variant: { default: null, fill: "idsField-fill" },
+  },
+});
+
 function DateTimeWidget({
   label,
   id,
@@ -155,6 +164,7 @@ function DateTimeWidget({
   endLabel = "종료 일시",
   inputRef,
   endInputRef,
+  variant = "default",
 }: WidgetProps) {
   if (
     !Number.isInteger(minuteStep) ||
@@ -754,14 +764,7 @@ function DateTimeWidget({
     preview && previewAnchor ? [previewAnchor, preview].sort() : null;
 
   return (
-    <div
-      className={
-        className
-          ? `idsField-root idsDateTimePicker-root ${className}`
-          : "idsField-root idsDateTimePicker-root"
-      }
-      data-size={size}
-    >
+    <div className={rootClasses({ variant, className })} data-size={size}>
       {range ? (
         <span className="idsField-label" id={`${base}-label`}>
           {label}

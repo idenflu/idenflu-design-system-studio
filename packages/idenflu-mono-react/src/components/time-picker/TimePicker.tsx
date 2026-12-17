@@ -1,4 +1,5 @@
 import * as React from "react";
+import { cva } from "class-variance-authority";
 import { Icon } from "../icon/Icon";
 import { Button } from "../button/Button";
 import { RequiredMark } from "../../shared/RequiredMark";
@@ -28,7 +29,15 @@ export interface TimePickerProps {
   className?: string;
   "aria-describedby"?: string;
   "aria-invalid"?: React.AriaAttributes["aria-invalid"];
+  /** Field style. fill gives the input and clock button a filled background with a transparent border until hover or focus. The time panel keeps its style. Defaults to "default". */
+  variant?: "default" | "fill";
 }
+
+const rootClasses = cva("idsField-root idsTimePicker-root", {
+  variants: {
+    variant: { default: null, fill: "idsField-fill" },
+  },
+});
 
 const pad = (value: number) => String(value).padStart(2, "0");
 function parseTime(value: string, showSeconds = false) {
@@ -74,6 +83,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
       className,
       "aria-describedby": describedBy,
       "aria-invalid": ariaInvalid,
+      variant = "default",
     },
     ref
   ) {
@@ -545,14 +555,7 @@ export const TimePicker = React.forwardRef<HTMLInputElement, TimePickerProps>(
         .join(" ") || undefined;
 
     return (
-      <div
-        className={
-          className
-            ? `idsField-root idsTimePicker-root ${className}`
-            : "idsField-root idsTimePicker-root"
-        }
-        data-size={size}
-      >
+      <div className={rootClasses({ variant, className })} data-size={size}>
         <label className="idsField-label" htmlFor={base}>
           {label}
           {required && <RequiredMark />}

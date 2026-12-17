@@ -79,6 +79,19 @@ const cases = [
     { label: '비활성', options, disabled: true, className: 'app-select' },
     { label: '읽기 전용', options, defaultValue: 'development', readOnly: true, size: 'sm', hideLabel: true },
   ]],
+  ['SearchSelect', SearchSelect, 'idsSelect-fill', [
+    { label: '팀 검색', options, defaultValue: 'design', prefixIcon: h(Icon, { name: 'search' }) },
+    { label: '오류', options, error: '팀 확인', helperText: '도움말', required: true, placeholder: '팀 검색' },
+    { label: '비활성', options, disabled: true, className: 'app-select' },
+    { label: '읽기 전용', options, defaultValue: 'development', readOnly: true, size: 'sm', hideLabel: true },
+  ]],
+  ['MultiSelect', MultiSelect, 'idsSelect-fill', [
+    { label: '참여 팀', options, defaultValue: ['design'], clearable: true, prefixIcon: h(Icon, { name: 'list' }) },
+    { label: '검색 팀', options, searchable: true, error: '팀 확인', helperText: '도움말', required: true },
+    { label: '태그 팀', options, defaultValue: ['design', 'development'], presentation: 'inline', searchable: true, clearable: true },
+    { label: '비활성 태그', options, defaultValue: ['design'], presentation: 'inline', disabled: true, className: 'app-select' },
+    { label: '읽기 전용 태그', options, defaultValue: ['design'], presentation: 'inline', readOnly: true, size: 'sm', hideLabel: true },
+  ]],
 ];
 
 for (const [name, Component, fillClass, propsList] of cases) {
@@ -102,30 +115,31 @@ test('fill is applied to the field root that owns the label and messages', () =>
     h(TextArea, { label: '설명', variant: 'fill' }),
     h(NumberField, { label: '수량', variant: 'fill' }),
     h(Select, { label: '팀', options, variant: 'fill' }),
+    h(SearchSelect, { label: '팀 검색', options, prefixIcon: h(Icon, { name: 'search' }), variant: 'fill' }),
+    h(MultiSelect, { label: '참여 팀', options, searchable: true, clearable: true, variant: 'fill' }),
+    h(MultiSelect, { label: '태그 팀', options, defaultValue: ['design'], presentation: 'inline', searchable: true, clearable: true, variant: 'fill' }),
   ));
   const roots = [...template.content.querySelectorAll('.idsField-fill, .idsSelect-fill')];
-  assert.deepEqual(roots.map(root => root.classList.contains('idsField-root') || root.classList.contains('idsSelect-root')), [true, true, true, true, true]);
+  assert.deepEqual(roots.map(root => root.classList.contains('idsField-root') || root.classList.contains('idsSelect-root')), [true, true, true, true, true, true, true, true]);
   assert.ok(roots[0].querySelector(':scope > .idsField-body > .idsControl > .idsField-input'));
   assert.ok(roots[1].querySelector(':scope > .idsField-body > .idsField-group > .idsField-input'));
   assert.ok(roots[2].querySelector(':scope > textarea.idsField-input'));
   assert.ok(roots[3].querySelector(':scope > .idsField-body > .idsField-group > .idsField-input'));
   assert.ok(roots[4].querySelector(':scope > .idsSelect-trigger'));
-  // The popup list lives inside the Select root but has no fill class of its own.
-  assert.equal(roots[4].querySelector('.idsSelect-popup.idsSelect-fill, .idsSelect-popup .idsSelect-fill'), null);
-});
-
-test('SearchSelect and MultiSelect ignore a runtime variant and keep their existing markup', () => {
-  for (const [Component, props] of [
-    [SearchSelect, { label: '팀 검색', options, defaultValue: 'design' }],
-    [MultiSelect, { label: '참여 팀', options, defaultValue: ['design'], clearable: true }],
-    [MultiSelect, { label: '검색 팀', options, searchable: true }],
-    [MultiSelect, { label: '태그 팀', options, defaultValue: ['design'], presentation: 'inline', clearable: true }],
-  ]) {
-    const expected = renderToStaticMarkup(h(Component, props));
-    for (const variant of ['fill', 'default']) {
-      assert.equal(renderToStaticMarkup(h(Component, { ...props, variant })), expected, `${props.label} with variant=${variant}`);
-    }
+  // The search icon and input share the filled group.
+  assert.ok(roots[5].querySelector(':scope > .idsSelect-searchControl > .idsSelect-prefixIcon + .idsField-input'));
+  assert.ok(roots[6].querySelector(':scope > .idsSelect-trigger'));
+  // Tags, the clear button and the trigger share the filled inline area.
+  const inline = roots[7].querySelector(':scope > .idsSelect-inlineControl');
+  assert.ok(inline.querySelector(':scope > .idsSelect-tags > .idsSelect-tag'));
+  assert.ok(inline.querySelector(':scope > .idsSelect-inlineClear + .idsSelect-inlineTrigger'));
+  // Each popup lives inside its root, including the MultiSelect search box, but has no fill class of its own.
+  for (const root of roots.slice(4)) {
+    assert.ok(root.querySelector(':scope > .idsSelect-popup'));
+    assert.equal(root.querySelector('.idsSelect-popup.idsSelect-fill, .idsSelect-popup .idsSelect-fill'), null);
   }
+  assert.ok(roots[6].querySelector(':scope > .idsSelect-popup > .idsSelect-popupSearch'));
+  assert.ok(roots[7].querySelector(':scope > .idsSelect-popup > .idsSelect-popupSearch'));
 });
 
 test('fill TextField keeps clearing, password visibility, ref and controlled value behavior', async () => {
@@ -222,7 +236,97 @@ test('fill Select keeps opening, keyboard selection, focus return, ARIA and form
   } finally { await f.dispose(); }
 });
 
-test('only the four fields accept a fill variant in the public types', () => {
+test('fill SearchSelect keeps filtering, keyboard selection, focus, ref and form value', async () => {
+  const f = fixture(), ref = React.createRef(), changes = [];
+  const teams = [...options, { value: 'marketing', label: '마케팅' }];
+  try {
+    await f.render(h('form', null, h(SearchSelect, { label: '담당 팀', name: 'team', variant: 'fill', options: teams, ref, prefixIcon: h(Icon, { name: 'search' }), onValueChange: value => changes.push(value) })));
+    const input = ref.current;
+    assert.equal(input.tagName, 'INPUT');
+    assert.equal(input.closest('.idsSelect-root').classList.contains('idsSelect-fill'), true);
+    await act(async () => input.focus());
+    assert.equal(input.getAttribute('aria-expanded'), 'true', 'focus opens the list');
+    await nativeValue(input, '마케');
+    assert.deepEqual([...f.container.querySelectorAll('[role="option"] .idsSelect-optionLabel')].map(label => label.textContent), ['마케팅']);
+    await key(input, 'Enter');
+    assert.deepEqual(changes, ['marketing']);
+    assert.equal(input.getAttribute('aria-expanded'), 'false');
+    assert.equal(input.value, '마케팅');
+    assert.equal(document.activeElement, input, 'focus stays in the search input after selection');
+    assert.equal(new dom.window.FormData(f.container.querySelector('form')).get('team'), 'marketing');
+    await key(input, 'ArrowDown');
+    assert.equal(input.getAttribute('aria-expanded'), 'true');
+    await key(input, 'ArrowDown');
+    await key(input, 'Enter');
+    assert.deepEqual(changes, ['marketing', 'design'], 'arrow keys wrap past the selected option');
+    await key(input, 'ArrowDown');
+    await key(input, 'Escape');
+    assert.equal(input.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, input);
+    assert.equal(input.value, '디자인');
+  } finally { await f.dispose(); }
+});
+
+test('fill MultiSelect keeps popup search, keyboard selection and focus return', async () => {
+  const f = fixture(), ref = React.createRef(), changes = [];
+  try {
+    await f.render(h('form', null, h(MultiSelect, { label: '참여 팀', name: 'teams', variant: 'fill', options, ref, searchable: true, clearable: true, defaultValue: ['design'], onValueChange: value => changes.push(value) })));
+    const trigger = ref.current;
+    assert.equal(trigger.tagName, 'BUTTON');
+    assert.equal(trigger.closest('.idsSelect-root').classList.contains('idsSelect-fill'), true);
+    await act(async () => trigger.focus());
+    await key(trigger, 'ArrowDown');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+    const search = f.container.querySelector('.idsSelect-popupInput');
+    assert.equal(document.activeElement, search, 'the popup search box receives focus');
+    await nativeValue(search, '개');
+    assert.deepEqual([...f.container.querySelectorAll('[role="option"] .idsSelect-optionLabel')].map(label => label.textContent), ['개발']);
+    await key(search, 'Enter');
+    assert.deepEqual(changes, [['design', 'development']]);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true', 'multiple selection keeps the list open');
+    await key(search, 'Escape');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, trigger);
+    assert.deepEqual(new dom.window.FormData(f.container.querySelector('form')).getAll('teams'), ['design', 'development']);
+    await click([...f.container.querySelectorAll('button')].find(button => button.textContent === '모두 지우기'));
+    assert.deepEqual(changes.at(-1), []);
+    assert.deepEqual(new dom.window.FormData(f.container.querySelector('form')).getAll('teams'), []);
+  } finally { await f.dispose(); }
+});
+
+test('fill inline MultiSelect keeps tag removal, clearing, popup search and keyboard behavior', async () => {
+  const f = fixture(), ref = React.createRef(), changes = [];
+  try {
+    await f.render(h('form', null, h(MultiSelect, { label: '태그 팀', name: 'teams', variant: 'fill', options, ref, presentation: 'inline', searchable: true, clearable: true, defaultValue: ['design', 'development'], onValueChange: value => changes.push(value) })));
+    const trigger = ref.current;
+    assert.equal(trigger.closest('.idsSelect-root').classList.contains('idsSelect-fill'), true);
+    await click(f.container.querySelector('button[aria-label="디자인 제거"]'));
+    assert.deepEqual(changes, [['development']]);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false', 'removing a tag does not open the list');
+    assert.equal(document.activeElement, trigger, 'focus moves to the trigger after removing a tag');
+    await key(trigger, 'ArrowDown');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'true');
+    const search = f.container.querySelector('.idsSelect-popupInput');
+    assert.equal(document.activeElement, search);
+    await nativeValue(search, '디자');
+    await key(search, 'Enter');
+    assert.deepEqual(changes.at(-1), ['development', 'design']);
+    assert.ok(f.container.querySelector('button[aria-label="디자인 제거"]'));
+    await key(search, 'Escape');
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false');
+    assert.equal(document.activeElement, trigger);
+    assert.deepEqual(new dom.window.FormData(f.container.querySelector('form')).getAll('teams'), ['design', 'development']);
+    await click(f.container.querySelector('button[aria-label="태그 팀 모두 지우기"]'));
+    assert.deepEqual(changes.at(-1), []);
+    assert.equal(f.container.querySelectorAll('.idsSelect-tag').length, 0);
+    assert.equal(trigger.getAttribute('aria-expanded'), 'false', 'clearing does not open the list');
+    await act(async () => f.container.querySelector('form').reset());
+    await act(async () => {});
+    assert.deepEqual(new dom.window.FormData(f.container.querySelector('form')).getAll('teams'), ['design', 'development'], 'reset restores the initial tags');
+  } finally { await f.dispose(); }
+});
+
+test('only default and fill are accepted as a field variant in the public types', () => {
   const program = ts.createProgram([fileURLToPath(new URL('./field-variant.types.tsx', import.meta.url))], {
     target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
     jsx: ts.JsxEmit.ReactJSX, lib: ['lib.es2020.d.ts', 'lib.dom.d.ts'], strict: true, skipLibCheck: true, noEmit: true,

@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
 
 // Issue #22: variant="fill" for TextField, TextArea, NumberField and Select.
+// Issue #28: the same contract for SearchSelect and MultiSelect, including inline tags.
 // Only the public styles.css is loaded so the contract does not depend on Studio CSS.
 const options = [{value:'one',label:'디자인'}, {value:'two',label:'개발'}];
 const variants = [['default', '기본'], ['fill', '채움']];
@@ -11,7 +12,13 @@ const kinds = [
   {name:'여러 줄', role:'textbox', surface:'self', placeholder:true, render:props => h(C.TextArea, {...props, rows:3})},
   {name:'숫자', role:'spinbutton', surface:'group', render:({placeholder, defaultValue, ...props}) => h(C.NumberField, {...props, defaultValue:defaultValue && '12', unit:'개'})},
   {name:'선택', role:'combobox', surface:'self', render:({placeholder, defaultValue, ...props}) => h(C.Select, {...props, options, placeholder, defaultValue:defaultValue && 'one', prefixIcon:h(C.Icon, {name:'list'})})},
+  // SearchSelect fills the group around its icon and input; the input itself is named by the label.
+  {name:'검색 선택', role:'combobox', exact:true, surface:'group', placeholder:true, render:({defaultValue, ...props}) => h(C.SearchSelect, {...props, options, defaultValue:defaultValue && 'one', prefixIcon:h(C.Icon, {name:'search'})})},
+  {name:'복수 선택', role:'combobox', surface:'self', popupSearch:true, render:({defaultValue, ...props}) => h(C.MultiSelect, {...props, options, searchable:true, defaultValue:defaultValue && ['one'], prefixIcon:h(C.Icon, {name:'list'})})},
+  // Inline tags, buttons and the trigger share one filled area that draws the focus ring.
+  {name:'태그 선택', role:'combobox', surface:'group', popupSearch:true, render:({defaultValue, ...props}) => h(C.MultiSelect, {...props, options, presentation:'inline', searchable:true, defaultValue:defaultValue && ['one'], prefixIcon:h(C.Icon, {name:'list'})})},
 ];
+const selects = kinds.filter(kind => kind.role === 'combobox');
 const states = {
   '기본': {placeholder:'입력 전'},
   '값': {defaultValue:'입력값'},
@@ -27,11 +34,6 @@ async function mount(page, testInfo) {
       h('div', {key:label(kind, state, variant), 'data-case':''}, kind.render({...props, label:label(kind, state, variant), variant})))),
     ),
     h('div', {'data-case':''}, h(C.NumberField, {label:'최댓값 채움', variant:'fill', defaultValue:'5', min:'0', max:'5'})),
-    ...variants.map(([variant, name]) => h('div', {key:variant, 'data-case':''},
-      h(C.SearchSelect, {label:`검색 선택 ${name}`, options, defaultValue:'one', variant}),
-      h(C.MultiSelect, {label:`복수 선택 ${name}`, options, defaultValue:['one'], variant}),
-      h(C.MultiSelect, {label:`태그 선택 ${name}`, options, defaultValue:['one'], presentation:'inline', variant}),
-    )),
   ));
   await page.goto('/');
   await page.setContent(`<!doctype html><html lang="ko"><head><style>
@@ -47,7 +49,8 @@ async function mount(page, testInfo) {
 
 function control(page, kind, state, variant) {
   const name = label(kind, state, variant);
-  return kind.role === 'combobox'
+  // Trigger buttons append the selected value to the label.
+  return kind.role === 'combobox' && !kind.exact
     ? page.getByRole('combobox', {name:new RegExp(`^${name}:`)})
     : page.getByRole(kind.role, {name, exact:true});
 }
@@ -225,25 +228,39 @@ test('NumberField fill stays active when only one step is disabled', {tag:['@the
   expect((await paint(group)).border).toBe(color['control-border-hover']);
 });
 
-test('fill leaves the Select popup, SearchSelect and MultiSelect styles unchanged', {tag:['@theme']}, async ({page}, testInfo) => {
+test('fill leaves popups, popup search boxes and options unchanged', {tag:['@theme']}, async ({page}, testInfo) => {
   await mount(page, testInfo);
-  const popupStyle = name => page.getByRole('combobox', {name:new RegExp(`^${name}:`)}).locator('xpath=ancestor::*[contains(@class,"idsSelect-root")][1]')
+  const color = await tokens(page);
+  // Popups are hidden in the static markup, but their computed colors still follow the cascade.
+  const popupStyle = (kind, variant) => control(page, kind, '값', variant).locator('xpath=ancestor::*[contains(@class,"idsSelect-root")][1]')
     .evaluate(root => {
-      const popup = root.querySelector('.idsSelect-popup'), style = getComputedStyle(popup);
-      return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderRadius];
+      const paint = node => {
+        if (!node) return null;
+        const style = getComputedStyle(node);
+        return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderRadius, style.color];
+      };
+      return {
+        filled:root.classList.contains('idsSelect-fill'),
+        popup:paint(root.querySelector(':scope > .idsSelect-popup')),
+        search:paint(root.querySelector('.idsSelect-popupSearch')),
+        input:paint(root.querySelector('.idsSelect-popupInput')),
+        option:paint(root.querySelector('.idsSelect-option')),
+        selected:paint(root.querySelector('.idsSelect-option[aria-selected="true"]')),
+      };
     });
-  expect(await popupStyle('선택 값 채움')).toEqual(await popupStyle('선택 값 기본'));
-
-  const styles = locator => locator.evaluate(node => {
-    const style = getComputedStyle(node);
-    return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, node.getBoundingClientRect().height];
-  });
-  for (const [name, find] of [
-    ['검색 선택', variant => page.getByRole('combobox', {name:`검색 선택 ${variant}`, exact:true}).locator('xpath=..')],
-    ['복수 선택', variant => page.getByRole('combobox', {name:new RegExp(`^복수 선택 ${variant}:`)})],
-    ['태그 선택', variant => page.getByRole('combobox', {name:new RegExp(`^태그 선택 ${variant}:`)}).locator('xpath=..')],
-  ]) {
-    expect(await styles(find('채움')), `${name} ignores variant`).toEqual(await styles(find('기본')));
+  for (const kind of selects) {
+    const base = await popupStyle(kind, 'default'), fill = await popupStyle(kind, 'fill');
+    expect([base.filled, fill.filled], `${kind.name} fill class`).toEqual([false, true]);
+    const {filled:_base, ...basePaint} = base, {filled:_fill, ...fillPaint} = fill;
+    expect(fillPaint, `${kind.name} popup`).toEqual(basePaint);
+    expect(fill.popup, `${kind.name} popup exists`).not.toBeNull();
+    expect(fill.selected, `${kind.name} selected option`).not.toBeNull();
   }
-  await expect(page.locator('.idsSelect-fill')).toHaveCount(Object.keys(states).length);
+  // The MultiSelect search box keeps its bordered field inside a filled root.
+  for (const kind of selects.filter(kind => kind.popupSearch)) {
+    const {search} = await popupStyle(kind, 'fill');
+    expect(search, `${kind.name} popup search`).not.toBeNull();
+    expect(search[1], `${kind.name} popup search border`).toBe(color['control-border']);
+  }
+  await expect(page.locator('.idsSelect-fill')).toHaveCount(selects.length * Object.keys(states).length);
 });
