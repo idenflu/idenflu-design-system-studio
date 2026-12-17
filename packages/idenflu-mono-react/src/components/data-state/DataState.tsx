@@ -1,5 +1,7 @@
 import * as React from 'react';
+import { Button } from '../button/Button';
 import { List, ListItem } from '../list/List';
+import { TextField } from '../text-field/TextField';
 
 export type DataStatus = 'loading' | 'error' | 'empty' | 'no-results' | 'success';
 export interface DataStateOptions<T> {
@@ -39,15 +41,47 @@ export interface DataStateProps<T> extends DataStateOptions<T> {
   getKey: (item: T, index: number) => React.Key;
   searchLabel?: string;
 }
+const statusMessages: Record<Exclude<DataStatus, 'success'>, string> = {
+  loading: '목록을 불러오는 중입니다.',
+  error: '목록을 불러오지 못했습니다.',
+  empty: '등록된 항목이 없습니다.',
+  'no-results': '검색 결과가 없습니다.',
+};
+const actionLabels: Record<DataStatus, string> = {
+  loading: '불러오는 중',
+  error: '다시 시도',
+  empty: '목록 불러오기',
+  'no-results': '검색 초기화',
+  success: '새로고침',
+};
+
 export function DataState<T>({ load, matches, initialItems, renderItem, getKey, searchLabel = '검색' }: DataStateProps<T>) {
   const state = useDataState({ load, matches, initialItems });
-  return <section className="data-state" data-state={state.status} aria-busy={state.status === 'loading'}>
-    <label className="field-label">{searchLabel}<input className="idsTextField-input" type="search" value={state.query} onChange={event => state.setQuery(event.target.value)} /></label>
-    <p role="status" className="component-helper">{state.status === 'loading' ? '목록을 불러오는 중입니다.' : state.status === 'error' ? '목록을 불러오지 못했습니다.' : state.status === 'empty' ? '등록된 항목이 없습니다.' : state.status === 'no-results' ? '검색 결과가 없습니다.' : `${state.visibleItems.length}개 항목을 표시합니다.`}</p>
-    {state.status === 'error' && <button type="button" className="button button--outline button-inline" onClick={() => void state.reload()}>다시 시도</button>}
-    {state.status === 'empty' && <button type="button" className="button button--outline button-inline" onClick={() => void state.reload()}>목록 불러오기</button>}
-    {state.status === 'no-results' && <button type="button" className="button button--ghost button-inline" onClick={() => state.setQuery('')}>검색 초기화</button>}
-    {state.status === 'success' && <button type="button" className="button button--outline button-inline" onClick={() => void state.reload()}>새로고침</button>}
-    {state.status === 'success' && <List>{state.visibleItems.map((item, index) => <ListItem key={getKey(item, index)}>{renderItem(item, index)}</ListItem>)}</List>}
+  const search = React.useRef<HTMLInputElement>(null);
+  const action = React.useRef<HTMLButtonElement>(null);
+  const restoreFocus = React.useRef(false);
+  const { status } = state;
+  // The action keeps one position in every state. Disabled loading buttons can drop
+  // keyboard focus, so focus returns to the action when a request it started settles.
+  React.useEffect(() => {
+    if (status === 'loading' || !restoreFocus.current) return;
+    restoreFocus.current = false;
+    const active = action.current?.ownerDocument.activeElement;
+    if (!active || active === action.current?.ownerDocument.body) action.current?.focus();
+  }, [status]);
+  const runAction = () => {
+    if (status === 'no-results') {
+      state.setQuery('');
+      search.current?.focus();
+      return;
+    }
+    restoreFocus.current = action.current === action.current?.ownerDocument.activeElement;
+    void state.reload();
+  };
+  return <section className="data-state idsDataState-root" data-state={status} aria-busy={status === 'loading'}>
+    <TextField ref={search} type="search" label={searchLabel} value={state.query} onChange={event => state.setQuery(event.target.value)} />
+    <p role="status" className="idsDataState-status">{status === 'success' ? `${state.visibleItems.length}개 항목을 표시합니다.` : statusMessages[status]}</p>
+    <Button ref={action} className="idsDataState-action" variant={status === 'no-results' ? 'ghost' : 'outline'} loading={status === 'loading'} onClick={runAction}>{actionLabels[status]}</Button>
+    {status === 'success' && <List>{state.visibleItems.map((item, index) => <ListItem key={getKey(item, index)}>{renderItem(item, index)}</ListItem>)}</List>}
   </section>;
 }

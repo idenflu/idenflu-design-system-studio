@@ -2,6 +2,7 @@ import { ExampleSource } from "../../../components/ExampleSource";
 import { Grid, Button, Spinner } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 import { NovaSpinnerDemos } from "./nova-spinner-demo";
+import { SpinnerNovaColorDemo } from "./nova-color-demo";
 import { APIReference } from "./api-reference";
 
 export function SpinnerDemos() {
@@ -103,6 +104,7 @@ export function SpinnerDemos() {
         </div>
         <ExampleSource id="doc-components-spinner-section-6" code={usage} />
       </Section>
+      <SpinnerNovaColorDemo />
       <APIReference />
     </>
   );

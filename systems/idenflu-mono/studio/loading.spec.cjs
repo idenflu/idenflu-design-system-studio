@@ -77,6 +77,41 @@ test('NOVA spinners honor reduced motion while keeping their loading description
   await expect(orbit.locator('.idsNovaSpinner-arc')).not.toHaveCSS('animation-name','none');
 });
 
+test('Spinner nova colors follow the matching NovaSpinner variants on each background', {tag:['@mobile','@theme']}, async ({page}) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/spinner');
+  const section = page.locator('#spinner-nova-colors');
+  const paint = locator => locator.evaluate(root => ({
+    color:getComputedStyle(root).color,
+    facets:[...root.querySelectorAll('.idsNovaSpinner-facet')].map(facet => getComputedStyle(facet).fill),
+  }));
+  const brand = await paint(section.getByRole('status',{name:'NovaSpinner brand 로딩 중',exact:true}));
+  expect(brand.color).toBe('rgb(38, 110, 225)');
+  for (const [color, variant] of [['primary','brand'],['neutral','neutral'],['inverse','inverse']]) {
+    const spinner = section.getByRole('status',{name:`Spinner ${color} 색 NOVA 로딩 중`,exact:true});
+    const nova = section.getByRole('status',{name:`NovaSpinner ${variant} 로딩 중`,exact:true});
+    await expect(spinner).toHaveClass(new RegExp(`(^|\\s)idsNovaSpinner-${variant}(\\s|$)`));
+    expect(await spinner.getAttribute('class')).toBe(await nova.getAttribute('class'));
+    const bounds = await spinner.boundingBox();
+    expect(bounds.width).toBe(32); expect(bounds.height).toBe(32);
+    const actual = await paint(spinner);
+    expect(actual).toEqual(await paint(nova));
+    if (color !== 'primary') expect(actual.color, color).not.toBe(brand.color);
+  }
+  // Inverse marks use the readable text color of the inverse surface, not the brand blue.
+  const inverse = section.locator('[data-nova-color="inverse"] .react-studio-inverse');
+  const inverseColors = await inverse.evaluate(stage => ({
+    spinner:getComputedStyle(stage.querySelector('.idsNovaSpinner-root')).color,
+    expected:(() => { const probe = document.createElement('span'); probe.style.color = 'var(--text-on-color)'; stage.append(probe); const value = getComputedStyle(probe).color; probe.remove(); return value; })(),
+    background:getComputedStyle(stage).backgroundColor,
+  }));
+  expect(inverseColors.spinner).toBe(inverseColors.expected);
+  expect(inverseColors.spinner).not.toBe(inverseColors.background);
+  await expect(section.getByRole('region',{name:'NOVA 변형 색상 예시 코드'})).toContainText('color="inverse"');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+    await page.evaluate(() => document.documentElement.clientWidth),
+  );
+});
+
 test('NOVA button loading prevents duplicate activation and reports completion', async ({page}) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/spinner');
   await page.getByRole('button',{name:'예제 작업 시작',exact:true}).click();

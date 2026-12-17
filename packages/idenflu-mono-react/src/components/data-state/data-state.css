@@ -1,10 +1,17 @@
 .data-state,
+.idsDataState-root,
 [data-data-state] {
   display: grid;
   gap: var(--space-04);
   min-width: 0;
 }
-.data-state > .button {
+.idsDataState-status {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+}
+.idsDataState-action {
   justify-self: start;
 }
 [data-data-status] {

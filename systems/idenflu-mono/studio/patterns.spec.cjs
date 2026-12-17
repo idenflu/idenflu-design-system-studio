@@ -147,7 +147,8 @@ test('profile saves edited data and readonly patterns expose their original stat
 
 test('data patterns distinguish loading, error, empty and filtered results and ignore obsolete requests', async ({page}) => {
   await page.goto('/systems/idenflu-mono/index.html#/patterns/data-states');
-  const region = page.locator('[data-state]');
+  // The page also documents the public DataState component, which has its own data-state root.
+  const region = page.locator('.react-pattern-state[data-state]');
   await page.getByRole('button',{name:'조회 실패',exact:true}).click();
   await expect(region).toHaveAttribute('aria-busy','true');
   await expect(region).toHaveAttribute('data-state','error');
@@ -161,6 +162,73 @@ test('data patterns distinguish loading, error, empty and filtered results and i
   await page.getByRole('button',{name:'조회 실패',exact:true}).click();
   await page.getByRole('button',{name:'정상 조회',exact:true}).click();
   await expect(region).toHaveAttribute('data-state','success'); await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('DataState component example matches public field and button styles and keeps one action through each state', {tag:'@theme'}, async ({page}) => {
+  await page.goto('/systems/idenflu-mono/index.html#/patterns/data-states');
+  const section = page.locator('#data-state-component');
+  const root = section.locator('.idsDataState-root');
+  const status = root.locator('p[role="status"]');
+  const action = root.locator('.idsDataState-action');
+  const search = section.getByRole('searchbox',{name:'팀원 검색',exact:true});
+  const outcome = name => section.getByRole('group',{name:'다음 조회 결과',exact:true}).getByRole('button',{name,exact:true});
+  const styles = (locator, properties) => locator.evaluate((element, names) => {
+    const computed = getComputedStyle(element);
+    return Object.fromEntries(names.map(name => [name, computed.getPropertyValue(name)]));
+  }, properties);
+  // Reads both elements on every attempt so focus, hover and theme transitions can finish; reports differing properties.
+  const expectSameStyles = (actual, expected, properties, message) => expect.poll(async () => {
+    const [left, right] = [await styles(actual, properties), await styles(expected, properties)];
+    return Object.fromEntries(properties.filter(name => left[name] !== right[name]).map(name => [name, `${left[name]} ≠ ${right[name]}`]));
+  }, {message}).toEqual({});
+  await expect(root).toHaveAttribute('data-state','success');
+  await expect(status).toHaveText('3개 항목을 표시합니다.');
+  await expect(root.getByRole('listitem')).toHaveCount(3);
+  await expect(root.locator('.idsTextField-input, .button, [class*="button--"], .button-inline')).toHaveCount(0);
+  await expect(root.locator(`label[for="${await search.getAttribute('id')}"]`)).toHaveText('팀원 검색');
+  // The embedded search field and action use the same computed styles as standalone public components on the page.
+  const standaloneSearch = page.getByRole('searchbox',{name:'프로젝트 검색',exact:true});
+  const fieldText = ['font-family','font-size','font-weight','color'];
+  const fieldBox = ['height','border-top-color','border-top-width','background-color'];
+  const buttonStyle = ['font-family','font-size','font-weight','height','padding-left','border-top-color','border-top-width','color','background-color'];
+  // Compare resting styles: no element keeps focus (a focused field fades its border) and the pointer hovers nothing.
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); });
+  await expect(page.locator(':focus')).toHaveCount(0);
+  await expectSameStyles(search, standaloneSearch, fieldText, 'search text');
+  await expectSameStyles(search.locator('..'), standaloneSearch.locator('..'), fieldBox, 'search control');
+  await expectSameStyles(action, page.getByRole('button',{name:'조회 실패',exact:true}), buttonStyle, 'action button');
+
+  await outcome('오류 응답').click();
+  await action.click();
+  await expect(root).toHaveAttribute('aria-busy','true');
+  await expect(action).toHaveAttribute('aria-busy','true');
+  await expect(root).toHaveAttribute('data-state','error');
+  await expect(status).toHaveText('목록을 불러오지 못했습니다.');
+  await expect(action).toHaveText('다시 시도');
+  await expect(action).toBeFocused();
+  await expect(root.getByRole('listitem')).toHaveCount(0);
+
+  await outcome('정상 응답').click();
+  await action.focus();
+  await page.keyboard.press('Enter');
+  await expect(root).toHaveAttribute('data-state','success');
+  await expect(action).toHaveText('새로고침');
+  await expect(action).toBeFocused();
+
+  await search.fill('없는 팀원');
+  await expect(root).toHaveAttribute('data-state','no-results');
+  await expect(status).toHaveText('검색 결과가 없습니다.');
+  await action.click();
+  await expect(search).toHaveValue('');
+  await expect(search).toBeFocused();
+  await expect(root.getByRole('listitem')).toHaveCount(3);
+
+  await outcome('빈 응답').click();
+  await action.click();
+  await expect(root).toHaveAttribute('data-state','empty');
+  await expect(action).toHaveText('목록 불러오기');
+  await expect(page.locator('.react-pattern-state[data-state]')).toHaveAttribute('data-state','success');
 });
 
 test('empty patterns offer working search reset and project registration navigation', async ({page}) => {

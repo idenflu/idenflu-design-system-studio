@@ -2,6 +2,7 @@ import * as React from "react";
 import { Badge, Button, Icon, Spinner, Table, TableContainer, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell, TextField, useDataState } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 import { projects } from "../projects";
+import { DataStateComponentDemo } from "./data-state-component-demo";
 
 export function DataStatesPattern() {
   const outcome = React.useRef<'success' | 'error' | 'empty'>('success');
@@ -33,6 +34,7 @@ export function DataStatesPattern() {
       </div>
     </Section>
     <Section title="적용 기준" description="최초 데이터 없음에는 등록 행동을, 검색 결과 없음에는 검색 초기화를 제공합니다."><p>오류를 빈 목록과 구분하고 재시도할 수 있게 안내합니다. 조회 중에는 상태 문구와 aria-busy를 함께 갱신하고, 새 요청이 시작되면 이전 요청을 취소합니다.</p></Section>
+    <DataStateComponentDemo />
   </>;
 }
 
