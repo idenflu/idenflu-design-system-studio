@@ -20,10 +20,8 @@ export function PopoverDemos() {
           <Popover
             trigger={
               <Button variant="outline">
-                <span className="react-studio-icon-label">
-                  <Icon name="settings" />
-                  표시 설정
-                </span>
+                <Icon name="settings" />
+                표시 설정
               </Button>
             }
             label="표시 설정"
@@ -78,15 +76,43 @@ export function PopoverDemos() {
 }
 
 const usage = `import { useState } from 'react';
-import { Button, Popover } from '@idenflu/mono-react';
+import { Box, Button, Checkbox, Icon, Popover } from '@idenflu/mono-react';
+import '@idenflu/mono-react/styles.css';
 
-const [open, setOpen] = useState(false);
+export function DisplaySettingsExample() {
+  const [open, setOpen] = useState(false);
+  const [description, setDescription] = useState(true);
+  const [status, setStatus] = useState(true);
+  const [message, setMessage] = useState('설명과 상태 표시 중');
 
-<Popover
-  trigger={<Button variant="outline">표시 설정</Button>}
-  label="표시 설정"
-  open={open}
-  onOpenChange={setOpen}
->
-  <Button onClick={() => setOpen(false)}>적용</Button>
-</Popover>`;
+  const apply = () => {
+    const labels = [description && '설명', status && '상태'].filter(Boolean);
+    setMessage(labels.length ? \`\${labels.join('과 ')} 표시 중\` : '표시할 추가 정보가 없습니다.');
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <Popover
+        trigger={
+          <Button variant="outline">
+            <Icon name="settings" />
+            표시 설정
+          </Button>
+        }
+        label="표시 설정"
+        open={open}
+        onOpenChange={setOpen}
+      >
+        <Box display="grid" gap={12} justifyItems="start">
+          <Checkbox label="설명" checked={description}
+                    onChange={(event) => setDescription(event.target.checked)} />
+          <Checkbox label="상태" checked={status}
+                    onChange={(event) => setStatus(event.target.checked)} />
+          <Button onClick={apply}>적용</Button>
+        </Box>
+      </Popover>
+      <p role="status">{message}</p>
+    </>
+  );
+}`;
