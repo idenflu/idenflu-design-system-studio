@@ -1,6 +1,6 @@
 # 변경 이력
 
-게시 버전의 날짜는 GitHub Packages 게시일(KST) 기준입니다. 게시 이후의 저장소 변경은 미배포 항목에 기록하고, 0.2.0은 기존 개발 기록을 유지합니다.
+이 파일은 자동화 전환 시점의 기록입니다. 아래 미배포 메모는 첫 자동 릴리스에 한 번 반영합니다. 이후 변경은 커밋에서 수집하며 누적 기록은 [release 브랜치](https://github.com/idenflu/idenflu-design-system-studio/blob/release/CHANGELOG.md)에서 관리합니다. 날짜는 GitHub Packages 게시일(KST) 기준입니다.
 
 ## 미배포
 

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { version as packageVersion } from "@idenflu/mono-react/package.json";
+import { packageVersionLabel } from "./published-version";
 import {
   Avatar,
   Badge,
@@ -208,7 +208,7 @@ function SidebarNavigation({
       </nav>
       <footer className="layout-sidebar-footer">
         <span>버전</span>
-        <span>v{packageVersion}</span>
+        <span>{packageVersionLabel}</span>
       </footer>
     </div>
   );

@@ -6,7 +6,7 @@ test('document chrome includes the original home, breadcrumb and footer', { tag:
   await expect(page).toHaveTitle('Overview — idenflu mono');
   await expect(page.getByRole('heading', {level:1})).toHaveText(/Form follows\s*function\./);
   await expect(page.getByRole('navigation', {name:'현재 위치'})).toContainText('Getting started');
-  await expect(page.getByRole('contentinfo')).toHaveText('idenflu mono36px height / 0px radius / 8px spacing');
+  await expect(page.getByRole('contentinfo')).toHaveText('idenflu mono · 개발 빌드36px height / 0px radius / 8px spacing');
   await expect(page.locator('.docs-topbar')).toHaveCSS('position', 'sticky');
   await expect(page.locator('.docs-topbar').getByRole('link', {name:'디자인 시스템 갤러리'})).toBeVisible();
   await expect(page.locator('.sidebar').getByRole('link', {name:'디자인 시스템 갤러리'})).toHaveCount(0);
@@ -17,6 +17,17 @@ test('document chrome includes the original home, breadcrumb and footer', { tag:
   await expect(page.locator('#react-studio-nav')).toContainText('Patterns');
   await expect(page.locator('#react-studio-nav a[href*="patterns/layout/"]')).toHaveCount(0);
   await expect(page.locator('#react-studio-nav a[href*="patterns/page/"]')).toHaveCount(0);
+});
+
+test('Studio displays the registry version supplied by Pages', {tag:['@theme','@mobile']}, async ({page}) => {
+  await page.route('**/systems/idenflu-mono/index.html', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace('</head>', '<meta name="mono-published-version" content="1.2.3"></head>');
+    await route.fulfill({response, body});
+  });
+  await page.goto('/systems/idenflu-mono/index.html#/overview');
+  await expect(page.locator('.docs-footer')).toContainText('idenflu mono · v1.2.3');
+  await expect(page.locator('.docs-footer')).not.toContainText('개발 빌드');
 });
 
 test('document search supports Korean aliases, Enter, Escape and the slash shortcut', { tag: '@mobile' }, async ({ page, isMobile }) => {

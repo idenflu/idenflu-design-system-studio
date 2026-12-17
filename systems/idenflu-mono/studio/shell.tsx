@@ -10,6 +10,7 @@ import {
 import { StudioSettings, ThemeControl, usePreferences } from "./controls";
 import { DocumentContents } from "./components/DocumentContents";
 import { holdInert } from "./inert";
+import { packageVersionLabel } from "./published-version";
 import routes from "./dist/routes.json";
 import navigation from "./dist/navigation.json";
 import {
@@ -739,7 +740,7 @@ export function DocumentShell({
           </nav>
         </main>
         <footer className="docs-footer">
-          <span>idenflu mono</span>
+          <span>idenflu mono · {packageVersionLabel}</span>
           <span>
             {values.controlHeight}px height / {values.radius}px radius /{" "}
             {spacing}px spacing

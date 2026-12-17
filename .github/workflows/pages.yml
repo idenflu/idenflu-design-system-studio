@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  workflow_run:
+    workflows: [Publish React package]
+    branches: [main]
+    types: [completed]
 
 permissions:
   contents: read
@@ -14,14 +18,22 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    permissions:
+      contents: read
+      packages: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@idenflu'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -33,6 +45,17 @@ jobs:
         working-directory: packages/idenflu-mono-react
       - name: Check source files
         run: npm run check
+      - name: Resolve published package version
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { appendFileSync } from 'node:fs';
+          import { readRegistry } from './scripts/release-services.mjs';
+          const { latest } = readRegistry(process.env.NODE_AUTH_TOKEN);
+          if (!/^\d+\.\d+\.\d+$/.test(latest)) throw Error('게시 버전 형식을 확인하세요.');
+          appendFileSync(process.env.GITHUB_ENV, `PUBLISHED_VERSION=${latest}\n`);
+          NODE
       - name: Build static site
         run: npm run build
       - name: Check studio types

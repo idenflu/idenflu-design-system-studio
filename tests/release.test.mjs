@@ -1,0 +1,255 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { runRelease } from '../scripts/release.mjs';
+import { releaseGit } from '../scripts/release-git.mjs';
+import { nextVersion, packageName, packagePath, releaseNotes, tagName, versions } from '../scripts/release-plan.mjs';
+
+// Only the registry, GitHub API and expensive package validation are simulated.
+// Commits, worktrees, non-forced pushes, branch checks and tags use real Git.
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'mono-release-test-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const cmd = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  cmd('init', '--bare', 'remote.git');
+  cmd('init', '-b', 'main', 'source');
+  const root = join(dir, 'source');
+  const local = (...args) => cmd('-C', root, ...args);
+  local('config', 'user.email', 'test@example.org');
+  local('config', 'user.name', 'Mono test');
+  local('config', 'commit.gpgsign', 'false');
+  local('remote', 'add', 'origin', join(dir, 'remote.git'));
+  const file = (path, value) => writeFileSync(join(root, path), value);
+  const save = (subject, body = '') => {
+    local('add', '-A');
+    local('commit', '--allow-empty', '-qm', subject, '-m', body);
+    local('push', '-q', 'origin', 'HEAD:main', 'HEAD:dev');
+    return local('rev-parse', 'HEAD');
+  };
+  mkdirSync(join(root, packagePath), { recursive: true });
+  const version = '0.16.0';
+  for (const path of versions) {
+    const name = path.startsWith(packagePath) ? packageName : 'studio';
+    const meta = { name, version };
+    if (path.endsWith('lock.json')) meta.packages = { '': { name, version } };
+    file(path, JSON.stringify(meta));
+  }
+  const history = '# 변경 이력\n\n## 미배포\n\n### 추가\n\n- 이전 메모\n\n## 0.16.0 — 2026-12-16\n\n- 이전 배포\n';
+  file('CHANGELOG.md', history);
+  const source = save('chore(release): 이전 배포');
+  file('sample.txt', 'a');
+  const sha = save('feat(input): 새 입력');
+  const git = releaseGit(root);
+  const registry = { latest: version, gitHead: source, versions: [version] };
+  const releases = new Map(), events = [];
+  const services = {
+    quality: async ref => events.push(['quality', ref]),
+    registry: () => structuredClone(registry),
+    validate(folder, archive) {
+      const result = versions.map(path => JSON.parse(readFileSync(join(folder, path))));
+      assert.ok(result.every(meta => meta.version === result[0].version));
+      assert.ok(result.filter(meta => meta.packages).every(meta => meta.packages[''].version === meta.version));
+      events.push(['validate', result[0].version]);
+      writeFileSync(archive, JSON.stringify(result));
+    },
+    publish(archive) {
+      const bytes = readFileSync(archive);
+      const [{ version }] = JSON.parse(bytes);
+      assert.ok(!registry.versions.includes(version));
+      registry.versions.push(version);
+      Object.assign(registry, { latest: version, publishedAt: '2026-12-17T16:20:00Z',
+        integrity: 'sha512-' + createHash('sha512').update(bytes).digest('base64') });
+      events.push(['publish', version]);
+    },
+    release: async tag => releases.get(tag),
+    async createRelease(tag, body) {
+      assert.ok(!releases.has(tag));
+      const release = { tag_name: tag, body };
+      releases.set(tag, release);
+      return release;
+    },
+  };
+  const args = { repo: 'test/mono', run: '123', sha, ref: 'refs/heads/main', bump: 'minor',
+    git, services, first: { version, source }, log: () => {}, wait: async () => {} };
+  return { local, file, save, git, services, registry, releases, events, args,
+    run: (changes = {}) => runRelease({ ...args, ...changes }) };
+}
+
+for (const [bump, version] of [['patch','0.16.1'],['minor','0.17.0'],['major','1.0.0']]) {
+  test(`${bump} updates all four versions, releases the tested commit and preserves main/dev`, async t => {
+    const { run, git, local, registry, releases, args } = fixture(t);
+    const state = await run({ bump });
+    const tag = tagName(version);
+    assert.equal(registry.latest, version);
+    assert.equal(git.tag(tag), state.commit);
+    assert.equal(state.version, version);
+    assert.equal(git.readState(git.branches().release).commit, state.commit);
+    assert.match(releases.get(tag).body, /2026-12-18 \(KST\)/);
+    assert.ok(releases.get(tag).body.includes(state.commit));
+    const text = git.show(git.branches().release, 'CHANGELOG.md');
+    assert.ok(text.includes(`## ${version} — 2026-12-18`));
+    assert.match(text, /이전 메모[\s\S]*새 입력[\s\S]*이전 배포/);
+    assert.equal(git.branches().main, args.sha);
+    assert.equal(local('ls-remote', 'origin', 'refs/heads/dev').split('\t')[0], args.sha);
+    assert.equal(local('status', '--porcelain'), '');
+    await assert.rejects(run({ bump }), /새로 게시할 변경/);
+  });
+}
+
+test('second release keeps history once, applies new dependencies and excludes release bookkeeping', async t => {
+  const { run, file, save, git, releases } = fixture(t);
+  const first = await run();
+  file('package-lock.json', JSON.stringify({ name: 'studio', version: '0.16.0', packages: { '': {version:'0.16.0'}, 'node_modules/lib': { version: '2.0.0' } } }));
+  save('chore(release): 자동 게시 커밋');
+  save('fix(field): 테두리 수정');
+  const sha = save('feat(api)!: 변경', 'BREAKING CHANGE: 이전 속성 제거');
+  const second = await run({ sha, bump: 'patch' });
+  assert.equal(second.version, '0.17.1');
+  assert.equal(second.base, first.source);
+  const text = git.show(git.branches().release, 'CHANGELOG.md');
+  for (const word of ['이전 메모', '이전 배포', '새 입력', '테두리 수정', '이전 속성 제거']) {
+    assert.equal(text.split(word).length, 2, word);
+  }
+  const body = releases.get(tagName(second.version)).body;
+  assert.match(body, /호환성 변경[\s\S]*이전 속성 제거[\s\S]*수정/);
+  assert.doesNotMatch(body, /자동 게시 커밋|새 입력|이전 메모/);
+  assert.match(git.show(second.commit, 'package-lock.json'), /node_modules\/lib/);
+  assert.equal(git.tag(tagName(first.version)), first.commit);
+});
+
+test('pending publish is pinned even if main advances and the user selects a different bump', async t => {
+  const { git, save, services, events, run, args } = fixture(t);
+  const publish = services.publish;
+  services.publish = () => { throw Error('offline'); };
+  await assert.rejects(run(), /offline/);
+  const commit = git.branches().release;
+  assert.equal(git.readState(commit).status, 'ready');
+  assert.equal(git.tag(tagName('0.17.0')), undefined);
+  const sha = save('fix(field): 다음 릴리스에 포함');
+  services.publish = publish;
+  const result = await run({ sha, bump: 'major' });
+  assert.equal(result.commit, commit);
+  assert.equal(result.source, args.sha);
+  assert.equal(result.version, '0.17.0');
+  assert.deepEqual(events.filter(([k]) => k === 'quality'), [['quality', args.sha], ['quality', args.sha]]);
+  assert.doesNotMatch(git.show(commit, 'CHANGELOG.md'), /다음 릴리스/);
+});
+
+for (const failure of ['publish', 'createRelease', 'receipt']) {
+  test(`already published, resume after ${failure} without a second publish`, async t => {
+    const { run, services, git, events, releases } = fixture(t);
+    const saved = { ...services };
+    const push = git.pushRelease;
+    if (failure === 'publish') services.publish = file => { saved.publish(file); throw Error('lost response'); };
+    if (failure === 'createRelease') services.createRelease = () => { throw Error('lost response'); };
+    if (failure === 'receipt') git.pushRelease = sha => {
+      if (git.branches().release) throw Error('lost response');
+      push(sha);
+    };
+    await assert.rejects(run(), /lost response/);
+    const commit = git.branches().release;
+    const state = await run({ git: { ...git, pushRelease: push }, services: saved });
+    assert.equal(commit, state.commit);
+    assert.equal(events.filter(([k]) => k === 'publish').length, 1);
+    assert.equal(events.filter(([k]) => k === 'validate').length, 1);
+    assert.equal(releases.size, 1);
+  });
+}
+
+test('ref, quality, baseline, registry and validation errors stop before release changes', async t => {
+  const { run, args, registry, git, services } = fixture(t);
+  await assert.rejects(run({ref:'refs/heads/dev'}), /main/);
+  await assert.rejects(run({sha:args.first.source}), /main/);
+  await assert.rejects(run({bump:'bogus'}), /유형/);
+  await assert.rejects(run({first:{...args.first, version:'0.15.0'}}), /전환/);
+  await assert.rejects(run({ services:{...services, quality:()=>{throw Error('failed quality');}} }), /failed quality/);
+  await assert.rejects(run({ services:{...services, validate:()=>{throw Error('failed build');}} }), /failed build/);
+  registry.versions.push('0.17.0');
+  await assert.rejects(run(), /이미 게시/);
+  assert.equal(git.branches().release, undefined);
+  assert.equal(registry.latest, '0.16.0');
+});
+
+test('new commits on main during verification stop the publish', async t => {
+  const { run, git, save, services } = fixture(t);
+  const validate = services.validate;
+  services.validate = (...args) => { validate(...args); save('fix(docs): 다른 작업'); };
+  await assert.rejects(run(), /원격 main/);
+  assert.equal(git.branches().release, undefined);
+});
+
+test('refuses unmanaged release changes and conflicting registry integrity', async t => {
+  const { run, git, local, save, registry } = fixture(t);
+  const state = await run();
+  const sha = save('fix(a): 다른 수정');
+  registry.integrity = 'wrong';
+  await assert.rejects(run({ sha }), /SHA-512/);
+  registry.integrity = state.integrity;
+  const drift = local('commit-tree', `${sha}^{tree}`, '-p', git.branches().release, '-m', 'unmanaged');
+  local('push', 'origin', `${drift}:refs/heads/release`);
+  await assert.rejects(run({ sha }));
+});
+
+test('version validation, first migration and duplicate release notes', () => {
+  assert.throws(() => nextVersion('0.16', 'minor'));
+  const note = releaseNotes([
+    {sha:'9520f4f', subject:'feat(icons): 아이콘 32종 추가', body:''},
+    {sha:'abcd123', subject:'feat(ui): 메모', body:''},
+    {sha:'fe67890', subject:'Merge branch feature', body:''},
+    {sha:'bbbaaac', subject:'docs(release): 기록', body:''},
+  ], '### 추가\n\n- 메모\n- 메모\n- 아이콘 32종');
+  assert.equal(note, '### 추가\n\n- 메모\n- 아이콘 32종');
+});
+
+test('a racing release update and an existing tag each stop before publishing', async t => {
+  const { args, git, local, services, registry, run } = fixture(t);
+  const validate = services.validate;
+  await assert.rejects(run({services: {...services, validate: (...files) => {
+    validate(...files);
+    local('push', 'origin', 'HEAD:release');
+  }}}), /원격 main 또는 release/);
+  assert.equal(git.branches().release, args.sha);
+  assert.equal(registry.latest, '0.16.0');
+  const other = fixture(t);
+  other.git.pushTag(other.args.sha, tagName('0.17.0'));
+  await assert.rejects(other.run(), /태그/);
+  assert.equal(other.git.branches().release, undefined);
+});
+
+test('a second release retry checks the parent tag and refuses a changed tarball', async t => {
+  const { git, services, registry, run, save } = fixture(t);
+  const initial = await run();
+  const sha = save('fix(field): 다음 수정');
+  await assert.rejects(run({sha, services:{...services, publish:()=>{throw Error('offline');}}}), /offline/);
+  const ready = git.branches().release;
+  await assert.rejects(run({sha, git:{...git, tag:()=>undefined}}), /기준 태그/);
+  await assert.rejects(run({sha, services:{...services, validate:(_, file)=>writeFileSync(file,'different')}}), /재검증 결과/);
+  assert.equal(registry.latest, initial.version);
+  const final = await run({sha, run:'456'});
+  assert.equal(final.commit, ready);
+  assert.equal(final.completedRun, '456');
+  assert.match(git.show(git.branches().release,'CHANGELOG.md'), /복구 실행.*runs\/456/);
+});
+
+test('only the successful quality run for the pinned main SHA is accepted', async t => {
+  const { githubServices } = await import('../scripts/release-services.mjs');
+  const api = githubServices('test/repository', 'test');
+  const sha = 'a'.repeat(40);
+  const latest = { head_sha: sha, event: 'push', head_branch: 'main', conclusion: 'success' };
+  let runs = [latest];
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.ok(url.includes('quality.yml/runs?branch=main&head_sha=' + sha));
+    return Response.json({workflow_runs:runs});
+  });
+  await api.quality(sha);
+  for (const override of [{head_sha:'b'.repeat(40)}, {event:'pull_request'}, {head_branch:'dev'}, {conclusion:null}]) {
+    runs = [{ ...latest, ...override }];
+    await assert.rejects(api.quality(sha), /품질 검사/);
+  }
+  runs = [{ ...latest, conclusion:'failure' }, latest];
+  await assert.rejects(api.quality(sha), /품질 검사/);
+});

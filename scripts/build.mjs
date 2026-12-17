@@ -12,10 +12,10 @@ export const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export { componentStyles } from './styles.mjs';
 const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 12);
 
-export async function build(destination = resolve(project, 'dist')) {
+export async function build(destination = resolve(project, 'dist'), published = process.env.PUBLISHED_VERSION) {
+  if (published !== undefined && !/^\d+\.\d+\.\d+$/.test(published)) throw new Error('게시 버전 형식을 확인하세요.');
   const source = resolve(project, 'systems/idenflu-mono');
   const output = resolve(destination, 'systems/idenflu-mono');
-  const pkg = JSON.parse(await readFile(resolve(project, 'package.json'), 'utf8'));
   const html = await readFile(resolve(source, 'index.html'), 'utf8');
   const reactRoot = resolve(project, 'packages/idenflu-mono-react');
   await execFileAsync(process.execPath, [resolve(reactRoot, 'scripts/build.mjs')], { cwd: reactRoot });
@@ -40,11 +40,12 @@ export async function build(destination = resolve(project, 'dist')) {
     .replace('./docs-dist/components.css', `./${files.docsComponents}`)
     .replace('./docs-dist/docs.css', `./${files.docsStyles}`)
     .replace('./docs-dist/app.js', `./${files.docs}`);
-  await writeFile(resolve(output, 'index.html'), document);
+  const versionMeta = published ? `<meta name="mono-published-version" content="${published}" />` : '';
+  await writeFile(resolve(output, 'index.html'), document.replace('</head>', versionMeta + '</head>'));
   for (const file of ['index.html', 'styles.css', 'gallery-entry.js', 'assets']) {
     await cp(resolve(project, file), resolve(destination, file), { recursive: true });
   }
-  const manifest = { name: 'idenflu-mono', version: pkg.version, files };
+  const manifest = { name: 'idenflu-mono', version: published ?? null, files };
   await writeFile(resolve(output, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
   return manifest;
 }

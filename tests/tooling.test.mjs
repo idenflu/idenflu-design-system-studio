@@ -8,15 +8,18 @@ import { build, project } from '../scripts/build.mjs';
 test('distribution is deterministic and contains React documentation and licenses', async () => {
   const folder = await mkdtemp(resolve(tmpdir(), 'idenflu-build-'));
   try {
-    const first = await build(resolve(folder, 'first'));
-    const second = await build(resolve(folder, 'second'));
+    const first = await build(resolve(folder, 'first'), '1.2.3');
+    const second = await build(resolve(folder, 'second'), '1.2.3');
     assert.deepEqual(first, second);
+    assert.equal(first.version, '1.2.3');
+    await assert.rejects(build(resolve(folder, 'invalid'), '1.2.3"><script>'), /게시 버전/);
     const target = resolve(folder, 'first/systems/idenflu-mono');
     for (const file of Object.values(first.files)) await access(resolve(target, file));
     assert(!('runtime' in first.files), 'legacy runtime must not be distributed');
     assert(!('styles' in first.files), 'legacy standalone stylesheet must not be distributed');
     assert(!(await readdir(target)).some(file => /^idenflu-mono\./.test(file)), 'legacy bundles must not be distributed');
     const html = await readFile(resolve(target, 'index.html'), 'utf8');
+    assert.ok(html.includes('<meta name="mono-published-version" content="1.2.3"'));
     assert(html.includes(first.files.docs));
     assert(html.includes(first.files.preferences));
     assert(html.indexOf(first.files.preferences) < html.indexOf(first.files.docsStyles), 'preferences apply before styles');

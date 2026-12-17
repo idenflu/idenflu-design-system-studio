@@ -32,7 +32,7 @@ Vite 개발 서버는 컴포넌트·문서·CSS의 변경을 자동으로 브라
 | 검색·테마·화면 조정 사용 | [스튜디오 가이드](docs/guides/studio-guide.md) |
 | 컴포넌트 속성·값·이벤트·예제 | [컴포넌트 참조](docs/reference/react-components.md) |
 | 변경·검증·릴리스 기준 | [기여 안내](CONTRIBUTING.md) |
-| 변경 내역 | [변경 이력](CHANGELOG.md) |
+| 변경 내역 | [패키지 릴리스](https://github.com/idenflu/idenflu-design-system-studio/releases) · [자동화 전 변경 이력](CHANGELOG.md) |
 
 ## 검사와 빌드
 

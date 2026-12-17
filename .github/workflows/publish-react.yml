@@ -2,36 +2,51 @@ name: Publish React package
 
 on:
   workflow_dispatch:
+    inputs:
+      bump:
+        description: 버전 유형
+        type: choice
+        required: true
+        options: [patch, minor, major]
 
-permissions:
-  contents: read
-  packages: write
+concurrency:
+  group: publish-mono-react
+  cancel-in-progress: false
+
+permissions: {}
 
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.repository == 'idenflu/idenflu-design-system-studio'
+    permissions:
+      actions: read
+      contents: write
+      packages: write
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
           registry-url: https://npm.pkg.github.com
           scope: '@idenflu'
-      - name: Check release changelog
-        run: npm run check:changelog
-      - run: npm ci
-        working-directory: packages/idenflu-mono-react
-      - run: npm run typecheck
-        working-directory: packages/idenflu-mono-react
-      - run: npm test
-        working-directory: packages/idenflu-mono-react
-      - run: npm run test:package-isolation
-      - run: npm pack --dry-run
-        working-directory: packages/idenflu-mono-react
-      - run: npm run test:package -- --skip-build
-      - run: npm publish
-        working-directory: packages/idenflu-mono-react
+          package-manager-cache: false
+      - name: Authenticate the release ruleset bypass app
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        id: release-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Verify, publish and record the release
+        run: node scripts/release.mjs
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_BUMP: ${{ inputs.bump }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_PUSH_TOKEN: ${{ steps.release-app.outputs.token }}

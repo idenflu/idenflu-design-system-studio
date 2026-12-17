@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, lstat, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
@@ -13,7 +13,7 @@ const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 const consumerStyles = ['normalize.css', 'tokens.css', 'base.css', 'styles.css', 'fields.css', 'theme.css'];
 const styleImports = consumerStyles.map(name => `import '@idenflu/mono-react/${name}';`).join('\n');
 
-export async function verifyInstalledPackage({ reactVersion, build = false } = {}) {
+export async function verifyInstalledPackage({ reactVersion, build = false, saveTarball } = {}) {
   const metadata = JSON.parse(await readFile(join(packageRoot, 'package.json'), 'utf8'));
   const version = reactVersion ?? metadata.devDependencies.react;
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error('React 버전은 18.3.1처럼 지정하세요.');
@@ -68,6 +68,7 @@ export async function verifyInstalledPackage({ reactVersion, build = false } = {
       run(process.execPath, [hydrationFixture, '--mode=ssr', ...shared]);
       run(process.execPath, [hydrationFixture, '--mode=hydrate', ...shared]);
     }
+    if (saveTarball) await copyFile(join(temporary, packed.filename), saveTarball);
     console.log(`React ${version}: 실제 tarball 설치, ESM/CJS, 타입, CSS·자산 번들, SSR/hydration 통과`);
   } finally {
     await rm(temporary, { recursive: true, force: true });
