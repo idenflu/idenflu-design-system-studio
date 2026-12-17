@@ -184,16 +184,14 @@ export function DialogDemos() {
           aria-labelledby="studio-info-dialog-title"
           aria-describedby="studio-info-dialog-description"
         >
-          <button
-            type="button"
-            aria-label="안내 닫기"
-            onClick={() => setDialog(null)}
-          >
-            <Icon name="x" />
-          </button>
-          <DialogTitle id="studio-info-dialog-title">
-            공유 범위 안내
-          </DialogTitle>
+          <header>
+            <DialogTitle id="studio-info-dialog-title">
+              공유 범위 안내
+            </DialogTitle>
+            <IconButton label="안내 닫기" onClick={() => setDialog(null)}>
+              <Icon name="x" />
+            </IconButton>
+          </header>
           <DialogContent>
             <p id="studio-info-dialog-description">
               초대한 팀원만 프로젝트를 볼 수 있습니다. 공유 범위는 프로젝트
@@ -252,17 +250,23 @@ export function DialogDemos() {
           aria-labelledby="studio-project-dialog-title"
           aria-describedby="studio-project-dialog-description"
         >
-          <IconButton
-            className="idsDialog-close"
-            type="button"
-            label="다이얼로그 닫기"
-            onClick={() => setDialog(null)}
-          >
-            <Icon name="x" />
-          </IconButton>
-          <DialogTitle>새 프로젝트</DialogTitle>
+          <header>
+            <div>
+              <DialogTitle id="studio-project-dialog-title">
+                새 프로젝트
+              </DialogTitle>
+              <p id="studio-project-dialog-description">
+                함께 시작할 프로젝트의 이름을 정해주세요.
+              </p>
+            </div>
+            <IconButton
+              label="새 프로젝트 닫기"
+              onClick={() => setDialog(null)}
+            >
+              <Icon name="x" />
+            </IconButton>
+          </header>
           <DialogContent>
-            <p>함께 시작할 프로젝트의 이름을 정해주세요.</p>
             <form
               id={projectFormId}
               noValidate
@@ -520,23 +524,29 @@ export function DialogDemos() {
 }
 
 export const usage = `import { useEffect, useId, useRef, useState } from 'react';
-import { Button, Dialog, DialogTitle, DialogContent, DialogActions, NovaSpinner } from '@idenflu/mono-react';
+import { Button, Dialog, DialogTitle, DialogContent, DialogActions, Icon, IconButton, NovaSpinner } from '@idenflu/mono-react';
 import '@idenflu/mono-react/styles.css';
 
 export function DialogExample() {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const descriptionId = useId();
+  const confirmRef = useRef<HTMLButtonElement>(null);
   return <>
     <Button onClick={() => setOpen(true)}>안내 열기</Button>
-    <Dialog open={open} onOpenChange={setOpen} closeOnBackdrop
+    <Dialog open={open} onOpenChange={setOpen} closeOnBackdrop initialFocusRef={confirmRef}
             aria-labelledby={titleId} aria-describedby={descriptionId}>
-      <DialogTitle id={titleId}>공유 범위 안내</DialogTitle>
+      <header>
+        <DialogTitle id={titleId}>공유 범위 안내</DialogTitle>
+        <IconButton label="안내 닫기" onClick={() => setOpen(false)}>
+          <Icon name="x" />
+        </IconButton>
+      </header>
       <DialogContent>
         <p id={descriptionId}>초대한 팀원만 프로젝트를 볼 수 있습니다.</p>
       </DialogContent>
       <DialogActions>
-        <Button onClick={() => setOpen(false)}>확인</Button>
+        <Button ref={confirmRef} onClick={() => setOpen(false)}>확인</Button>
       </DialogActions>
     </Dialog>
   </>;
@@ -565,14 +575,16 @@ export function ProcessingDialogExample({ blocking = false }: { blocking?: boole
       {blocking ? '버튼 없는 처리 시작' : '동기화 시작'}
     </Button>
     <Dialog open={open} onOpenChange={next => { if (!blocking) setOpen(next); }} aria-labelledby={titleId}>
-      <h2 id={titleId}>데이터 동기화</h2>
-      <div style={{ display: 'grid', justifyItems: 'center', gap: 16, marginTop: 24 }}>
-        {!done && <NovaSpinner size={56} aria-hidden="true" />}
-        <p role="status" aria-atomic="true">
-          {done ? '동기화를 완료했습니다.' : '데이터를 동기화하고 있습니다.'}
-        </p>
-        {blocking && <p>완료되면 자동으로 닫힙니다.</p>}
-      </div>
+      <DialogTitle id={titleId}>데이터 동기화</DialogTitle>
+      <DialogContent>
+        <div style={{ display: 'grid', justifyItems: 'center', gap: 16 }}>
+          {!done && <NovaSpinner size={56} aria-hidden="true" />}
+          <p role="status" aria-atomic="true">
+            {done ? '동기화를 완료했습니다.' : '데이터를 동기화하고 있습니다.'}
+          </p>
+          {blocking && <p>완료되면 자동으로 닫힙니다.</p>}
+        </div>
+      </DialogContent>
       {!blocking && <DialogActions>
         <Button ref={action} variant={done ? 'default' : 'outline'} onClick={() => setOpen(false)}>
           {done ? '확인' : '작업 취소'}

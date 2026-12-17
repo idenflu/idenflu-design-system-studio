@@ -170,9 +170,32 @@ test('select examples show option descriptions and decorative icons while choosi
 
 test('project dialog rejects whitespace and creates a named project with dismissible feedback', {tag:'@mobile'}, async ({ page }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
-  await page.getByRole('button', {name:'다이얼로그 열기', exact:true}).click();
+  const opener = page.getByRole('button', {name:'다이얼로그 열기', exact:true});
+  await opener.click();
   const dialog = page.getByRole('dialog', {name:'새 프로젝트', exact:true});
   const name = dialog.getByRole('textbox', {name:'프로젝트 이름', exact:true});
+  await expect(dialog).toHaveAccessibleDescription('함께 시작할 프로젝트의 이름을 정해주세요.');
+  await expect(name).toBeFocused();
+  const header = dialog.locator(':scope > header');
+  const close = header.getByRole('button', {name:'새 프로젝트 닫기', exact:true});
+  await expect(header.getByRole('heading', {name:'새 프로젝트', level:2})).toBeVisible();
+  await expect(close).toHaveClass(/\bidsIconButton-root\b/);
+  await expect(dialog.locator('.idsDialog-close')).toHaveCount(0);
+  const placement = await header.evaluate(element => {
+    const title = element.querySelector('.idsDialog-title').getBoundingClientRect();
+    const description = element.querySelector('.idsDialog-title + p').getBoundingClientRect();
+    const button = element.querySelector('.idsIconButton-root').getBoundingClientRect();
+    return {titleRight:title.right, descriptionRight:description.right, descriptionLeft:description.left, titleLeft:title.left, buttonLeft:button.left, buttonTop:button.top, titleTop:title.top, square:Math.abs(button.width - button.height)};
+  });
+  expect(placement.titleRight).toBeLessThanOrEqual(placement.buttonLeft);
+  expect(placement.descriptionRight).toBeLessThanOrEqual(placement.buttonLeft);
+  expect(placement.descriptionLeft).toBeCloseTo(placement.titleLeft, 0);
+  expect(placement.buttonTop).toBeCloseTo(placement.titleTop, 0);
+  expect(placement.square).toBeLessThan(1);
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+  await opener.click();
   await expect(name).toBeFocused();
   await name.fill('   ');
   await dialog.getByRole('button', {name:'만들기', exact:true}).click();
@@ -194,8 +217,26 @@ test('informational and destructive dialogs cancel safely and restore sample dat
   const infoTrigger = page.getByRole('button', {name:'안내 열기', exact:true});
   await infoTrigger.click();
   const info = page.getByRole('dialog', {name:'공유 범위 안내', exact:true});
+  await expect(info).toHaveAccessibleDescription(/^초대한 팀원만 프로젝트를 볼 수 있습니다\./);
   await expect(info.getByRole('button', {name:'확인', exact:true})).toBeFocused();
+  const infoClose = info.locator(':scope > header').getByRole('button', {name:'안내 닫기', exact:true});
+  await expect(infoClose).toHaveClass(/\bidsIconButton-root\b/);
+  const infoLayout = await info.evaluate(element => {
+    const box = node => node.getBoundingClientRect();
+    const close = box(element.querySelector(':scope > header .idsIconButton-root'));
+    const title = box(element.querySelector(':scope > header .idsDialog-title'));
+    return {closeLeft:close.left, titleRight:title.right, closeTop:close.top, titleTop:title.top, square:Math.abs(close.width - close.height), closeWidth:close.width, dialogWidth:box(element).width};
+  });
+  expect(infoLayout.titleRight).toBeLessThanOrEqual(infoLayout.closeLeft);
+  expect(infoLayout.closeTop).toBeCloseTo(infoLayout.titleTop, 0);
+  expect(infoLayout.square).toBeLessThan(1);
+  expect(infoLayout.closeWidth).toBeLessThan(infoLayout.dialogWidth / 2);
   await page.keyboard.press('Escape');
+  await expect(info).toBeHidden();
+  await expect(infoTrigger).toBeFocused();
+  await infoTrigger.click();
+  await expect(info.getByRole('button', {name:'확인', exact:true})).toBeFocused();
+  await infoClose.click();
   await expect(info).toBeHidden();
   await expect(infoTrigger).toBeFocused();
   const deleteTrigger = page.getByRole('button', {name:'삭제 확인', exact:true});

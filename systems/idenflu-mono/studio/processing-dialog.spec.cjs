@@ -13,6 +13,22 @@ test('spinner dialog completes without closing and returns focus after confirmat
   const cancel = dialog.getByRole('button', {name:'작업 취소', exact:true});
   await expect(dialog).toBeVisible();
   await expect(cancel).toBeFocused();
+  await expect(dialog).toHaveAccessibleDescription('워크스페이스 데이터를 최신 상태로 맞춥니다.');
+  await expect(dialog.locator(':scope > .idsDialog-title')).toHaveText('데이터 동기화');
+  const inset = await dialog.evaluate(element => {
+    const box = element.getBoundingClientRect();
+    const title = element.querySelector(':scope > .idsDialog-title');
+    const content = element.querySelector(':scope > .idsDialog-content');
+    const description = content.querySelector(':scope > p').getBoundingClientRect();
+    return {
+      title:parseFloat(getComputedStyle(title).paddingLeft),
+      content:parseFloat(getComputedStyle(content).paddingLeft),
+      description:description.left - box.left - element.clientLeft,
+    };
+  });
+  expect(inset.title).toBeGreaterThan(0);
+  expect(inset.content).toBeGreaterThan(0);
+  expect(inset.description).toBeCloseTo(inset.content, 0);
   await expect(dialog.locator('.idsNovaSpinner-root')).toBeVisible();
   await expect(dialog.getByRole('status')).toHaveCount(1);
   await expect(dialog.getByRole('status')).toContainText('데이터를 동기화하고 있습니다');
@@ -74,6 +90,8 @@ test('buttonless processing ignores dismissal, traps focus and closes automatica
   const dialog = page.getByRole('dialog', {name:'변경사항 적용', exact:true});
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button')).toHaveCount(0);
+  await expect(dialog.locator(':scope > .idsDialog-title')).toHaveText('변경사항 적용');
+  await expect(dialog.locator(':scope > .idsDialog-content')).toContainText('워크스페이스의 변경사항을 반영합니다.');
   await expect(dialog.locator('.idsNovaSpinner-root')).toBeVisible();
   await expect(dialog.getByRole('status')).toHaveCount(1);
   await expect(dialog.getByRole('status')).toContainText('변경사항을 적용하고 있습니다');

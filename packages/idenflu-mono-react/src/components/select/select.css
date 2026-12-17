@@ -217,7 +217,7 @@
   min-width: 100%;
   width: max-content;
   max-width: min(320px, var(--popup-available-width, calc(100vw - 24px)));
-  padding: var(--space-01);
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--select-radius);
   background: var(--select-background);
@@ -244,7 +244,7 @@
 
 .idsSelect-popupSearch {
   gap: var(--space-02);
-  margin: var(--space-01) var(--space-01) var(--space-02);
+  margin: var(--space-02);
   padding-inline-start: var(--select-padding);
 
   & ~ .idsSelect-options {

@@ -30,6 +30,40 @@
     background: var(--overlay-backdrop);
   }
 
+  & > :where(header) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-04);
+    padding-block: var(--space-04);
+    padding-inline: var(--space-04);
+    overflow-wrap: anywhere;
+
+    & > :where(:first-child) {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    & > :where(:not(:first-child)) {
+      flex: none;
+    }
+
+    & .idsDialog-title {
+      padding: 0;
+    }
+
+    /* Reset UA margins without outranking app rules for the same slots. */
+    & :where(.idsDialog-title) {
+      margin: 0;
+    }
+
+    & :where(.idsDialog-title + p) {
+      margin-block: var(--space-01) 0;
+      margin-inline: 0;
+      color: var(--text-secondary);
+    }
+  }
+
   &[open]:where(:has(> .idsDialog-content)) {
     display: flex;
     flex-direction: column;
@@ -49,7 +83,7 @@
 }
 
 .idsDialog-divided {
-  & .idsDialog-title {
+  & > :is(header, .idsDialog-title) {
     border-bottom: 1px solid var(--border);
   }
 

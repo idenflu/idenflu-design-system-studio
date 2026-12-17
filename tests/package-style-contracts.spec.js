@@ -481,6 +481,174 @@ test('DropdownMenu styles and navigates items with only the public stylesheet', 
   }
 });
 
+test('Select and DropdownMenu rows reach the popup border while search keeps its inset', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page, testInfo, '<div id="popup-inset-fixture" style="display:grid;gap:16px"></div>', addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h, Fragment} from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {Button, DataGrid, DropdownMenu, DropdownMenuDivider, DropdownMenuItem, MultiSelect, SearchSelect, Select} from './dist/index.js';
+        const options = [{value:'design', label:'디자인'}, {value:'development', label:'개발'}, {value:'planning', label:'서비스 기획'}];
+        createRoot(document.getElementById('popup-inset-fixture')).render(h(Fragment, null,
+          h(Select, {label:'담당 팀', options, defaultValue:'design'}),
+          h(SearchSelect, {label:'검색 팀', options, defaultValue:'development'}),
+          h(MultiSelect, {label:'체크 팀', options, searchable:true, defaultValue:['design']}),
+          h(MultiSelect, {label:'태그 팀', options, searchable:true, presentation:'inline', defaultValue:['design']}),
+          ...['sm', 'md', 'lg'].map(density => h(DropdownMenu, {
+            key:density, trigger:h(Button, null, density + ' 작업'), label:density + ' 메뉴', density, onSelect() {},
+          },
+            h(DropdownMenuItem, {value:'edit'}, '편집'),
+            h(DropdownMenuDivider),
+            h(DropdownMenuItem, {value:'delete', color:'danger'}, '삭제'),
+          )),
+          h(DataGrid, {
+            label:'팝업 그리드', rows:[{id:'one', name:'프로젝트', team:'a'}], getRowId:row => row.id,
+            columns:[
+              {id:'name', header:'이름', accessor:row => row.name, width:140},
+              {id:'team', header:'팀', accessor:row => row.team, filter:'select', width:120,
+                filterOptions:[{value:'a', label:'프로덕트 디자인'}, {value:'b', label:'플랫폼 개발'}]},
+            ],
+          }),
+        ));
+      `,
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+  const measure = (popup, rowSelector) => popup.evaluate((element, rowSelector) => {
+    const rect = node => {
+      const {top, right, bottom, left} = node.getBoundingClientRect();
+      return {top, right, bottom, left};
+    };
+    const bounds = element.getBoundingClientRect();
+    const inner = {
+      top:bounds.top + element.clientTop,
+      left:bounds.left + element.clientLeft,
+      right:bounds.left + element.clientLeft + element.clientWidth,
+      bottom:bounds.top + element.clientTop + element.clientHeight,
+    };
+    const search = element.querySelector('.idsSelect-popupSearch');
+    const list = element.querySelector('.idsSelect-options');
+    return {
+      padding:getComputedStyle(element).padding,
+      inner,
+      rows:[...element.querySelectorAll(rowSelector)].map(rect),
+      separator:element.querySelector('[role="separator"]') && rect(element.querySelector('[role="separator"]')),
+      search:search && rect(search),
+      horizontalOverflow:element.scrollWidth > element.clientWidth || (!!list && list.scrollWidth > list.clientWidth),
+    };
+  }, rowSelector);
+  const expectRowsFill = ({inner, rows}, {top = true} = {}) => {
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.left).toBeCloseTo(inner.left, 0);
+      expect(row.right).toBeCloseTo(inner.right, 0);
+    }
+    if (top) expect(rows[0].top).toBeCloseTo(inner.top, 0);
+    expect(rows.at(-1).bottom).toBeCloseTo(inner.bottom, 0);
+  };
+
+  const single = page.getByRole('combobox', {name:/^담당 팀:/});
+  await single.focus();
+  await single.press('ArrowDown');
+  const singlePopup = page.locator('.idsSelect-popup').filter({has:page.getByRole('listbox', {name:'담당 팀'})});
+  await expect(singlePopup).toBeVisible();
+  const singleGeometry = await measure(singlePopup, '.idsSelect-option');
+  expect(singleGeometry.padding).toBe('0px');
+  expectRowsFill(singleGeometry);
+  expect(singleGeometry.horizontalOverflow).toBe(false);
+  const singleTrigger = await single.boundingBox();
+  const singleBox = await singlePopup.boundingBox();
+  expect(singleBox.y - (singleTrigger.y + singleTrigger.height)).toBeCloseTo(6, 0);
+  const option = singlePopup.getByRole('option').first();
+  await expect(option).toHaveCSS('min-height', '36px');
+  await expect(option).toHaveCSS('padding-block', '8px');
+  await expect(option).toHaveCSS('padding-inline', '12px');
+  await expect(singlePopup.locator('.idsSelect-option[data-active]')).toHaveCount(1);
+  await expect(singlePopup.locator('.idsSelect-option[data-active]')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.keyboard.press('Escape');
+  await expect(singlePopup).toBeHidden();
+
+  const searchSelect = page.getByRole('combobox', {name:'검색 팀', exact:true});
+  await searchSelect.click();
+  const searchSelectPopup = page.locator('.idsSelect-popup').filter({has:page.getByRole('listbox', {name:'검색 팀', exact:true})});
+  await expect(searchSelectPopup).toBeVisible();
+  const searchSelectGeometry = await measure(searchSelectPopup, '.idsSelect-option');
+  expect(searchSelectGeometry.padding).toBe('0px');
+  expect(searchSelectGeometry.search).toBeNull();
+  expectRowsFill(searchSelectGeometry);
+  expect(searchSelectGeometry.horizontalOverflow).toBe(false);
+  const searchControl = await searchSelect.locator('..').boundingBox();
+  const searchSelectBox = await searchSelectPopup.boundingBox();
+  expect(searchSelectBox.y - (searchControl.y + searchControl.height)).toBeCloseTo(6, 0);
+  const searchActive = searchSelectPopup.locator('.idsSelect-option[data-active]');
+  await expect(searchActive).toHaveCount(1);
+  await expect(searchActive).toHaveCSS('min-height', '36px');
+  await expect(searchActive).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await page.keyboard.press('Escape');
+  await expect(searchSelectPopup).toBeHidden();
+
+  for (const name of ['체크 팀', '태그 팀']) {
+    await page.getByRole('combobox', {name:new RegExp(`^${name}:`)}).click();
+    const popup = page.locator('.idsSelect-popup').filter({has:page.getByRole('listbox', {name})});
+    await expect(popup).toBeVisible();
+    await expect(popup.getByRole('combobox', {name:`${name} 검색`})).toBeVisible();
+    const geometry = await measure(popup, '.idsSelect-option');
+    expect(geometry.padding).toBe('0px');
+    expectRowsFill(geometry, {top:false});
+    expect(geometry.search.top - geometry.inner.top).toBeCloseTo(8, 0);
+    expect(geometry.search.left - geometry.inner.left).toBeCloseTo(8, 0);
+    expect(geometry.inner.right - geometry.search.right).toBeCloseTo(8, 0);
+    expect(geometry.rows[0].top - geometry.search.bottom).toBeCloseTo(8, 0);
+    expect(geometry.horizontalOverflow).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+  }
+
+  for (const [density, minHeight] of [['sm', '32px'], ['md', '36px'], ['lg', '40px']]) {
+    const trigger = page.getByRole('button', {name:`${density} 작업`, exact:true});
+    await trigger.press('ArrowDown');
+    const menu = page.getByRole('menu', {name:`${density} 메뉴`, exact:true});
+    await expect(menu.getByRole('menuitem', {name:'편집'})).toBeFocused();
+    const geometry = await measure(menu, '[role="menuitem"]');
+    expect(geometry.padding).toBe('0px');
+    expectRowsFill(geometry);
+    expect(geometry.separator.left).toBeCloseTo(geometry.inner.left, 0);
+    expect(geometry.separator.right).toBeCloseTo(geometry.inner.right, 0);
+    expect(geometry.separator.top - geometry.rows[0].bottom).toBeCloseTo(4, 0);
+    expect(geometry.rows[1].top - geometry.separator.bottom).toBeCloseTo(4, 0);
+    await expect(menu.getByRole('menuitem', {name:'편집'})).toHaveCSS('min-height', minHeight);
+    await expect(menu.getByRole('menuitem', {name:'편집'})).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+  }
+
+  const grid = page.getByRole('group', {name:'팝업 그리드', exact:true});
+  for (const name of ['팀 필터', '페이지당 행 수']) {
+    await grid.getByRole('combobox', {name:new RegExp(`^${name}:`)}).click();
+    const popup = page.locator('.idsSelect-popup').filter({has:page.getByRole('listbox', {name})});
+    await expect(popup).toBeVisible();
+    const geometry = await measure(popup, '.idsSelect-option');
+    expectRowsFill(geometry);
+    expect(geometry.horizontalOverflow).toBe(false);
+    const clipped = await popup.locator('.idsSelect-optionLabel').evaluateAll(labels =>
+      labels.some(label => label.scrollWidth > label.clientWidth || label.getBoundingClientRect().right > label.closest('.idsSelect-popup').getBoundingClientRect().right));
+    expect(clipped).toBe(false);
+    await page.keyboard.press('Escape');
+    await expect(popup).toBeHidden();
+  }
+});
+
 test('Select variants draw invalid borders and focus rings from aria-invalid', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
   const options = [{value:'one', label:'디자인'}];
   const markup = renderToStaticMarkup(h(React.Fragment, null,
@@ -1210,6 +1378,133 @@ test('default Drawer fills the remaining height and scrolls only its content', {
   });
   expect(scroll.content).toBeGreaterThan(0);
   expect(scroll.drawer).toBe(0);
+});
+
+test('Dialog and Drawer direct headers align copy and the close button with only the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  await mount(page, testInfo, '<div id="dialog-header-fixture"></div>', addPublicStyles);
+  await page.locator('head').evaluate(head => {
+    const viewport = head.ownerDocument.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    head.append(viewport);
+  });
+  const bundle = buildSync({
+    stdin: {
+      contents: `
+        import {createElement as h, Fragment, useState} from 'react';
+        import {createRoot} from 'react-dom/client';
+        import {Button, Dialog, DialogActions, DialogContent, DialogTitle, Drawer, DrawerActions, DrawerContent, DrawerTitle, Icon, IconButton} from './dist/index.js';
+        const paragraphs = Array.from({length:30}, (_, index) => h('p', {key:index}, (index + 1) + '번째 운영 안내 문단입니다.'));
+        function Example({name, drawer, header = true}) {
+          const [open, setOpen] = useState(false);
+          const Root = drawer ? Drawer : Dialog, Title = drawer ? DrawerTitle : DialogTitle;
+          const Content = drawer ? DrawerContent : DialogContent, Actions = drawer ? DrawerActions : DialogActions;
+          const title = h(Title, {id:name + '-title'}, name + ' 제목에 공유 범위와 담당 팀, 알림 대상을 함께 표시합니다');
+          return h(Fragment, null,
+            h(Button, {variant:'outline', onClick:() => setOpen(true)}, name + ' 열기'),
+            h(Root, {
+              variant:'divided', size:drawer ? 'md' : 'sm', open, onOpenChange:setOpen,
+              'aria-labelledby':name + '-title', 'aria-describedby':header ? name + '-description' : undefined,
+            },
+              header ? h('header', null,
+                h('div', null, title, h('p', {id:name + '-description'}, '긴 설명은 닫기 버튼과 겹치지 않도록 줄바꿈되고 본문만 스크롤됩니다.')),
+                h(IconButton, {label:name + ' 닫기', onClick:() => setOpen(false)}, h(Icon, {name:'x'})),
+              ) : title,
+              h(Content, null, paragraphs),
+              h(Actions, null, h(Button, {onClick:() => setOpen(false)}, '확인')),
+            ),
+          );
+        }
+        createRoot(document.getElementById('dialog-header-fixture')).render(h(Fragment, null,
+          h(Example, {name:'다이얼로그'}), h(Example, {name:'드로어', drawer:true}), h(Example, {name:'제목형', header:false}),
+        ));
+      `,
+      resolveDir: resolve(__dirname, '../packages/idenflu-mono-react'),
+    },
+    bundle: true,
+    write: false,
+  });
+  await page.addScriptTag({content:bundle.outputFiles[0].text});
+
+  for (const name of ['다이얼로그', '드로어']) {
+    const opener = page.getByRole('button', {name:`${name} 열기`, exact:true});
+    await opener.click();
+    const dialog = page.getByRole('dialog', {name:new RegExp(`^${name} 제목`)});
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAccessibleDescription('긴 설명은 닫기 버튼과 겹치지 않도록 줄바꿈되고 본문만 스크롤됩니다.');
+    await dialog.evaluate(element => Promise.all(element.getAnimations().map(animation => animation.finished)));
+    const header = dialog.locator(':scope > header');
+    await expect(header).toHaveCSS('display', 'flex');
+    await expect(header).toHaveCSS('border-bottom-width', '1px');
+    await expect(header.getByRole('heading', {level:2})).toHaveCSS('border-bottom-width', '0px');
+    const layout = await header.evaluate(element => {
+      const rect = node => {
+        const {top, right, bottom, left, width, height} = node.getBoundingClientRect();
+        return {top, right, bottom, left, width, height};
+      };
+      const style = getComputedStyle(element);
+      const title = element.querySelector('.idsDialog-title');
+      const description = element.querySelector('.idsDialog-title + p');
+      return {
+        header:rect(element),
+        padding:{top:parseFloat(style.paddingTop), right:parseFloat(style.paddingRight), left:parseFloat(style.paddingLeft)},
+        title:rect(title),
+        titleLines:Math.round(title.getBoundingClientRect().height / parseFloat(getComputedStyle(title).lineHeight)),
+        titleMargin:getComputedStyle(title).margin,
+        titlePadding:getComputedStyle(title).padding,
+        description:rect(description),
+        descriptionMarginBottom:getComputedStyle(description).marginBottom,
+        close:rect(element.querySelector('.idsIconButton-root')),
+        overflows:element.scrollWidth > element.clientWidth || element.closest('dialog').scrollWidth > element.closest('dialog').clientWidth,
+      };
+    });
+    expect(layout.padding.top).toBe(16);
+    expect(layout.titleMargin).toBe('0px');
+    expect(layout.titlePadding).toBe('0px');
+    expect(layout.descriptionMarginBottom).toBe('0px');
+    expect(layout.title.left).toBeCloseTo(layout.header.left + layout.padding.left, 0);
+    expect(layout.title.top).toBeCloseTo(layout.header.top + layout.padding.top, 0);
+    expect(layout.description.left).toBeCloseTo(layout.title.left, 0);
+    expect(layout.description.top - layout.title.bottom).toBeCloseTo(4, 0);
+    expect(layout.close.top).toBeCloseTo(layout.title.top, 0);
+    expect(layout.close.right).toBeCloseTo(layout.header.right - layout.padding.right, 0);
+    expect(layout.close.width).toBeCloseTo(layout.close.height, 0);
+    expect(layout.title.right).toBeLessThanOrEqual(layout.close.left);
+    expect(layout.description.right).toBeLessThanOrEqual(layout.close.left);
+    expect(layout.titleLines).toBeGreaterThan(1);
+    expect(layout.overflows).toBe(false);
+
+    const content = dialog.locator(':scope > .idsDialog-content');
+    const headerTop = (await header.boundingBox()).y;
+    const scroll = await dialog.evaluate(element => {
+      const body = element.querySelector(':scope > .idsDialog-content');
+      body.scrollTop = body.scrollHeight;
+      element.scrollTop = element.scrollHeight;
+      return {content:body.scrollTop, dialog:element.scrollTop};
+    });
+    expect(scroll.content).toBeGreaterThan(0);
+    expect(scroll.dialog).toBe(0);
+    expect((await header.boundingBox()).y).toBeCloseTo(headerTop, 0);
+    await expect(content).toBeVisible();
+
+    await header.getByRole('button', {name:`${name} 닫기`, exact:true}).click();
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+    await opener.click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+  }
+
+  await page.getByRole('button', {name:'제목형 열기', exact:true}).click();
+  const titleOnly = page.getByRole('dialog', {name:/^제목형 제목/});
+  const title = titleOnly.getByRole('heading', {level:2});
+  await expect(title).toHaveCSS('border-bottom-width', '1px');
+  await expect(title).toHaveCSS('padding-top', '16px');
+  await expect(title).toHaveCSS('padding-left', '16px');
+  await page.keyboard.press('Escape');
+  await expect(titleOnly).toBeHidden();
 });
 
 test('text areas share Field styles with the public stylesheet', {tag:['@theme','@mobile']}, async ({page},testInfo) => {

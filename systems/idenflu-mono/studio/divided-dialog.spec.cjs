@@ -1,5 +1,35 @@
 const { test, expect } = require('@playwright/test');
 
+// The direct header owns the single divider and keeps the square close button at its top-right.
+async function expectHeaderLayout(dialog) {
+  const header = dialog.locator(':scope > header');
+  await expect(header).toHaveCSS('border-bottom-width', '1px');
+  await expect(header.locator('.idsDialog-title')).toHaveCSS('border-bottom-width', '0px');
+  const layout = await header.evaluate(element => {
+    const box = node => node.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const header = box(element), title = box(element.querySelector('.idsDialog-title'));
+    const description = box(element.querySelector('.idsDialog-title + p'));
+    const close = box(element.querySelector(':scope > .idsIconButton-root'));
+    return {
+      titleInset:title.left - header.left - parseFloat(style.paddingLeft),
+      descriptionInset:description.left - title.left,
+      closeInset:header.right - parseFloat(style.paddingRight) - close.right,
+      closeTop:close.top - title.top,
+      copyGap:close.left - Math.max(title.right, description.right),
+      square:Math.abs(close.width - close.height),
+      overflows:element.scrollWidth > element.clientWidth,
+    };
+  });
+  expect(layout.titleInset).toBeCloseTo(0, 0);
+  expect(layout.descriptionInset).toBeCloseTo(0, 0);
+  expect(layout.closeInset).toBeCloseTo(0, 0);
+  expect(layout.closeTop).toBeCloseTo(0, 0);
+  expect(layout.copyGap).toBeGreaterThanOrEqual(0);
+  expect(layout.square).toBeLessThan(1);
+  expect(layout.overflows).toBe(false);
+}
+
 test('divided dialog confirms and returns focus to its opener', {tag:'@mobile'}, async ({ page }) => {
   await page.setViewportSize({width: page.viewportSize().width, height: 900});
   await page.goto('/systems/idenflu-mono/index.html#/components/dialog');
@@ -8,6 +38,7 @@ test('divided dialog confirms and returns focus to its opener', {tag:'@mobile'},
   const dialog = page.getByRole('dialog', { name: '프로젝트 상세', exact: true });
   await expect(dialog).toHaveAccessibleDescription('프로젝트의 기본 정보와 공유 범위를 확인합니다.');
   await expect(dialog.locator(':scope > header')).toContainText('프로젝트 상세');
+  await expectHeaderLayout(dialog);
   await expect(dialog.locator('.idsDialog-content')).toContainText('디자인 시스템 고도화');
   const close = dialog.getByRole('button', { name: '프로젝트 상세 닫기', exact: true });
   const cancel = dialog.getByRole('button', { name: '취소', exact: true });
@@ -32,6 +63,7 @@ test('long divided dialog scrolls its body while header and footer stay visible'
   const dialog = page.getByRole('dialog', { name: '프로젝트 운영 안내', exact: true });
   const header = dialog.locator(':scope > header');
   await expect(header.getByRole('heading', {name: '프로젝트 운영 안내', level: 2})).toBeVisible();
+  await expectHeaderLayout(dialog);
   const body = dialog.locator('.idsDialog-content');
   const footer = dialog.locator('.idsDialog-actions');
   const close = dialog.getByRole('button', { name: '운영 안내 닫기', exact: true });

@@ -76,6 +76,29 @@ test('drawer keeps its header and actions fixed and closes nested layers one at 
   await settle(drawer);
   const header = drawer.locator(':scope > header'), footer = drawer.locator('.idsDrawer-actions');
   const content = drawer.locator('.idsDrawer-content');
+  await expect(header).toHaveCSS('border-bottom-width', '1px');
+  await expect(header.locator('.idsDrawer-title')).toHaveCSS('border-bottom-width', '0px');
+  const headerLayout = await header.evaluate(element => {
+    const box = node => node.getBoundingClientRect();
+    const style = getComputedStyle(element);
+    const header = box(element), title = box(element.querySelector('.idsDrawer-title'));
+    const description = box(element.querySelector('.idsDrawer-title + p'));
+    const close = box(element.querySelector(':scope > .idsButton-root'));
+    return {
+      titleInset:title.left - header.left - parseFloat(style.paddingLeft),
+      descriptionInset:description.left - title.left,
+      closeInset:header.right - parseFloat(style.paddingRight) - close.right,
+      closeTop:close.top - title.top,
+      copyGap:close.left - Math.max(title.right, description.right),
+      square:Math.abs(close.width - close.height),
+    };
+  });
+  expect(headerLayout.titleInset).toBeCloseTo(0, 0);
+  expect(headerLayout.descriptionInset).toBeCloseTo(0, 0);
+  expect(headerLayout.closeInset).toBeCloseTo(0, 0);
+  expect(headerLayout.closeTop).toBeCloseTo(0, 0);
+  expect(headerLayout.copyGap).toBeGreaterThanOrEqual(0);
+  expect(headerLayout.square).toBeLessThan(1);
   const headerBefore = await header.boundingBox(), footerBefore = await footer.boundingBox();
   await drawer.getByRole('button', {name:'달력 열기', exact:true}).click();
   await expect(page.getByRole('dialog', {name:'날짜 선택 달력', exact:true})).toBeVisible();

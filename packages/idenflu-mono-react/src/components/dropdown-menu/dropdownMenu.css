@@ -10,7 +10,7 @@
   z-index: 10;
   min-width: 160px;
   max-width: calc(100vw - 48px);
-  padding: calc(var(--space-unit) * 1.5);
+  padding: 0;
   border: 1px solid var(--border);
   border-radius: var(--control-radius);
   background: var(--surface-raised);
