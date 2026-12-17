@@ -8,6 +8,7 @@
 | --- | --- |
 | [프로젝트 적용](guides/consumer-guide.md) | 소비 앱 연결, 스타일·테마 설정, 이전 HTML API에서 전환 |
 | [문서 스튜디오](guides/studio-guide.md) | 문서 탐색·검색, 테마와 화면 조정 사용 |
+| [디자인 시스템 스킬](guides/design-system-skills.md) | 컴포넌트 검수·개발·문서·시안·앱 적용과 새 디자인 등록 |
 
 ## API 참조 · `reference/`
 
