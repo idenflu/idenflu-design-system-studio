@@ -5,7 +5,8 @@
   const storageKey = "idenflu-mono-preferences-v1";
   const defaultsVersion = 2;
   const root = document.documentElement;
-  const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard" });
+  const defaults = Object.freeze({ fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: "pretendard", codeHighlight: "subtle" });
+  const validHighlight = value => ["default", "subtle", "vivid", false].includes(value);
   const fonts = Object.freeze([
     Object.freeze({ value: "pretendard", label: "Pretendard", family: 'Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
     Object.freeze({ value: "wanted-sans", label: "Wanted Sans", family: '"Wanted Sans Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' }),
@@ -59,6 +60,7 @@
     else delete next.colors;
     if (object(partial)) {
       if (own(partial, "fontFamily") && font(partial.fontFamily)) next.fontFamily = partial.fontFamily;
+      if (own(partial, "codeHighlight") && validHighlight(partial.codeHighlight)) next.codeHighlight = partial.codeHighlight;
       keys.forEach((key) => {
         if (!own(partial, key) || !numeric(partial[key])) return;
         const { min, max, step } = ranges[key];
@@ -251,6 +253,7 @@
   function valid(partial) {
     if (!object(partial)) return false;
     if (own(partial, "fontFamily") && font(partial.fontFamily)) return true;
+    if (own(partial, "codeHighlight") && validHighlight(partial.codeHighlight)) return true;
     if (keys.some(key => own(partial, key) && numeric(partial[key]))) return true;
     return own(partial, "colors") && object(partial.colors) && themes.some(theme => own(partial.colors, theme) && object(partial.colors[theme]) && colorTokens.some(token => own(partial.colors[theme], token) && (color(partial.colors[theme][token]) || partial.colors[theme][token] === null)));
   }

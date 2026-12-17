@@ -108,8 +108,8 @@
     "route": "components/code-block",
     "title": "CodeBlock",
     "group": "Components",
-    "description": "형식명과 함께 읽기 전용 코드를 표시하고 JSON과 XML의 들여쓰기를 정리합니다.",
-    "searchTerms": "코드 블록 본문 포맷팅 들여쓰기 code block json xml pretty print"
+    "description": "언어에 맞춰 구문을 강조하고, JSON과 XML의 들여쓰기를 정리하거나 표시된 코드를 복사합니다.",
+    "searchTerms": "코드 블록 본문 포맷팅 들여쓰기 구문 강조 하이라이트 code block json xml pretty print syntax highlighting"
   },
   {
     "route": "components/data-grid",

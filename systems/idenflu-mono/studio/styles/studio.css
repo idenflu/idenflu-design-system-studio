@@ -1289,7 +1289,7 @@
   border: 0;
   background: transparent;
 }
-.studio-icon-dialog .react-studio-code {
+.studio-icon-dialog .idsCodeBlock-root {
   max-width: 100%;
   overflow: auto;
 }

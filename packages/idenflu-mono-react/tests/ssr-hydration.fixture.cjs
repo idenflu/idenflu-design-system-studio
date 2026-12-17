@@ -23,8 +23,10 @@ async function main() {
   const refs=Object.fromEntries(['team','searchTeam','number','date','rangeStart','rangeEnd','time','datetime','datetimeStart','datetimeEnd'].map(name=>[name,React.createRef()]));
   const common={label:'입력','aria-describedby':'shared-help','aria-invalid':false,helperText:'필드 안내'};
   const teams=[{value:'design',label:'디자인'},{value:'development',label:'개발'}];
+  const source='const action = <Button color="primary">저장</Button>;';
   const fixture=()=>h('form',null,
     h('p',{id:'shared-help'},'조직 공통 안내'),
+    h(components.CodeBlock,{code:source,language:'tsx',highlight:'subtle'}),
     h(Select,{...common,label:'담당 팀',name:'team',options:teams,defaultValue:'design',ref:refs.team}),
     h(SearchSelect,{...common,label:'팀 검색',name:'search-team',options:teams,defaultValue:'design',ref:refs.searchTeam}),
     h(NumberField,{...common,label:'수량',name:'quantity',defaultValue:'8',unit:'명',ref:refs.number}),
@@ -48,7 +50,11 @@ async function main() {
       const container=document.getElementById('root');
       const serverInputs=Array.from(container.querySelectorAll('input[type="text"]'));
       const serverRangeStart=container.querySelector('input[name="period-start"]');
+      const keyword=container.querySelector('.idsCodeBlock-subtle .idsCodeBlock-keyword');
+      assert.equal(keyword?.textContent,'const');
       await act(async()=>{root=hydrateRoot(container,fixture(),{identifierPrefix:prefix,onRecoverableError:error=>errors.push(error.message)});});
+      assert.equal(container.querySelector('.idsCodeBlock-keyword'),keyword,'hydration reuses highlighted tokens');
+      assert.equal(container.querySelector('.idsCodeBlock-body code').textContent,source);
       assert.deepEqual(Array.from(container.querySelectorAll('input[type="text"]')),serverInputs,'hydration reuses the server-rendered inputs');
       assert.equal(refs.team.current.tagName,'BUTTON');
       for(const [name,ref] of Object.entries(refs)) {

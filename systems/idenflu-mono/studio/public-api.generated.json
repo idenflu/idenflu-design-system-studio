@@ -1397,6 +1397,10 @@
         "type": "\"none\" | \"pretty\" | undefined",
         "optional": true
       },
+      "highlight": {
+        "type": "CodeBlockHighlight | undefined",
+        "optional": true
+      },
       "indentSize": {
         "type": "number | undefined",
         "optional": true
@@ -1404,6 +1408,14 @@
       "language": {
         "type": "string",
         "optional": false
+      },
+      "maxHeight": {
+        "type": "number | string | undefined",
+        "optional": true
+      },
+      "wrap": {
+        "type": "boolean | undefined",
+        "optional": true
       }
     },
     "Dialog": {

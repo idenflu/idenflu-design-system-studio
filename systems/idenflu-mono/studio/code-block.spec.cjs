@@ -54,7 +54,7 @@ test('CodeBlock wraps a long JSON value without horizontal overflow', { tag: ['@
   const code = preview.locator('code');
   await expect(code).toContainText(path);
   const lines = await code.evaluate((element, value) => {
-    const text = element.firstChild;
+    const text = element.querySelector('.idsCodeBlock-string').firstChild;
     const start = text.textContent.indexOf(value);
     const range = document.createRange();
     range.setStart(text, start);
@@ -63,6 +63,46 @@ test('CodeBlock wraps a long JSON value without horizontal overflow', { tag: ['@
   }, path);
   expect(lines).toBeGreaterThan(1);
   expect(await preview.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+});
+
+test('Studio inherits Subtle, persists choices and keeps local overrides separate', {tag:['@theme', '@mobile']}, async ({ page }) => {
+  await page.goto('/systems/idenflu-mono/index.html#/components/code-block');
+  const block = name => page.locator('.idsCodeBlock-root').filter({
+    has: page.getByRole('region', {name, exact:true}),
+  });
+  const preview = block('구문 강조 예제');
+  const sample = block('스케줄 Payload JSON');
+  const choose = async (label, option) => {
+    await page.getByRole('combobox', {name:new RegExp('^' + label)}).click();
+    await page.getByRole('option', {name:option, exact:true}).click();
+  };
+  const settings = page.getByRole('button', {name:'화면 조정', exact:true});
+  await expect(preview).toHaveClass(/idsCodeBlock-subtle/);
+  await expect(preview.locator('.idsCodeBlock-keyword').first()).toHaveText('import');
+  await choose('예제 언어', 'Python');
+  await expect(preview.locator('code')).toContainText('class Invoice');
+  await choose('예제 스타일', 'Vivid');
+  await expect(preview).toHaveClass(/idsCodeBlock-vivid/);
+  await expect(sample).toHaveClass(/idsCodeBlock-subtle/);
+  await page.getByRole('button', {name:'문서 설정 따르기'}).click();
+  await settings.click();
+  await choose('구문 강조 스타일', 'Default');
+  await expect(preview).toHaveClass(/idsCodeBlock-default/);
+  await choose('구문 강조 스타일', '끄기');
+  await expect(sample.locator('code span')).toHaveCount(0);
+  await expect(preview.locator('code span')).toHaveCount(0);
+  await page.reload();
+  await expect(sample.locator('code')).toContainText('9007199254740993');
+  await expect(sample.locator('code span')).toHaveCount(0);
+  await settings.click();
+  await choose('구문 강조 스타일', 'Vivid');
+  await page.goto('/systems/idenflu-mono/index.html#/components/table');
+  await page.reload();
+  const source = block('React 사용 예시 코드');
+  await expect(source).toHaveClass(/idsCodeBlock-vivid/);
+  await settings.click();
+  await page.getByRole('dialog',{name:'화면 조정'}).getByRole('button',{name:'초기화',exact:true}).click();
+  await expect(source).toHaveClass(/idsCodeBlock-subtle/);
 });
 
 test('CodeBlock reports a clipboard write failure', async ({ page }) => {

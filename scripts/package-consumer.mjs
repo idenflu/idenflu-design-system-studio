@@ -109,6 +109,11 @@ createRoot(document.getElementById('root')!).render(<Grid columns={{base:1,sm:2}
 `);
   const result = await build({ absWorkingDir: consumer, entryPoints: ['app.tsx'], bundle: true, format: 'esm', platform: 'browser', outdir: join(consumer, 'out'), metafile: true, loader: { '.woff2': 'file' }, assetNames: 'assets/[name]-[hash]', logLevel: 'silent' });
   const inputs = Object.keys(result.metafile.inputs);
+  const grammar = inputs.find(file => file.endsWith('@idenflu/mono-react/dist/highlight-code.js'));
+  assert.ok(grammar, 'CodeBlock grammars are isolated in the ESM package');
+  for (const output of Object.values(result.metafile.outputs)) {
+    assert.ok(!output.inputs[grammar]?.bytesInOutput, 'unused CodeBlock grammars are removed');
+  }
   for (const name of consumerStyles) {
     assert.ok(inputs.some(file => file.endsWith(`@idenflu/mono-react/dist/${name}`)), `bundle includes ${name}`);
   }

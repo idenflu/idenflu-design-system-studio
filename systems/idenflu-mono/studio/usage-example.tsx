@@ -1,41 +1,8 @@
-import * as React from "react";
-import { Button } from "@idenflu/mono-react";
+import { CodeBlock } from "@idenflu/mono-react";
 import { Section } from "./components/Section";
 
 export function CodeContent({ code, label = "React 사용 예시 코드" }: { code: string; label?: string }) {
-  const [message, setMessage] = React.useState("");
-  return (
-    <>
-      <div
-        className="react-studio-code"
-        role="region"
-        aria-label={label}
-        tabIndex={0}
-      >
-        <pre>
-          <code>{code}</code>
-        </pre>
-      </div>
-      <div className="react-studio-row">
-        <Button
-          variant="outline"
-          onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(code);
-              setMessage("코드를 복사했습니다.");
-            } catch {
-              setMessage("복사할 수 없습니다. 위 코드를 선택해 복사하세요.");
-            }
-          }}
-        >
-          코드 복사
-        </Button>
-        <span className="component-helper" role="status" hidden={!message}>
-          {message}
-        </span>
-      </div>
-    </>
-  );
+  return <CodeBlock code={code} language="tsx" copy maxHeight={480} aria-label={label} />;
 }
 export function UsageExample({
   code,

@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'tsup';
@@ -19,18 +19,43 @@ await build({
   clean: true,
   outDir: output,
   external: ['react', 'react-dom'],
+  // CommonJS needs the ESM-only grammars bundled. Keep them separate in ESM so
+  // bundlers can omit all grammar initialization when CodeBlock is unused.
+  noExternal: ['refractor'],
+  esbuildPlugins: [{
+    name: 'code-block-highlight',
+    setup(plugin) {
+      if (plugin.initialOptions.format !== 'esm') return;
+      plugin.onResolve({ filter: /^\.\/highlight-code$/ }, () => ({ path: './highlight-code.js', external: true }));
+    },
+  }],
   outExtension: ({ format }) => ({ js: format === 'cjs' ? '.cjs' : '.js' }),
+});
+await build({
+  entry: { 'highlight-code': resolve(root, 'src/components/code-block/highlight-code.tsx') },
+  format: ['esm'],
+  outDir: output,
+  external: ['react'],
+  noExternal: ['refractor'],
 });
 await mkdir(output, { recursive: true });
 await cp(resolve(root, '../../LICENSE'), resolve(output, 'LICENSE'));
 const styles = await Promise.all(componentStyles.map(async (name) =>
   `/* ${name} */\n${await readFile(resolve(root, name), 'utf8')}`));
 await writeFile(resolve(output, 'styles.css'), styles.join('\n'));
-const runtimeNotices = await Promise.all(['@tanstack/react-virtual', '@tanstack/virtual-core'].map(async name => {
+const runtimeNotices = [];
+const libraries = new Set(['@tanstack/react-virtual', '@tanstack/virtual-core', 'refractor']);
+for (const name of libraries) {
   const folder = resolve(root, 'node_modules', name);
   const pkg = JSON.parse(await readFile(resolve(folder, 'package.json'), 'utf8'));
-  return `${name} ${pkg.version}\n\n${await readFile(resolve(folder, 'LICENSE'), 'utf8')}`;
-}));
+  for (const dependency of Object.keys(pkg.dependencies ?? {})) {
+    if (!dependency.startsWith('@types/')) libraries.add(dependency);
+  }
+  const file = (await readdir(folder)).find(name => /^license(?:\.\w+)?$/i.test(name));
+  if (!file) throw new Error(`Missing license for ${name}`);
+  const license = await readFile(resolve(folder, file), 'utf8');
+  runtimeNotices.push(`${name} ${pkg.version}\n\n${license}`);
+}
 await writeFile(resolve(output, 'THIRD_PARTY_NOTICES.txt'), runtimeNotices.join('\n\n-----\n\n'));
 await Promise.all(Object.entries({ ...componentStyleAddons, ...documentStyleFiles }).map(([name, source]) =>
   cp(resolve(root, source), resolve(output, name))));

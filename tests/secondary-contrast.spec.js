@@ -188,3 +188,29 @@ test('Alert, Badge and Avatar text stays readable in each default theme', {tag:'
   expect(log.count()).toBe(severities.length * 4 + badgeColors.length * 2 + 2);
   expect(log.failures(), `${theme} pairs below their minimum contrast`).toEqual([]);
 });
+
+test('CodeBlock syntax palettes are distinct and readable with public styles alone', {tag:['@theme','@mobile']}, async ({page},testInfo) => {
+  const code = '// 선택한 항목\nconst count = 2;\n<Button color="primary">{count}</Button>';
+  const styles = ['default', 'subtle', 'vivid'];
+  await mount(page, testInfo, styles.map(highlight =>
+    h(C.CodeBlock, { key: highlight, highlight, language: 'tsx', code, wrap: true })));
+  const contrast = contrastLog();
+  const keywords = new Set();
+  for (const style of styles) {
+    const sample = page.locator('.idsCodeBlock-' + style);
+    await expect(sample.locator('code')).toHaveJSProperty('textContent', code);
+    for (const role of ['keyword', 'function', 'property', 'string', 'number', 'comment', 'punctuation']) {
+      const token = sample.locator('.idsCodeBlock-' + role).first();
+      await expect(token).toBeAttached();
+      await contrast.measure(token, style + ' ' + role);
+      if (role === 'keyword') keywords.add(await token.evaluate(node => getComputedStyle(node).color));
+    }
+    if (style === 'vivid') {
+      const weight = role => sample.locator('.idsCodeBlock-' + role).first()
+        .evaluate(node => Number(getComputedStyle(node).fontWeight));
+      expect(await weight('function')).toBeGreaterThan(await weight('property'));
+    }
+  }
+  expect(keywords.size).toBe(3);
+  expect(contrast.failures()).toEqual([]);
+});

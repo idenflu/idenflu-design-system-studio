@@ -1,11 +1,18 @@
 import * as React from "react";
 import { Button } from "../button/Button";
+import { Icon } from "../icon/Icon";
 import { formatCode } from "./format-code";
+import { highlightCode } from "./highlight-code";
 import { cva } from "class-variance-authority";
+
+export type CodeBlockHighlight = "default" | "subtle" | "vivid" | false;
+export const CodeBlockHighlightContext = React.createContext<CodeBlockHighlight>("default");
 
 export interface CodeBlockProps {
   code: string;
   language: string;
+  /** Overrides the inherited syntax palette. Set false to render plain text. */
+  highlight?: CodeBlockHighlight;
   format?: "none" | "pretty";
   indentSize?: number;
   wrap?: boolean;
@@ -17,6 +24,11 @@ export interface CodeBlockProps {
 
 const codeBlockClasses = cva("idsCodeBlock-root", {
   variants: {
+    highlight: {
+      default: "idsCodeBlock-default",
+      subtle: "idsCodeBlock-subtle",
+      vivid: "idsCodeBlock-vivid",
+    },
     wrap: {
       true: "idsCodeBlock-wrap",
     },
@@ -26,6 +38,7 @@ const codeBlockClasses = cva("idsCodeBlock-root", {
 export const CodeBlock = ({
   code,
   language,
+  highlight,
   format = "none",
   indentSize = 2,
   wrap = false,
@@ -34,6 +47,9 @@ export const CodeBlock = ({
   className,
   "aria-label": ariaLabel,
 }: CodeBlockProps) => {
+  const inheritedHighlight = React.useContext(CodeBlockHighlightContext);
+  const palette = highlight ?? inheritedHighlight;
+  const enabled = palette !== false;
   const normalizedLanguage = language.trim().toLowerCase();
   const isJson = format === "pretty" && normalizedLanguage === "json";
   const isXml = format === "pretty" && normalizedLanguage === "xml";
@@ -62,6 +78,10 @@ export const CodeBlock = ({
 
   const text =
     isXml && xml?.source === code && xml.indent === indent ? xml.text : json;
+  const content = React.useMemo(
+    () => enabled ? highlightCode(text, normalizedLanguage) : text,
+    [enabled, normalizedLanguage, text]
+  );
 
   async function copyCode() {
     setCopyMessage("");
@@ -76,6 +96,7 @@ export const CodeBlock = ({
   return (
     <div
       className={codeBlockClasses({
+        highlight: palette || undefined,
         wrap,
         className,
       })}
@@ -93,6 +114,7 @@ export const CodeBlock = ({
             size="sm"
             onClick={copyCode}
           >
+            <Icon name="copy" size={16} />
             코드 복사
           </Button>
         )}
@@ -104,7 +126,7 @@ export const CodeBlock = ({
         aria-label={ariaLabel ?? `${label} 코드`}
         tabIndex={0}
       >
-        <code>{text}</code>
+        <code>{content}</code>
       </pre>
     </div>
   );

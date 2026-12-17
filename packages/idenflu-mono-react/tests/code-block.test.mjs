@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
 import { test } from 'node:test';
 import { JSDOM } from 'jsdom';
 import { act, createElement } from 'react';
@@ -78,4 +79,58 @@ test('XML hydrates without mismatch and preserves mixed content and xml:space', 
     dom.window.close();
     for (const key of ['window', 'document', 'DOMParser', 'XMLSerializer', 'IS_REACT_ACT_ENVIRONMENT']) delete globalThis[key];
   }
+});
+
+test('syntax colors respect the package default, explicit styles, disabled and unknown languages', () => {
+  const code = 'const html = "<img onerror=alert(1)>"; // 예시\n  const id = 9007199254740993;';
+  for (const highlight of [undefined, 'default', 'subtle', 'vivid', false]) {
+    const dom = new JSDOM(renderToString(createElement(CodeBlock, { code, language: ' JS ', highlight })));
+    const { document } = dom.window;
+    assert.equal(document.querySelector('code').textContent, code);
+    assert.equal(document.querySelector('img'), null);
+    if (highlight === false) {
+      assert.equal(document.querySelector('code').childElementCount, 0);
+    } else {
+      assert.ok(document.querySelector('.idsCodeBlock-' + (highlight ?? 'default')));
+      assert.equal(document.querySelector('.idsCodeBlock-keyword').textContent, 'const');
+      assert.equal(document.querySelector('.idsCodeBlock-number').textContent, '9007199254740993');
+      assert.equal(document.querySelector('.idsCodeBlock-comment').textContent, '// 예시');
+    }
+    dom.window.close();
+  }
+  for (const language of ['unknown', '__proto__', 'toString', 'constructor', '']) {
+    const dom = new JSDOM(renderToString(createElement(CodeBlock, { language, code })));
+    const block = dom.window.document.querySelector('code');
+    assert.equal(block.textContent, code);
+    assert.equal(block.childElementCount, 0);
+    dom.window.close();
+  }
+});
+
+test('27 languages and common aliases preserve source and produce syntax tokens', () => {
+  const { CodeBlock: CommonJSCodeBlock } = createRequire(import.meta.url)('../dist/index.cjs');
+  const snippets = [
+    ['tsx', 'const el = <Button color="primary" />;'], ['jsx', '<span>{n}</span>'],
+    ['typescript ts', 'const count: number = 1;'], ['javascript js', 'const item = true;'],
+    ['html', '<div title="&amp;">가</div>'], ['css', '.test { color: red; }'],
+    ['scss', '$width: 10px;'], ['json', '{"name": "A"}'], ['xml', '<item id="0"/>'],
+    ['yaml yml', 'name: test'], ['markdown md', '# Heading'], ['sql', "SELECT 'hi';"],
+    ['graphql gql', 'query Get { id }'], ['bash sh shell', 'echo "hi"'], ['dockerfile docker', 'FROM alpine'],
+    ['python py', 'def hello(): pass'], ['java', 'public class Test {}'], ['c', 'int main() {}'],
+    ['cpp c++', 'int main() {}'], ['csharp c# cs', 'string name = "A";'], ['go', 'package main'],
+    ['rust', 'fn main() {}'], ['php', '<?php echo 42;'], ['ruby rb', 'def hello; end'],
+    ['swift', 'let id = 42'], ['kotlin kt', 'val id = 42'], ['dart', 'var id = 42;'],
+  ];
+  const renderings = snippets.flatMap(([names, code]) => names.split(' ').map(language => {
+    const markup = renderToString(createElement(CodeBlock, { language, code }));
+    assert.equal(renderToString(createElement(CommonJSCodeBlock, { language, code })), markup, language);
+    return { language, code, markup };
+  }));
+  const dom = new JSDOM(renderings.map(item => item.markup).join(''));
+  const blocks = dom.window.document.querySelectorAll('code');
+  renderings.forEach(({ language, code }, index) => {
+    assert.equal(blocks[index].textContent, code, language);
+    assert.ok(blocks[index].querySelector('span'), language);
+  });
+  dom.window.close();
 });

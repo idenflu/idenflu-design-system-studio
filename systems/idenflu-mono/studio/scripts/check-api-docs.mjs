@@ -68,7 +68,7 @@ const contracts = {
   ButtonGroup: "Pick<ComponentProps<typeof Mono.ButtonGroup>, 'children' | 'aria-label' | 'aria-labelledby' | 'ref'>",
   CardTitle: "Pick<ComponentProps<typeof Mono.CardTitle>, 'as'>",
   Chip: "Pick<ComponentProps<typeof Mono.Chip>, 'children' | 'onClick' | 'aria-pressed' | 'closable' | 'removeLabel' | 'onRemove' | 'disabled' | 'ref'>",
-  CodeBlock: "Pick<ComponentProps<typeof Mono.CodeBlock>, 'code' | 'language' | 'format' | 'indentSize' | 'copy' | 'aria-label'>",
+  CodeBlock: "Pick<ComponentProps<typeof Mono.CodeBlock>, 'code' | 'language' | 'highlight' | 'format' | 'indentSize' | 'copy' | 'wrap' | 'maxHeight' | 'aria-label'>",
   Dialog: "Pick<ComponentProps<typeof Mono.Dialog>, 'open' | 'onOpenChange' | 'modal' | 'closeOnBackdrop' | 'initialFocusRef' | 'aria-labelledby' | 'aria-describedby'>",
   DialogTitle: "Pick<ComponentProps<typeof Mono.DialogTitle>, 'as'>",
   Divider: "Pick<ComponentProps<typeof Mono.Divider>, 'orientation' | 'label' | 'decorative'>",

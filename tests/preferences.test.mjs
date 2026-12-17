@@ -5,8 +5,8 @@ import vm from 'node:vm';
 
 const source = await readFile(new URL('../systems/idenflu-mono/studio/preferences.js', import.meta.url), 'utf8');
 const storageKey = 'idenflu-mono-preferences-v1';
-const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard' };
-const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard' };
+const defaults = { fontSize: 14, lineHeight: 22, spacing: 100, controlHeight: 36, radius: 0, fontFamily: 'pretendard', codeHighlight: 'subtle' };
+const custom = { fontSize: 16, lineHeight: 26, spacing: 125, controlHeight: 44, radius: 6, fontFamily: 'pretendard', codeHighlight: 'subtle' };
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 function engine({ stored, values = new Map(), blocked = {}, forced = false } = {}) {
@@ -628,4 +628,19 @@ test('scoped Button rules match the copied CSS, hydrate, synchronize, reset and 
   assert.equal(app.rules, '');
   assert.equal(app.head.length, 1, 'reset reuses the owned style element');
   assert.doesNotMatch(app.api.cssText(), /idsButton|--control-radius: 12px/);
+});
+
+test('code highlighting validates values, persists off and restores the Studio palette', () => {
+  const app = engine();
+  for (const codeHighlight of [true, 'off', 'inherit', '', null, {}, 1]) {
+    assert.deepEqual(plain(app.api.set({codeHighlight})), defaults);
+  }
+  assert.equal(app.storage.has(storageKey), false);
+  for (const codeHighlight of ['default', 'subtle', 'vivid', false]) {
+    assert.equal(app.api.set({codeHighlight}).codeHighlight, codeHighlight);
+    assert.equal(engine({values:app.storage}).api.get().codeHighlight, codeHighlight);
+  }
+  app.storageEvent({key:storageKey, newValue:JSON.stringify({codeHighlight:'vivid'})});
+  assert.equal(app.api.get().codeHighlight, 'vivid');
+  assert.equal(app.api.reset().codeHighlight, 'subtle');
 });

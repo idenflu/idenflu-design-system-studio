@@ -22,7 +22,7 @@ test('every route has one heading and no page overflow', {tag:'@mobile'}, async 
     await expect(page.getByRole('heading', {level:1})).toHaveText(route === 'overview' ? /Form follows\s*function\./ : title);
     const dimensions = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scroll: document.documentElement.scrollWidth }));
     expect(dimensions.scroll, route).toBeLessThanOrEqual(dimensions.width);
-    const snippets = await page.locator('.react-studio-code pre').allTextContents();
+    const snippets = await page.locator('.react-studio-code pre, .idsCodeBlock-body').allTextContents();
     expect(snippets.join('\n'), route).not.toMatch(deprecatedImports);
   }
   expect(errors).toEqual([]);

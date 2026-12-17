@@ -20,6 +20,27 @@ export function Settings() {
 }
 ```
 
+## CodeBlock 구문 강조
+
+`highlight`의 기본값은 `"default"`입니다. Mono 문서처럼 차분한 색상은 `"subtle"`, 키워드와 함수 이름을 선명하게 강조할 때는 `"vivid"`를 사용합니다. `highlight={false}`로 끄거나 지원하지 않는 언어를 지정하면 단색으로 표시합니다. 복사 버튼은 화면에 표시된 코드를 서식 없이 복사합니다.
+
+```tsx
+import { CodeBlock, CodeBlockHighlightContext } from '@idenflu/mono-react';
+
+export function Examples() {
+  return (
+    <CodeBlockHighlightContext.Provider value="subtle">
+      <CodeBlock language="ts" code="const size: number = 16;" copy />
+      <CodeBlock language="json" code='{"size":16}' format="pretty" highlight="vivid" />
+    </CodeBlockHighlightContext.Provider>
+  );
+}
+```
+
+여러 예제에 같은 스타일을 지정하려면 위처럼 `CodeBlockHighlightContext.Provider`로 묶습니다. 각 블록에 지정한 `highlight`가 우선합니다.
+
+`language`는 대소문자를 구분하지 않습니다. TSX, JSX, TypeScript(ts), JavaScript(js), HTML, CSS, SCSS, JSON, XML, YAML(yml), Markdown(md), SQL, GraphQL(gql), Shell(bash, sh), Dockerfile, Python(py), Java, C, C++(cpp), C#(cs), Go, Rust, PHP, Ruby, Swift, Kotlin, Dart를 지원합니다.
+
 ## 이전 HTML 구현에서 전환하기
 
 HTML 소비자용 `IdenfluMono` 런타임과 바닐라 어댑터는 제거했습니다. 기존 `<script>` 로드와 `IdenfluMono.init/get/destroy` 호출을 제거하고 React 컴포넌트를 렌더링합니다. 컴포넌트가 unmount될 때 내부 리스너와 타이머를 정리합니다.

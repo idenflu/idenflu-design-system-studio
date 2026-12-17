@@ -2,6 +2,7 @@ import { ExampleSource } from "../../../components/ExampleSource";
 import { CodeBlock } from '@idenflu/mono-react';
 import { Section } from '../../../components/Section';
 import { APIReference } from "./api-reference";
+import { HighlightDemo } from "./highlight-demo";
 
 const payload = '{"targets":{"audit.history.cleanup":{"contextPath":"platform.audit","retentionDays":1,"description":"Remove audit history entries after the configured retention period."}},"id":9007199254740993}';
 const longPath = '{"path":"platform.audit.history.cleanup.scheduled.retentionPolicy"}';
@@ -14,6 +15,7 @@ export function CodeBlockExample() {
   return <CodeBlock
     code={${JSON.stringify(payload)}}
     language="json"
+    highlight="subtle"
     format="pretty"
     indentSize={4}
     copy
@@ -24,6 +26,7 @@ export function CodeBlockExample() {
 
 export function CodeBlockDemos() {
   return <>
+    <HighlightDemo />
     <Section title="JSON 포맷팅" description="공백 4칸으로 들여씁니다. 본문 높이가 160px을 넘으면 본문 안에서 스크롤합니다.">
       <CodeBlock code={payload} language="json" format="pretty" indentSize={4} copy maxHeight={160} aria-label="스케줄 Payload JSON" />
       <ExampleSource id="doc-components-code-block-section-5" code={codeBlockUsage} />

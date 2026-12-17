@@ -1,5 +1,7 @@
 import * as React from "react";
 import { createRoot } from "react-dom/client";
+import { CodeBlockHighlightContext } from "@idenflu/mono-react";
+import { usePreferences } from "./controls";
 import { DocumentShell, Overview, notFoundRouteId, useDocumentRoute } from "./shell";
 import { DocumentNotFound, LayoutNotFound } from "./not-found";
 import { documentPages } from "./pages";
@@ -29,4 +31,9 @@ function App() {
   if (layout !== null) return <LayoutNotFound layout={layout} />;
   return <DocumentationApp />;
 }
-createRoot(document.getElementById("root")!).render(<App />);
+function StudioCodeStyle({ children }: { children: React.ReactNode }) {
+  const { codeHighlight } = usePreferences();
+  return <CodeBlockHighlightContext.Provider value={codeHighlight}>{children}</CodeBlockHighlightContext.Provider>;
+}
+
+createRoot(document.getElementById("root")!).render(<StudioCodeStyle><App /></StudioCodeStyle>);
