@@ -1,0 +1,99 @@
+import { CodeBlock, Grid, Icon, Select } from "@idenflu/mono-react";
+import { Section } from "../../../components/Section";
+
+const variants = [
+  { variant: "default", title: "기본 · default", suffix: "기본" },
+  { variant: "fill", title: "채움 · fill", suffix: "채움" },
+] as const;
+
+const sortOptions = [
+  { value: "latest", label: "최신순" },
+  { value: "title", label: "제목순" },
+  { value: "updated", label: "수정일순" },
+];
+
+const periodOptions = [
+  { value: "30d", label: "30일" },
+  { value: "90d", label: "90일" },
+  { value: "1y", label: "1년" },
+];
+
+const scopeOptions = [
+  { value: "all", label: "전체 공개" },
+  { value: "team", label: "팀 공개" },
+  { value: "private", label: "비공개" },
+];
+
+const code = `import { Icon, Select } from '@idenflu/mono-react';
+import '@idenflu/mono-react/styles.css';
+
+const sortOptions = [
+  { value: 'latest', label: '최신순' },
+  { value: 'title', label: '제목순' },
+  { value: 'updated', label: '수정일순' },
+];
+
+export function FillSelectExample() {
+  return <Select label="정렬 기준 · 채움" variant="fill" options={sortOptions}
+    defaultValue="latest" prefixIcon={<Icon name="list" />} />;
+}`;
+
+export function SelectVariantDemo() {
+  return (
+    <Section
+      id="select-variant"
+      title="기본과 채움 스타일"
+      description={'variant="fill"은 Select 트리거에만 적용합니다. 키보드 조작과 팝업 목록의 스타일은 기본과 같습니다. SearchSelect와 MultiSelect는 기본 스타일을 유지합니다.'}
+    >
+      <Grid
+        columns={{ base: 1, sm: 2 }}
+        rowGap={6}
+        columnGap={8}
+        alignItems="start"
+        className="react-studio-field-grid"
+      >
+        {variants.map(({ variant, title, suffix }) => (
+          <div key={variant} className="react-studio-stack">
+            <h3 className="react-studio-example-title">{title}</h3>
+            <Select
+              label={`정렬 기준 · ${suffix}`}
+              variant={variant}
+              options={sortOptions}
+              defaultValue="latest"
+              prefixIcon={<Icon name="list" />}
+            />
+            <Select
+              label={`보관 기간 · ${suffix}`}
+              variant={variant}
+              options={periodOptions}
+              placeholder="기간을 고르세요"
+            />
+            <Select
+              label={`검토 주기 · ${suffix}`}
+              variant={variant}
+              options={periodOptions}
+              placeholder="주기를 고르세요"
+              error="검토 주기를 지정해주세요."
+            />
+            <Select
+              label={`공개 범위 · ${suffix}`}
+              variant={variant}
+              options={scopeOptions}
+              defaultValue="team"
+              readOnly
+            />
+            <Select
+              label={`고정 정렬 · ${suffix}`}
+              variant={variant}
+              options={sortOptions}
+              defaultValue="latest"
+              prefixIcon={<Icon name="grid" />}
+              disabled
+            />
+          </div>
+        ))}
+      </Grid>
+      <CodeBlock code={code} language="tsx" copy aria-label="채움 스타일 선택 코드" />
+    </Section>
+  );
+}

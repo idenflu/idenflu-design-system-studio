@@ -91,6 +91,8 @@ export interface NumberFieldProps extends BaseField {
   prefix?: React.ReactNode;
   suffix?: React.ReactNode;
   selectOnFocus?: boolean;
+  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  variant?: "default" | "fill";
 }
 
 const rootClasses = cva("idsField-root", {
@@ -104,6 +106,7 @@ const rootClasses = cva("idsField-root", {
       center: "idsField-alignCenter",
       end: "idsField-alignEnd",
     },
+    variant: { default: null, fill: "idsField-fill" },
   },
 });
 
@@ -136,6 +139,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
       prefix,
       suffix,
       selectOnFocus = false,
+      variant = "default",
     },
     ref
   ) {
@@ -300,7 +304,7 @@ export const NumberField = React.forwardRef<HTMLInputElement, NumberFieldProps>(
         .join(" ") || undefined;
     return (
       <div
-        className={rootClasses({ labelPosition, alignment, className })}
+        className={rootClasses({ labelPosition, alignment, variant, className })}
         data-size={labelPosition === "left" ? size : undefined}
       >
         <label htmlFor={inputId} className="idsField-label">

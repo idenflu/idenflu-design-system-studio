@@ -5,6 +5,7 @@ import { Grid, GridItem, Button, Icon, TextArea, TextField } from "@idenflu/mono
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
 import { APIReference } from "./api-reference";
+import { TextFieldVariantDemo } from "./variant-demo";
 
 function TextFieldHelpers() {
   const [search, setSearch] = React.useState("");
@@ -335,6 +336,7 @@ export function TextFields() {
           ))}
         </Grid>
       </Section>
+      <TextFieldVariantDemo />
       <HiddenLabelDemos />
       <APIReference />
     </>

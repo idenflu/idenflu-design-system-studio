@@ -9,6 +9,8 @@ export interface TextAreaProps
   helperText?: React.ReactNode;
   error?: React.ReactNode;
   alignment?: Alignment;
+  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  variant?: "default" | "fill";
   containerClassName?: string;
 }
 
@@ -19,6 +21,7 @@ const rootClasses = cva("idsField-root idsTextArea-root", {
       center: "idsField-alignCenter",
       end: "idsField-alignEnd",
     },
+    variant: { default: null, fill: "idsField-fill" },
   },
 });
 
@@ -30,6 +33,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       helperText,
       error,
       alignment,
+      variant = "default",
       containerClassName,
       className,
       "aria-describedby": describedBy,
@@ -48,7 +52,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         .join(" ") || undefined;
 
     return (
-      <div className={rootClasses({ alignment, className: containerClassName })}>
+      <div className={rootClasses({ alignment, variant, className: containerClassName })}>
         <label className="idsField-label" htmlFor={inputId}>
           {label}
           {props.required && <RequiredMark />}

@@ -3,6 +3,7 @@ import completeExamples from "../../../dist/complete-examples.json";
 import { NumberFieldAPIReference } from "./api-reference";
 import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { NumberBindingExample } from "./binding-example";
+import { NumberFieldVariantDemo } from "./variant-demo";
 import * as React from "react";
 import { Grid, Icon, NumberField, Switch } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
@@ -216,6 +217,7 @@ export function NumberDemos() {
           ))}
         </Grid>
       </Section>
+      <NumberFieldVariantDemo />
       <Section
         id="number-binding"
         title="값 바인딩과 폼 제출"

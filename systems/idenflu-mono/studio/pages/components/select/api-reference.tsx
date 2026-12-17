@@ -30,6 +30,9 @@ export function SelectAPIReference() {return <>
       ['className','undefined','idsSelect-root 래퍼에 추가합니다. 라벨은 이 래퍼 밖에 있습니다.'],
       ['aria-describedby / aria-invalid','undefined','aria-describedby의 외부 ID와 컴포넌트의 도움말·오류 ID를 함께 연결합니다. error나 내부 필수 오류가 있으면 aria-invalid가 true입니다. 외부 aria-invalid만 지정할 때는 오류 문구도 별도로 연결하세요.'],
     ]} />
+    <ReferenceTable label="Select 추가 속성" contracts="Select" rows={[
+      ['variant',"'default'",'트리거 스타일입니다. default는 기존 테두리, fill은 채운 배경과 투명한 테두리입니다. 목록을 열고 닫을 때의 포커스 표시·키보드 조작과 팝업 목록 스타일은 같습니다. SearchSelect와 MultiSelect는 지원하지 않습니다.'],
+    ]} />
     <ReferenceTable label="MultiSelect 추가 속성" contracts="MultiSelect" rows={[
       ['searchable','false','MultiSelect 옵션 목록에 검색창을 표시합니다. 단일 검색은 SearchSelect를 사용합니다. 검색은 옵션 label의 대소문자를 구분하지 않는 부분 일치입니다.'],
       ['clearable','false','전체 지우기 버튼을 표시합니다. 태그형은 필드 안에, 기본형은 필드 아래에 표시합니다. 빈 값에서는 비활성화됩니다.'],

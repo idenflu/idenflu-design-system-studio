@@ -18,6 +18,7 @@ const selectClasses = cva("idsControl idsSelect-root", {
   variants: {
     search: { true: "idsSelect-search" },
     open: { true: "idsSelect-open" },
+    variant: { default: null, fill: "idsSelect-fill" },
   },
 });
 
@@ -58,6 +59,8 @@ export interface SelectProps extends SelectShared {
   value?: string;
   defaultValue?: string;
   onValueChange?: (value: string) => void;
+  /** Trigger style. fill uses a filled background with a transparent border until hover or focus. The popup list keeps its style. Defaults to "default". */
+  variant?: "default" | "fill";
 }
 
 export interface MultiSelectProps extends SelectShared {
@@ -84,6 +87,7 @@ interface SelectCoreProps extends SelectShared {
   maxVisibleLabels?: number;
   maxVisibleTags?: number | "responsive";
   onClear?: () => void;
+  variant?: "default" | "fill";
   buttonRef?: React.ForwardedRef<HTMLButtonElement>;
   inputRef?: React.ForwardedRef<HTMLInputElement>;
 }
@@ -114,6 +118,7 @@ const SelectCore = ({
   maxVisibleLabels,
   maxVisibleTags = "responsive",
   onClear,
+  variant,
   buttonRef,
   inputRef,
   ...aria
@@ -521,6 +526,8 @@ const SelectCore = ({
         className={selectClasses({
           search: searchable && !multiple,
           open,
+          // Only the single-value trigger supports fill. SearchSelect and MultiSelect keep their style.
+          variant: multiple || searchable ? undefined : variant,
           className,
         })}
         data-size={size}
@@ -782,7 +789,10 @@ export const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
   }
 );
 
-export const SearchSelect = React.forwardRef<HTMLInputElement, SelectProps>(
+export const SearchSelect = React.forwardRef<
+  HTMLInputElement,
+  Omit<SelectProps, "variant">
+>(
   function SearchSelect(
     { value, defaultValue = "", onValueChange, ...props },
     ref

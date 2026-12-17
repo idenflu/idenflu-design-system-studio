@@ -136,6 +136,10 @@
       "value": {
         "type": "string | undefined",
         "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
       }
     },
     "SearchSelect": {
@@ -459,6 +463,10 @@
       },
       "value": {
         "type": "null | string | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },
@@ -2120,6 +2128,10 @@
       "value": {
         "type": "number | readonly string[] | string | undefined",
         "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
       }
     },
     "TextArea": {
@@ -2173,6 +2185,10 @@
       },
       "value": {
         "type": "number | readonly string[] | string | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },

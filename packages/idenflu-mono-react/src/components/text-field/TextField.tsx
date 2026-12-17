@@ -25,6 +25,8 @@ export interface TextFieldProps
   labelPosition?: "top" | "left";
   alignment?: Alignment;
   size?: Size;
+  /** Field style. fill uses a filled background with a transparent border until hover or focus. Defaults to "default". */
+  variant?: "default" | "fill";
   containerClassName?: string;
 }
 
@@ -35,6 +37,7 @@ const rootClasses = cva("idsField-root", {
       left: "idsField-horizontal idsControl",
     },
     hideLabel: { true: "idsField-labelHidden", false: null },
+    variant: { default: null, fill: "idsField-fill" },
     alignment: {
       start: "idsField-alignStart",
       center: "idsField-alignCenter",
@@ -60,6 +63,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       labelPosition = "top",
       alignment,
       size: sizeProp,
+      variant = "default",
       containerClassName,
       className,
       "aria-describedby": describedBy,
@@ -116,6 +120,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
           labelPosition: effectiveLabelPosition,
           hideLabel,
           alignment,
+          variant,
           className: containerClassName,
         })}
         data-size={effectiveLabelPosition === "left" ? size : undefined}

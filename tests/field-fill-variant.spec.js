@@ -1,0 +1,249 @@
+const { test, expect } = require('@playwright/test');
+const { React, C, h, renderToStaticMarkup } = require('./fixtures/package-style-cases.cjs');
+
+// Issue #22: variant="fill" for TextField, TextArea, NumberField and Select.
+// Only the public styles.css is loaded so the contract does not depend on Studio CSS.
+const options = [{value:'one',label:'디자인'}, {value:'two',label:'개발'}];
+const variants = [['default', '기본'], ['fill', '채움']];
+const kinds = [
+  {name:'단독 텍스트', role:'textbox', surface:'self', placeholder:true, render:props => h(C.TextField, props)},
+  {name:'그룹 텍스트', role:'textbox', surface:'group', placeholder:true, render:props => h(C.TextField, {...props, prefix:h(C.Icon, {name:'search'}), prefixDecorative:true, suffix:'.app'})},
+  {name:'여러 줄', role:'textbox', surface:'self', placeholder:true, render:props => h(C.TextArea, {...props, rows:3})},
+  {name:'숫자', role:'spinbutton', surface:'group', render:({placeholder, defaultValue, ...props}) => h(C.NumberField, {...props, defaultValue:defaultValue && '12', unit:'개'})},
+  {name:'선택', role:'combobox', surface:'self', render:({placeholder, defaultValue, ...props}) => h(C.Select, {...props, options, placeholder, defaultValue:defaultValue && 'one', prefixIcon:h(C.Icon, {name:'list'})})},
+];
+const states = {
+  '기본': {placeholder:'입력 전'},
+  '값': {defaultValue:'입력값'},
+  '오류': {defaultValue:'잘못된 값', error:'입력값을 확인해주세요.'},
+  '비활성': {disabled:true, placeholder:'입력 불가'},
+  '읽기 전용': {readOnly:true, defaultValue:'IDN-1024'},
+};
+const label = (kind, state, variant) => `${kind.name} ${state} ${variants.find(([value]) => value === variant)[1]}`;
+
+async function mount(page, testInfo) {
+  const markup = renderToStaticMarkup(h(React.Fragment, null,
+    ...kinds.flatMap(kind => Object.entries(states).flatMap(([state, props]) => variants.map(([variant]) =>
+      h('div', {key:label(kind, state, variant), 'data-case':''}, kind.render({...props, label:label(kind, state, variant), variant})))),
+    ),
+    h('div', {'data-case':''}, h(C.NumberField, {label:'최댓값 채움', variant:'fill', defaultValue:'5', min:'0', max:'5'})),
+    ...variants.map(([variant, name]) => h('div', {key:variant, 'data-case':''},
+      h(C.SearchSelect, {label:`검색 선택 ${name}`, options, defaultValue:'one', variant}),
+      h(C.MultiSelect, {label:`복수 선택 ${name}`, options, defaultValue:['one'], variant}),
+      h(C.MultiSelect, {label:`태그 선택 ${name}`, options, defaultValue:['one'], presentation:'inline', variant}),
+    )),
+  ));
+  await page.goto('/');
+  await page.setContent(`<!doctype html><html lang="ko"><head><style>
+    body { margin:0; padding:16px; font:18px/1.6 Georgia,serif; background:var(--canvas); }
+    #cases { display:grid; grid-template-columns:repeat(2, 320px); gap:16px; }
+  </style></head><body><main id="cases">${markup}</main></body></html>`);
+  await page.addStyleTag({url:'/packages/idenflu-mono-react/dist/styles.css'});
+  // Assert the settled state of each interaction rather than a 120ms border transition.
+  await page.addStyleTag({content:'*, *::before, *::after { transition: none !important; }'});
+  await page.locator('html').evaluate((element, theme) => { element.dataset.theme = theme; }, testInfo.project.use.colorScheme);
+  await page.evaluate(() => document.fonts.ready);
+}
+
+function control(page, kind, state, variant) {
+  const name = label(kind, state, variant);
+  return kind.role === 'combobox'
+    ? page.getByRole('combobox', {name:new RegExp(`^${name}:`)})
+    : page.getByRole(kind.role, {name, exact:true});
+}
+const surface = (field, kind) => kind.surface === 'group' ? field.locator('xpath=..') : field;
+
+// Resolves package tokens to computed colors in the current theme.
+function tokens(page) {
+  return page.evaluate(() => {
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const color = value => { probe.style.color = value; return getComputedStyle(probe).color; };
+    const result = Object.fromEntries(['canvas', 'surface', 'surface-raised', 'surface-disabled', 'control-border', 'control-border-hover', 'focus', 'border-danger', 'text-disabled']
+      .map(name => [name, color(`var(--${name})`)]));
+    probe.remove();
+    return result;
+  });
+}
+
+function paint(element) {
+  return element.evaluate(node => {
+    const style = getComputedStyle(node), after = getComputedStyle(node, '::after');
+    const box = node.getBoundingClientRect();
+    return {
+      background:style.backgroundColor, border:style.borderTopColor, borderWidth:style.borderTopWidth,
+      shadow:style.boxShadow, afterShadow:after.content === 'none' ? 'none' : after.boxShadow,
+      width:box.width, height:box.height,
+    };
+  });
+}
+
+async function hover(page, element) {
+  await element.scrollIntoViewIfNeeded();
+  const box = await element.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+}
+const transparent = 'rgba(0, 0, 0, 0)';
+const ring = (state, kind) => kind.surface === 'group' ? state.afterShadow : state.shadow;
+const luminance = rgb => {
+  const [r, g, b] = rgb.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
+    const channel = value / 255;
+    return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+test('fill keeps the default geometry and leaves the default variant on its bordered surface', {tag:['@theme']}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const color = await tokens(page);
+  for (const kind of kinds) {
+    for (const state of Object.keys(states)) {
+      const defaultField = control(page, kind, state, 'default'), fillField = control(page, kind, state, 'fill');
+      const before = await paint(surface(defaultField, kind)), after = await paint(surface(fillField, kind));
+      expect([after.width, after.height, after.borderWidth], `${kind.name} ${state}`).toEqual([before.width, before.height, before.borderWidth]);
+      // The text starts at the same offset inside the field.
+      const offset = field => field.evaluate(node => {
+        const own = node.getBoundingClientRect(), root = node.closest('[data-case]').getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return [own.left - root.left, own.top - root.top, style.paddingLeft, style.paddingTop];
+      });
+      expect(await offset(fillField), `${kind.name} ${state} text position`).toEqual(await offset(defaultField));
+    }
+    const base = await paint(surface(control(page, kind, '기본', 'default'), kind));
+    expect(base.border, `${kind.name} default border`).toBe(color['control-border']);
+    expect(base.background, `${kind.name} default background`).toBe(color['surface-raised']);
+  }
+});
+
+test('fill surfaces follow the hover, focus and error contract without overlapping rings', {tag:['@theme']}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const color = await tokens(page);
+  for (const kind of kinds) {
+    for (const state of ['기본', '값']) {
+      const field = control(page, kind, state, 'fill'), box = surface(field, kind);
+      const resting = await paint(box);
+      expect([resting.background, resting.border, resting.borderWidth], `${kind.name} ${state} resting`).toEqual([color.surface, transparent, '1px']);
+      await hover(page, box);
+      const hovered = await paint(box);
+      expect([hovered.background, hovered.border], `${kind.name} ${state} hover keeps the background`).toEqual([color.surface, color['control-border-hover']]);
+      await page.mouse.move(0, 0);
+      await field.focus();
+      const focused = await paint(box);
+      expect(focused.background, `${kind.name} ${state} focus background`).toBe(color['surface-raised']);
+      expect(ring(focused, kind), `${kind.name} ${state} focus ring`).toMatch(/ 0px 0px 0px 2px inset$/);
+      // Select keeps its existing trigger ring color; the field rings use --focus.
+      if (kind.role !== 'combobox') expect(ring(focused, kind)).toBe(`${color.focus} 0px 0px 0px 2px inset`);
+      expect([focused.width, focused.height]).toEqual([resting.width, resting.height]);
+      // Hover must not cover the focus ring.
+      await hover(page, box);
+      expect(ring(await paint(box), kind)).toBe(ring(focused, kind));
+      await page.mouse.move(0, 0);
+      await field.blur();
+    }
+
+    const invalid = control(page, kind, '오류', 'fill'), invalidBox = surface(invalid, kind);
+    await expect(invalid).toHaveAttribute('aria-invalid', 'true');
+    const error = invalid.locator('xpath=ancestor::div[@data-case]').locator('.idsField-error');
+    const messageColor = await error.evaluate(node => getComputedStyle(node).color);
+    const [light, dark] = [luminance(messageColor), luminance(color.canvas)].sort((a, b) => b - a);
+    expect((light + 0.05) / (dark + 0.05), kind.name + ' error text on canvas').toBeGreaterThanOrEqual(4.5);
+    expect((await paint(invalidBox)).border, `${kind.name} error border`).toBe(color['border-danger']);
+    await hover(page, invalidBox);
+    expect((await paint(invalidBox)).border, `${kind.name} hover keeps the error border`).toBe(color['border-danger']);
+    await page.mouse.move(0, 0);
+    await invalid.focus();
+    const invalidFocus = await paint(invalidBox);
+    expect(ring(invalidFocus, kind), `${kind.name} error focus ring`).toBe(`${color['border-danger']} 0px 0px 0px 2px inset`);
+    if (kind.surface === 'self') {
+      // A standalone control hides its border so the 2px error ring is drawn once.
+      expect(invalidFocus.border, `${kind.name} error focus border`).toBe(transparent);
+    } else {
+      // A grouped input draws no ring of its own inside the group's ring.
+      expect(await invalid.evaluate(node => getComputedStyle(node).boxShadow)).toBe('none');
+    }
+    await invalid.blur();
+  }
+});
+
+test('disabled and read-only fill fields stay distinct and ignore hover', {tag:['@theme']}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const color = await tokens(page);
+  const dark = testInfo.project.use.colorScheme === 'dark';
+  for (const kind of kinds) {
+    const disabled = control(page, kind, '비활성', 'fill'), disabledBox = surface(disabled, kind);
+    await expect(disabled).toBeDisabled();
+    const resting = await paint(disabledBox);
+    expect(resting.border, `${kind.name} disabled border`).toBe(transparent);
+    expect(resting.background, `${kind.name} disabled differs from the fill background`).not.toBe(color.surface);
+    if (dark) {
+      // The shared disabled token stays light in the dark theme; fill must not use it there.
+      expect(resting.background).not.toBe('rgb(232, 232, 232)');
+      expect(luminance(resting.background), `${kind.name} dark disabled background stays dark`).toBeLessThan(0.1);
+    } else {
+      expect(resting.background).toBe(color['surface-disabled']);
+    }
+    await hover(page, disabledBox);
+    const hovered = await paint(disabledBox);
+    expect([hovered.background, hovered.border], `${kind.name} disabled ignores hover`).toEqual([resting.background, resting.border]);
+    await page.mouse.move(0, 0);
+    expect(await disabled.evaluate(node => getComputedStyle(node).color), `${kind.name} disabled text`).toBe(color['text-disabled']);
+    if (kind.placeholder) {
+      expect(await disabled.evaluate(node => getComputedStyle(node, '::placeholder').color), `${kind.name} disabled placeholder`).toBe(color['text-disabled']);
+    }
+    if (kind.surface === 'group' || kind.role === 'combobox') {
+      const icons = await disabledBox.locator('.idsIcon').evaluateAll(nodes => nodes.map(node => getComputedStyle(node).color));
+      expect(icons.length).toBeGreaterThan(0);
+      for (const icon of icons) expect(icon, `${kind.name} disabled icon`).toBe(color['text-disabled']);
+    }
+
+    const readOnly = control(page, kind, '읽기 전용', 'fill'), readOnlyBox = surface(readOnly, kind);
+    const readOnlyResting = await paint(readOnlyBox);
+    expect([readOnlyResting.background, readOnlyResting.border], `${kind.name} read-only resting`).toEqual([color.surface, transparent]);
+    await hover(page, readOnlyBox);
+    expect((await paint(readOnlyBox)).border, `${kind.name} read-only ignores hover`).toBe(transparent);
+    await page.mouse.move(0, 0);
+    await readOnly.focus();
+    await expect(readOnly).toBeFocused();
+    const readOnlyFocus = await paint(readOnlyBox);
+    expect(readOnlyFocus.background, `${kind.name} read-only focus keeps the fill background`).toBe(color.surface);
+    expect(ring(readOnlyFocus, kind), `${kind.name} read-only focus ring`).not.toBe('none');
+    await readOnly.blur();
+  }
+});
+
+test('NumberField fill stays active when only one step is disabled', {tag:['@theme']}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const color = await tokens(page);
+  const input = page.getByRole('spinbutton', {name:'최댓값 채움', exact:true});
+  const group = input.locator('xpath=..');
+  await expect(page.getByRole('button', {name:'최댓값 채움 증가'})).toBeDisabled();
+  await expect(page.getByRole('button', {name:'최댓값 채움 감소'})).toBeEnabled();
+  await expect(input).toBeEnabled();
+  const resting = await paint(group);
+  expect([resting.background, resting.border]).toEqual([color.surface, transparent]);
+  await hover(page, input);
+  expect((await paint(group)).border).toBe(color['control-border-hover']);
+});
+
+test('fill leaves the Select popup, SearchSelect and MultiSelect styles unchanged', {tag:['@theme']}, async ({page}, testInfo) => {
+  await mount(page, testInfo);
+  const popupStyle = name => page.getByRole('combobox', {name:new RegExp(`^${name}:`)}).locator('xpath=ancestor::*[contains(@class,"idsSelect-root")][1]')
+    .evaluate(root => {
+      const popup = root.querySelector('.idsSelect-popup'), style = getComputedStyle(popup);
+      return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderRadius];
+    });
+  expect(await popupStyle('선택 값 채움')).toEqual(await popupStyle('선택 값 기본'));
+
+  const styles = locator => locator.evaluate(node => {
+    const style = getComputedStyle(node);
+    return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, node.getBoundingClientRect().height];
+  });
+  for (const [name, find] of [
+    ['검색 선택', variant => page.getByRole('combobox', {name:`검색 선택 ${variant}`, exact:true}).locator('xpath=..')],
+    ['복수 선택', variant => page.getByRole('combobox', {name:new RegExp(`^복수 선택 ${variant}:`)})],
+    ['태그 선택', variant => page.getByRole('combobox', {name:new RegExp(`^태그 선택 ${variant}:`)}).locator('xpath=..')],
+  ]) {
+    expect(await styles(find('채움')), `${name} ignores variant`).toEqual(await styles(find('기본')));
+  }
+  await expect(page.locator('.idsSelect-fill')).toHaveCount(Object.keys(states).length);
+});

@@ -2,6 +2,7 @@ import { HiddenLabelDemos } from "../../../convenience-api-demos";
 import { SelectAPIReference } from "./api-reference";
 import { SelectBindingExample } from "./binding-example";
 import { SelectFieldDemo } from "./field-demo";
+import { SelectVariantDemo } from "./variant-demo";
 import * as React from "react";
 import { Grid, Button, Icon, MultiSelect, SearchSelect, Select } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
@@ -416,6 +417,7 @@ export function SelectDemos() {
           ))}
         </Grid>
       </Section>
+      <SelectVariantDemo />
       <HiddenLabelDemos kind="select" />
       <Section
         id="select-binding"

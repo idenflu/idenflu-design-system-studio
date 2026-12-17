@@ -12,6 +12,7 @@ export function NumberFieldAPIReference() {return <>
     ['grouping','false','표시값에 천 단위 쉼표를 사용합니다. onValueChange의 값에는 쉼표가 없습니다. FormData에는 입력창의 표시 문자열이 들어갑니다.'],
     ['labelPosition',"'top'",'라벨을 입력 위(top) 또는 왼쪽(left)에 배치합니다. 화면이 600px 이하이면 왼쪽 라벨도 입력 위에 표시됩니다.'],
     ['alignment',"'end'",'입력값을 start, center, end 중 하나로 정렬합니다.'],
+    ['variant',"'default'",'default는 기존 테두리 스타일입니다. fill은 숫자·단위·증감 버튼을 하나의 채운 영역으로 표시합니다. 입력이 비활성일 때만 필드 전체를 흐리게 표시하며, 최솟값·최댓값에서 증감 버튼 하나만 비활성화되어도 필드는 그대로입니다.'],
     ['prefix','undefined','입력값 앞에 표시하는 장식 콘텐츠입니다. 클릭하면 입력에 포커스합니다.'],
     ['suffix','undefined','입력값 뒤, unit 앞에 표시하는 콘텐츠입니다. 입력의 접근성 설명에 연결됩니다.'],
     ['unit','undefined','증감 버튼 앞에 표시하는 단위입니다. 입력의 접근성 설명에 연결됩니다.'],

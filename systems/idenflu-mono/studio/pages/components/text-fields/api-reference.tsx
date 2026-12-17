@@ -19,6 +19,7 @@ export function APIReference() {
           ["onChange", "undefined", "입력 이벤트를 전달합니다. event.currentTarget.value로 현재값을 읽습니다."],
           ["required / readOnly / disabled", "false", "필수값 검증, 읽기 전용, 비활성 상태를 지정합니다. 비활성 입력은 폼 제출에서 제외합니다."],
           ["helperText / error", "undefined", "입력에 도움말 또는 오류를 연결합니다."],
+          ["variant", "'default'", "default는 테두리로, fill은 채운 배경으로 입력 영역을 구분합니다. fill에 마우스를 올리면 테두리만 강조하고 포커스하면 포커스 링을 표시합니다."],
           ["ref", "undefined", "실제 input 또는 textarea를 가리킵니다."],
         ]}
       />
