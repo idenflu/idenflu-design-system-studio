@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const packageRoot = join(root, 'packages/idenflu-mono-react');
@@ -79,7 +80,7 @@ async function verifyConsumer(consumer, archive, packageVersion, version, run) {
   await cp(join(packageRoot, 'tests/package-consumer.fixture.cjs'), fixture);
   for (const format of ['esm', 'cjs']) run(process.execPath, [fixture, `--format=${format}`]);
   await verifyConsumerTypes(consumer, run);
-  await verifyConsumerBundle(consumer);
+  await verifyConsumerBundle(consumer, run);
 
   const hydrationFixture = join(consumer, 'ssr-hydration.fixture.cjs');
   await cp(join(packageRoot, 'tests/ssr-hydration.fixture.cjs'), hydrationFixture);
@@ -117,31 +118,77 @@ const invalidGrid: GridProps = {columns: {tablet: 2}};
   run(process.execPath, [tsc, '--noEmit', '--strict', '--module', 'NodeNext', '--moduleResolution', 'NodeNext', '--target', 'ES2020', '--lib', 'ES2020,DOM,DOM.Iterable', '--types', 'react,react-dom', 'consumer.mts', 'consumer.cts']);
 }
 
-async function verifyConsumerBundle(consumer) {
+async function bundleApp(consumer, name, source, options = {}) {
   const { build } = packageRequire('esbuild');
-  await writeFile(join(consumer, 'app.tsx'), `import * as React from 'react';
+  await writeFile(join(consumer, `${name}.tsx`), source);
+  const result = await build({ absWorkingDir: consumer, entryPoints: [`${name}.tsx`], bundle: true, format: 'esm', platform: 'browser', outdir: join(consumer, 'out', name), metafile: true, loader: { '.woff2': 'file' }, assetNames: 'assets/[name]-[hash]', logLevel: 'silent', ...options });
+  const inputs = Object.keys(result.metafile.inputs);
+  for (const file of inputs) {
+    const path = relative(consumer, resolve(consumer, file));
+    assert.ok(!path.startsWith('..') && !isAbsolute(path), `${name}: bundle input stays in the installed consumer: ${file}`);
+  }
+  const outputs = Object.entries(result.metafile.outputs).map(([file, output]) => ({ file: resolve(consumer, file), ...output }));
+  // metafile.inputs lists every parsed file; outputs show what the app actually keeps.
+  const kept = [...new Set(outputs.flatMap(output =>
+    Object.entries(output.inputs).filter(([, input]) => input.bytesInOutput > 0).map(([file]) => file)))];
+  const grammar = inputs.find(file => file.endsWith('@idenflu/mono-react/dist/highlight-code.js'));
+  assert.ok(!kept.includes(grammar), `${name}: unused CodeBlock grammars are removed`);
+  const packageStyles = kept.filter(file => /@idenflu\/mono-react\/dist\/[^/]+\.css$/.test(file)).map(file => file.split('/').at(-1));
+  return { inputs, kept, outputs, packageStyles, grammar };
+}
+
+async function verifyConsumerBundle(consumer, run) {
+  const app = `import * as React from 'react';
 import {createRoot} from 'react-dom/client';
 import {Button, Select, Grid} from '@idenflu/mono-react';
 import {SearchIcon} from '@idenflu/mono-react/icons';
-${styleImports}
-createRoot(document.getElementById('root')!).render(<Grid columns={{base:1,sm:2}}><Button><SearchIcon />검색</Button><Select label="팀" options={[{value:'design',label:'디자인'}]} /></Grid>);
-`);
-  const result = await build({ absWorkingDir: consumer, entryPoints: ['app.tsx'], bundle: true, format: 'esm', platform: 'browser', outdir: join(consumer, 'out'), metafile: true, loader: { '.woff2': 'file' }, assetNames: 'assets/[name]-[hash]', logLevel: 'silent' });
-  const inputs = Object.keys(result.metafile.inputs);
-  const grammar = inputs.find(file => file.endsWith('@idenflu/mono-react/dist/highlight-code.js'));
-  assert.ok(grammar, 'CodeBlock grammars are isolated in the ESM package');
-  for (const output of Object.values(result.metafile.outputs)) {
-    assert.ok(!output.inputs[grammar]?.bytesInOutput, 'unused CodeBlock grammars are removed');
+`;
+  const render = `createRoot(document.getElementById('root')!).render(<Grid columns={{base:1,sm:2}}><Button><SearchIcon />검색</Button><Select label="팀" options={[{value:'design',label:'디자인'}]} /></Grid>);\n`;
+  // The recommended entry alone must carry fonts and inline CSS icons.
+  const recommended = await bundleApp(consumer, 'styles-only', `${app}import '@idenflu/mono-react/styles.css';\n${render}`);
+  assert.ok(recommended.grammar, 'CodeBlock grammars are isolated in the ESM package');
+  assert.deepEqual(recommended.packageStyles, ['styles.css'], 'the recommended app loads no compatibility styles');
+  assert.ok(recommended.kept.some(file => file.endsWith('.woff2')), 'styles.css alone resolves the published fonts');
+  assert.ok(recommended.outputs.some(output => output.file.endsWith('.woff2')), 'styles.css alone emits the font files');
+  const css = recommended.outputs.find(output => output.file.endsWith('.css'));
+  assert.ok(css && (await readFile(css.file, 'utf8')).includes('data:image/svg+xml'), 'styles.css alone keeps CSS icons inlined as data URIs');
+  // Compatibility entries stay importable next to styles.css until they are removed.
+  const legacy = await bundleApp(consumer, 'legacy-styles', `${app}${styleImports}\n${render}`);
+  assert.deepEqual(legacy.packageStyles.sort(), [...consumerStyles].sort(), 'compatibility style entries still bundle');
+  assert.ok(legacy.kept.some(file => file.endsWith('.woff2')), 'compatibility entries resolve the published fonts');
+  await verifyTreeShaking(consumer, run);
+  console.log('독립 소비자: ESM/CJS 타입, styles.css 단독·호환 스타일 번들, 폰트·인라인 아이콘 통과');
+}
+
+// Browser ESM, ES2022, minified, React external: compares what each app keeps.
+async function verifyTreeShaking(consumer, run) {
+  const options = { minify: true, target: 'es2022', treeShaking: true, external: ['react', 'react-dom'] };
+  const apps = { button: ['Button'], form: ['Button', 'TextField', 'Select'], 'data-grid': ['DataGrid'] };
+  const results = {};
+  for (const [name, components] of Object.entries(apps)) {
+    const { outputs } = await bundleApp(consumer, `size-${name}`, `import {createElement} from 'react';
+import {${components.join(', ')}} from '@idenflu/mono-react';
+(globalThis as any).app = [${components.map(component => `createElement(${component} as any, null, '저장')`).join(', ')}];
+`, options);
+    const js = outputs.find(output => output.file.endsWith('.js'));
+    const code = await readFile(js.file);
+    const modules = Object.entries(js.inputs).filter(([file, input]) => input.bytesInOutput && file.includes('node_modules/'))
+      .map(([file]) => file.split('node_modules/').at(-1).replace(/\/(?:dist|build|lib)\/.*$/, ''));
+    results[name] = { gzip: gzipSync(code).length, classes: new Set(code.toString().match(/\bids[A-Z][A-Za-z]*/g)), modules: [...new Set(modules)] };
+    console.log(`트리 셰이킹 ${name}: JS gzip ${results[name].gzip} B, 모듈 ${results[name].modules.join(', ')}, 클래스 ${[...results[name].classes].sort().join(' ')}`);
   }
-  for (const name of consumerStyles) {
-    assert.ok(inputs.some(file => file.endsWith(`@idenflu/mono-react/dist/${name}`)), `bundle includes ${name}`);
+  assert.deepEqual([...results.button.classes].sort(), ['idsButton', 'idsControl', 'idsNovaSpinner', 'idsSpinner'], 'a Button-only app keeps only Button and its spinner');
+  for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsDataGrid', 'idsToast']) {
+    assert.ok(!results.form.classes.has(leaked), `a small form app excludes ${leaked}`);
   }
-  assert.ok(inputs.some(file => file.endsWith('.woff2')), 'published fonts resolve in a real CSS bundle');
-  const stylesCss = inputs.find(file => file.endsWith('@idenflu/mono-react/dist/styles.css'));
-  assert.ok((await readFile(resolve(consumer, stylesCss), 'utf8')).includes('data:image/svg+xml'), 'published CSS icons stay inlined as data URIs in a real CSS bundle');
-  for (const file of inputs) {
-    const path = relative(consumer, resolve(consumer, file));
-    assert.ok(!path.startsWith('..') && !isAbsolute(path), `bundle input stays in the installed consumer: ${file}`);
-  }
-  console.log('독립 소비자: ESM/CJS 타입과 브라우저 JS/CSS·폰트·인라인 아이콘 번들 통과');
+  assert.ok(results.button.gzip < results.form.gzip && results.form.gzip < results['data-grid'].gzip, 'bundle size follows the imported components');
+  // The tree-shaken output still renders with the installed React version.
+  await bundleApp(consumer, 'button-ssr', `import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {Button} from '@idenflu/mono-react';
+import {SearchIcon} from '@idenflu/mono-react/icons';
+const markup = renderToStaticMarkup(createElement(Button, null, createElement(SearchIcon, {label: '검색'}), '검색'));
+if (!/^<button[^>]+class="[^"]*\\bidsButton-root\\b[^>]*><svg[^>]+aria-label="검색"/.test(markup)) throw new Error(markup);
+`, { ...options, platform: 'node', outExtension: { '.js': '.mjs' } });
+  run(process.execPath, [join(consumer, 'out/button-ssr/button-ssr.mjs')]);
 }

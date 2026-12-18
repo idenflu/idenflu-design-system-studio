@@ -1,0 +1,104 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+import { build } from 'esbuild';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { annotatePureCalls } from '../scripts/pure-calls.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const require = createRequire(import.meta.url);
+const pure = '/* @__PURE__ */ ';
+
+test('only module-level factories imported from React and cva are annotated', () => {
+  const source = `import * as React from 'react';
+import { createContext as context, memo, useMemo } from "react";
+import { cva } from 'class-variance-authority';
+import { forwardRef as local } from './local';
+import type { forwardRef } from 'react';
+export const Button = React.forwardRef<HTMLButtonElement, Props>(function Button(props, ref) {
+  const inner = React.forwardRef(() => null);
+  return <button ref={ref} className={cva('x')()} />;
+});
+const Context = context<Value | null>(null), Memo = memo(Button) as typeof Button;
+const classes = cva('root', { variants: { size: { sm: 'sm' } } });
+const value = useMemo(() => 1, []);
+const custom = local(() => null);
+const icon = /*#__PURE__*/ React.forwardRef(() => null);
+React.createContext(null);
+`;
+  const { code, count } = annotatePureCalls(source, 'Example.tsx');
+  assert.equal(count, 4);
+  assert.match(code, /export const Button = \/\* @__PURE__ \*\/ React\.forwardRef<HTMLButtonElement, Props>\(/);
+  assert.ok(code.includes(`const Context = ${pure}context<Value | null>(null), Memo = ${pure}memo(Button) as typeof Button;`));
+  assert.ok(code.includes(`const classes = ${pure}cva('root'`));
+  for (const line of ["const inner = React.forwardRef(", "className={cva('x')()}", 'const value = useMemo(', 'const custom = local(', '\nReact.createContext(null);']) {
+    assert.ok(code.includes(line), `${line} stays unchanged`);
+  }
+  assert.ok(code.includes('const icon = /*#__PURE__*/ React.forwardRef('), 'existing annotations are not duplicated');
+  assert.equal(annotatePureCalls(code, 'Example.tsx').count, 0, 'annotating twice is stable');
+  assert.equal(code.replaceAll(pure, ''), source, 'only comments are inserted');
+});
+
+test('Button and TextField sources keep their component factories annotatable', async () => {
+  for (const [file, expected] of [['src/components/button/Button.tsx', 2], ['src/components/text-field/TextField.tsx', 1]]) {
+    const path = resolve(root, file);
+    assert.ok(annotatePureCalls(await readFile(path, 'utf8'), path).count >= expected, file);
+  }
+});
+
+// Same conditions as an app bundle: browser ESM, ES2022, minified, React external.
+async function bundle(contents, options = {}) {
+  const result = await build({
+    stdin: { contents, resolveDir: root, loader: 'js' },
+    bundle: true, write: false, minify: true, treeShaking: true, metafile: true,
+    format: 'esm', target: 'es2022', platform: 'browser', external: ['react', 'react-dom'], logLevel: 'silent',
+    ...options,
+  });
+  const code = result.outputFiles[0].text;
+  // metafile.inputs lists every parsed file; only output inputs with bytes were kept.
+  const kept = Object.values(result.metafile.outputs).flatMap(output =>
+    Object.entries(output.inputs).filter(([, input]) => input.bytesInOutput > 0).map(([file]) => file));
+  return { code, gzip: gzipSync(code).length, kept, classes: new Set(code.match(/\bids[A-Z][A-Za-z]*/g)) };
+}
+const app = names => `import { ${names.join(', ')} } from './dist/index.js';
+import { createElement } from 'react';
+globalThis.app = [${names.map(name => `createElement(${name}, null, '저장')`).join(', ')}];`;
+
+test('published ESM lets apps drop unused components', async () => {
+  const all = await bundle(`import * as mono from './dist/index.js'; globalThis.app = mono;`);
+  const button = await bundle(app(['Button']));
+  const form = await bundle(app(['Button', 'TextField', 'Select']));
+  const grid = await bundle(app(['DataGrid']));
+  assert.ok(all.kept.some(file => file.endsWith('dist/highlight-code.js')), 'CodeBlock keeps its separate grammar module');
+  for (const [name, result] of Object.entries({ button, form, grid })) {
+    assert.ok(!result.kept.some(file => file.endsWith('highlight-code.js')), `${name}: CodeBlock grammars stay out of the bundle`);
+  }
+  // Button renders its own spinner while loading. Any other component class
+  // means unrelated initialisation leaked into a Button-only app.
+  assert.deepEqual([...button.classes].sort(), ['idsButton', 'idsControl', 'idsNovaSpinner', 'idsSpinner']);
+  for (const leaked of ['idsDatePicker', 'idsTimePicker', 'idsDialog', 'idsTree', 'idsDataGrid', 'idsToast']) {
+    assert.ok(!form.classes.has(leaked), `form app excludes ${leaked}`);
+  }
+  for (const used of ['idsButton', 'idsField', 'idsSelect']) assert.ok(form.classes.has(used), `form app keeps ${used}`);
+  for (const leaked of ['idsTree', 'idsToast', 'idsSlides']) assert.ok(!grid.classes.has(leaked), `DataGrid app excludes ${leaked}`);
+  assert.ok(grid.classes.has('idsDataGrid'));
+  assert.ok(button.gzip * 5 < all.gzip, `Button app ${button.gzip} B gzip stays far below the full package ${all.gzip} B`);
+  assert.ok(form.gzip < grid.gzip && grid.gzip < all.gzip);
+});
+
+test('a tree-shaken Button app still renders the component and icon', async () => {
+  const { code } = await bundle(`import { Button } from './dist/index.js';
+import { SearchIcon } from './dist/icons/index.js';
+import { createElement } from 'react';
+export const element = createElement(Button, { loading: false }, createElement(SearchIcon, { label: '검색' }), '검색');`, { format: 'cjs', platform: 'node' });
+  const module = { exports: {} };
+  new Function('require', 'module', 'exports', code)(require, module, module.exports);
+  const markup = renderToStaticMarkup(module.exports.element);
+  assert.match(markup, /^<button[^>]+class="[^"]*\bidsButton-root\b/);
+  assert.match(markup, /<svg[^>]+aria-label="검색"/);
+  assert.match(markup, /검색<\/button>$/);
+});

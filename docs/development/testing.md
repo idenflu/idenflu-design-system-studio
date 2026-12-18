@@ -35,7 +35,7 @@ npm run test:react-compat -- --react=19.2.0
 
 정적 검사, 라이브러리·문서 검사와 라이트·다크·320px 브라우저 회귀를 각각 실행합니다.
 
-`npm run test:package`는 패키지를 빌드하고 실제 `npm pack` 결과를 저장소 밖 임시 프로젝트에 설치합니다. 공개 ESM·CJS와 아이콘 import, TypeScript의 ESM·CJS 선언, CSS·폰트·SVG 번들, SSR·hydration을 검사합니다. 런타임 의존성은 npm으로 설치하며 워크스페이스 소스를 복사하거나 alias로 연결하지 않습니다. 임시 프로젝트는 종료 후 제거합니다. 이미 빌드했다면 `npm run test:package -- --skip-build`로 실행합니다. 최초 설치에는 npm 레지스트리 접근이 필요합니다.
+`npm run test:package`는 패키지를 빌드하고 실제 `npm pack` 결과를 저장소 밖 임시 프로젝트에 설치합니다. 공개 ESM·CJS와 아이콘 import, TypeScript의 ESM·CJS 선언, CSS·폰트·SVG 번들, SSR·hydration을 검사합니다. 스타일 번들은 권장 `styles.css`만 불러온 앱과 호환 경로(`normalize.css`, `tokens.css`, `base.css`, `fields.css`, `theme.css`)를 함께 불러온 앱으로 나눕니다. 권장 앱에는 호환 CSS가 들어가지 않고 폰트 파일과 인라인 아이콘이 포함되어야 합니다. 이어서 Button 단독, Button·TextField·Select 폼, DataGrid 앱을 브라우저용 ESM·ES2022·minify 조건으로 묶어 JS gzip 크기와 실제 출력에 남은 모듈·컴포넌트 클래스를 출력합니다. Button 단독 앱에 다른 컴포넌트 클래스가 남거나 폼 앱에 피커·Dialog·Tree·DataGrid가 들어가면 실패하고, 트리 셰이킹한 Button과 아이콘을 설치한 React 버전으로 서버 렌더링합니다. 패키지 단위 검사의 `tests/tree-shaking.test.mjs`도 빌드한 `dist/`로 같은 조건을 확인합니다. 패키지 빌드는 모듈 최상위의 React `forwardRef`·`memo`·`createContext`와 `cva` 호출에만 순수 호출 주석을 붙이며 소스 파일은 바꾸지 않습니다([`pure-calls.mjs`](../../packages/idenflu-mono-react/scripts/pure-calls.mjs)). 런타임 의존성은 npm으로 설치하며 워크스페이스 소스를 복사하거나 alias로 연결하지 않습니다. 임시 프로젝트는 종료 후 제거합니다. 이미 빌드했다면 `npm run test:package -- --skip-build`로 실행합니다. 최초 설치에는 npm 레지스트리 접근이 필요합니다.
 
 패키지 배포 파일의 목록만 확인하려면 `npm pack ./packages/idenflu-mono-react --dry-run`을 사용합니다.
 
@@ -61,15 +61,16 @@ macOS 27에서 번들 Firefox가 `Could not find profile folder`로 시작하지
 
 ## 시각 회귀
 
-`npm run test:visual`은 공개 패키지의 버튼·반전 배지·입력·선택기·데이터그리드 대표 화면을 라이트와 다크에서 비교합니다. 실행 전 패키지와 문서를 빌드합니다. 현재 검토한 기준 이미지는 macOS(`darwin`)의 Chromium 2개이며, Linux CI 시각 검사는 아직 연결하지 않습니다.
+`npm run test:visual`은 공개 패키지의 헤더·버튼·반전 배지·입력·선택기·데이터그리드 대표 화면을 라이트와 다크에서 비교합니다. 표본 [`components-fixture.tsx`](../../tests/visual/components-fixture.tsx)는 공개 export만 사용하며, 루트 `npm test`의 `tests/visual-fixture.test.mjs`가 패키지 타입으로 검사하므로 공개 타입에 없는 props는 품질 CI에서도 실패합니다. 화면 비교는 빌드한 `dist/index.js`와 공개 `normalize.css`·`styles.css`만 사용하므로 실행 전 패키지만 빌드합니다. 현재 검토한 기준 이미지는 macOS(`darwin`)의 Chromium 2개이며, Linux CI 시각 검사는 아직 연결하지 않습니다.
 
 ```sh
+npm --prefix packages/idenflu-mono-react run build
 npm run test:visual
 # 의도한 스타일 변경을 검토한 뒤 기준 이미지를 갱신할 때만 실행
 npm run test:visual -- --update-snapshots
 ```
 
-기준 이미지 비교는 같은 OS와 저장소에 고정된 Playwright·브라우저 버전에서 실행합니다. 다른 환경에서 기준 이미지가 없으면 검사가 실패합니다. 자동으로 승인하거나 기존 기준을 덮어쓰지 않고, 새 이미지의 변경 이유와 라이트·다크 결과를 먼저 검토합니다. Linux 기준은 해당 환경에서 별도로 검토한 뒤 추가합니다.
+기준 이미지 비교는 같은 OS와 저장소에 고정된 Playwright·브라우저 버전에서 실행합니다. 다른 환경에서 기준 이미지가 없으면 검사가 실패합니다. 자동으로 승인하거나 기존 기준을 덮어쓰지 않습니다. 실패하면 `test-results/visual/`의 실제·기준·차이 이미지를 라이트·다크에서 열고 차이를 만든 커밋을 찾습니다. 컴포넌트 회귀는 코드를 고치고, 표본 변경이나 의도한 스타일 변경만 기준에 반영하며 허용 오차는 넓히지 않습니다. 갱신한 이미지를 다시 확인하고 변경 사유와 검토 환경을 커밋에 남깁니다. 상세 절차는 [시각 비교 기준](../../tests/visual/README.md)을 따릅니다. Linux 기준은 해당 환경에서 별도로 검토한 뒤 추가합니다.
 
 ## 품질 CI
 

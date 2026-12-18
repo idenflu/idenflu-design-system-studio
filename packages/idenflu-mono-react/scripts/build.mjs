@@ -1,14 +1,18 @@
-import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { cp, mkdir, readdir, readFile, realpath, writeFile } from 'node:fs/promises';
+import { dirname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'tsup';
 import { execFileSync } from 'node:child_process';
 import { componentStyles, componentStyleAddons, documentStyleFiles } from './styles.mjs';
 import { checkPackageStyles } from './check-styles.mjs';
+import { pureCallsPlugin } from './pure-calls.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const assets = resolve(root, 'assets');
 const output = resolve(root, 'dist');
+// esbuild reports real paths, so a symlinked checkout must compare real paths too.
+const sources = await realpath(resolve(root, 'src')) + sep;
+let pureCalls = 0;
 
 execFileSync(process.execPath, [resolve(root, 'scripts/generate-icons.mjs'), '--check'], { stdio: 'inherit' });
 await checkPackageStyles();
@@ -28,9 +32,13 @@ await build({
       if (plugin.initialOptions.format !== 'esm') return;
       plugin.onResolve({ filter: /^\.\/highlight-code$/ }, () => ({ path: './highlight-code.js', external: true }));
     },
-  }],
+  },
+  // Mark module-level forwardRef/memo/createContext/cva calls as pure so an app
+  // importing Button does not keep every other component's initialisation.
+  pureCallsPlugin({ include: path => path.startsWith(sources), onFile: (_, count) => { pureCalls += count; } })],
   outExtension: ({ format }) => ({ js: format === 'cjs' ? '.cjs' : '.js' }),
 });
+if (!pureCalls) throw new Error('No module-level component factories were marked as pure.');
 await build({
   entry: { 'highlight-code': resolve(root, 'src/components/code-block/highlight-code.tsx') },
   format: ['esm'],
