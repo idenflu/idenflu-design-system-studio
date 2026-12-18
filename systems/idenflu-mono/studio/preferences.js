@@ -105,6 +105,19 @@
   }
   // Matches the package --canvas so derived status text is measured against the rendered page.
   const themeCanvas = (theme, overrides) => overrides["--canvas"] || (theme === "dark" ? "#1d1d1d" : "#ffffff");
+  // A custom Primary tints the selected surfaces in both themes; the hover is one step stronger.
+  // Accent text (Segmented, Tree, the range preview end) stays at 4.5:1 on the page and both tints.
+  function primarySelection(theme, overrides) {
+    const canvas = themeCanvas(theme, overrides), primary = overrides["--primary"];
+    const selected = blendColor(canvas, primary, 0.14), selectedHover = blendColor(canvas, primary, 0.22);
+    return { selected, selectedHover, accent: readableColor(primary, [canvas, selected, selectedHover]) };
+  }
+  // Check and minus marks, switch thumbs and selected date numbers sit on the Primary fill.
+  // The hover fill moves away from that foreground, as the Button fills do.
+  function onFill(background) {
+    const foreground = contrastRatio("#ffffff", background) >= contrastRatio("#000000", background) ? "#ffffff" : "#000000";
+    return { foreground, hover: blendColor(background, foreground === "#ffffff" ? "#000000" : "#ffffff", 0.12) };
+  }
   function colorValues(theme) {
     const overrides = values.colors?.[theme] || {};
     const defaultCanvas = themeCanvas(theme, {});
@@ -117,7 +130,11 @@
       // Every package control draws keyboard focus with --focus, so it follows a custom Primary in each theme.
       put("--focus", "var(--primary)");
       put("--selection-background", mix("--primary", 20, "var(--canvas)"));
-      put("--selected-surface", mix("--primary", 14, "var(--canvas)"));
+      const selection = primarySelection(theme, overrides);
+      put("--selected-surface", selection.selected);
+      put("--surface-selected", "var(--selected-surface)");
+      put("--surface-selected-hover", selection.selectedHover);
+      put("--text-accent", selection.accent);
     }
     const buttonColors = (token, background, foregroundToken, focusToken) => {
       const foreground = contrastRatio("#ffffff", background) >= contrastRatio("#000000", background) ? "#ffffff" : "#000000";
@@ -199,6 +216,13 @@
     const rules = [];
     const primary = overrides["--primary-control"] || overrides["--primary"];
     if (primary) rules.push(rule("primary", primary, "--primary-control", "--text-on-primary"));
+    if (overrides["--primary"]) {
+      // Checkbox, Radio and Switch draw their checked state with Primary, not Control Primary.
+      const fill = onFill(overrides["--primary"]);
+      rules.push([".idsSelection-input:checked + .idsSelection-indicator", [["--text-on-color", fill.foreground]]]);
+      rules.push([".idsSelection-input:indeterminate + .idsSelection-indicator", [["--text-on-color", fill.foreground]]]);
+      rules.push(['.idsDatePicker-day[aria-pressed="true"]', [["--text-on-color", fill.foreground], ["--primary-hover", fill.hover]]]);
+    }
     if (derived.has("--danger-control")) rules.push(rule("danger", derived.get("--danger-control"), "--danger-control", "--text-on-danger"));
     if (derived.has("--danger-text")) {
       // --danger-text is readable on the canvas and on this tint, so the Badge uses that tint as its surface.

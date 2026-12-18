@@ -2,6 +2,13 @@
   --selection-gap: var(--space-02);
   --selection-inline-size: var(--selection-size);
   --selection-block-size: var(--selection-size);
+  /*
+   * Unchecked boxes and circles keep 3:1 against their raised face, the page and table or
+   * menu row states (Neutral 550 is 4.35:1 on white, 3.55:1 on the row hover). Hover darkens
+   * the outline. Other dividers keep --border.
+   */
+  --_selection-border: var(--color-neutral-550);
+  --_selection-border-hover: var(--color-neutral-700);
 
   display: inline-grid;
   max-inline-size: 100%;
@@ -61,9 +68,18 @@
   inline-size: var(--selection-inline-size);
   block-size: var(--selection-block-size);
   place-items: center;
-  border: 1px solid var(--border);
+  border: 1px solid var(--_selection-border);
   background: var(--surface-raised);
   pointer-events: none;
+}
+
+/* A radio whose group has nothing checked also matches :indeterminate, so only checkboxes skip it. */
+@media (hover: hover) and (pointer: fine) {
+  .idsSelection-label:hover
+    .idsSelection-input:enabled:not(:checked, [type="checkbox"]:indeterminate)
+    + .idsSelection-indicator {
+    border-color: var(--_selection-border-hover);
+  }
 }
 
 .idsSelection:has(.idsSelection-input:disabled) .idsSelection-label {
@@ -74,6 +90,7 @@
 :is(.idsSelection-checkbox, .idsSelection-radio)
   .idsSelection-input:disabled
   + .idsSelection-indicator {
+  border-color: var(--border);
   background-color: var(--disabled);
 }
 
@@ -182,6 +199,12 @@
       transparent
     );
   }
+}
+
+/* Neutral 450 is 4.74:1 on the dark raised face and 3.95:1 on the dark row hover. */
+:where(:root[data-theme="dark"]) .idsSelection {
+  --_selection-border: var(--color-neutral-450);
+  --_selection-border-hover: var(--color-neutral-300);
 }
 
 /* Neutral 400 keeps the dark thumb at 6.4:1 and the track itself at 5.5:1 on raised surfaces. */
