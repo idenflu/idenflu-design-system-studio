@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {themes,transparent,contrast,surface,computed,background,openInTheme,rest}=require('./tests/computed-colors.cjs');
 
 const sample='/systems/idenflu-mono/index.html?layout=sidebar';
 const calendarURL=`${sample}#/equipment/inspections`;
@@ -241,4 +242,88 @@ test('history navigation closes an inspection overlay before another workspace p
   await expect(page).toHaveURL(/#\/equipment\/inspections$/);
   await expect(editor(page)).toBeHidden();
   await expect(events(page).filter({hasText:'저장하지 않은 점검'})).toHaveCount(0);
+});
+
+test('selected days keep a selection hover in month and week views while today, counts and focus stay visible in both themes',async({page})=>{
+  const today='2026-11-08';
+  const cell=date=>day(page,date).locator('xpath=..');
+  // The date and the today label stay at 4.5:1 on the button surface, or on the today marker fill.
+  const expectReadable=async(date,surfaceColor,context)=>{
+    for(const text of await day(page,date).locator(':scope > span:first-child, :scope > small').all()) {
+      const style=await computed(text);
+      expect(contrast(style.color,style.background===transparent?surfaceColor:style.background),context).toBeGreaterThanOrEqual(4.5);
+    }
+  };
+  for(const colorScheme of themes) {
+    await openInTheme(page,colorScheme,calendarURL);
+    const [selected,selectedHover,hover,focus]=await Promise.all(['--surface-selected','--surface-selected-hover','--surface-hover','--focus'].map(token=>surface(calendar(page),token)));
+    expect(new Set([selected,selectedHover,hover,focus,transparent]).size,colorScheme).toBe(5);
+    const expectSelectedDay=async(date,view,context)=>{
+      const button=day(page,date);
+      await expect(button).toHaveAttribute('aria-pressed','true');
+      await rest(page);
+      expect(await background(cell(date)),context).toBe(selected);
+      expect(await background(button),context).toBe(transparent);
+      // The date button stays in the selection family under the pointer instead of the neutral hover.
+      await button.hover();
+      expect(await background(button),context).toBe(selectedHover);
+      expect(await background(cell(date)),context).toBe(selected);
+      await expectReadable(date,selectedHover,context);
+      if(date===today)await expect(button.locator('small')).toHaveText('오늘');
+      const box=await cell(date).boundingBox();
+      await page.mouse.move(box.x+box.width/2,box.y+box.height-3);
+      expect(await background(button),context).toBe(transparent);
+      expect(await background(cell(date)),context).toBe(selected);
+      // Counts match the agenda, and inspections in the cell keep their own neutral hover.
+      const count=Number((await button.getAttribute('aria-label')).match(/일정 (\d+)건$/)[1]);
+      await expect(agenda(page).locator('header')).toContainText(`${count}건의 점검`);
+      const items=cell(date).locator('.inspection-event');
+      await expect(items).toHaveCount(view==='월'?Math.min(count,3):count);
+      if(count) {
+        await items.first().hover();
+        expect(await background(items.first()),context).toBe(hover);
+        expect(await background(button),context).toBe(transparent);
+      }
+      // Keyboard focus draws the focus ring over the selected cell.
+      await rest(page);
+      await button.focus();
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Tab');
+      await expect(button).toBeFocused();
+      const ring=await computed(button);
+      expect([ring.outlineStyle,ring.outlineWidth,ring.outlineColor],context).toEqual(['solid','2px',focus]);
+      expect(contrast(focus,selected),context).toBeGreaterThanOrEqual(3);
+    };
+    for(const view of ['월','주']) {
+      const context=`${colorScheme} ${view}`;
+      await panel(page).getByRole('group',{name:'캘린더 보기',exact:true}).getByRole('button',{name:view,exact:true}).click();
+      await panel(page).getByRole('button',{name:'오늘',exact:true}).click();
+      await expectSelectedDay(today,view,`${context} today`);
+      const [other]=await panel(page).locator('button.inspection-day-button[aria-pressed="false"]:not([aria-current])')
+        .evaluateAll(nodes=>nodes.filter(node=>/일정 [1-9]\d*건$/.test(node.getAttribute('aria-label'))).map(node=>node.dataset.date));
+      expect(other,context).toBeTruthy();
+      await day(page,other).click();
+      await expectSelectedDay(other,view,`${context} other`);
+      // Today keeps its marker and the neutral hover once another date is selected.
+      await rest(page);
+      expect(await background(cell(today)),context).not.toBe(selected);
+      await day(page,today).hover();
+      expect(await background(day(page,today)),context).toBe(hover);
+      await expect(day(page,today).locator('small')).toHaveText('오늘');
+      await expectReadable(today,hover,`${context} today unselected`);
+      // Arrow keys move the selected surface, and an inspection in the selected cell still opens.
+      const next=new Date(Date.parse(other)+86400000).toISOString().slice(0,10);
+      await day(page,other).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(day(page,next)).toHaveAttribute('aria-pressed','true');
+      await expect(day(page,next)).toBeFocused();
+      expect(await background(cell(next)),context).toBe(selected);
+      expect(await background(cell(other)),context).not.toBe(selected);
+      await page.keyboard.press('ArrowLeft');
+      await expect(day(page,other)).toHaveAttribute('aria-pressed','true');
+      await cell(other).locator('.inspection-event').first().click();
+      await expect(detail(page)).toBeVisible();
+      await closeDetail(page);
+    }
+  }
 });

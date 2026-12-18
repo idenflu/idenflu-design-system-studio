@@ -699,18 +699,11 @@
   flex: 1 1 280px;
   min-width: 0;
 }
+/* Category Buttons take their selected look from the variant and color props. */
 .studio-icon-filters {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-02);
-}
-.studio-icon-filters button.button {
-  color: var(--text-secondary);
-  border-color: var(--border);
-}
-.studio-icon-filters [aria-pressed="true"] {
-  border-color: var(--primary);
-  color: var(--primary);
 }
 .react-studio-icons {
   list-style: none;

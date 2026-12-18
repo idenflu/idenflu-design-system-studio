@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const sample = '/systems/idenflu-mono/index.html?layout=sidebar';
 const panel = page => page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
+const { themes, transparent, surface, background, openInTheme, rest } = require('./tests/computed-colors.cjs');
 
 async function openMasterDetail(page) {
   await page.goto(sample);
@@ -89,4 +90,40 @@ test('detail fields adapt to their panel width without truncating current values
   expect(wideTeam.y).toBeCloseTo(wideState.y, 1);
   expect(wideState.x + wideState.width).toBeLessThanOrEqual(wideTeam.x);
   await fits();
+});
+
+test('the current menu and selected project keep the selected surface apart from neighbor hover in both themes', async ({ page, isMobile }) => {
+  test.skip(isMobile);
+  const menu = page.locator('.layout-tree-navigation:visible');
+  const current = menu.locator('.idsTree-item[aria-current="true"]');
+  const list = panel(page).getByRole('group', { name: '프로젝트 목록', exact: true });
+  const first = list.getByRole('button', { name: '디자인 시스템 v2 PRJ-001', exact: true });
+  const second = list.getByRole('button', { name: '모바일 앱 온보딩 PRJ-002', exact: true });
+  for (const colorScheme of themes) {
+    await openInTheme(page, colorScheme, `${sample}#/projects/browse`);
+    await expect(current).toContainText('마스터-디테일');
+    await first.click();
+    await expect(first).toHaveAttribute('aria-pressed', 'true');
+    const selected = await surface(list, '--surface-selected');
+    expect(selected, colorScheme).not.toBe(transparent);
+    await rest(page);
+    expect(await background(current), colorScheme).toBe(selected);
+    expect(await background(first), colorScheme).toBe(selected);
+    // Neighbor hover shows a different surface while the selection stays in place.
+    for (const [neighbor, kept] of [[second, first], [menu.getByRole('button', { name: '전체 프로젝트', exact: true }), current]]) {
+      await neighbor.hover();
+      const hovered = await background(neighbor);
+      expect(hovered, colorScheme).not.toBe(transparent);
+      expect(hovered, colorScheme).not.toBe(selected);
+      expect(await background(kept), colorScheme).toBe(selected);
+    }
+    await current.hover();
+    expect(await background(current), colorScheme).toBe(selected);
+    // The selected surface moves with the selection.
+    await second.click();
+    await rest(page);
+    await expect(second).toHaveAttribute('aria-pressed', 'true');
+    expect(await background(second), colorScheme).toBe(selected);
+    expect(await background(first), colorScheme).toBe(transparent);
+  }
 });

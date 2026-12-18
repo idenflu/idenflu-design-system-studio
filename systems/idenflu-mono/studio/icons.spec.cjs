@@ -11,6 +11,7 @@ const addedFacilityIcons={
   maintenance:['emergency-stop','preventive-maintenance','fault','vibration','pressure'],
 };
 const catalogNames=page=>page.locator('.react-studio-icons button > span:nth-child(2)');
+const {themes,transparent,contrast,surface,computed,openInTheme,rest}=require('./tests/computed-colors.cjs');
 
 test('workflow icons retain readable size previews and stay within narrow pages',{tag:['@mobile','@theme']},async({page})=>{
   await page.goto(url);
@@ -208,4 +209,49 @@ test('equipment status changes keep the equipment icons and copy a complete exam
   await expect(code).toContainText("export function EquipmentStatusExample()");
   await expect(code).toContainText('<Icon name="agv" size={20} />');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
+});
+
+test('only the current icon category looks selected once pointer and focus leave, apart from hover and focus, in both themes',{tag:'@mobile'},async({page,isMobile})=>{
+  const filters=page.getByRole('group',{name:'아이콘 분류',exact:true});
+  const button=label=>filters.getByRole('button',{name:label,exact:true});
+  const look=label=>computed(button(label)).then(({background,color,shadow})=>({background,color,shadow}));
+  for(const colorScheme of themes) {
+    await openInTheme(page,colorScheme,url);
+    const canvas=await surface(filters,'--canvas');
+    const states=[];
+    for(const [label,other] of [['전체','탐색·화살표'],['탐색·화살표','전체']]) {
+      const context=`${colorScheme} ${label}`;
+      if(label!=='전체')await button(label).click();
+      await rest(page);
+      await expect(filters.locator('[aria-pressed="true"]')).toHaveCount(1);
+      await expect(button(label)).toHaveAttribute('aria-pressed','true');
+      const selected=await look(label),resting=await look(other);
+      expect(selected.background,context).not.toBe(transparent);
+      expect(selected.background,context).not.toBe(resting.background);
+      expect(contrast(selected.color,selected.background),context).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(resting.color,resting.background===transparent?canvas:resting.background),context).toBeGreaterThanOrEqual(4.5);
+      // Every other category shares the resting look, so only one reads as selected.
+      const others=await filters.locator('[aria-pressed="false"]').evaluateAll(nodes=>nodes.map(node=>{const css=getComputedStyle(node);return `${css.backgroundColor}|${css.color}|${css.boxShadow}`;}));
+      expect(new Set(others).size,context).toBe(1);
+      const count=await page.locator('.react-studio-icons li').count();
+      await expect(page.locator('.studio-icon-browser > [role="status"]')).toContainText(new RegExp(`전체 \\d+개 중 ${count}개`));
+      states.push({selected,resting});
+    }
+    // The selected look follows the selection, not the label.
+    expect(states[1],colorScheme).toEqual(states[0]);
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth),colorScheme).toBe(false);
+    if(isMobile)continue;
+    const [{selected,resting}]=states;
+    await button('전체').hover();
+    await expect.poll(()=>look('전체').then(style=>style.background),colorScheme).not.toBe(resting.background);
+    expect((await look('전체')).background,colorScheme).not.toBe(selected.background);
+    await rest(page);
+    await button('탐색·화살표').focus();
+    await page.keyboard.press('Tab');
+    await expect(button('파일·편집')).toBeFocused();
+    await expect(button('파일·편집')).toHaveAttribute('aria-pressed','false');
+    const focused=await look('파일·편집');
+    expect(focused.shadow,colorScheme).not.toBe(resting.shadow);
+    expect(focused.background,colorScheme).not.toBe(selected.background);
+  }
 });

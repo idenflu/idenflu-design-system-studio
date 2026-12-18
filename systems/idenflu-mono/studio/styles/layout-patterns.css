@@ -19,7 +19,7 @@
 .layout-diagram-header span:last-child { margin-inline-start:auto; width:18px; height:18px; }
 .layout-diagram-nav { display:grid; align-content:start; gap:var(--space-03); padding:var(--space-04) var(--space-02); background:var(--field-background); border:1px solid var(--border); }
 .layout-diagram-nav i { display:block; height:16px; border:1px solid var(--border); background:var(--surface); }
-.layout-diagram-nav i.is-active { border-color:var(--primary); background:var(--info-surface); }
+.layout-diagram-nav i.is-active { border-color:var(--primary); background:var(--surface-selected); }
 .layout-diagram-content { display:grid; align-content:start; gap:var(--space-05); padding:var(--space-04); background:var(--canvas); border:1px solid var(--border); }
 .layout-diagram-title { width:50%; height:10px; background:var(--text-secondary); }
 .layout-diagram-tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-02); }
@@ -46,7 +46,8 @@
 .layout-tree-navigation .idsTree-children > .idsTree-branch > .idsTree-summary { width:calc(100% + var(--layout-tree-line-offset)); margin-inline-start:calc(0px - var(--layout-tree-line-offset)); padding-inline-start:calc(var(--space-02) + var(--layout-tree-line-offset)); background-clip:padding-box; }
 .layout-tree-navigation .idsTree-children > .idsTree-item:not([aria-current="true"]),
 .layout-tree-navigation .idsTree-children > .idsTree-branch > .idsTree-summary { border-inline-start-width:1px; padding-inline-start:calc(var(--space-02) + var(--layout-tree-line-offset) + 1px); }
-.layout-tree-navigation .idsTree-item[aria-current="true"] { background:var(--info-surface); color:var(--primary); }
+/* The current menu keeps the selected surface under the pointer; neighbors use the Tree hover surface. */
+.layout-tree-navigation .idsTree-item[aria-current="true"] { background:var(--surface-selected); color:var(--primary); }
 .layout-tree-navigation .idsTree-categoryLabel { padding-inline:calc(var(--space-02) + 2px); }
 .layout-tree-navigation .idsTree-categoryLabel .idsIcon-root { display:none; }
 .layout-tree-navigation .idsTree-categoryGroup > .idsTree-branch > .idsTree-summary { border-inline-start:2px solid transparent; padding-inline:var(--space-02); }
@@ -223,7 +224,7 @@
 .layout-master-item { display:flex; align-items:center; gap:var(--space-03); width:100%; min-height:64px; padding:var(--space-03) var(--space-04); border:0; border-left:2px solid transparent; border-bottom:1px solid var(--divider); background:transparent; color:var(--text); text-align:start; cursor:pointer; }
 .layout-master-item:last-child { border-bottom:0; }
 .layout-master-item:hover { background:var(--surface); }
-.layout-master-item[aria-pressed="true"] { border-left-color:var(--primary); background:var(--info-surface); }
+.layout-master-item[aria-pressed="true"] { border-left-color:var(--primary); background:var(--surface-selected); }
 .layout-master-item:focus-visible { outline:2px solid var(--focus); outline-offset:-2px; }
 .layout-master-item > span:first-child { display:grid; flex:1; min-width:0; gap:var(--space-01); }
 .layout-master-item strong, .layout-master-item small { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
@@ -273,8 +274,9 @@
 .layout-role-option-label { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-02); min-width:0; }
 .layout-role-option-label strong { font-weight:var(--font-weight-medium); }
 .layout-role-option-description { margin-top:var(--space-01); padding-inline-start:calc(var(--choice-size) + var(--control-gap)); color:var(--text-secondary); font-size:var(--font-size-caption); }
-.layout-role-option[data-changed="true"], .layout-role-notification[data-changed="true"] { background:var(--info-surface); box-shadow:inset 3px 0 0 var(--primary); }
-.layout-role-change-mark { color:var(--primary); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }
+/* Unsaved rows follow the warning "변경 중" badge so they never read as the selected role. */
+.layout-role-option[data-changed="true"], .layout-role-notification[data-changed="true"] { background:var(--warning-lightest); box-shadow:inset 3px 0 0 var(--warning); }
+.layout-role-change-mark { color:var(--warning); font-size:var(--font-size-caption); font-weight:var(--font-weight-medium); }
 /* Notifications read as a matrix: one row per notification, one column per channel. */
 .layout-role-notifications { --layout-role-channel-width:72px; border:1px solid var(--border); }
 .layout-role-notification-head, .layout-role-notification { display:grid; grid-template-columns:minmax(0,1fr) repeat(2,var(--layout-role-channel-width)); align-items:stretch; }
@@ -293,7 +295,7 @@
 .layout-role-footer { display:flex; flex:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--space-03); padding:var(--space-04) var(--space-06); border-top:1px solid var(--divider); }
 .layout-role-footer > div { display:flex; gap:var(--space-02); margin-left:auto; }
 .layout-role-footer [role="status"] { color:var(--success); font-size:var(--font-size-caption); }
-.layout-role-footer .layout-role-change-summary { color:var(--primary); }
+.layout-role-footer .layout-role-change-summary { color:var(--warning); }
 .layout-role-form { display:grid; gap:var(--space-04); }
 .layout-role-dialog { width:min(520px,calc(100vw - 32px)); }
 @media (min-width:901px) {
@@ -450,7 +452,7 @@
 .layout-diagram b { font-size:11px; font-weight:var(--font-weight-medium); color:var(--text-secondary); }
 .layout-diagram-tabs { display:flex; gap:2px; border-bottom:1px solid var(--border); }
 .layout-diagram-tabs i { width:44%; height:16px; border:1px solid var(--border); border-bottom:0; background:var(--field-background); }
-.layout-diagram-tabs i:first-child { border-color:var(--primary); background:var(--info-surface); }
+.layout-diagram-tabs i:first-child { border-color:var(--primary); background:var(--surface-selected); }
 
 /* Project-owned page heading pattern */
 .page-header { box-sizing:border-box; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:var(--space-04); min-width:0; color:var(--text); }

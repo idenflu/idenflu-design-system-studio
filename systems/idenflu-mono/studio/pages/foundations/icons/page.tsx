@@ -99,19 +99,22 @@ function FoundationIcons() {
         role="group"
         aria-label="아이콘 분류"
       >
-        {[allIconsCategory, ...iconCategoryLabels].map(
-          (label) => (
+        {[allIconsCategory, ...iconCategoryLabels].map((label) => {
+          const current = category === label;
+          // Only the current category is filled, so it stays apart from hover and focus.
+          return (
             <Button
               key={label}
               size="sm"
-              variant="outline"
-              aria-pressed={category === label}
+              variant={current ? "default" : "outline"}
+              color={current ? "primary" : "secondary"}
+              aria-pressed={current}
               onClick={() => setCategory(label)}
             >
               {label}
             </Button>
-          )
-        )}
+          );
+        })}
       </div>
       <p className="component-helper" role="status">
         전체 {componentIcons.length}개 중 {visible.length}개 · 아이콘을 선택하면

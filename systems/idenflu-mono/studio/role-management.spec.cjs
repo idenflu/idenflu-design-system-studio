@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {themes,transparent,contrast,surface,computed,background,openInTheme,rest}=require('./tests/computed-colors.cjs');
 
 const sample='/systems/idenflu-mono/index.html?layout=sidebar';
 const panel=page=>page.locator('.layout-workspace-tabs > .idsTabs-panel:not([hidden])');
@@ -365,4 +366,66 @@ test('permission rows align controls and show group selection and pending change
   await expect(footer).toContainText(/알림\s*1개/);
   await detail(page).getByRole('button',{name:'변경 취소',exact:true}).click();
   await expect(detail(page).getByRole('checkbox',{name:'마감일 알림 앱',exact:true})).not.toBeChecked();
+});
+
+test('selected roles and unsaved permission or notification rows keep distinct computed surfaces in both themes',async({page,isMobile})=>{
+  test.skip(isMobile);
+  const current=page.locator('.layout-tree-navigation:visible .idsTree-item[aria-current="true"]');
+  const role=name=>list(page).getByRole('button',{name,exact:true});
+  const footer=()=>detail(page).locator('.layout-role-footer');
+  // A pending row shows the unsaved surface, its rule and a readable mark; saving or cancelling clears all three.
+  const expectPending=async(row,context)=>{
+    await expect(row).toHaveAttribute('data-changed','true');
+    await expect(row.locator('.layout-role-change-mark')).toHaveText('변경');
+    const style=await computed(row),mark=await computed(row.locator('.layout-role-change-mark'));
+    expect(style.background,context).not.toBe(transparent);
+    expect(style.shadow,context).toContain('inset');
+    expect(contrast(mark.color,style.background),context).toBeGreaterThanOrEqual(4.5);
+    return style.background;
+  };
+  const expectCleared=async(row,context)=>{
+    await expect(row).not.toHaveAttribute('data-changed');
+    await expect(row.locator('.layout-role-change-mark')).toHaveCount(0);
+    expect(await background(row),context).toBe(transparent);
+  };
+  for(const colorScheme of themes) {
+    await openInTheme(page,colorScheme,`${sample}#/roles`);
+    await expect(panel(page).getByRole('heading',{level:1,name:'역할 관리',exact:true})).toBeVisible();
+    await expect(current).toContainText('역할 관리');
+    const selected=await surface(panel(page),'--surface-selected'),canvas=await surface(panel(page),'--canvas');
+    expect(selected,colorScheme).not.toBe(transparent);
+    await selectRole(page,'편집자');
+    await selectRole(page,'관리자');
+    await rest(page);
+    expect(await background(current),colorScheme).toBe(selected);
+    expect(await background(role('관리자')),colorScheme).toBe(selected);
+    expect(await background(role('편집자')),colorScheme).toBe(transparent);
+    await role('편집자').hover();
+    const hovered=await background(role('편집자'));
+    expect(hovered,colorScheme).not.toBe(transparent);
+    expect(hovered,colorScheme).not.toBe(selected);
+    expect(await background(role('관리자')),colorScheme).toBe(selected);
+    await rest(page);
+
+    // Rows are found with row-relative checkboxes and name prefixes, so the "변경" mark cannot change the match.
+    const permission=detail(page).locator('.layout-role-option').filter({has:page.getByRole('checkbox',{name:/^프로젝트 수정/})});
+    await expect(permission).toHaveCount(1);
+    await permission.getByRole('checkbox').uncheck();
+    const pending=await expectPending(permission,`${colorScheme} permission`);
+    // Unsaved changes never borrow the selection or hover surfaces.
+    expect([selected,hovered],colorScheme).not.toContain(pending);
+    const summary=await computed(footer().locator('.layout-role-change-summary'));
+    expect(contrast(summary.color,canvas),colorScheme).toBeGreaterThanOrEqual(4.5);
+    await detail(page).getByRole('button',{name:'변경사항 저장',exact:true}).click();
+    await expectCleared(permission,`${colorScheme} permission`);
+
+    await openConnections(page,'알림');
+    const notification=detail(page).locator('.layout-role-notification').filter({has:page.getByRole('checkbox',{name:/^마감일 알림 앱/})});
+    await expect(notification).toHaveCount(1);
+    const app=notification.getByRole('checkbox',{name:/앱/});
+    await app.setChecked(!(await app.isChecked()));
+    expect(await expectPending(notification,`${colorScheme} notification`),colorScheme).toBe(pending);
+    await detail(page).getByRole('button',{name:'변경 취소',exact:true}).click();
+    await expectCleared(notification,`${colorScheme} notification`);
+  }
 });
