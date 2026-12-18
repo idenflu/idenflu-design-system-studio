@@ -1,6 +1,8 @@
 # 변경 이력
 
-## 0.16.1
+## 0.16.1 — 2026-12-18
+
+게시일 2026-12-18 (KST) · 원본 main [`5805713`](https://github.com/idenflu/idenflu-design-system-studio/commit/5805713f737394dd259881d8b42775cd84e4e506) · 게시 커밋 [`8e9911b`](https://github.com/idenflu/idenflu-design-system-studio/commit/8e9911b11fb2b861e7644b6467d21fa75b9f85ad) · [실행 기록](https://github.com/idenflu/idenflu-design-system-studio/actions/runs/50204422628)
 
 ### 호환성 변경
 

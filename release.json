@@ -1,10 +1,13 @@
 {
-  "status": "ready",
+  "status": "published",
   "version": "0.16.1",
   "bump": "patch",
   "previous": "0.16.0",
   "base": "421ccb7564a55bad983d06bf7acb0dddf39c78cb",
   "source": "5805713f737394dd259881d8b42775cd84e4e506",
   "run": "50204422628",
-  "integrity": "sha512-sboclpjlim8MHwbCtR7g/61mnjI+YMw6lScDXS5faCU4OOhUpUG7V9PnXWk3yEkRW0Z/QJwdXZs78PMf+VjywQ=="
+  "integrity": "sha512-sboclpjlim8MHwbCtR7g/61mnjI+YMw6lScDXS5faCU4OOhUpUG7V9PnXWk3yEkRW0Z/QJwdXZs78PMf+VjywQ==",
+  "commit": "8e9911b11fb2b861e7644b6467d21fa75b9f85ad",
+  "publishedAt": "2026-12-18T01:50:40Z",
+  "completedRun": "50204422628"
 }
