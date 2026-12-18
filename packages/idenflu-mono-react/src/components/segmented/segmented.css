@@ -60,9 +60,14 @@
     background: var(--control-bg-pressed);
   }
 
+  /*
+   * The bottom line marks the current value apart from a lighter hovered neighbour. Keyboard
+   * focus draws a full ring instead, so the two stay distinct when they meet on one item.
+   */
   &[aria-pressed="true"] {
     background: var(--surface-selected);
     color: var(--text-accent);
+    box-shadow: inset 0 -2px var(--border-accent);
 
     @media (hover: hover) and (pointer: fine) {
       &:hover:not(:disabled) {
@@ -90,6 +95,7 @@
 
     &[aria-pressed="true"] {
       background: var(--surface-selected);
+      box-shadow: inset 0 -2px currentColor;
     }
   }
 

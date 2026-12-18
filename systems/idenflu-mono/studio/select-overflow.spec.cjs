@@ -40,8 +40,9 @@ test('Select options use distinct selected, active, hovered and pressed backgrou
     await disabled.hover();
     await expect(disabled).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
     await expect(next).toHaveAttribute('data-active','');
+    // #50: a hovered selected option keeps the selected hover tone instead of the neutral hover.
     await selected.hover();
-    await expect(selected).toHaveCSS('background-color', colors.hover);
+    await expect(selected).toHaveCSS('background-color', colors['selected-hover']);
     await page.mouse.move(0, 0);
   }
   await trigger.press('Escape');
@@ -56,10 +57,19 @@ test('Select options use distinct selected, active, hovered and pressed backgrou
   if (!isMobile) {
     await multiSelected.hover();
     await expect(multiSelected).toHaveCSS('background-color', colors['selected-hover']);
+    // #50: pressing a selected option stays in the selected hover tone; an unselected option uses the pressed tone.
     await page.mouse.down();
-    await expect(multiSelected).toHaveCSS('background-color', colors.pressed);
+    await expect(multiSelected).toHaveCSS('background-color', colors['selected-hover']);
     await page.mouse.up();
     await expect(multiSelected).toHaveAttribute('aria-selected','false');
+    const multiNext = multiList.getByRole('option',{name:'개발',exact:true});
+    await expect(multiNext).toHaveAttribute('aria-selected','false');
+    await multiNext.hover();
+    await expect(multiNext).toHaveCSS('background-color', colors.hover);
+    await page.mouse.down();
+    await expect(multiNext).toHaveCSS('background-color', colors.pressed);
+    await page.mouse.up();
+    await expect(multiNext).toHaveAttribute('aria-selected','true');
   }
 });
 

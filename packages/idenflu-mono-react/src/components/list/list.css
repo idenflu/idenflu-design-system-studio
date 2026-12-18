@@ -24,6 +24,14 @@
   border-bottom: 1px solid var(--border-subtle);
 }
 
+/*
+ * Buttons start from the browser's ButtonText, which stays black in a dark theme without
+ * color-scheme. Zero specificity replaces only that default, so app button rules still win.
+ */
+:where(.idsSelectableList-item, .idsSelectableList-root button) {
+  color: var(--text);
+}
+
 .idsSelectableList-item,
 :where(.idsSelectableList-root) button {
   display: flex;
@@ -47,8 +55,10 @@
     background: var(--surface-pressed);
   }
 
+  /* The start line keeps the current row apart from a hovered neighbour, which is lighter in the dark theme. */
   &[aria-current="true"] {
     background: var(--selected-surface, var(--surface-selected));
+    box-shadow: inset 2px 0 var(--primary);
     pointer-events: none;
   }
 

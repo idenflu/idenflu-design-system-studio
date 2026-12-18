@@ -403,32 +403,45 @@
     background: var(--surface-selected);
     color: var(--primary);
 
-    :where(.idsSelect-options[aria-multiselectable="true"]) & {
-      --_select-option-hover-bg: var(--surface-selected-hover);
-    }
-
     & .idsSelect-optionCheck {
       visibility: visible;
     }
   }
 
+  /*
+   * An unselected option uses the pressed tone while it is active from the arrow keys and the
+   * hover tone under the pointer. A selected option keeps the selected hover tone when it is
+   * active, hovered or pressed, so it never falls back to a neutral row. Single, search and
+   * multiple selection share these rules.
+   */
   &:not([aria-disabled="true"]) {
-    &[data-active] {
-      background: var(--surface-pressed);
+    --_select-option-active-bg: var(--surface-pressed);
+    --_select-option-hover-bg: var(--surface-hover);
+    --_select-option-pressed-bg: var(--surface-pressed);
 
-      &:where([aria-selected="true"]) {
-        background: var(--surface-selected-hover);
-      }
+    &[aria-selected="true"] {
+      --_select-option-active-bg: var(--surface-selected-hover);
+      --_select-option-hover-bg: var(--surface-selected-hover);
+      --_select-option-pressed-bg: var(--surface-selected-hover);
+    }
+
+    &[data-active] {
+      background: var(--_select-option-active-bg);
     }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {
-        background: var(--_select-option-hover-bg, var(--surface-hover));
+        background: var(--_select-option-hover-bg);
       }
     }
 
     &:active {
-      background: var(--surface-pressed);
+      background: var(--_select-option-pressed-bg);
+    }
+
+    /* Secondary text moves toward the label on the pressed tone, where the dark theme drops it below 4.5:1. */
+    &:not([aria-selected="true"]):is([data-active], :active) .idsSelect-optionDescription {
+      color: color-mix(in srgb, var(--text-secondary) 70%, var(--text));
     }
   }
 

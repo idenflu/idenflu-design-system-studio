@@ -322,8 +322,18 @@
     box-shadow: inset 0 0 0 2px var(--focus);
   }
 
+  /*
+   * Row states paint every cell, so pinned and selection cells continue the row color.
+   * These follow the Table rules: hover or keyboard focus on an unselected row uses the
+   * hover tone, and hover on a selected row uses the selected hover tone.
+   */
+  & .idsDataGrid-table tbody tr:not([data-selected="true"]):has(:focus-visible) > td:not(.idsDataGrid-stateCell),
   &:not([data-scrolling]) .idsDataGrid-table tbody tr:hover:not([data-selected="true"]) > td:not(.idsDataGrid-stateCell) {
     background: var(--surface-hover);
+  }
+
+  &:not([data-scrolling]) .idsDataGrid-table tbody tr[data-selected="true"]:hover > td:not(.idsDataGrid-stateCell) {
+    background: var(--surface-selected-hover);
   }
 
   &[data-scrolling] .idsDataGrid-table tbody tr:hover:not([data-selected="true"]) {

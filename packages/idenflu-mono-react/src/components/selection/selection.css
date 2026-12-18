@@ -90,11 +90,22 @@
   }
 }
 
+/*
+ * Marks on the Primary fill use the on-color text, which is white in the light theme and
+ * dark in the dark theme, so they keep 3:1 against the light dark-theme Primary.
+ * A disabled box has a neutral fill, so its mark uses the disabled text color instead.
+ */
 .idsSelection-indicator :is(.idsSelection-checkIcon, .idsSelection-minusIcon) {
   display: none;
   inline-size: calc(var(--selection-size) - 4px);
   block-size: calc(var(--selection-size) - 4px);
-  color: var(--color-white);
+  color: var(--text-on-color);
+}
+
+.idsSelection-input:disabled
+  + .idsSelection-indicator
+  :is(.idsSelection-checkIcon, .idsSelection-minusIcon) {
+  color: var(--text-disabled);
 }
 
 .idsSelection-input:checked:not(:indeterminate)
@@ -124,11 +135,16 @@
   }
 }
 
+/*
+ * The thumb uses the on-color text on both tracks: white in the light theme and dark in the
+ * dark theme, where the Primary track is light. Each off track keeps the thumb at 3:1, and the
+ * thumb position still shows the state.
+ */
 .idsSelection-switch {
   --selection-inline-size: var(--switch-width);
   --selection-block-size: var(--switch-height);
   --switch-inset: 2px;
-  --switch-track-color: var(--color-neutral-400);
+  --switch-track-color: var(--color-neutral-500);
 
   & .idsSelection-indicator {
     border: 0;
@@ -144,7 +160,7 @@
       inline-size: var(--switch-thumb);
       block-size: var(--switch-thumb);
       border-radius: 50%;
-      background-color: var(--color-white);
+      background-color: var(--text-on-color);
       transition: inset-inline-start 120ms ease-in-out;
     }
   }
@@ -166,6 +182,11 @@
       transparent
     );
   }
+}
+
+/* Neutral 400 keeps the dark thumb at 6.4:1 and the track itself at 5.5:1 on raised surfaces. */
+:where(:root[data-theme="dark"]) .idsSelection-switch {
+  --switch-track-color: var(--color-neutral-400);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -75,7 +75,11 @@
   --surface-hover: var(--color-neutral-100);
   --surface-pressed: var(--color-neutral-150);
   --surface-selected: var(--color-blue-100);
-  --surface-selected-hover: var(--color-blue-200);
+  /*
+   * One step past the selected tint. Body, secondary and Primary text stay at 4.5:1 on it,
+   * so selected rows and options can be hovered or made active without changing their text.
+   */
+  --surface-selected-hover: color-mix(in srgb, var(--color-blue-200) 25%, var(--color-blue-100));
   --surface-disabled: var(--color-neutral-100);
   --surface-inverse: var(--color-neutral-700);
   --overlay-backdrop: rgb(28 28 28 / 32%);
@@ -164,6 +168,7 @@
   --surface-hover: var(--color-neutral-800);
   --surface-pressed: var(--color-neutral-750);
   --surface-selected: var(--selected-surface);
+  /* Blue 800 keeps Primary text at 5.5:1 and secondary text at 4.9:1; Blue 700 would drop both below 4.5:1. */
   --surface-selected-hover: var(--color-blue-800);
   --selected-surface: var(--color-blue-900);
   /* Disabled controls sit one step from the raised surface, mirroring Neutral 100 on the light canvas. */

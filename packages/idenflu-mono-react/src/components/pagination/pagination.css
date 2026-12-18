@@ -22,13 +22,15 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-control);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-current="page"]) {
     background: var(--control-bg-hover);
   }
 
+  /* The current page keeps its selected fill, so a hovered or focused neighbour never outweighs it. */
   &[aria-current="page"] {
     border-color: var(--border);
-    color: var(--text);
+    background: var(--surface-selected);
+    color: var(--text-accent);
     font-weight: var(--font-weight-semibold);
   }
 
