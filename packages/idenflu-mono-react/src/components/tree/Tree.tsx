@@ -23,6 +23,8 @@ export interface TreeProps {
   defaultExpanded?: readonly string[];
   onExpandedChange?: (values: string[]) => void;
   name?: string;
+  /** Fills the current leaf row. The start line and text colour stay when false. */
+  showSelectedBackground?: boolean;
   className?: string;
 }
 
@@ -31,6 +33,10 @@ const treeClasses = cva("idsTree-root idsControl", {
     variant: {
       tree: null,
       category: "idsTree-category",
+    },
+    showSelectedBackground: {
+      true: "idsTree-selectedBackground",
+      false: null,
     },
   },
 });
@@ -46,6 +52,7 @@ export const Tree = ({
   defaultExpanded = [],
   onExpandedChange,
   name,
+  showSelectedBackground = true,
   className,
 }: TreeProps) => {
   const [current, setCurrent, reset] = useValue<string | null>(
@@ -156,7 +163,7 @@ export const Tree = ({
   return (
     <div
       ref={root}
-      className={treeClasses({ variant, className })}
+      className={treeClasses({ variant, showSelectedBackground, className })}
       role="group"
       aria-label={label}
       data-variant={variant}

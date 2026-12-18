@@ -104,18 +104,28 @@
     color: var(--text);
   }
 
+  /* Accent text follows Primary and stays readable on the selected fill when an app moves Primary. */
   &[aria-current] {
     border-inline-start-color: var(--primary);
     font-weight: var(--font-weight-medium);
 
     &,
     &:hover {
-      color: var(--primary);
+      color: var(--text-accent);
     }
   }
 
   &:is(:disabled, [aria-disabled="true"]) {
     color: var(--text-disabled);
     cursor: not-allowed;
+  }
+}
+
+/* Default. Only current leaves are filled; branch summaries never carry aria-current. */
+.idsTree-selectedBackground .idsTree-item[aria-current] {
+  background: var(--surface-selected);
+
+  &:is(:enabled, [href]):hover {
+    background: var(--surface-selected-hover);
   }
 }

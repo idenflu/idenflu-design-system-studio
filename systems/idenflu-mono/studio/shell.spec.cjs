@@ -52,7 +52,7 @@ test('document search supports Korean aliases, Enter, Escape and the slash short
   await expect(page.getByRole('link', {name:'Text fields', exact:true})).toBeVisible();
 });
 
-test('navigation remembers collapsed groups and selected links have no fill', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {
+test('navigation remembers collapsed groups and fills the selected link', { tag: ['@theme', '@mobile'] }, async ({ page, isMobile }) => {
   await page.goto('/systems/idenflu-mono/index.html#/components/text-fields');
   if (isMobile) await page.getByRole('button', {name:'메뉴', exact:true}).click();
   const foundations = page.locator('#react-studio-nav summary').filter({hasText:/^Foundations$/}).locator('..');
@@ -64,9 +64,22 @@ test('navigation remembers collapsed groups and selected links have no fill', { 
   await expect(foundations).toHaveAttribute('open', '');
   const active = page.locator('#react-studio-nav [aria-current="page"]');
   await expect(active).toHaveText('Text fields');
-  await expect(active).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  // #58: the current document uses the Tree selected fill; expanded groups stay unfilled.
+  const selected = await active.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'var(--surface-selected)';
+    element.append(probe);
+    const value = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return value;
+  });
+  expect(selected).not.toBe('rgba(0, 0, 0, 0)');
+  await page.mouse.move(0, 0);
+  await expect(active).toHaveCSS('background-color', selected);
+  await expect(foundations.locator('summary')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
   await foundations.locator('summary').click();
   await expect(foundations).not.toHaveAttribute('open', '');
+  await expect(active).toHaveCSS('background-color', selected);
 });
 
 test('mobile menu traps focus, dismisses on Escape and restores focus', { tag: ['@mobile', '@mobile-only'] }, async ({ page, isMobile }) => {

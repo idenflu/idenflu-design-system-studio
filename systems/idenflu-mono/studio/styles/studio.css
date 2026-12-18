@@ -33,9 +33,6 @@
 .docs-navigation-tree .idsTree-children {
   border-inline-start-color: var(--divider);
 }
-.docs-navigation-tree .idsTree-item[aria-current="page"] {
-  background: transparent;
-}
 .react-studio .overview-links {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }

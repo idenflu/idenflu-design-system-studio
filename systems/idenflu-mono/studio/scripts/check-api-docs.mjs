@@ -104,7 +104,7 @@ const contracts = {
   TextArea: "Pick<ComponentProps<typeof Mono.TextArea>, 'label' | 'name' | 'value' | 'defaultValue' | 'onChange' | 'required' | 'readOnly' | 'disabled' | 'helperText' | 'error' | 'ref' | 'rows' | 'maxLength' | 'variant'>",
   Toast: "Pick<ComponentProps<typeof Mono.Toast>, 'children' | 'severity' | 'action' | 'onDismiss' | 'role'>",
   Tooltip: "Pick<ComponentProps<typeof Mono.Tooltip>, 'content' | 'children' | 'enterDelay' | 'leaveDelay'>",
-  Tree: "Pick<ComponentProps<typeof Mono.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name'>",
+  Tree: "Pick<ComponentProps<typeof Mono.Tree>, 'items' | 'label' | 'value' | 'defaultValue' | 'onValueChange' | 'expanded' | 'defaultExpanded' | 'onExpandedChange' | 'variant' | 'name' | 'showSelectedBackground'>",
   TreeNode: "Pick<Mono.TreeNode, 'value' | 'label' | 'children' | 'href' | 'disabled'>",
 };
 

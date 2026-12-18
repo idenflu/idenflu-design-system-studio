@@ -2341,6 +2341,10 @@
         "type": "((value: string) => void) | undefined",
         "optional": true
       },
+      "showSelectedBackground": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
       "value": {
         "type": "null | string | undefined",
         "optional": true

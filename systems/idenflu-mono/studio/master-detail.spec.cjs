@@ -117,7 +117,12 @@ test('the current menu and selected project keep the selected surface apart from
       expect(hovered, colorScheme).not.toBe(selected);
       expect(await background(kept), colorScheme).toBe(selected);
     }
+    // #58: the current Tree item darkens to the selected hover under the pointer and returns afterwards.
+    const selectedHover = await surface(list, '--surface-selected-hover');
+    expect(selectedHover, colorScheme).not.toBe(selected);
     await current.hover();
+    expect(await background(current), colorScheme).toBe(selectedHover);
+    await rest(page);
     expect(await background(current), colorScheme).toBe(selected);
     // The selected surface moves with the selection.
     await second.click();

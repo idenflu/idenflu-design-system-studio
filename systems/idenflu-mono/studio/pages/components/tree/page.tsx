@@ -3,6 +3,7 @@ import * as React from "react";
 import { Icon, Tree } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
+import { TreeSelectedBackgroundDemo } from "./selected-background-demo";
 
 const treeLabels: Record<string, string> = {
   system: "디자인 시스템",
@@ -142,6 +143,7 @@ export function TreeDemos() {
           />
         </div>
       </Section>
+      <TreeSelectedBackgroundDemo />
       <APIReference />
     </>
   );

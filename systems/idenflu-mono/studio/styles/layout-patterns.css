@@ -46,8 +46,6 @@
 .layout-tree-navigation .idsTree-children > .idsTree-branch > .idsTree-summary { width:calc(100% + var(--layout-tree-line-offset)); margin-inline-start:calc(0px - var(--layout-tree-line-offset)); padding-inline-start:calc(var(--space-02) + var(--layout-tree-line-offset)); background-clip:padding-box; }
 .layout-tree-navigation .idsTree-children > .idsTree-item:not([aria-current="true"]),
 .layout-tree-navigation .idsTree-children > .idsTree-branch > .idsTree-summary { border-inline-start-width:1px; padding-inline-start:calc(var(--space-02) + var(--layout-tree-line-offset) + 1px); }
-/* The current menu keeps the selected surface under the pointer; neighbors use the Tree hover surface. */
-.layout-tree-navigation .idsTree-item[aria-current="true"] { background:var(--surface-selected); color:var(--primary); }
 .layout-tree-navigation .idsTree-categoryLabel { padding-inline:calc(var(--space-02) + 2px); }
 .layout-tree-navigation .idsTree-categoryLabel .idsIcon-root { display:none; }
 .layout-tree-navigation .idsTree-categoryGroup > .idsTree-branch > .idsTree-summary { border-inline-start:2px solid transparent; padding-inline:var(--space-02); }
