@@ -2,6 +2,7 @@ import * as React from 'react';
 import { cva } from 'class-variance-authority';
 import { ControlSizeContext } from '../../shared/control-size';
 import { Button } from '../button/Button';
+import { Chip } from '../chip/Chip';
 import { IconButton } from '../icon-button/IconButton';
 import { Checkbox } from '../selection';
 import { Icon } from '../icon/Icon';
@@ -81,6 +82,12 @@ export interface DataGridProps<T> {
   selectedRowIds?: readonly string[];
   defaultSelectedRowIds?: readonly string[];
   onSelectedRowIdsChange?: (ids: string[]) => void;
+  /**
+   * With pagination, a fully selected page offers to select every selectable row
+   * in the current search and filter result. Defaults to false; the header checkbox
+   * keeps selecting the current page only.
+   */
+  showSelectAllResults?: boolean;
   /** Additional actions shown in the top toolbar while rows are selected. */
   selectionActions?: React.ReactNode;
   /** Additional top-toolbar actions shown regardless of row selection. */
@@ -164,11 +171,21 @@ const collator = new Intl.Collator('ko', { numeric: true, sensitivity: 'base' })
 const positiveInteger = (value: number, fallback: number) => Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
 const searchableText = (value: string) => value.trim().toLocaleLowerCase();
 const hasFilter = (value: DataGridFilters[string]) => typeof value === 'string' ? !!value.trim() : Array.isArray(value) ? value.length > 0 : !!value && !!(value.min?.trim() || value.max?.trim());
+/** Mirrors the row filter: only criteria that narrow the result are summarized. */
+function appliedFilterText<T>(column: DataGridColumn<T>, value: DataGridFilters[string] | undefined) {
+  if (!column.filter || !value || !hasFilter(value)) return '';
+  const label = (option: string) => column.filterOptions?.find(item => item.value === option)?.label ?? option;
+  if (column.filter === 'multi-select') return Array.isArray(value) ? value.map(label).join(', ') : '';
+  if (typeof value === 'string') return column.filter === 'select' ? label(value) : value.trim();
+  if (Array.isArray(value) || column.filter !== 'number') return '';
+  const min = value.min?.trim(), max = value.max?.trim();
+  return min && max ? `${min}–${max}` : min ? `${min} 이상` : `${max} 이하`;
+}
 
 /** A client-side data table. Selection is keyed by stable row IDs across pages. */
 export function DataGrid<T>({
   label, rows, columns, getRowId, getRowLabel,
-  selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, selectionActions, toolbarActions,
+  selectable = false, selectOnRowClick = true, isRowSelectable, selectedRowIds, defaultSelectedRowIds = [], onSelectedRowIdsChange, showSelectAllResults = false, selectionActions, toolbarActions,
   toolbarSize = 'sm', toolbarOrder,
   searchable = true, searchLabel = '검색', query: controlledQuery, defaultQuery = '', onQueryChange,
   filters: controlledFilters, defaultFilters = {}, onFiltersChange,
@@ -282,12 +299,23 @@ export function DataGrid<T>({
   const allOnPage = selectableIds.length > 0 && selectedOnPage === selectableIds.length;
   const hasError = error !== undefined && error !== null && error !== false;
   const blocked = loading || hasError;
+  // Every selectable matching row, including rows on other pages or outside a virtual window.
+  const resultSelectableIds = React.useMemo(() => selectable && showSelectAllResults && paginated && !blocked
+    ? filtered.filter(row => !isRowSelectable || isRowSelectable(row)).map(getRowId) : [], [selectable, showSelectAllResults, paginated, blocked, filtered, isRowSelectable, getRowId]);
+  const selectedInResults = React.useMemo(() => resultSelectableIds.filter(value => selectedSet.has(value)).length, [resultSelectableIds, selectedSet]);
+  const allResultsSelected = resultSelectableIds.length > 0 && selectedInResults === resultSelectableIds.length;
+  const resultScopeVisible = resultSelectableIds.length > selectableIds.length && (allOnPage || allResultsSelected);
   const count = blocked ? 0 : filtered.length;
   const footerSelectedRows = React.useMemo(() => typeof footer === 'function' && selectable && selectedSet.size
     ? rows.filter(row => selectedSet.has(getRowId(row))) : [], [footer, selectable, selectedSet, rows, getRowId]);
   const sizes = [...new Set([...pageSizeOptions.filter(value => Number.isInteger(value) && value > 0), size])].sort((a, b) => a - b);
   const anyFilters = columns.some(column => column.filter);
   const activeFilters = columns.some(column => column.filter && appliedFilters[column.id] && hasFilter(appliedFilters[column.id]));
+  // Hidden columns keep their criteria; summarize them so they can be reviewed and removed one at a time.
+  const hiddenFilters = columns.flatMap(column => {
+    const text = visibleColumns.includes(column) ? '' : appliedFilterText(column, appliedFilters[column.id]);
+    return text ? [{column, text}] : [];
+  });
   const filterRowVisible = anyFilters && filtersEnabled;
   const headerRows = filterRowVisible ? 2 : 1;
   const keepRowIds = React.useMemo(() => [...new Set([editing?.rowId, focusedRowId].filter((value): value is string => value != null))], [editing?.rowId, focusedRowId]);
@@ -397,6 +425,25 @@ export function DataGrid<T>({
     }
   };
   const changeFilter = (columnId: string, next: DataGridFilters[string]) => { const nextFilters = {...filters, [columnId]:next}; setFilters(nextFilters); resetPageFor(query, sorting, nextFilters); };
+  const removeHiddenFilter = (columnId: string, button: HTMLElement) => {
+    const nextFilters = {...filters};
+    delete nextFilters[columnId];
+    // Keep keyboard users in the summary, or return them to the column menu that hid the column.
+    const chips = [...(button.closest('.idsDataGrid-hiddenFilters')?.querySelectorAll<HTMLButtonElement>('.idsChip-remove') || [])];
+    const index = chips.indexOf(button as HTMLButtonElement);
+    const target = chips[index + 1] || chips[index - 1]
+      || root.current?.querySelector<HTMLElement>('.idsDataGrid-tools button[aria-label="표시 열"]') || root.current;
+    setFilters(nextFilters);
+    resetPageFor(query, sorting, nextFilters);
+    target?.focus({preventScroll:true});
+  };
+  // Adds or removes only the current result; selections outside it remain untouched.
+  const toggleResults = () => {
+    if (!allResultsSelected) { setSelected([...new Set([...selectedSet, ...resultSelectableIds])]); return; }
+    const results = new Set(resultSelectableIds);
+    setSelected([...selectedSet].filter(value => !results.has(value)));
+    root.current?.querySelector<HTMLElement>('thead input[type="checkbox"]:not(:disabled)')?.focus({preventScroll:true});
+  };
   const finishEditing = (row: T, column: DataGridColumn<T>, value?: string) => {
     if (value !== undefined) onCellEdit?.({row, rowId:getRowId(row), columnId:column.id, value});
     restoreEditor.current = JSON.stringify([getRowId(row), column.id]);
@@ -505,6 +552,14 @@ export function DataGrid<T>({
           {resolveDataGridToolbarOrder(toolbarOrder).map(item => <React.Fragment key={item}>{toolbarItems[item]}</React.Fragment>)}
         </ControlSizeContext.Provider>
       </div>
+      {hiddenFilters.length > 0 && <div className="idsDataGrid-hiddenFilters" role="group" aria-labelledby={`${id}-hidden-filters`}>
+        <span id={`${id}-hidden-filters`}>숨긴 열 필터</span>
+        {hiddenFilters.map(({column, text}) => <Chip key={column.id} size={toolbarSize} closable disabled={blocked} removeLabel={`${column.header} 필터 해제: ${text}`} onRemove={event => removeHiddenFilter(column.id, event.currentTarget)}>{`${column.header} · ${text}`}</Chip>)}
+      </div>}
+      {resultScopeVisible && <div className="idsDataGrid-selectionScope" role="group" aria-label="선택 범위">
+        <p aria-live="polite">{allResultsSelected ? `검색 결과 전체 ${resultSelectableIds.length}건 선택됨` : selectedInResults > selectedOnPage ? `검색 결과 ${resultSelectableIds.length}건 중 ${selectedInResults}건 선택됨` : `현재 페이지 ${selectedOnPage}건 선택됨`}</p>
+        <Button variant="ghost" size={toolbarSize} onClick={toggleResults}>{allResultsSelected ? '검색 결과 선택 해제' : `검색 결과 전체 ${resultSelectableIds.length}건 선택`}</Button>
+      </div>}
       {exportError && <p className="idsDataGrid-exportError" role="alert">{exportError}</p>}
     </div>
 

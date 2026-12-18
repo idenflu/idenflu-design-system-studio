@@ -9,6 +9,7 @@ import { DataGridMultiFilterDemo } from './multi-filter-demo';
 import {ProjectStatusBadge} from '../../../status-definitions';
 import {DataGridStatusDemos} from '../../foundations/icons/status-demos';
 import { DataGridFooterDemo } from './footer-demo';
+import { DataGridSelectionScopeDemo } from './selection-scope-demo';
 
 type Project = {
   id:string; name:string; team:string; owner:string | null;
@@ -105,7 +106,7 @@ export function DataGridDemos() {
       <ExpandableExample label="프로젝트 데이터그리드">
         <DataGrid label="프로젝트 데이터그리드" rows={projects} columns={projectColumns}
           getRowId={row=>row.id} getRowLabel={row=>row.name} selectable
-          selectedRowIds={selected} onSelectedRowIdsChange={setSelected}
+          selectedRowIds={selected} onSelectedRowIdsChange={setSelected} showSelectAllResults
           searchLabel="프로젝트 검색" defaultPageSize={5} pageSizeOptions={[5,10,20,50,100]}
           sortModel={sortModel} onSortModelChange={setSortModel}
           exportable exportFormats={['csv','xlsx']} exportFileName="idenflu-projects.csv" maxHeight={480} />
@@ -113,7 +114,8 @@ export function DataGridDemos() {
       <p className="react-studio-caption">넓게 보기는 문서 위에 예제만 화면 너비로 펼쳐 여러 열을 함께 비교합니다. 검색어·정렬·선택과 가로 스크롤 위치를 유지하며 닫기 또는 Esc로 원래 위치에 돌아옵니다.</p>
       <p className="react-studio-caption">상단의 행 간격 아이콘으로 밀도를 전환합니다. Shift+클릭으로 정렬 조건을 추가하고, 열 경계는 드래그하거나 방향키로 조절합니다.</p>
       <p role="status" className="component-helper">정렬: {sortModel.length ? sortModel.map((sort,index)=>`${index+1}. ${projectColumns.find(column=>column.id===sort.columnId)?.header} ${sort.direction === 'asc' ? '오름차순' : '내림차순'}`).join(' · ') : '원래 순서'}</p>
-      <p className="react-studio-caption">행 또는 체크박스를 클릭해 선택합니다. 전체 선택은 현재 페이지에 적용하며 다른 페이지와 검색 결과에서도 선택을 유지합니다. CSV와 Excel(.xlsx)은 표시 중인 열을 사용하며 검색 결과 전체와 선택한 행을 구분해 내려받습니다. Excel 버튼에는 엑셀 아이콘을 사용합니다.</p>
+      <p className="react-studio-caption">행 또는 체크박스를 클릭해 선택합니다. 헤더의 전체 선택은 현재 페이지에 적용하며, 페이지를 모두 선택하면 나타나는 ‘검색 결과 전체 N건 선택’으로 검색·필터 결과 전체를 선택합니다. 다른 페이지와 검색 결과에서도 선택을 유지합니다. CSV와 Excel(.xlsx)은 표시 중인 열을 사용하며 검색 결과 전체와 선택한 행을 구분해 내려받습니다. Excel 버튼에는 엑셀 아이콘을 사용합니다.</p>
+      <p className="react-studio-caption">필터를 입력한 열을 표시 열에서 숨겨도 조건은 유지됩니다. 툴바 아래 ‘숨긴 열 필터’에 ‘프로젝트 · 디자인 시스템’처럼 열 이름과 조건을 표시하며, X 버튼(Tab 후 Enter·Space)으로 해당 조건만 해제합니다. 열을 다시 표시하면 필터 입력에 같은 값이 나타납니다.</p>
     </Section>
     <DataGridStatusDemos />
     <Section id="data-grid-height-demo" title="고정 높이와 flex 배치" description="그리드 높이가 행보다 클 때의 본문과 스크롤을 확인합니다.">
@@ -197,6 +199,7 @@ export function DataGridDemos() {
         <div><dt>처리 범위</dt><dd>가상화는 세로 방향의 행 렌더링을 줄입니다. 전체 rows의 검색·정렬 계산과 데이터 메모리는 유지합니다. 서버 페이지 이동·열 가상화·행 그룹화는 포함하지 않습니다.</dd></div>
       </dl>
     </Section>
+    <DataGridSelectionScopeDemo />
     <DataGridToolbarDemos />
     <DataGridReference />
   </>;

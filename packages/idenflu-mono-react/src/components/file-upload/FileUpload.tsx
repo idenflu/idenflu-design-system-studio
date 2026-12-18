@@ -17,9 +17,19 @@ export interface FileUploadProps
   helperText?: React.ReactNode;
   error?: React.ReactNode;
   containerClassName?: string;
+  /**
+   * Controlled selection. The list and the input's files follow this array, so
+   * apply onFilesChange results here and pass [] to clear after an upload.
+   */
+  files?: readonly File[];
   onFilesChange?: (files: File[]) => void;
   onInvalidFiles?: (message: string) => void;
   maxSizeBytes?: number;
+  /**
+   * 'clear' (default) empties the selection and marks the field invalid.
+   * 'keep' rejects the whole selection and keeps the previous valid files.
+   */
+  invalidFileBehavior?: "clear" | "keep";
 }
 
 const rootClasses = cva("idsField-root idsFileUpload-root", {
@@ -32,14 +42,25 @@ const rootClasses = cva("idsField-root idsFileUpload-root", {
   },
 });
 
-function setInputFiles(input: HTMLInputElement, files: File[]) {
+const sameFiles = (current: ArrayLike<File> | null, next: readonly File[]) =>
+  (current?.length ?? 0) === next.length &&
+  next.every((file, index) => current?.[index] === file);
+
+/** Returns false when the browser cannot assign files programmatically. */
+function setInputFiles(input: HTMLInputElement, files: readonly File[]) {
+  if (sameFiles(input.files, files)) return true;
   if (files.length === 0) {
     input.value = "";
-    return;
+    return true;
   }
-  const transfer = new DataTransfer();
-  files.forEach((file) => transfer.items.add(file));
-  input.files = transfer.files;
+  try {
+    const transfer = new DataTransfer();
+    files.forEach((file) => transfer.items.add(file));
+    input.files = transfer.files;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export const FileUpload = ({
@@ -49,9 +70,11 @@ export const FileUpload = ({
   labelPosition = "top",
   helperText,
   error,
+  files: controlledFiles,
   onFilesChange,
   onInvalidFiles,
   maxSizeBytes,
+  invalidFileBehavior = "clear",
   disabled,
   required,
   id: providedId,
@@ -66,10 +89,27 @@ export const FileUpload = ({
   const input = React.useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = React.useState(false);
   const showDragHint = dragging && !disabled;
-  const [files, setFiles] = React.useState<File[]>([]);
-  const [validationError, setValidationError] = React.useState("");
-  const message = validationError || error;
+  // Always a new array, so a controlled owner that ignores a change still re-syncs the input.
+  const [internalFiles, setInternalFiles] = React.useState<readonly File[]>([]);
+  const controlled = controlledFiles !== undefined;
+  const files = controlledFiles ?? internalFiles;
+  // A message describes the files it was raised for. When a controlled owner
+  // replaces them (for example [] after an upload), the message and validity go.
+  // keep: the rejected selection never became the value, so the field stays valid.
+  const [storedValidation, setValidation] = React.useState<{
+    message: string;
+    keep: boolean;
+    files: readonly File[];
+  } | null>(null);
+  const validation =
+    storedValidation && sameFiles(storedValidation.files, files)
+      ? storedValidation
+      : null;
+  const message = validation?.message || error;
   const hasError = message != null && message !== false && message !== "";
+  const invalid =
+    (!!validation && !validation.keep) ||
+    (error != null && error !== false && error !== "");
   const helperId = `${id}-help`;
   const errorId = `${id}-error`;
   const described =
@@ -77,6 +117,21 @@ export const FileUpload = ({
       .filter(Boolean)
       .join(" ") || undefined;
   const effectiveLabelPosition = hideLabel ? "top" : labelPosition;
+  const commit = (next: File[]) => {
+    setInternalFiles(next);
+    onFilesChange?.(next);
+  };
+  const latest = React.useRef({ controlled, files, onFilesChange });
+  // The submitted input.files, the list and the callbacks describe one selection.
+  React.useEffect(() => {
+    latest.current = { controlled, files, onFilesChange };
+    if (!input.current) return;
+    setInputFiles(input.current, files);
+    if (storedValidation && !validation) {
+      input.current.setCustomValidity("");
+      setValidation(null);
+    }
+  });
   React.useEffect(() => {
     const form = input.current?.form;
     if (!form) return;
@@ -85,8 +140,12 @@ export const FileUpload = ({
       queueMicrotask(() => {
         if (active && !event.defaultPrevented) {
           input.current?.setCustomValidity("");
-          setFiles([]);
-          setValidationError("");
+          setValidation(null);
+          setInternalFiles([]);
+          // Uncontrolled resets stay silent as before; a controlled owner must clear its files.
+          const current = latest.current;
+          if (current.controlled && current.files.length)
+            current.onFilesChange?.([]);
         }
       });
     };
@@ -115,18 +174,36 @@ export const FileUpload = ({
       : maxSizeBytes != null && next.some((file) => file.size > maxSizeBytes)
       ? "파일 크기가 허용 범위를 초과합니다."
       : "";
-    setValidationError(message);
-    input.current?.setCustomValidity(message);
-    if (message) {
-      if (input.current) input.current.value = "";
-      setFiles([]);
-      onInvalidFiles?.(message);
-      onFilesChange?.([]);
-      return false;
+    const element = input.current;
+    if (!message) {
+      setValidation(null);
+      element?.setCustomValidity("");
+      if (element) setInputFiles(element, next);
+      commit(next);
+      return;
     }
-    setFiles(next);
-    onFilesChange?.(next);
-    return true;
+    // Dialog selections already replaced input.files; restore the previous files.
+    if (
+      invalidFileBehavior === "keep" &&
+      (!element || setInputFiles(element, files))
+    ) {
+      element?.setCustomValidity("");
+      setValidation({
+        message: files.length
+          ? `${message} 기존 파일 ${files.length}개를 유지합니다.`
+          : message,
+        keep: true,
+        files,
+      });
+      onInvalidFiles?.(message);
+      return;
+    }
+    setValidation({ message, keep: false, files: [] });
+    element?.setCustomValidity(message);
+    if (element) element.value = "";
+    setInternalFiles([]);
+    onInvalidFiles?.(message);
+    onFilesChange?.([]);
   };
   const removeFile = (index: number) => {
     const element = input.current;
@@ -135,9 +212,8 @@ export const FileUpload = ({
     setInputFiles(element, next);
     element.setCustomValidity("");
     element.focus();
-    setFiles(next);
-    setValidationError("");
-    onFilesChange?.(next);
+    setValidation(null);
+    commit(next);
   };
 
   return (
@@ -173,9 +249,7 @@ export const FileUpload = ({
             if (disabled || !input.current) return;
             const dropped = Array.from(event.dataTransfer.files);
             if (dropped.length === 0) return;
-            const next = props.multiple ? dropped : dropped.slice(0, 1);
-            if (!validate(next)) return;
-            setInputFiles(input.current, next);
+            validate(props.multiple ? dropped : dropped.slice(0, 1));
           }}
         >
           <div className="idsFileUpload-picker">
@@ -197,7 +271,7 @@ export const FileUpload = ({
                     : "idsFileUpload-input"
                 }
                 aria-describedby={described}
-                aria-invalid={hasError ? true : ariaInvalid}
+                aria-invalid={invalid ? true : ariaInvalid}
                 onChange={(event) =>
                   validate(Array.from(event.currentTarget.files || []))
                 }

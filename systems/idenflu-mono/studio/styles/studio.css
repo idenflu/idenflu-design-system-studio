@@ -992,6 +992,7 @@
 }
 .studio-grid-guidelines dd {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .studio-grid-footer-summary {
   display: flex;

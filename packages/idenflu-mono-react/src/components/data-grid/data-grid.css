@@ -218,6 +218,34 @@
   }
 }
 
+/* Full-width toolbar rows wrap their items instead of clipping narrow toolbars. */
+.idsDataGrid-hiddenFilters,
+.idsDataGrid-selectionScope {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-02);
+  min-width: 0;
+  max-width: 100%;
+  font-size: var(--font-size-caption);
+  line-height: var(--line-height-caption);
+
+  & > :is(span, p) {
+    margin: 0;
+    color: var(--text-secondary);
+  }
+}
+
+.idsDataGrid-hiddenFilters > .idsChip-root {
+  min-width: 0;
+  text-align: start;
+}
+
+.idsDataGrid-selectionScope > p {
+  font-variant-numeric: tabular-nums;
+}
+
 .idsDataGrid-exportError {
   flex-basis: 100%;
   margin: 0;

@@ -3,6 +3,7 @@ import * as React from "react";
 import { FileUpload } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
+import { KeepFilesDemo } from "./keep-files-demo";
 
 function formatFileSize(bytes: number) {
   return bytes < 1024 * 1024
@@ -46,6 +47,7 @@ export function FileDemos() {
           disabled
         />
       </Section>
+      <KeepFilesDemo />
       <APIReference />
     </>
   );

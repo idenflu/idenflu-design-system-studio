@@ -76,7 +76,7 @@ const contracts = {
   DrawerTitle: "Pick<ComponentProps<typeof Mono.DrawerTitle>, 'as'>",
   DropdownMenu: "Pick<ComponentProps<typeof Mono.DropdownMenu>, 'trigger' | 'children' | 'label' | 'onSelect'>",
   DropdownMenuItem: "Pick<ComponentProps<typeof Mono.DropdownMenuItem>, 'value' | 'children' | 'disabled'>",
-  FileUpload: "Pick<ComponentProps<typeof Mono.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'onFilesChange' | 'onInvalidFiles'>",
+  FileUpload: "Pick<ComponentProps<typeof Mono.FileUpload>, 'label' | 'triggerLabel' | 'hideLabel' | 'accept' | 'maxSizeBytes' | 'multiple' | 'name' | 'form' | 'required' | 'disabled' | 'helperText' | 'error' | 'files' | 'invalidFileBehavior' | 'onFilesChange' | 'onInvalidFiles'>",
   SelectableList: "Pick<ComponentProps<typeof Mono.SelectableList>, 'aria-label' | 'aria-labelledby' | 'children'>",
   SelectableListItem: "Pick<ComponentProps<typeof Mono.SelectableListItem>, 'aria-pressed' | 'onClick' | 'disabled' | 'type'>",
   Popover: "Pick<ComponentProps<typeof Mono.Popover>, 'trigger' | 'children' | 'label' | 'open' | 'defaultOpen' | 'onOpenChange'>",
