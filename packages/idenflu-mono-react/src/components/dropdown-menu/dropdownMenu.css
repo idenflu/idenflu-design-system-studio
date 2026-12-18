@@ -48,12 +48,14 @@
     padding-block: var(--space-03);
   }
 
-  &:not(:disabled):is(:hover, :focus) {
+  &:not(:disabled):is(:hover, :focus-visible) {
     background: var(--surface-hover);
   }
 
+  /* Keyboard focus adds its own ring so it stays apart from the row under the pointer. */
   &:focus-visible {
-    outline: none;
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
   }
 
   &.idsDropdownMenu-danger {

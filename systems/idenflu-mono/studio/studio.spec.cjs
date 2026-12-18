@@ -425,8 +425,18 @@ test('menu and popover apply actions report their result', {tag:['@mobile', '@th
   const idleBackground = await editItem.evaluate(element => getComputedStyle(element).backgroundColor);
   await page.keyboard.press('ArrowDown');
   await expect(editItem).toBeFocused();
-  await expect(editItem).toHaveCSS('outline-style', 'none');
-  await expect(editItem).toHaveCSS('box-shadow', 'none');
+  // Keyboard focus draws its own --focus ring in addition to the hover background (#49).
+  const focusColor = await editItem.evaluate(element => {
+    const probe = document.createElement('span');
+    probe.style.color = 'var(--focus)';
+    element.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  });
+  await expect(editItem).toHaveCSS('outline-style', 'solid');
+  await expect(editItem).toHaveCSS('outline-width', '2px');
+  await expect(editItem).toHaveCSS('outline-color', focusColor);
   await expect(editItem).not.toHaveCSS('background-color', idleBackground);
   await editItem.click();
   await expect(demoStatus(menu)).toHaveText('수정 동작을 선택했습니다.');

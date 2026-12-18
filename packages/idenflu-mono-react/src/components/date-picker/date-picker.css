@@ -90,9 +90,11 @@
   padding: calc(var(--space-unit) * 2.5);
   border: 0;
   background: var(--surface-raised);
+  /* Without color-scheme, native buttons fall back to the browser's black ButtonText. */
+  color: var(--text);
 
   &:hover {
-    background: var(--surface);
+    background: var(--surface-hover);
   }
 }
 
@@ -118,8 +120,15 @@
   font: inherit;
   line-height: var(--line-height-control);
 
-  &:hover:not(:disabled) {
-    background: var(--surface);
+  /* 일반 날짜만 호버 배경을 바꿉니다. 선택일과 기간 채움은 아래에서 각자의 호버 색을 정합니다. */
+  &:hover:not(
+      :disabled,
+      [aria-pressed="true"],
+      [data-in-range],
+      [data-preview-range],
+      [data-preview-end]
+    ) {
+    background: var(--surface-hover);
   }
 
   &:disabled {
@@ -129,26 +138,36 @@
 
   &:is([data-in-range], [data-preview-range]) {
     background: var(--surface-selected);
-  }
 
-  &[aria-pressed="true"] {
-    background: var(--primary);
-    color: var(--text-on-color);
-
-    /* 포커스 outline과 같은 색의 채움 사이에 캔버스 선을 둡니다. */
-    &:not([data-preview-end]):focus-visible {
-      box-shadow: inset 0 0 0 3px var(--canvas);
+    /* 가리킨 날짜도 같은 계열로 채워 기간이 끊기지 않게 합니다. 미리보기 끝은 아래 표시를 유지합니다. */
+    &:hover:not(:disabled, [data-preview-end]) {
+      background: var(--surface-selected-hover);
     }
-  }
-
-  &[aria-current="date"]:not([aria-pressed="true"]) {
-    box-shadow: inset 0 0 0 1px var(--control-border);
   }
 
   &[data-preview-end] {
     background: var(--surface-selected);
     color: var(--primary);
     box-shadow: inset 0 0 0 1px var(--primary);
+  }
+
+  /* 선택일은 미리보기 범위나 끝으로 함께 표시돼도 선택 채움을 유지하도록 위 규칙보다 뒤에 둡니다. */
+  &[aria-pressed="true"] {
+    background: var(--primary);
+    color: var(--text-on-color);
+
+    &:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    /* 포커스 outline과 같은 색의 채움 사이에 캔버스 선을 둡니다. */
+    &:focus-visible {
+      box-shadow: inset 0 0 0 3px var(--canvas);
+    }
+  }
+
+  &[aria-current="date"]:not([aria-pressed="true"]) {
+    box-shadow: inset 0 0 0 1px var(--control-border);
   }
 }
 

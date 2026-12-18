@@ -66,19 +66,28 @@
   font-variant-numeric: tabular-nums;
   line-height: var(--line-height-control);
 
-  &:hover:not(:disabled) {
-    background: var(--surface);
+  /* Only unselected values change to the hover surface. */
+  &:hover:not(:disabled, [aria-selected="true"]) {
+    background: var(--surface-hover);
   }
 
   &[aria-selected="true"] {
     background: var(--surface-selected);
     font-weight: var(--font-weight-medium);
 
+    /* The selected value keeps its tone under the pointer; focus stays a separate inset ring. */
+    &:hover:not(:disabled) {
+      background: var(--surface-selected-hover);
+    }
+
     @media (forced-colors: active) {
-      outline: 1px solid Highlight;
-      outline-offset: -1px;
-      background: Highlight;
-      color: HighlightText;
+      &,
+      &:hover:not(:disabled) {
+        outline: 1px solid Highlight;
+        outline-offset: -1px;
+        background: Highlight;
+        color: HighlightText;
+      }
     }
   }
 

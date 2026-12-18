@@ -107,7 +107,7 @@
   }
 
   &:hover {
-    background: var(--surface);
+    background: var(--surface-hover);
   }
 
   &[aria-pressed="true"] {
