@@ -4,6 +4,7 @@ import { DatePickerAPIReference } from "./api-reference";
 import { TemporalFieldFormExample } from "../../../temporal-field-form-example";
 import { DateBindingExample } from "./binding-example";
 import { DatePickerVariantDemo } from "./variant-demo";
+import { DatePickerLocaleDemo } from "./locale-demo";
 import { Grid, DatePicker, DateRangePicker } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 import { sizes } from "../control-sizes";
@@ -118,6 +119,7 @@ export function DateDemos() {
         <ExampleSource id="doc-components-date-picker-section-11" code={completeExamples["components/date-picker"]} title="값 바인딩과 폼 제출 전체 TSX" />
       </Section>
       <TemporalFieldFormExample kind="date" />
+      <DatePickerLocaleDemo />
       <DatePickerAPIReference />
     </>
   );

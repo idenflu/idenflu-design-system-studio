@@ -6,6 +6,7 @@ import { RequiredMark } from "../../shared/RequiredMark";
 import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { type BaseField } from "../../shared/field-types";
 import { useEscapeLayer } from "../../shared/escape-layer";
+import { useLocale, type DatePickerMessages } from "../locale/LocaleProvider";
 
 export type DateValue = string | null;
 
@@ -19,6 +20,8 @@ export interface DatePickerProps extends BaseField {
   max?: string;
   /** Field style. fill gives the input and calendar button a filled background with a transparent border until hover or focus. The calendar keeps its style. Defaults to "default". */
   variant?: "default" | "fill";
+  /** Labels and date formats for this field. Missing entries come from LocaleProvider, then Korean. */
+  messages?: Partial<DatePickerMessages>;
 }
 
 export interface DateRangePickerProps extends BaseField {
@@ -32,6 +35,8 @@ export interface DateRangePickerProps extends BaseField {
   /** Ref to the end input; the standard ref points to the start input. */ endInputRef?: React.Ref<HTMLInputElement>;
   /** Field style. fill gives the start and end inputs, separator and calendar button one filled background with a transparent border until hover or focus. The calendar keeps its style. Defaults to "default". */
   variant?: "default" | "fill";
+  /** Labels and date formats for this field. startLabel and endLabel win over messages. Missing entries come from LocaleProvider, then Korean. */
+  messages?: Partial<DatePickerMessages>;
 }
 
 const rootClasses = cva("idsField-root idsDatePicker-root", {
@@ -95,7 +100,10 @@ type DateWidgetProps = BaseField & {
   inputRef?: React.Ref<HTMLInputElement>;
   endInputRef?: React.Ref<HTMLInputElement>;
   variant?: "default" | "fill";
+  messages?: Partial<DatePickerMessages>;
 };
+
+type DateProblem = "" | "invalidDate" | "required" | "rangeOrder" | "outOfRange";
 
 function DateWidget({
   label,
@@ -116,12 +124,15 @@ function DateWidget({
   onValuesChange,
   min,
   max,
-  startLabel = "시작일",
-  endLabel = "종료일",
+  startLabel,
+  endLabel,
   inputRef,
   endInputRef,
   variant = "default",
+  messages,
 }: DateWidgetProps) {
+  const locale = useLocale().messages.datePicker;
+  const text = messages ? { ...locale, ...messages } : locale;
   const uid = React.useId(),
     base = id || `date-${uid}`;
   if (
@@ -143,8 +154,8 @@ function DateWidget({
     startingValues[0] ?? "",
     startingValues[1] ?? "",
   ]);
-  const [internalError, setError] = React.useState("");
-  const error = externalError || internalError;
+  const [internalError, setError] = React.useState<DateProblem>("");
+  const error = externalError || (internalError && text[internalError]);
   const invalid = !!error || ariaInvalid === true || ariaInvalid === "true";
   const [open, setOpen] = React.useState(false);
   const [preview, setPreview] = React.useState<string | null>(null);
@@ -201,33 +212,34 @@ function DateWidget({
     };
   }, [values?.[0], values?.[1], initial[0], initial[1]]);
   const parsed = draft.map(parseDate);
-  const validPair = (pair: [string, string]) => {
+  const validPair = (pair: [string, string]): DateProblem => {
     const a = parseDate(pair[0]),
       b = parseDate(pair[1]);
     if ((pair[0].trim() && !a) || (range && pair[1].trim() && !b))
-      return "올바른 날짜를 YYYY-MM-DD 형식으로 입력해주세요.";
-    if (required && (!a || (range && !b))) return "날짜를 입력해주세요.";
-    if (a && b && a > b) return "종료일은 시작일보다 빠를 수 없습니다.";
+      return "invalidDate";
+    if (required && (!a || (range && !b))) return "required";
+    if (a && b && a > b) return "rangeOrder";
     if (
       [a, b].some(
         (d) => d && ((min && dateKey(d) < min) || (max && dateKey(d) > max))
       )
     )
-      return "허용된 날짜 범위를 확인해주세요.";
+      return "outOfRange";
     return "";
   };
+  const draftProblem = validPair(draft);
+  const validity = externalError || (draftProblem && text[draftProblem]);
   React.useEffect(() => {
-    const message = externalError || validPair(draft);
-    startRef.current?.setCustomValidity(message);
-    if (range) endRef.current?.setCustomValidity(message);
-  }, [draft[0], draft[1], range, required, min, max, externalError]);
+    startRef.current?.setCustomValidity(validity);
+    if (range) endRef.current?.setCustomValidity(validity);
+  }, [validity, range]);
   const normalized = (pair: [string, string]): DateRangeValue => [
     parseDate(pair[0]) ? dateKey(parseDate(pair[0])!) : null,
     range && parseDate(pair[1]) ? dateKey(parseDate(pair[1])!) : null,
   ];
   const publish = (pair: [string, string], allowIncomplete = false) => {
     const problem = validPair(pair);
-    if (problem && !(allowIncomplete && problem === "날짜를 입력해주세요.")) {
+    if (problem && !(allowIncomplete && problem === "required")) {
       setError(problem);
       return false;
     }
@@ -486,7 +498,7 @@ function DateWidget({
       className="idsField-action"
       type="button"
       disabled={disabled || readOnly}
-      aria-label="달력 열기"
+      aria-label={text.openCalendar}
       aria-haspopup="dialog"
       aria-expanded={open}
       aria-controls={`${base}-calendar`}
@@ -529,14 +541,14 @@ function DateWidget({
               className="idsDatePicker-rangeLabel"
               htmlFor={`${base}-start`}
             >
-              {startLabel}
+              {startLabel ?? text.startLabel}
             </label>
             {input(0)}
             <span className="idsDatePicker-rangeSeparator" aria-hidden="true">
               –
             </span>
             <label className="idsDatePicker-rangeLabel" htmlFor={`${base}-end`}>
-              {endLabel}
+              {endLabel ?? text.endLabel}
             </label>
             {input(1)}
             {trigger}
@@ -554,7 +566,7 @@ function DateWidget({
             id={`${base}-calendar`}
             role="dialog"
             popover="manual"
-            aria-label={range ? "기간 선택 달력" : "날짜 선택 달력"}
+            aria-label={range ? text.rangeCalendar : text.calendar}
             style={{
               position: "fixed",
               margin: 0,
@@ -569,16 +581,14 @@ function DateWidget({
           >
             {range && (
               <p className="idsDatePicker-instruction">
-                {parsed[0] && !parsed[1]
-                  ? "종료일을 선택하세요."
-                  : "시작일을 선택하세요."}
+                {parsed[0] && !parsed[1] ? text.selectEnd : text.selectStart}
               </p>
             )}
             <div className="idsDatePicker-header">
               <button
                 type="button"
                 className="idsDatePicker-navigation"
-                aria-label="이전 달"
+                aria-label={text.previousMonth}
                 onClick={() => setCursor(clampCursor(moveMonth(cursor, -1)))}
               >
                 <Icon
@@ -587,12 +597,12 @@ function DateWidget({
                 />
               </button>
               <strong id={`${base}-month`} aria-live="polite">
-                {year}년 {month + 1}월
+                {text.formatMonth(year, month + 1)}
               </strong>
               <button
                 type="button"
                 className="idsDatePicker-navigation"
-                aria-label="다음 달"
+                aria-label={text.nextMonth}
                 onClick={() => setCursor(clampCursor(moveMonth(cursor, 1)))}
               >
                 <Icon
@@ -602,8 +612,8 @@ function DateWidget({
               </button>
             </div>
             <div className="idsDatePicker-weekdays" aria-hidden="true">
-              {"일월화수목금토".split("").map((day) => (
-                <span key={day}>{day}</span>
+              {text.weekdays.map((day, index) => (
+                <span key={index}>{day}</span>
               ))}
             </div>
             <div
@@ -650,7 +660,7 @@ function DateWidget({
                           data-in-range={within || undefined}
                           data-preview-range={previewWithin || undefined}
                           data-preview-end={previewEnd || undefined}
-                          aria-label={`${year}년 ${month + 1}월 ${n}일`}
+                          aria-label={text.formatDay(year, month + 1, n)}
                           aria-current={today ? "date" : undefined}
                           aria-pressed={selected}
                           tabIndex={key === dateKey(cursor) ? 0 : -1}
@@ -682,7 +692,7 @@ function DateWidget({
                     ? `${draft[0]} ~ ${draft[1]}`
                     : draft[0]
                     ? `${draft[0]} ~`
-                    : "기간을 선택해주세요."}
+                    : text.emptyRange}
                 </span>
               )}
               <Button
@@ -694,7 +704,7 @@ function DateWidget({
                   close(true);
                 }}
               >
-                지우기
+                {text.clear}
               </Button>
               {!range && (
                 <Button
@@ -702,7 +712,7 @@ function DateWidget({
                   size="sm"
                   onClick={() => choose(new Date())}
                 >
-                  오늘
+                  {text.today}
                 </Button>
               )}
             </div>

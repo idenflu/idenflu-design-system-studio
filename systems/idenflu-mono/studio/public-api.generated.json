@@ -531,6 +531,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "messages": {
+        "type": "Partial<DatePickerMessages> | undefined",
+        "optional": true
+      },
       "min": {
         "type": "string | undefined",
         "optional": true
@@ -617,6 +621,10 @@
         "type": "string | undefined",
         "optional": true
       },
+      "messages": {
+        "type": "Partial<DatePickerMessages> | undefined",
+        "optional": true
+      },
       "min": {
         "type": "string | undefined",
         "optional": true
@@ -655,6 +663,20 @@
       },
       "variant": {
         "type": "\"default\" | \"fill\" | undefined",
+        "optional": true
+      }
+    },
+    "LocaleProvider": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "locale": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "messages": {
+        "type": "PartialLocaleMessages | undefined",
         "optional": true
       }
     },
@@ -2277,6 +2299,10 @@
         "type": "React.ReactNode",
         "optional": true
       },
+      "dismissLabel": {
+        "type": "string | undefined",
+        "optional": true
+      },
       "onDismiss": {
         "type": "(() => void) | undefined",
         "optional": true
@@ -2287,6 +2313,80 @@
       },
       "severity": {
         "type": "\"danger\" | \"info\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      }
+    },
+    "ToastProvider": {
+      "children": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "className": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "duration": {
+        "type": "null | number | undefined",
+        "optional": true
+      },
+      "label": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "max": {
+        "type": "number | undefined",
+        "optional": true
+      }
+    },
+    "ToastController": {
+      "dismiss": {
+        "type": "(id?: string) => void",
+        "optional": false
+      },
+      "show": {
+        "type": "(options: ToastOptions) => string",
+        "optional": false
+      },
+      "update": {
+        "type": "(id: string, options: Partial<Omit<ToastOptions, \"id\">>) => void",
+        "optional": false
+      }
+    },
+    "ToastOptions": {
+      "action": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "dismissible": {
+        "type": "boolean | undefined",
+        "optional": true
+      },
+      "duration": {
+        "type": "null | number | undefined",
+        "optional": true
+      },
+      "icon": {
+        "type": "React.ReactNode",
+        "optional": true
+      },
+      "id": {
+        "type": "string | undefined",
+        "optional": true
+      },
+      "message": {
+        "type": "React.ReactNode",
+        "optional": false
+      },
+      "onClose": {
+        "type": "(() => void) | undefined",
+        "optional": true
+      },
+      "severity": {
+        "type": "\"danger\" | \"info\" | \"success\" | \"warning\" | undefined",
+        "optional": true
+      },
+      "variant": {
+        "type": "\"default\" | \"fill\" | undefined",
         "optional": true
       }
     },

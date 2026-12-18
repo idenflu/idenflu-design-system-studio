@@ -27,6 +27,8 @@ export * from "./components/dropdown-menu/DropdownMenu";
 export * from "./components/slider/Slider";
 export * from "./components/file-upload/FileUpload";
 export * from "./components/toast/Toast";
+export * from "./components/toast/ToastProvider";
+export * from "./components/locale/LocaleProvider";
 export * from "./components/slides/Slides";
 export * from "./components/select/Select";
 export * from "./components/tabs/Tabs";

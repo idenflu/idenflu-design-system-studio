@@ -3,6 +3,7 @@ import * as React from "react";
 import { Button, Toast, type ToastProps } from "@idenflu/mono-react";
 import { Section } from "../../../components/Section";
 import { APIReference } from "./api-reference";
+import { ToastManagerDemo } from "./manager-demo";
 
 export function ToastDemos() {
   const [archived, setArchived] = React.useState(false);
@@ -204,6 +205,7 @@ export function ToastDemos() {
         )}
         <ExampleSource id="doc-components-toast-section-2" code={usage} />
       </Section>
+      <ToastManagerDemo />
       <APIReference />
     </>
   );

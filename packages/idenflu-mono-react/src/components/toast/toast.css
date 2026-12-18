@@ -94,6 +94,28 @@
   }
 }
 
+/*
+ * ToastProvider stacks toasts in one corner region, oldest first. The region
+ * passes pointer events through its gaps; the toasts keep their own layout.
+ */
+.idsToastRegion-root {
+  position: fixed;
+  right: var(--space-06);
+  bottom: var(--space-06);
+  z-index: var(--z-toast, 10);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-02);
+  width: min(380px, calc(100% - var(--space-12)));
+  pointer-events: none;
+
+  & > .idsToast-root {
+    position: static;
+    width: auto;
+    pointer-events: auto;
+  }
+}
+
 /* Severity */
 /* --toast-on-<severity> overrides the fill text when an app customizes the status color. */
 

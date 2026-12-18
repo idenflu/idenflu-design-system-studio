@@ -147,7 +147,7 @@
 
   &[data-preview-end] {
     background: var(--surface-selected);
-    color: var(--primary);
+    color: var(--text-accent);
     box-shadow: inset 0 0 0 1px var(--primary);
   }
 

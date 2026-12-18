@@ -4,6 +4,7 @@ import { feedbackIconNames } from "../../shared/status-icons";
 import { Icon } from "../icon/Icon";
 import { IconButton } from "../icon-button/IconButton";
 import { XIcon } from "../../icons";
+import { useLocale } from "../locale/LocaleProvider";
 
 export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
   severity?: "info" | "success" | "warning" | "danger";
@@ -11,6 +12,8 @@ export interface ToastProps extends React.HTMLAttributes<HTMLDivElement> {
   icon?: React.ReactNode;
   action?: React.ReactNode;
   onDismiss?: () => void;
+  /** Accessible name of the close button. Defaults to the LocaleProvider text, "알림 닫기". */
+  dismissLabel?: string;
 }
 
 const toastClasses = cva("idsToast-root", {
@@ -35,10 +38,12 @@ export const Toast = ({
   icon,
   action,
   onDismiss,
+  dismissLabel,
   className,
   role,
   ...props
 }: ToastProps) => {
+  const { toast: text } = useLocale().messages;
   const indicator =
     icon === undefined ? <Icon name={feedbackIconNames[severity]} /> : icon;
 
@@ -59,7 +64,7 @@ export const Toast = ({
       {onDismiss && (
         <IconButton
           className="idsToast-dismiss"
-          label="알림 닫기"
+          label={dismissLabel ?? text.dismiss}
           onClick={onDismiss}
         >
           <XIcon />
