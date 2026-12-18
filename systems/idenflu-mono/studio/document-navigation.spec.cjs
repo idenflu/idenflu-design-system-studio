@@ -59,6 +59,51 @@ test('the first Tab shows an opaque skip link over the brand and Enter focuses m
   }
 });
 
+test('brand, overview cards and document links use the theme before and after navigation', {tag:['@theme', '@mobile']}, async ({page, isMobile}) => {
+  await openFresh(page, 'overview');
+  const [text, secondary, primary, focus] = await page.evaluate(() => {
+    const probe = document.createElement('span');
+    document.body.append(probe);
+    const colors = ['--text', '--text-secondary', '--primary', '--focus'].map(token => {
+      probe.style.color = `var(${token})`;
+      return getComputedStyle(probe).color;
+    });
+    probe.remove();
+    return colors;
+  });
+  const brand = page.locator(isMobile ? '.mobile-brand > a' : '.sidebar-brand .wordmark');
+  const cards = page.locator('.overview-links > a');
+  const next = page.locator('#next-doc');
+  await expect(cards).toHaveCount(3);
+  for (const link of [brand, ...await cards.all(), next]) {
+    await expect(link).toHaveCSS('color', text);
+    await expect(link).toHaveCSS('text-decoration-line', 'none');
+  }
+  const card = cards.first();
+  if (!isMobile) {
+    for (const link of [brand, card, next]) {
+      await link.hover();
+      await expect(link).toHaveCSS('color', primary);
+    }
+    await page.mouse.move(0, 0);
+  }
+  await page.locator('main').focus();
+  await page.keyboard.press('Tab');
+  await expect(card).toBeFocused();
+  await expect(card).toHaveCSS('outline-color', focus);
+  await expect(card).toHaveCSS('outline-style', 'solid');
+  await expect(card.locator('h3')).toHaveCSS('color', primary);
+  await expect(card.locator('p')).toHaveCSS('color', secondary);
+  await page.keyboard.press('Enter');
+  const previous = page.locator('#previous-doc');
+  await expect(previous).toHaveAttribute('href', '#/overview');
+  await expect(previous.locator('strong')).toHaveCSS('color', text);
+  await previous.click();
+  await page.mouse.move(0, 0);
+  await expect(card.locator('h3')).toHaveCSS('color', text);
+  await expect(next.locator('strong')).toHaveCSS('color', text);
+});
+
 test('Time picker style and React example have separate addresses, focus and current link', {tag:'@mobile'}, async ({page, isMobile}) => {
   await openFresh(page, 'components/time-picker');
   const contents = page.getByRole('navigation', {name:'이 페이지 목차', exact:true});

@@ -29,8 +29,21 @@
   font: var(--font-size-body) / var(--line-height-body) var(--font-family-body);
 }
 
-.docs-app :where(.sidebar a, .docs-topbar a, .page-pagination a) {
+.docs-app :where(.sidebar a, .docs-topbar a, .overview-links a, .page-pagination a) {
   text-decoration: none;
+}
+
+.docs-app :where(.sidebar-brand, .mobile-brand, .overview-links, .page-pagination) > a {
+  color: var(--text);
+
+  &:is(:hover, :focus-visible) {
+    color: var(--primary);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 }
 
 /*
@@ -422,9 +435,6 @@
   color: var(--text-secondary);
   word-break: keep-all;
 }
-.overview-links a:hover h3 {
-  color: var(--primary);
-}
 .page-pagination {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -449,9 +459,6 @@
   font-size: var(--font-size-body);
   line-height: var(--line-height-body);
   font-weight: 500;
-}
-.page-pagination a:hover strong {
-  color: var(--primary);
 }
 #previous-doc {
   grid-column: 1;
