@@ -211,6 +211,13 @@ test('equipment status changes keep the equipment icons and copy a complete exam
   expect(await page.evaluate(()=>document.documentElement.scrollWidth>document.documentElement.clientWidth)).toBe(false);
 });
 
+// Button colors transition. Wait until no transition is left on the filters so only final colors are read.
+// A transition replaced by a later state change rejects as cancelled; the next pass waits for its replacement.
+const settled=locator=>locator.evaluate(async root=>{
+  for(let running=root.getAnimations({subtree:true});running.length;running=root.getAnimations({subtree:true}))
+    await Promise.all(running.map(animation=>animation.finished.catch(()=>{})));
+});
+
 test('only the current icon category looks selected once pointer and focus leave, apart from hover and focus, in both themes',{tag:'@mobile'},async({page,isMobile})=>{
   const filters=page.getByRole('group',{name:'아이콘 분류',exact:true});
   const button=label=>filters.getByRole('button',{name:label,exact:true});
@@ -225,6 +232,7 @@ test('only the current icon category looks selected once pointer and focus leave
       await rest(page);
       await expect(filters.locator('[aria-pressed="true"]')).toHaveCount(1);
       await expect(button(label)).toHaveAttribute('aria-pressed','true');
+      await settled(filters);
       const selected=await look(label),resting=await look(other);
       expect(selected.background,context).not.toBe(transparent);
       expect(selected.background,context).not.toBe(resting.background);
@@ -243,6 +251,7 @@ test('only the current icon category looks selected once pointer and focus leave
     if(isMobile)continue;
     const [{selected,resting}]=states;
     await button('전체').hover();
+    await settled(filters);
     await expect.poll(()=>look('전체').then(style=>style.background),colorScheme).not.toBe(resting.background);
     expect((await look('전체')).background,colorScheme).not.toBe(selected.background);
     await rest(page);
@@ -250,6 +259,7 @@ test('only the current icon category looks selected once pointer and focus leave
     await page.keyboard.press('Tab');
     await expect(button('파일·편집')).toBeFocused();
     await expect(button('파일·편집')).toHaveAttribute('aria-pressed','false');
+    await settled(filters);
     const focused=await look('파일·편집');
     expect(focused.shadow,colorScheme).not.toBe(resting.shadow);
     expect(focused.background,colorScheme).not.toBe(selected.background);

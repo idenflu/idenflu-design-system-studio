@@ -4,6 +4,7 @@ import { useClientLayoutEffect } from "../../shared/use-client-layout-effect";
 import { lockDialogScroll } from "../../shared/dialog-scroll-lock";
 import { useEscapeLayer } from "../../shared/escape-layer";
 import { Size } from "../../shared/types";
+import { tabSequence } from "./dialog-focus";
 
 type DismissibleProps = {
   open: boolean;
@@ -140,39 +141,24 @@ export const Dialog = ({
       }}
       onKeyDown={(event) => {
         onKeyDown?.(event);
-        if (event.defaultPrevented || event.key !== "Tab" || !activeModal)
+        const dialog = event.currentTarget,
+          from = event.target as Element;
+        if (
+          event.defaultPrevented ||
+          event.key !== "Tab" ||
+          !activeModal ||
+          !dialog.contains(from)
+        )
           return;
-        const dialog = event.currentTarget;
-        const focusable = [
-          ...dialog.querySelectorAll<HTMLElement>(
-            'a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])'
-          ),
-        ].filter(
-          (element) =>
-            element.tabIndex >= 0 &&
-            element.getClientRects().length &&
-            getComputedStyle(element).visibility !== "hidden" &&
-            !element.closest("[inert]")
-        );
-        const first = focusable[0],
-          last = focusable[focusable.length - 1];
-        if (!first) {
-          event.preventDefault();
-          dialog.focus();
-        } else if (
-          event.shiftKey &&
-          (document.activeElement === first ||
-            document.activeElement === dialog)
-        ) {
-          event.preventDefault();
-          last.focus();
-        } else if (
-          !event.shiftKey &&
-          (document.activeElement === last || document.activeElement === dialog)
-        ) {
-          event.preventDefault();
-          first.focus();
+        const targets = tabSequence(dialog, from, event.shiftKey);
+        if (!targets) return;
+        event.preventDefault();
+        const doc = dialog.ownerDocument;
+        for (const target of targets) {
+          target.focus();
+          if (doc.activeElement === target) return;
         }
+        dialog.focus();
       }}
       onClick={(event) => {
         const beganOnBackdrop = backdropPointerDown.current;
