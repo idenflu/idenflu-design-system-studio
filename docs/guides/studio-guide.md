@@ -47,6 +47,6 @@ Data grid 문서의 넓은 예제는 **넓게 보기**로 목차를 그대로 �
 
 색상은 선택기 또는 HEX 코드(`#RRGGBB`, `#RGB`)로 조정합니다. 기본 색상은 Primary, Text Primary, Text Secondary, Surface, Border, Control Primary, Canvas이고 의미 색상은 Danger, Success, Warning, Info입니다. 라이트·다크 테마별로 별도 저장하며, 색상 옆 초기화는 해당 항목만 복원합니다. 전체 **초기화**는 두 테마의 색상과 크기 설정을 복원합니다. **CSS 복사**에는 테마별 색상과 연결된 hover·pressed·상태 배경도 포함합니다.
 
-버튼은 선택한 배경색에 맞춰 글자색과 hover·pressed 색상을 자동 보정합니다. 위험 상태의 텍스트와 버튼 색상은 별도로 파생하며, 본문·배경 등 직접 선택한 색상의 대비가 4.5:1보다 낮으면 화면 조정에서 안내합니다.
+버튼은 선택한 배경색에 맞춰 글자색과 hover·pressed 색상을 자동 보정합니다. Primary를 바꾸면 같은 방식으로 Checkbox 체크·부분 선택 기호, 켠 Switch 손잡이, 선택한 날짜의 숫자와 그 hover 채움을 Primary 채움 위에서 4.5:1 이상으로 맞춥니다. 선택·선택 hover 배경(`--surface-selected`, `--surface-selected-hover`)은 두 테마 모두 Primary를 캔버스에 섞은 같은 계열로 바꾸고, Segmented·Tree 선택 항목과 기간 미리보기 끝의 강조 글자(`--text-accent`)는 캔버스와 두 배경 위에서 4.5:1 이상이 되도록 보정합니다. 위험 상태의 텍스트와 버튼 색상은 별도로 파생하며, 본문·배경 등 직접 선택한 색상의 대비가 4.5:1보다 낮으면 화면 조정에서 안내합니다.
 
 큰 글자가 잘리지 않도록 최소 행간과 컨트롤 높이를 함께 보정합니다. 기본 Primary는 `#1062D3`이고 글꼴은 Pretendard입니다. 크기 토큰과 컴포넌트의 상태·키보드 예시는 문서에서 확인합니다.

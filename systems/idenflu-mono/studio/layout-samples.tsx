@@ -70,38 +70,15 @@ import {
 } from "./layout-workspace-pages";
 import {
   defaultWorkspaceTabKey,
-  defaultWorkspaceTabs,
-  notFoundWorkspaceTab,
   parseWorkspaceHash,
-  readStoredWorkspaceTabs,
+  resolveWorkspaceRoute,
+  restoreWorkspaceTabs,
   storeWorkspaceTabs,
   workspaceTabHash,
-  type WorkspaceRoute,
 } from "./layout-workspace-routes";
 
-const projectsTab: WorkspaceTab = { key: "projects", page: "projects" };
 const withTab = (tabs: WorkspaceTab[], tab: WorkspaceTab) =>
   tabs.some((item) => item.key === tab.key) ? tabs : [...tabs, tab];
-// Resolves a route against the open tabs: unknown screens and missing projects open a not-found tab at the requested address.
-function resolveWorkspaceRoute(
-  route: WorkspaceRoute,
-  tabs: WorkspaceTab[],
-  projects: readonly Project[]
-): { tabs: WorkspaceTab[]; active: string } {
-  if (route.kind === "default")
-    return { tabs: withTab(tabs, projectsTab), active: defaultWorkspaceTabKey };
-  const tab =
-    route.kind === "unknown"
-      ? notFoundWorkspaceTab(route.path)
-      : route.tab.page === "project-detail" &&
-        !projects.some((project) => project.id === route.tab.projectId)
-      ? notFoundWorkspaceTab(
-          `projects/${route.tab.projectId}`,
-          route.tab.projectId
-        )
-      : route.tab;
-  return { tabs: withTab(tabs, tab), active: tab.key };
-}
 // The parent menu group to expand for a tab, if it belongs to one.
 const tabMenuPage = (tab: WorkspaceTab | undefined): WorkspacePage | null =>
   !tab || tab.page === "not-found"
@@ -111,25 +88,12 @@ const tabMenuPage = (tab: WorkspaceTab | undefined): WorkspacePage | null =>
     : tab.page === "conveyor-registration"
     ? "conveyors"
     : tab.page;
-function initialWorkspaceState() {
-  const stored = readStoredWorkspaceTabs() ?? {
-    tabs: defaultWorkspaceTabs,
-    active: defaultWorkspaceTabKey,
-  };
-  const hash = typeof location === "undefined" ? "" : location.hash;
-  if (!hash)
-    return {
-      active: stored.tabs.some((tab) => tab.key === stored.active)
-        ? stored.active
-        : defaultWorkspaceTabKey,
-      tabs: withTab(stored.tabs, projectsTab),
-    };
-  return resolveWorkspaceRoute(
-    parseWorkspaceHash(hash),
-    stored.tabs,
+// Sample data restarts with each load, so restored tabs are checked against it.
+const initialWorkspaceState = () =>
+  restoreWorkspaceTabs(
+    typeof location === "undefined" ? "" : location.hash,
     initialProjects
   );
-}
 
 function notificationAge(timestamp: number, now: number) {
   const minutes = Math.max(0, Math.floor((now - timestamp) / 60_000));
@@ -445,7 +409,7 @@ export function SidebarLayoutSample() {
       ? "찾을 수 없음"
       : tab.page === "project-detail"
       ? projects.find((project) => project.id === tab.projectId)?.name ??
-        "프로젝트 상세"
+        "찾을 수 없음"
       : pageInfo[tab.page].title;
   const breadcrumbs = selectedPage
     ? workspacePagePath(selectedPage)
@@ -823,6 +787,7 @@ export function SidebarLayoutSample() {
       );
     if (tab.page === "project-detail") {
       const project = projects.find((item) => item.id === tab.projectId);
+      // A detail tab never renders empty; a missing project offers the way back.
       return project ? (
         <ProjectDetailPage
           project={project}
@@ -830,7 +795,13 @@ export function SidebarLayoutSample() {
           onUpdate={updateProject}
           onPage={openPage}
         />
-      ) : null;
+      ) : (
+        <NotFoundPage
+          path={`projects/${tab.projectId ?? ""}`}
+          projectId={tab.projectId}
+          onPage={openPage}
+        />
+      );
     }
     if (tab.page === "home")
       return (

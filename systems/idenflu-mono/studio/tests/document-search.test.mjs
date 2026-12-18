@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import test from 'node:test';
+import {requirePackage} from '../scripts/runtime.mjs';
+const ts=requirePackage('typescript');
+
+const source = await readFile(new URL('../document-search.ts', import.meta.url), 'utf8');
+const {outputText} = ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2020, module:ts.ModuleKind.ESNext}});
+const {searchDocuments, documentSearchTarget, documentGroupSearchTerms} = await import(`data:text/javascript;base64,${Buffer.from(outputText).toString('base64')}`);
+// The same documents the shell lists: navigation follows routes.json without layout sample pages.
+const routes = JSON.parse(await readFile(new URL('../routes.json', import.meta.url), 'utf8'));
+const menu = routes.filter(item => !/^patterns\/(layout|page)\//.test(item.route));
+const found = query => searchDocuments(menu, query).map(item => item.route);
+const formPatterns = menu.filter(item => item.group === 'Patterns / Form').map(item => item.route);
+
+test('Korean font words and their English name find Typography first', () => {
+  for (const query of ['폰트', '글꼴', '타이포그래피', 'typography', 'Typography']) {
+    assert.deepEqual(found(query), ['foundations/typography'], query);
+  }
+});
+
+test('dark mode and token words find the related foundation documents', () => {
+  assert.deepEqual(found('다크'), ['foundations/colors']);
+  assert.deepEqual(found('색상 토큰'), ['foundations/colors']);
+  assert.deepEqual(found('토큰'), ['foundations/colors', 'foundations/typography', 'foundations/sizes']);
+  assert.deepEqual(found('기초 스타일'), menu.filter(item => item.group === 'Foundations').map(item => item.route));
+});
+
+test('Korean group names find whole groups, including every form pattern', () => {
+  assert.equal(formPatterns.length, 8);
+  assert.deepEqual(found('폼'), formPatterns);
+  assert.deepEqual(found('패턴'), menu.filter(item => item.group.startsWith('Patterns')).map(item => item.route));
+  assert.deepEqual(found('컴포넌트'), menu.filter(item => item.group === 'Components').map(item => item.route));
+  for (const group of Object.keys(documentGroupSearchTerms)) {
+    assert.ok(menu.some(item => item.group === group), `${group} is a navigation group`);
+  }
+});
+
+test('existing English, alias and exact-title searches keep their results and Enter targets', () => {
+  assert.deepEqual(found('프리픽스'), ['components/text-fields']);
+  assert.deepEqual(found('천 단위'), ['components/number-fields']);
+  for (const [query, route] of [['구분선', 'components/divider'], ['스피너', 'components/spinner'], ['스켈레톤', 'components/skeleton'], ['다이얼로그', 'components/dialog']]) {
+    assert.deepEqual(found(query), [route], query);
+  }
+  const times = searchDocuments(menu, 'Time picker');
+  assert.deepEqual(times.map(item => item.route), ['components/datetime-picker', 'components/time-picker']);
+  assert.equal(documentSearchTarget(times, ' time picker ').route, 'components/time-picker');
+  assert.equal(documentSearchTarget(searchDocuments(menu, '폰트'), '폰트').route, 'foundations/typography');
+  assert.equal(documentSearchTarget([], '없는문서'), undefined);
+  assert.deepEqual(found('없는문서xyz'), []);
+});
+
+test('results are unique menu documents, so the count equals the listed links', () => {
+  assert.deepEqual(found(''), menu.map(item => item.route));
+  for (const query of ['패턴', '폼', '토큰', 'form', '로딩']) {
+    const results = found(query);
+    assert.equal(new Set(results).size, results.length, query);
+    assert.ok(results.every(route => menu.some(item => item.route === route)), query);
+  }
+});

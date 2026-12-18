@@ -200,6 +200,20 @@ test('long contents reveal the current link and collapse below 1280px', async ({
   await page.setViewportSize({width:1440, height:900});
   await expect(nav).toBeVisible();
   await expect(current).toHaveAttribute('href', /section=data-grid-props-title$/);
+  const props = page.locator('#data-grid-props-title');
+  const headingTop = () => props.evaluate(node => node.getBoundingClientRect().top);
+  const wideBar = await page.locator('.docs-topbar').boundingBox(), barBottom = wideBar.y + wideBar.height;
+  await expect.poll(headingTop).toBeGreaterThanOrEqual(barBottom - 1);
+  expect(await headingTop()).toBeLessThan(barBottom + 48);
+  // After the reader scrolls, a later reflow no longer pulls the section back.
+  const box = await props.boundingBox();
+  await page.mouse.move(box.x + 8, box.y + box.height / 2);
+  await page.mouse.wheel(0, -600);
+  await expect.poll(headingTop).toBeGreaterThan(barBottom + 300);
+  await page.setViewportSize({width:1366, height:900});
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await headingTop()).toBeGreaterThan(barBottom + 100);
+  await expect(props).toBeFocused();
   await page.goto(base + 'overview');
   await expect(toc).toHaveCount(0);
 });

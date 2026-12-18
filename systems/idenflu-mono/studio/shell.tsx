@@ -19,6 +19,11 @@ import {
   uniqueSectionId,
   type DocumentSection,
 } from "./document-routes";
+import {
+  documentSearchTarget,
+  normalizeDocumentSearch as normalize,
+  searchDocuments,
+} from "./document-search";
 
 export type DocumentRoute = (typeof routes)[number] & { section?: string };
 const menuRoutes = navigation
@@ -38,8 +43,14 @@ const currentGroups = (group: string) => {
 const openCurrentGroups = (expanded: string[], group: string) => [
   ...new Set([...expanded, ...currentGroups(group)]),
 ];
-const normalize = (text: string) =>
-  text.toLocaleLowerCase().replace(/[\s_-]+/g, "");
+// Where an opened section sits in the viewport (top) and the document (offset).
+type AlignedSection = { element: HTMLElement; top: number; offset: number };
+const alignSection = (element: HTMLElement): AlignedSection => {
+  // scroll-margin-top follows the measured header, see --docs-anchor-offset.
+  element.scrollIntoView({ block: "start" });
+  const top = element.getBoundingClientRect().top;
+  return { element, top, offset: top + window.scrollY };
+};
 const aliases: Record<string, string> = {
   foundations: "foundations/colors",
   states: "foundations/states",
@@ -221,7 +232,7 @@ export function DocumentShell({
   const layout = React.useRef<HTMLDivElement>(null),
     topbar = React.useRef<HTMLElement>(null),
     // The last section opened from the contents or a link, until the reader scrolls.
-    alignTarget = React.useRef<HTMLElement | null>(null);
+    alignTarget = React.useRef<AlignedSection | null>(null);
   const sidebar = React.useRef<HTMLElement>(null),
     surface = React.useRef<HTMLDivElement>(null),
     search = React.useRef<HTMLInputElement>(null),
@@ -232,11 +243,8 @@ export function DocumentShell({
     wasOpen = React.useRef(false),
     initialRoute = React.useRef(true);
   const needle = normalize(query.trim());
-  const shown = menuRoutes.filter((item) =>
-    normalize(
-      `${item.title} ${item.description} ${item.searchTerms} ${item.route}`
-    ).includes(needle)
-  );
+  // Titles, descriptions, synonyms, routes and Korean group names are searchable.
+  const shown = searchDocuments(menuRoutes, query);
   const updateSearch = (value: string) => {
     setQuery(value);
     if (!normalize(value.trim()))
@@ -268,9 +276,7 @@ export function DocumentShell({
     const focusTarget = heading || target;
     focusTarget.tabIndex = -1;
     focusTarget.focus({ preventScroll: true });
-    // scroll-margin-top follows the measured header, see --docs-anchor-offset.
-    focusTarget.scrollIntoView({ block: "start" });
-    alignTarget.current = focusTarget;
+    alignTarget.current = alignSection(focusTarget);
   };
 
   // Measure the sticky header so section anchors and the sticky contents start
@@ -280,35 +286,52 @@ export function DocumentShell({
       root = layout.current;
     if (!header || !root) return;
     let height = -1;
+    // The header or the content can reflow after a jump, for example when the
+    // breadcrumb wraps once fonts load or the window is widened. Keep the section
+    // that was just opened below the header.
+    const realign = () => {
+      const target = alignTarget.current?.element;
+      if (!target) return;
+      alignTarget.current =
+        target.isConnected && target === document.activeElement
+          ? alignSection(target)
+          : null;
+    };
     const measure = () => {
       const next = Math.ceil(header.getBoundingClientRect().height);
       if (next === height) return;
       height = next;
       root.style.setProperty("--docs-topbar-height", `${next}px`);
-      // The header can grow after a jump, for example when the breadcrumb wraps once
-      // fonts load. Keep the section that was just opened below it.
-      const target = alignTarget.current;
-      if (
-        target?.isConnected &&
-        target === document.activeElement &&
-        target.getBoundingClientRect().top < next
-      )
-        target.scrollIntoView({ block: "start" });
+      realign();
     };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(header);
+    const content = new ResizeObserver(realign);
+    content.observe(root);
     // Any reader input ends the alignment so it never pulls the page back.
     const release = () => {
       alignTarget.current = null;
     };
+    // A scroll that leaves the section where it was in the document is the
+    // reader's, such as a scrollbar drag; one that moved it was a reflow.
+    const scrolled = () => {
+      const aligned = alignTarget.current;
+      if (!aligned) return;
+      const top = aligned.element.getBoundingClientRect().top;
+      if (Math.abs(top + window.scrollY - aligned.offset) >= 1) realign();
+      else if (Math.abs(top - aligned.top) >= 1) release();
+    };
     const events = ["wheel", "touchstart", "pointerdown", "keydown"] as const;
     for (const type of events)
       window.addEventListener(type, release, { capture: true, passive: true });
+    window.addEventListener("scroll", scrolled, { passive: true });
     return () => {
       observer.disconnect();
+      content.disconnect();
       for (const type of events)
         window.removeEventListener(type, release, { capture: true });
+      window.removeEventListener("scroll", scrolled);
       root.style.removeProperty("--docs-topbar-height");
     };
   }, []);
@@ -574,9 +597,7 @@ export function DocumentShell({
               } else if (event.key === "Enter" && shown.length) {
                 event.preventDefault();
                 // An exact title wins over earlier partial matches, such as Datetime picker for Time picker.
-                const target =
-                  shown.find((item) => normalize(item.title) === needle) ||
-                  shown[0];
+                const target = documentSearchTarget(shown, query)!;
                 location.hash = documentHref(target.route);
                 navigate(target.route);
               }

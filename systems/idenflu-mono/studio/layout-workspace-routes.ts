@@ -68,6 +68,35 @@ export function readStoredWorkspaceTabs():{tabs:WorkspaceTab[];active:string}|nu
   }catch{return null;}
 }
 
+type ProjectRef={id:string};
+const projectsTab:WorkspaceTab={key:'projects',page:'projects'};
+const withTab=(tabs:WorkspaceTab[],tab:WorkspaceTab)=>tabs.some(item=>item.key===tab.key)?tabs:[...tabs,tab];
+
+// Resolves a route against the open tabs: unknown screens and missing projects open a not-found tab at the requested address.
+export function resolveWorkspaceRoute(route:WorkspaceRoute,tabs:WorkspaceTab[],projects:readonly ProjectRef[]):{tabs:WorkspaceTab[];active:string}{
+  if(route.kind==='default')return {tabs:withTab(tabs,projectsTab),active:defaultWorkspaceTabKey};
+  const tab=route.kind==='unknown'
+    ?notFoundWorkspaceTab(route.path)
+    :route.tab.page==='project-detail'&&!projects.some(project=>project.id===route.tab.projectId)
+      ?notFoundWorkspaceTab(`projects/${route.tab.projectId}`,route.tab.projectId)
+      :route.tab;
+  return {tabs:withTab(tabs,tab),active:tab.key};
+}
+
+// Sample data restarts on reload while the tab set survives; a detail tab for a project
+// created before the reload would otherwise reopen with no content.
+export function withoutMissingProjectTabs(tabs:readonly WorkspaceTab[],projects:readonly ProjectRef[]):WorkspaceTab[]{
+  return tabs.filter(tab=>tab.page!=='project-detail'||projects.some(project=>project.id===tab.projectId));
+}
+
+/** Restores the stored tabs for freshly loaded projects; the hash, when present, picks the active screen. */
+export function restoreWorkspaceTabs(hash:string,projects:readonly ProjectRef[]):{tabs:WorkspaceTab[];active:string}{
+  const stored=readStoredWorkspaceTabs()??{tabs:defaultWorkspaceTabs,active:defaultWorkspaceTabKey};
+  const tabs=withoutMissingProjectTabs(stored.tabs,projects);
+  if(hash)return resolveWorkspaceRoute(parseWorkspaceHash(hash),tabs,projects);
+  return {tabs:withTab(tabs,projectsTab),active:tabs.some(tab=>tab.key===stored.active)?stored.active:defaultWorkspaceTabKey};
+}
+
 export function storeWorkspaceTabs(tabs:readonly WorkspaceTab[],active:string){
   try{sessionStorage.setItem(storageKey,JSON.stringify({tabs,active}));}catch{/* Private mode or blocked storage keeps the in-memory tabs only. */}
 }

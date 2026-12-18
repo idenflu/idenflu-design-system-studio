@@ -4,28 +4,28 @@
     "title": "Overview",
     "group": "Getting started",
     "description": "idenflu mono의 기본 원칙과 구성 요소를 살펴보세요.",
-    "searchTerms": ""
+    "searchTerms": "시작 개요 소개 설치 원칙 getting started"
   },
   {
     "route": "foundations/colors",
     "title": "Colors",
     "group": "Foundations",
     "description": "기본 색상과 의미를 전달하는 상태 색상으로 명확한 위계를 만듭니다.",
-    "searchTerms": ""
+    "searchTerms": "색상 컬러 색 팔레트 색상 토큰 디자인 토큰 다크 모드 다크 테마 라이트 모드 의미 색상 상태 색상 CSS 변수 color palette token dark mode theme"
   },
   {
     "route": "foundations/typography",
     "title": "Typography",
     "group": "Foundations",
     "description": "Pretendard와 본문 14px을 기준으로 읽기 편한 위계를 만듭니다.",
-    "searchTerms": ""
+    "searchTerms": "타이포그래피 타이포 폰트 글꼴 서체 글자 크기 글자 굵기 줄 간격 행간 제목 본문 캡션 폰트 토큰 font typeface typography font-size line-height"
   },
   {
     "route": "foundations/sizes",
     "title": "Sizes",
     "group": "Foundations",
     "description": "sm, md, lg 세 가지 크기로 높이와 패딩, 아이콘을 일관되게 관리합니다.",
-    "searchTerms": ""
+    "searchTerms": "크기 사이즈 컨트롤 높이 패딩 여백 간격 간격 토큰 크기 토큰 size spacing space token"
   },
   {
     "route": "foundations/icons",
@@ -39,7 +39,7 @@
     "title": "Interaction states",
     "group": "Foundations",
     "description": "기본, 호버, 눌림, 포커스와 오류 상태를 한 가지 규칙으로 표현합니다.",
-    "searchTerms": ""
+    "searchTerms": "상호작용 상태 호버 눌림 포커스 비활성 오류 상태 hover pressed focus disabled"
   },
   {
     "route": "components/accordion",
@@ -123,7 +123,7 @@
     "title": "Date picker",
     "group": "Components",
     "description": "날짜를 직접 입력하거나 달력에서 선택합니다.",
-    "searchTerms": "날짜 달력 기간 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩"
+    "searchTerms": "날짜 달력 기간 예약 date calendar DateRangePicker DateValue DateRangeValue onValueChange startLabel endLabel min max FormData 속성 이벤트 스타일 키보드 바인딩 지역화 언어 영어 locale LocaleProvider messages"
   },
   {
     "route": "components/datetime-picker",
@@ -291,7 +291,7 @@
     "title": "Toast",
     "group": "Components",
     "description": "작업 결과를 짧게 알리고 재시도나 실행 취소를 제공합니다.",
-    "searchTerms": "토스트 알림 재시도 실행 취소 toast"
+    "searchTerms": "토스트 알림 재시도 실행 취소 toast 여러 알림 대기열 자동 닫힘 중복 ToastProvider useToast 지역화 dismissLabel"
   },
   {
     "route": "components/tooltip",
@@ -382,13 +382,13 @@
     "title": "데이터 상태",
     "group": "Patterns",
     "description": "로딩, 조회 실패와 재시도, 최초 빈 데이터와 검색 결과 없음을 구분합니다.",
-    "searchTerms": ""
+    "searchTerms": "데이터 상태 로딩 빈 데이터 조회 실패 재시도 data state loading error retry"
   },
   {
     "route": "patterns/empty-state",
     "title": "Empty state",
     "group": "Patterns",
     "description": "비어 있는 화면에서 상황과 다음에 할 일을 알려줍니다.",
-    "searchTerms": ""
+    "searchTerms": "빈 상태 결과 없음 데이터 없음 첫 사용 안내 empty state no results"
   }
 ]
